@@ -39,36 +39,73 @@ ${css}</style></head><body><svg width="0" height="0" style="position:absolute"><
 /* ---------------------------------------------------------------- envelope */
 function envelopeScene(d, card, surface) {
   const pal = palette(d);
-  const ew = 420, eh = 588, cw = 380, ex = (VW - ew) / 2, ey = 280;
-  const liner = P.envelope({ w: ew, h: 10, color: pal.env, liner: pal.accent, pattern: 'floral', open: false });
-  const lp = `<pattern id="lnr" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="scale(1.5) rotate(20)"><rect width="20" height="20" fill="${pal.accent}"/><g transform="translate(10,10)">${O.blossom({ r: 6, color: tintc(pal.accent, .6), center: tintc(pal.accent, .2) })}</g></pattern>`;
-  const envD = shade(pal.env, .08), envL = tintc(pal.env, .25);
-  const fh = ew * .5;
+  // Landscape envelope seen from the back, like a real A7 envelope on a table.
+  const ew = 600, eh = 400, ex = (VW - ew) / 2, ey = 390;
+  const cw = 520, ch = cw * 1.4, cx = (ew - cw) / 2, cy = 14;
+  const fh = eh * 0.6;                          // flap depth
+  const notch = eh * 0.5;                       // depth of the pocket's V opening
+  const env = pal.env, envD = shade(env, .12), envDD = shade(env, .22), envL = tintc(env, .22);
+  const inner = tintc(env, .5), innerD = tintc(env, .28);
+  const rise = 330;                             // how far the card slides out
+  const finalTop = (VH - ch) / 2, finalScale = 1.13;
+  const label = d.lang === 'Bahasa Melayu' ? 'buka jemputan' : 'open your invitation';
+  const ez = 'cubic-bezier(.45,.05,.2,1)';
+  // flap outline with softly rounded corners and tip
+  const flapPath = `M4,0 L${ew - 4},0 Q${ew},0 ${ew - 6},5 L${ew / 2 + 26},${fh - 14} Q${ew / 2},${fh + 6} ${ew / 2 - 26},${fh - 14} L6,5 Q0,0 4,0Z`;
   const css = `
   .cam{${A('camE', DUR, 0, 'ease-in-out')}}
-  @keyframes camE{0%{transform:scale(1.12) translateY(-40px)}25%{transform:scale(1) translateY(30px)}55%{transform:scale(.94) translateY(60px)}100%{transform:scale(1.06) translateY(0)}}
-  .env{position:absolute;left:${ex}px;top:${ey}px;width:${ew}px;height:${eh}px}
-  .eo{${A('envOut', 1.1, 3.9, 'cubic-bezier(.6,0,.4,1)')}}
-  @keyframes envOut{from{transform:translateY(0)}to{transform:translateY(${VH}px) rotate(6deg)}}
-  .back{position:absolute;inset:0;z-index:1;background:${envD};border-radius:3px;filter:drop-shadow(10px 18px 18px rgba(20,14,8,.28))}
-  .pocket{position:absolute;inset:0;z-index:5}
-  .flap{position:absolute;left:0;top:0;width:${ew}px;height:${fh}px;transform-origin:50% 0;transform-style:preserve-3d;z-index:6;${A('flap', 1.1, 1.35, 'cubic-bezier(.5,0,.3,1)')}}
-  .flap svg{position:absolute;inset:0;backface-visibility:hidden}
-  .flap .in{transform:rotateX(180deg)}
-  @keyframes flap{0%{transform:perspective(1400px) rotateX(0);z-index:6}49%{z-index:6}50%{z-index:1}100%{transform:perspective(1400px) rotateX(180deg);z-index:1}}
-  .seal{position:absolute;left:${ew / 2 - 46}px;top:${fh - 60}px;width:92px;height:92px;z-index:7;${A('sealOff', .7, .8, 'cubic-bezier(.6,0,.4,1)')}}
-  @keyframes sealOff{0%{transform:scale(1);opacity:1}35%{transform:scale(1.12);opacity:1}100%{transform:scale(.4) translateY(-60px);opacity:0}}
-  .env .card{left:${(ew - cw) / 2}px;top:18px;width:${cw}px;height:${cw * 1.4}px;z-index:3;${A('cardOut', 3.2, 2.3, 'cubic-bezier(.55,0,.25,1)')}}
-  @keyframes cardOut{0%{transform:translateY(0);z-index:3}45%{transform:translateY(-${cw * 1.4 * .72}px);z-index:3}46%{z-index:20}100%{transform:translateY(-${ey + 18 - (VH - cw * 1.4) / 2}px) scale(1.24);z-index:20}}`;
+  @keyframes camE{0%{transform:scale(1.06)}18%{transform:scale(1)}100%{transform:scale(1.03)}}
+  .env{position:absolute;left:${ex}px;top:${ey}px;width:${ew}px;height:${eh}px;perspective:1300px}
+  .slide{${A('envOut', 1.4, 4.1, ez)}}
+  @keyframes envOut{from{transform:translateY(0);opacity:1}80%{opacity:1}to{transform:translateY(${VH - ey + 40}px);opacity:0}}
+  .back{position:absolute;inset:0;border-radius:6px;background:linear-gradient(180deg,${innerD},${envD});box-shadow:0 2px 3px rgba(30,18,10,.18),12px 24px 34px rgba(30,18,10,.26)}
+  .clip{position:absolute;left:0;top:0;width:${ew}px;height:${eh}px;z-index:2;${A('clipOut', 1.4, 4.1, ez)}}
+  @keyframes clipOut{from{clip-path:inset(-1400px -400px 0 -400px)}to{clip-path:inset(-1400px -400px -${VH + 40}px -400px)}}
+  .card{left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;transform-origin:50% 50%;animation:cardRise 1.6s ${ez} 2.75s both, cardShow 1.7s ${ez} 4.15s both;}
+  .card img{filter:drop-shadow(0 1px 1px rgba(20,14,8,.25)) drop-shadow(0 10px 18px rgba(20,14,8,.18))}
+  @keyframes cardRise{from{translate:0 0}to{translate:0 -${rise}px}}
+  @keyframes cardShow{from{transform:translateY(0) scale(1)}to{transform:translateY(${finalTop - (ey + cy - rise)}px) scale(${finalScale})}}
+  .pocket{position:absolute;inset:0;z-index:3;overflow:visible}
+  .flapwrap{position:absolute;left:0;top:0;width:${ew}px;height:${fh + 8}px;transform-origin:50% 0;transform-style:preserve-3d;z-index:4;animation:flapOpen 1.5s ${ez} 1.45s both}
+  @keyframes flapOpen{from{transform:rotateX(0deg)}to{transform:rotateX(180deg)}}
+  @keyframes flapZ{0%,49%{z-index:4}50%,100%{z-index:1}}
+  .flapwrap{z-index:auto}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .face.in{transform:rotateY(180deg)}
+  .face .shade{${A('flapShade', 1.5, 1.45, 'ease-in-out')}}
+  @keyframes flapShade{0%{opacity:0}40%{opacity:.14}60%{opacity:.1}85%,100%{opacity:0}}
+  .seal{position:absolute;left:${ew / 2 - 40}px;top:${fh - 66}px;width:80px;height:80px;z-index:6;${A('sealOut', .7, 1.0, 'ease-in')}}
+  @keyframes sealOut{0%{opacity:1;transform:scale(1)}40%{opacity:1;transform:scale(1.06)}100%{opacity:0;transform:scale(.92)}}
+  .ring{position:absolute;left:${ew / 2 - 40}px;top:${fh - 66}px;width:80px;height:80px;border-radius:50%;border:1.5px solid ${tintc(pal.accent, .55)};z-index:6;${A('ring', 1.1, .75, 'ease-out')}}
+  .ring.r2{${A('ring', 1.1, 1.0, 'ease-out')}}
+  @keyframes ring{0%{opacity:0;transform:scale(.8)}25%{opacity:.9}100%{opacity:0;transform:scale(2.1)}}
+  .lbl{position:absolute;left:0;right:0;top:${eh * .73}px;text-align:center;font-family:'Pinyon Script';font-size:30px;color:${shade(env, .45)};z-index:5}`;
+  const flapFace = (fill, extra = '') => `<svg viewBox="0 -2 ${ew} ${fh + 10}" width="${ew}" height="${fh + 10}" style="display:block;overflow:visible">${fill}${extra}</svg>`;
   const body = `<div class="cam"><div class="bg" style="background-image:url(file://${surface})"></div>
-   <div class="env"><div class="back eo"></div><div class="card">${imgCard(card, cw)}</div>
-     <svg class="pocket eo" viewBox="0 0 ${ew} ${eh}"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${envL}"/><stop offset="1" stop-color="${shade(pal.env, .06)}"/></linearGradient></defs>
-       <path d="M0,0 L${ew / 2},${eh * .42} L${ew},0 L${ew},${eh} L0,${eh}Z" fill="url(#pg)"/><path d="M0,${eh} L${ew * .5},${eh * .5} L${ew},${eh}" fill="none" stroke="${envD}" stroke-width="1.4" opacity=".7"/><path d="M0,0 L${ew / 2},${eh * .42} L${ew},0" fill="none" stroke="${envD}" stroke-width="1.2"/></svg>
-     <div class="eo" style="position:absolute;inset:0;z-index:6;pointer-events:none"><div class="flap"><svg class="out" viewBox="0 0 ${ew} ${fh}"><path d="M0,0 L${ew},0 L${ew / 2},${fh}Z" fill="${pal.env}" stroke="${envD}" stroke-width="1.2"/></svg>
-       <svg class="in" viewBox="0 0 ${ew} ${fh}"><defs>${lp}</defs><path d="M0,0 L${ew},0 L${ew / 2},${fh}Z" fill="${pal.env}"/><path d="M12,0 L${ew - 12},0 L${ew / 2},${fh - 14}Z" fill="url(#lnr)"/></svg></div></div>
-     <svg class="seal" viewBox="-46 -46 92 92" style="filter:drop-shadow(2px 4px 4px rgba(0,0,0,.35))">${P.seal({ r: 40, color: shade(pal.accent, .15), mark: d.name[0] })}</svg>
+   <div class="env">
+     <div class="slide" style="position:absolute;inset:0"><div class="back"></div></div>
+     <div class="clip"><div class="card">${imgCard(card, cw)}</div></div>
+     <div class="slide pocket"><svg viewBox="0 0 ${ew} ${eh}" width="${ew}" height="${eh}" style="display:block;overflow:visible">
+       <defs>
+         <linearGradient id="sideL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${env}"/><stop offset="1" stop-color="${envD}"/></linearGradient>
+         <linearGradient id="sideR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${env}"/><stop offset="1" stop-color="${envD}"/></linearGradient>
+         <linearGradient id="bot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${envL}"/><stop offset="1" stop-color="${env}"/></linearGradient>
+         <filter id="es" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="-1.5" stdDeviation="2" flood-color="#2a1a10" flood-opacity=".22"/></filter>
+       </defs>
+       <path d="M0,6 Q0,0 6,0 L${ew / 2 - 14},${notch - 8} Q${ew / 2},${notch + 2} ${ew / 2 - 2},${notch + 14} L${ew * .36},${eh} L6,${eh} Q0,${eh} 0,${eh - 6}Z" fill="url(#sideL)"/>
+       <path d="M${ew},6 Q${ew},0 ${ew - 6},0 L${ew / 2 + 14},${notch - 8} Q${ew / 2},${notch + 2} ${ew / 2 + 2},${notch + 14} L${ew * .64},${eh} L${ew - 6},${eh} Q${ew},${eh} ${ew},${eh - 6}Z" fill="url(#sideR)"/>
+       <path d="M0,${eh - 6} L${ew / 2 - 22},${eh * .46} Q${ew / 2},${eh * .4} ${ew / 2 + 22},${eh * .46} L${ew},${eh - 6} Q${ew},${eh} ${ew - 6},${eh} L6,${eh} Q0,${eh} 0,${eh - 6}Z" fill="url(#bot)" filter="url(#es)"/>
+     </svg><div class="lbl">${label}</div></div>
+     <div style="position:absolute;inset:0;z-index:4;transform-style:preserve-3d;animation:envOut 1.4s ${ez} 4.1s both, flapZ 1.5s linear 1.45s both">
+       <div class="flapwrap">
+         <div class="face out">${flapFace(`<defs><linearGradient id="fo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${envD}"/><stop offset=".25" stop-color="${env}"/><stop offset="1" stop-color="${envL}"/></linearGradient><filter id="fs" x="-5%" y="-5%" width="110%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#2a1a10" flood-opacity=".28"/></filter></defs><path d="${flapPath}" fill="url(#fo)" filter="url(#fs)"/>`, `<path class="shade" d="${flapPath}" fill="#000"/>`)}</div>
+         <div class="face in">${flapFace(`<defs><linearGradient id="fi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${innerD}"/><stop offset="1" stop-color="${inner}"/></linearGradient></defs><path d="${flapPath}" fill="url(#fi)"/><path d="${flapPath}" fill="none" stroke="${envD}" stroke-width="1" opacity=".5"/>`, `<path class="shade" d="${flapPath}" fill="#000"/>`)}</div>
+       </div>
+     </div>
+     <div class="ring"></div><div class="ring r2"></div>
+     <svg class="seal" viewBox="-40 -40 80 80" style="filter:drop-shadow(1px 3px 3px rgba(0,0,0,.3))">${P.seal({ r: 34, color: shade(pal.accent, .15), mark: d.name[0] })}</svg>
    </div></div>${leaves()}`;
-  return wrap(body, { fonts: d.fonts, css, paperColor: tintc(pal.env, .4) });
+  return wrap(body, { fonts: [...d.fonts, 'Pinyon Script'], css, paperColor: tintc(env, .4) });
 }
 
 /* ------------------------------------------------------------------ reveal */
