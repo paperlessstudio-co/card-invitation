@@ -62,7 +62,7 @@ function OrderDialog({ req, onClose }: { req: OrderRequest; onClose: () => void 
           <button type="button" onClick={copy} data-autofocus className="btn btn-solid" aria-live="polite">{copied ? '✓ Copied' : 'Copy message'}</button>
           <a href={ordering.url} target="_blank" rel="noopener" className="btn btn-outline"><Icon.threads />Message on {ordering.channelName}</a>
         </div>
-        <p className="mt-4 text-[0.76rem] text-ink-soft">No payment is taken on this website. We reply with pricing and next steps.</p>
+        <p className="mt-4 text-[0.76rem] text-ink-soft">Nothing is charged on this website. We reply with payment details and next steps — full payment is required before the design process begins.</p>
       </div>
     </div>
   );
