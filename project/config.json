@@ -1,0 +1,54 @@
+{
+  "_note": "All invitation wording lives here. Edit and re-run `python3 project/src/render.py all` to regenerate both deliverables.",
+  "bride": "Sha",
+  "groom": "Harris",
+  "bride_ar": "شا",
+  "groom_ar": "هارِيس",
+  "header": "JEMPUTAN MAJLIS RAJA SEHARI",
+  "opening_sub": [
+    "Dengan nama Allah Yang Maha Pemurah",
+    "lagi Maha Penyayang"
+  ],
+  "date_card": "SABTU, 10 OCT 2026",
+  "date_lead": "yang akan berlangsung pada",
+  "month_name": "Oktober",
+  "calendar": {
+    "year": 2026,
+    "month": 10,
+    "day": 10
+  },
+  "weekday_initials": [
+    "A",
+    "I",
+    "S",
+    "R",
+    "K",
+    "J",
+    "S"
+  ],
+  "date_line": "SABTU  |  10 . 10 . 2026",
+  "venue_label": "BERTEMPAT DI",
+  "venue": "Kediaman Pihak Perempuan",
+  "venue_display": [
+    "Kediaman",
+    "Pihak Perempuan"
+  ],
+  "address": [],
+  "date_label": "TARIKH",
+  "date_full": "Sabtu, 10 Oktober 2026",
+  "time_label": "MASA",
+  "time": "11.00 pagi – 4.00 petang",
+  "rsvp_label": "",
+  "rsvp": "",
+  "closing": [
+    "Kehadiran serta doa restu",
+    "DATO' | DATIN | TUAN | PUAN | ENCIK | CIK",
+    "amatlah kami hargai"
+  ],
+  "verse": [
+    "“Dan Kami menciptakan kamu",
+    "berpasang-pasangan”"
+  ],
+  "verse_ref": "Surah An-Naba’ : 78:8",
+  "card_info": "Kediaman Pihak Perempuan  ·  11.00 pagi – 4.00 petang"
+}
