@@ -1,0 +1,122 @@
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { site } from '../config/site';
+import { collections } from '../data/collections';
+import { cx, helloLink } from '../lib/util';
+import { Icon, Wordmark } from './ui';
+
+const nav = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/collections', label: 'Collections' },
+  { to: '/about', label: 'About' },
+  { to: '/how-to-order', label: 'How to Order' },
+  { to: '/contact', label: 'Contact' },
+];
+
+function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const loc = useLocation();
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 24);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+  useEffect(() => setOpen(false), [loc.pathname]);
+  useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; }, [open]);
+
+  return (
+    <header className={cx('sticky top-0 z-40 transition-all duration-500', scrolled ? 'bg-paper/92 backdrop-blur-md shadow-[0_1px_0_var(--color-line)]' : 'bg-paper')}>
+      <div className={cx('container-x flex items-center justify-between transition-all duration-500', scrolled ? 'h-16' : 'h-20 lg:h-24')}>
+        <Link to="/" aria-label={`${site.name} — home`}><Wordmark /></Link>
+        <nav aria-label="Main" className="hidden md:block">
+          <ul className="flex items-center gap-9">
+            {nav.map((n) => (
+              <li key={n.to}><NavLink to={n.to} end={n.end} className="link-u text-[0.74rem] uppercase tracking-[0.22em] py-1">{n.label}</NavLink></li>
+            ))}
+          </ul>
+        </nav>
+        <a href={helloLink()} target="_blank" rel="noopener" className="hidden md:inline-flex btn btn-outline !py-2.5 !px-4"><Icon.whatsapp />Enquire</a>
+        <button className="md:hidden -mr-2 p-2" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mnav" aria-label={open ? 'Close menu' : 'Open menu'}>{open ? <Icon.close /> : <Icon.menu />}</button>
+      </div>
+      <div id="mnav" className={cx('md:hidden fixed inset-x-0 top-[inherit] bottom-0 bg-paper transition-all duration-500 overflow-y-auto', open ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none')} style={{ top: scrolled ? 64 : 80 }}>
+        <nav aria-label="Mobile" className="container-x py-8">
+          <ul className="space-y-1">
+            {nav.map((n, i) => (
+              <li key={n.to} style={{ transitionDelay: `${i * 50}ms` }} className={cx('transition-all duration-500', open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2')}>
+                <NavLink to={n.to} end={n.end} className="block py-3 font-serif text-4xl">{n.label}</NavLink>
+              </li>
+            ))}
+          </ul>
+          <div className="rule my-8" />
+          <p className="eyebrow mb-4">Collections</p>
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+            {collections.map((c) => <li key={c.slug}><Link to={`/collections/${c.slug}`} className="text-ink-soft">{c.name}</Link></li>)}
+          </ul>
+          <a href={helloLink()} target="_blank" rel="noopener" className="btn btn-wa mt-10 w-full"><Icon.whatsapp />Chat on WhatsApp</a>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function Footer() {
+  const { contact, social } = site;
+  return (
+    <footer className="bg-ink text-paper/85 mt-28">
+      <div className="container-x pt-20 pb-10">
+        <div className="grid gap-12 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <Wordmark light />
+            <p className="mt-6 max-w-sm text-paper/70 text-[0.95rem]">{site.tagline}. Thoughtfully designed digital invitations, made in {site.location} and sent straight to your phone.</p>
+            <div className="mt-7 flex gap-3">
+              {social.instagram && <a href={social.instagram} target="_blank" rel="noopener" aria-label="Instagram" className="grid size-10 place-items-center border border-paper/25 hover:bg-paper hover:text-ink transition"><Icon.instagram /></a>}
+              {social.threads && <a href={social.threads} target="_blank" rel="noopener" aria-label="Threads" className="grid size-10 place-items-center border border-paper/25 hover:bg-paper hover:text-ink transition"><Icon.threads /></a>}
+              <a href={helloLink()} target="_blank" rel="noopener" aria-label="WhatsApp" className="grid size-10 place-items-center border border-paper/25 hover:bg-paper hover:text-ink transition"><Icon.whatsapp /></a>
+            </div>
+          </div>
+          <div className="md:col-span-3">
+            <p className="eyebrow !text-paper/50 mb-5">Collections</p>
+            <ul className="space-y-2 text-[0.92rem]">
+              {collections.map((c) => <li key={c.slug}><Link to={`/collections/${c.slug}`} className="link-u">{c.name}</Link></li>)}
+            </ul>
+          </div>
+          <div className="md:col-span-2">
+            <p className="eyebrow !text-paper/50 mb-5">Studio</p>
+            <ul className="space-y-2 text-[0.92rem]">
+              {nav.map((n) => <li key={n.to}><Link to={n.to} className="link-u">{n.label}</Link></li>)}
+              <li><Link to="/custom-design" className="link-u">Custom Design</Link></li>
+            </ul>
+          </div>
+          <div className="md:col-span-2">
+            <p className="eyebrow !text-paper/50 mb-5">Contact</p>
+            <ul className="space-y-2 text-[0.92rem]">
+              <li><a href={helloLink()} target="_blank" rel="noopener" className="link-u">WhatsApp<br /><span className="text-paper/60">{contact.whatsappDisplay}</span></a></li>
+              {contact.email && <li><a href={`mailto:${contact.email}`} className="link-u break-all">{contact.email}</a></li>}
+              {social.instagram && <li><a href={social.instagram} target="_blank" rel="noopener" className="link-u">Instagram</a></li>}
+              {social.threads && <li><a href={social.threads} target="_blank" rel="noopener" className="link-u">Threads</a></li>}
+            </ul>
+          </div>
+        </div>
+        <div className="mt-16 flex flex-col gap-3 border-t border-paper/15 pt-8 text-[0.75rem] text-paper/50 sm:flex-row sm:justify-between">
+          <p>© {new Date().getFullYear()} {site.name}. All designs are original works of the studio.</p>
+          <p>Names, dates and venues shown on designs are samples only.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export default function Layout() {
+  const loc = useLocation();
+  useEffect(() => { if (!loc.hash) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, [loc.pathname, loc.hash]);
+  return (
+    <>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">Skip to content</a>
+      <Header />
+      <main id="main" key={loc.pathname} className="page-enter"><Outlet /></main>
+      <Footer />
+    </>
+  );
+}

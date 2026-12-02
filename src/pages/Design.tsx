@@ -1,0 +1,197 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { site } from '../config/site';
+import { designPath, designs, findDesign, priceFrom } from '../data/catalogue';
+import { collectionBySlug } from '../data/collections';
+import { asset, customLink, cx, formatLabel, orderLink } from '../lib/util';
+import { useSeo } from '../lib/seo';
+import { ProductCard } from '../components/Cards';
+import { VideoPreview } from '../components/Media';
+import { Deliverables } from '../components/Sections';
+import { Icon, Reveal } from '../components/ui';
+import NotFound from './NotFound';
+
+type Slide = { kind: 'image'; src: string; thumb: string; alt: string } | { kind: 'video'; src: string; poster: string };
+
+export default function DesignPage() {
+  const { param = '' } = useParams();
+  const d = findDesign(param);
+  const [cw, setCw] = useState(0);
+  const [slide, setSlide] = useState(0);
+  const [format, setFormat] = useState<'static' | 'video' | 'both'>('static');
+  const [zoom, setZoom] = useState(false);
+
+  useEffect(() => { setCw(0); setSlide(0); setFormat('static'); }, [param]);
+  useSeo({
+    title: d ? `${d.name} (${d.code}) — ${d.occasion}` : 'Design not found',
+    description: d ? `${d.description} Digital ${d.occasion.toLowerCase()} invitation, available as a static card or animated video. Design code ${d.code}.` : 'Design not found',
+    image: d?.mockups[0].image,
+    path: d ? designPath(d) : '',
+  });
+
+  const slides: Slide[] = useMemo(() => {
+    if (!d) return [];
+    const c = d.colourways[cw];
+    const s: Slide[] = [
+      { kind: 'image', src: d.mockups[0].image, thumb: d.mockups[0].thumb, alt: d.mockups[0].alt },
+      { kind: 'image', src: c.image, thumb: c.thumb, alt: `${d.name} invitation artwork — ${c.name}` },
+    ];
+    if (d.video) s.push({ kind: 'video', src: d.video.src, poster: d.video.poster });
+    s.push({ kind: 'image', src: d.mockups[1].image, thumb: d.mockups[1].thumb, alt: d.mockups[1].alt });
+    s.push({ kind: 'image', src: d.mockups[2].image, thumb: d.mockups[2].thumb, alt: d.mockups[2].alt });
+    return s;
+  }, [d, cw]);
+
+  const go = useCallback((n: number) => setSlide((i) => (i + n + slides.length) % slides.length), [slides.length]);
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest('input,select,textarea,video')) return;
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+      if (e.key === 'Escape') setZoom(false);
+    };
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  }, [go]);
+  useEffect(() => { document.body.style.overflow = zoom ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [zoom]);
+
+  if (!d) return <NotFound />;
+  const coll = collectionBySlug(d.collection)!;
+  const idx = designs.indexOf(d);
+  const prev = designs[(idx - 1 + designs.length) % designs.length];
+  const next = designs[(idx + 1) % designs.length];
+  const related = designs.filter((x) => x.code !== d.code && (x.collection === d.collection || x.styles.some((s) => d.styles.includes(s)))).sort((a, b) => Number(b.collection === d.collection) - Number(a.collection === d.collection)).slice(0, 4);
+  const current = slides[slide];
+  const price = priceFrom(d);
+  const colour = d.colourways[cw];
+
+  return (
+    <>
+      <div className="container-x pt-6 pb-4 flex flex-wrap items-center justify-between gap-3 text-[0.75rem] uppercase tracking-[0.18em] text-ink-soft">
+        <nav aria-label="Breadcrumb"><Link to="/collections" className="link-u">Collections</Link><span className="mx-2">/</span><Link to={`/collections/${coll.slug}`} className="link-u">{coll.name}</Link><span className="mx-2">/</span><span className="text-ink">{d.code}</span></nav>
+        <Link to={`/collections/${coll.slug}`} className="inline-flex items-center gap-2 link-u"><Icon.back />Back to collection</Link>
+      </div>
+
+      <section className="container-x grid gap-10 pb-20 lg:grid-cols-12 lg:gap-14">
+        {/* Gallery */}
+        <div className="lg:col-span-7">
+          <div className="relative bg-cream">
+            {current.kind === 'video' ? (
+              <VideoPreview src={current.src} poster={current.poster} title={d.name} />
+            ) : (
+              <button type="button" onClick={() => setZoom(true)} className="block w-full cursor-zoom-in" aria-label="View larger image">
+                <div className="aspect-[4/5] flex items-center justify-center overflow-hidden">
+                  <img key={current.src} src={asset(current.src)} alt={current.alt} className={cx('fade-in', current.src.includes('mockup') ? 'size-full object-cover' : 'h-[90%] w-auto object-contain drop-shadow-[0_20px_30px_rgba(40,25,15,.25)]')} />
+                </div>
+              </button>
+            )}
+            <button type="button" onClick={() => go(-1)} className="absolute left-3 top-1/2 -translate-y-1/2 grid size-11 place-items-center bg-paper/85 backdrop-blur hover:bg-paper" aria-label="Previous image"><Icon.back /></button>
+            <button type="button" onClick={() => go(1)} className="absolute right-3 top-1/2 -translate-y-1/2 grid size-11 place-items-center bg-paper/85 backdrop-blur hover:bg-paper" aria-label="Next image"><Icon.arrow /></button>
+            <span className="absolute left-3 top-3 tag">Sample design · {slide + 1} / {slides.length}</span>
+          </div>
+          <ul className="mt-3 grid grid-cols-5 gap-2 sm:gap-3" aria-label="Gallery thumbnails">
+            {slides.map((s, i) => (
+              <li key={i}>
+                <button type="button" onClick={() => setSlide(i)} aria-label={s.kind === 'video' ? 'Video preview' : s.alt} aria-current={i === slide}
+                  className={cx('relative block aspect-[4/5] w-full overflow-hidden bg-cream transition', i === slide ? 'ring-1 ring-ink ring-offset-2 ring-offset-paper' : 'opacity-70 hover:opacity-100')}>
+                  <img src={asset(s.kind === 'video' ? s.poster : s.thumb)} alt="" loading="lazy" className={cx('size-full', s.kind === 'image' && !s.src.includes('mockup') ? 'object-contain p-1' : 'object-cover')} />
+                  {s.kind === 'video' && <span className="absolute inset-0 grid place-items-center bg-ink/25 text-paper"><Icon.play className="size-5" /></span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Info */}
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-24">
+            <p className="eyebrow">{coll.name} · {d.occasion}</p>
+            <h1 className="mt-4 text-h1">{d.name}</h1>
+            <p className="mt-2 text-[0.8rem] tracking-[0.24em] text-ink-soft">DESIGN CODE · {d.code}</p>
+            <p className="mt-6 text-[1.04rem] text-ink-soft">{d.description}</p>
+
+            <div className="mt-8 border-t border-line pt-6">
+              <p className="eyebrow mb-3">Colour · <span className="normal-case tracking-normal text-ink text-[0.9rem]">{colour.name}</span></p>
+              <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Colour variation">
+                {d.colourways.map((c, i) => (
+                  <button key={c.name} type="button" role="radio" aria-checked={cw === i} title={c.name} onClick={() => { setCw(i); setSlide(1); }}
+                    className={cx('flex h-10 overflow-hidden border transition', cw === i ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink/50')}>
+                    {c.swatches.map((s) => <span key={s} className="block h-full w-5" style={{ background: s }} />)}
+                    <span className="sr-only">{c.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-6 border-t border-line pt-6">
+              <p className="eyebrow mb-3">Format</p>
+              <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Preferred format">
+                {(['static', 'video', 'both'] as const).map((f) => (
+                  <button key={f} type="button" role="radio" aria-checked={format === f} onClick={() => setFormat(f)}
+                    className={cx('border px-3 py-3 text-[0.72rem] uppercase tracking-[0.14em] transition', format === f ? 'border-ink bg-ink text-paper' : 'border-line hover:border-ink/50')}>
+                    {f === 'both' ? 'Static + Video' : f === 'static' ? 'Static' : 'Video'}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-[0.85rem] text-ink-soft">
+                {format === 'static' && 'A personalised digital invitation card delivered as an image file.'}
+                {format === 'video' && 'An animated invitation video with motion graphics and transitions.'}
+                {format === 'both' && 'The image card plus the animated video — share both with your guests.'}
+              </p>
+            </div>
+
+            <div className="mt-7">
+              <p className="mb-4 text-[0.95rem]">{price !== null ? <>From <span className="font-serif text-2xl">{site.pricing.currency}{price}</span></> : <span className="text-ink-soft">Pricing is shared on WhatsApp based on your format and details.</span>}</p>
+              <a href={orderLink(d, { format, colour: colour.name })} target="_blank" rel="noopener" className="btn btn-wa w-full !py-4"><Icon.whatsapp />Place an Order</a>
+              <a href={customLink(`${d.name} (${d.code})`)} target="_blank" rel="noopener" className="btn btn-outline mt-3 w-full">Request a custom version</a>
+              <p className="mt-3 text-[0.78rem] text-ink-soft">Opens WhatsApp with “{d.code} · {formatLabel[format]} · {colour.name}” already filled in. No payment is taken on this website.</p>
+            </div>
+
+            <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-[0.88rem]">
+              <div><dt className="eyebrow !text-[0.62rem]">Occasion</dt><dd className="mt-1">{d.occasion}</dd></div>
+              <div><dt className="eyebrow !text-[0.62rem]">Wording</dt><dd className="mt-1">{d.language} (any language on request)</dd></div>
+              <div><dt className="eyebrow !text-[0.62rem]">Style</dt><dd className="mt-1">{d.styles.join(', ')}</dd></div>
+              <div><dt className="eyebrow !text-[0.62rem]">Deliverables</dt><dd className="mt-1">PNG / JPG card · MP4 video</dd></div>
+            </dl>
+            <details className="mt-6 border-t border-line pt-5 group">
+              <summary className="cursor-pointer list-none flex items-center justify-between eyebrow">What can be customised? <span className="text-lg transition group-open:rotate-45">+</span></summary>
+              <p className="mt-4 text-[0.9rem] text-ink-soft">Names, date, time, venue, full address, invitation wording, colour palette, typography and small decorative changes. Have a design reference? Feel free to share it with us — we also welcome personalised design requests.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section className="container-x pb-20">
+        <h2 className="sr-only">Formats</h2>
+        <Deliverables />
+      </section>
+
+      <div className="container-x"><nav aria-label="More designs" className="grid grid-cols-2 gap-px border-y border-line bg-line">
+        {[{ d: prev, label: 'Previous design', dir: 'prev' }, { d: next, label: 'Next design', dir: 'next' }].map(({ d: x, label, dir }) => (
+          <Link key={dir} to={designPath(x)} className={cx('group flex items-center gap-4 bg-paper py-6 sm:py-8', dir === 'next' ? 'justify-end text-right pl-4' : 'pr-4')}>
+            {dir === 'prev' && <Icon.back className="shrink-0 transition group-hover:-translate-x-1" />}
+            <img src={asset(x.colourways[0].thumb)} alt="" loading="lazy" className={cx('hidden h-20 w-auto sm:block', dir === 'next' && 'order-2')} />
+            <span className={dir === 'next' ? 'order-1' : ''}><span className="eyebrow block">{label}</span><span className="font-serif text-xl sm:text-2xl">{x.name}</span><span className="ml-2 text-[0.7rem] tracking-[0.18em] text-ink-soft">{x.code}</span></span>
+            {dir === 'next' && <Icon.arrow className="order-3 shrink-0 transition group-hover:translate-x-1" />}
+          </Link>
+        ))}
+      </nav></div>
+
+      <section className="container-x pt-20">
+        <Reveal className="flex items-end justify-between gap-6"><h2 className="text-h2">You may also <em>like</em></h2><Link to={`/collections/${coll.slug}`} className="btn btn-ghost hidden sm:inline-flex">All {coll.name} <Icon.arrow /></Link></Reveal>
+        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
+          {related.map((x, i) => <ProductCard key={x.code} d={x} delay={i * 80} />)}
+        </div>
+      </section>
+
+      {zoom && current.kind === 'image' && (
+        <div role="dialog" aria-modal="true" aria-label={current.alt} className="fixed inset-0 z-50 flex items-center justify-center bg-ink/92 p-4 fade-in" onClick={() => setZoom(false)}>
+          <img src={asset(current.src)} alt={current.alt} className="max-h-full max-w-full object-contain" onClick={(e) => e.stopPropagation()} />
+          <button type="button" onClick={() => setZoom(false)} className="absolute right-4 top-4 grid size-11 place-items-center bg-paper text-ink" aria-label="Close" autoFocus><Icon.close /></button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); go(-1); }} className="absolute left-4 top-1/2 grid size-11 -translate-y-1/2 place-items-center bg-paper/90" aria-label="Previous image"><Icon.back /></button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); go(1); }} className="absolute right-4 top-1/2 grid size-11 -translate-y-1/2 place-items-center bg-paper/90" aria-label="Next image"><Icon.arrow /></button>
+        </div>
+      )}
+    </>
+  );
+}

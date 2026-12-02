@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.vercel/
+.netlify/
+*.log
+.DS_Store
+studio/node_modules/
+studio/out/

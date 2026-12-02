@@ -1,0 +1,147 @@
+import { Link } from 'react-router-dom';
+import { site } from '../config/site';
+import { designs } from '../data/catalogue';
+import { asset, customLink, helloLink } from '../lib/util';
+import { useSeo } from '../lib/seo';
+import { Customisation, Deliverables, Steps } from '../components/Sections';
+import { Icon, Reveal, SectionHeading } from '../components/ui';
+
+const byCode = (c: string) => designs.find((d) => d.code === c)!;
+
+function PageHead({ eyebrow, title, intro }: { eyebrow: string; title: React.ReactNode; intro: string }) {
+  return (
+    <section className="container-x pt-10 pb-16 lg:pt-16 hero-seq">
+      <p className="eyebrow">{eyebrow}</p>
+      <h1 className="mt-5 text-display max-w-4xl">{title}</h1>
+      <p className="mt-6 max-w-xl text-[1.08rem] text-ink-soft">{intro}</p>
+    </section>
+  );
+}
+
+export function About() {
+  useSeo({ title: 'About the studio', description: `${site.name} is a small Malaysian design studio creating original digital invitations — static cards and animated videos — for weddings, engagements, birthdays and every special moment.`, path: '/about' });
+  const a = byCode('WED-005'), b = byCode('BAB-001'), c = byCode('FST-002');
+  return (
+    <>
+      <PageHead eyebrow="About" title={<>A little studio, <em>a lot of care</em>.</>} intro="A little studio creating thoughtful digital invitations for meaningful moments. From intimate celebrations to grand occasions, every design is created with care, creativity and attention to detail." />
+      <section className="container-x grid gap-6 md:grid-cols-12">
+        <Reveal img className="md:col-span-7"><img src={asset(a.mockups[0].image)} alt={a.mockups[0].alt} className="w-full" /></Reveal>
+        <div className="md:col-span-5 grid gap-6">
+          <Reveal img delay={120}><img src={asset(b.mockups[2].image)} alt={b.mockups[2].alt} className="w-full aspect-[4/3] object-cover" /></Reveal>
+          <Reveal img delay={220}><img src={asset(c.mockups[1].image)} alt={c.mockups[1].alt} className="w-full aspect-[4/3] object-cover" /></Reveal>
+        </div>
+      </section>
+      <section className="container-x grid gap-14 py-24 md:grid-cols-12">
+        <div className="md:col-span-5"><SectionHeading eyebrow="Our approach" title={<>Designed like <em>paper</em>, delivered like a message.</>} /></div>
+        <div className="md:col-span-6 md:col-start-7 space-y-6 text-[1.05rem] text-ink-soft">
+          <Reveal as="p">We love the feeling of a beautifully made paper invitation — the weight of the card, the careful type, the little ribbon. Our designs bring that same care to the phone screen, where most invitations are opened today.</Reveal>
+          <Reveal as="p" delay={80}>Every design in the catalogue is original: illustrated, typeset and animated in the studio. Each one has its own palette, its own typography and its own personality — never the same template in a different colour.</Reveal>
+          <Reveal as="p" delay={160}>We design for Malaysian celebrations first — walimatulurus, majlis pertunangan, aqiqah, rumah terbuka — and just as happily for showers, launches, graduations and New Year’s Eve.</Reveal>
+        </div>
+      </section>
+      <section className="bg-ivory py-20">
+        <div className="container-x grid gap-px bg-line sm:grid-cols-3">
+          {[['Original', 'Every illustration, layout and animation is made in-house.'], ['Personal', 'Wording, colours and details are tailored to your event.'], ['Shareable', 'Delivered as image and video files, ready for WhatsApp & social.']].map(([t, x], i) => (
+            <Reveal key={t} delay={i * 100} className="bg-ivory p-8"><p className="font-script text-[2.6rem] text-mocha leading-none">{t}</p><p className="mt-4 text-ink-soft">{x}</p></Reveal>
+          ))}
+        </div>
+      </section>
+      <section className="container-x pt-24 text-center">
+        <Reveal as="h2" className="text-h2">Ready to find your design?</Reveal>
+        <Reveal delay={100} className="mt-8 flex flex-wrap justify-center gap-4"><Link to="/collections" className="btn btn-solid">Explore Collections <Icon.arrow /></Link><Link to="/contact" className="btn btn-outline">Contact us</Link></Reveal>
+      </section>
+    </>
+  );
+}
+
+export function HowToOrder() {
+  useSeo({ title: 'How to order', description: `How to order a digital invitation from ${site.name}: choose a design, send your details on WhatsApp, review your draft and receive your final static card or video.`, path: '/how-to-order' });
+  const faqs = [
+    ['Is payment taken on this website?', 'No. Orders are confirmed on WhatsApp, where we share the price for your format and the payment details. Nothing is charged on this site.'],
+    ['What do I need to send?', 'The design code, your preferred format (static, video or both), colour preference and your event details: names, date, time, venue and address, plus any wording you would like.'],
+    ['Can I change the wording or language?', 'Yes. Designs can be written in Bahasa Melayu, English or a mix of both, and the wording is fully customisable.'],
+    ['How many revisions are included?', 'We send a draft for you to review and refine together. Small text and colour tweaks are part of the process; larger layout changes may be quoted as a custom design.'],
+    ['What files will I receive?', 'Static invitations arrive as high-resolution PNG/JPG images. Video invitations arrive as MP4 files sized for WhatsApp, Instagram and TikTok.'],
+    ['Are the names on the designs real?', 'No — all names, dates and venues shown in the catalogue are samples for display only.'],
+  ];
+  return (
+    <>
+      <PageHead eyebrow="How to order" title={<>From browsing to <em>sending</em>, in five steps.</>} intro="Ordering happens on WhatsApp, so you talk to a real person from the first message to your final files." />
+      <section className="container-x"><Steps /></section>
+      <section className="container-x py-24">
+        <SectionHeading eyebrow="Formats & turnaround" title={<>Static, video or <em>something custom</em></>} />
+        <div className="mt-12"><Deliverables /></div>
+      </section>
+      <Customisation />
+      <section className="container-x grid gap-12 py-12 md:grid-cols-12">
+        <div className="md:col-span-4"><SectionHeading eyebrow="FAQ" title={<>Good to <em>know</em></>} /></div>
+        <div className="md:col-span-8 border-t border-line">
+          {faqs.map(([q, a]) => (
+            <details key={q} className="group border-b border-line py-6">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-serif text-[1.5rem] leading-tight">{q}<span className="text-xl transition group-open:rotate-45">+</span></summary>
+              <p className="mt-4 max-w-2xl text-ink-soft">{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <section className="container-x pt-16 text-center">
+        <Reveal className="flex flex-wrap justify-center gap-4"><Link to="/collections" className="btn btn-solid">Choose a design <Icon.arrow /></Link><a href={helloLink()} target="_blank" rel="noopener" className="btn btn-wa"><Icon.whatsapp />Ask a question</a></Reveal>
+      </section>
+    </>
+  );
+}
+
+export function CustomDesign() {
+  useSeo({ title: 'Custom invitation design', description: `Request a fully personalised digital invitation from ${site.name}. Share your references, colours and ideas and we will design something uniquely yours.`, path: '/custom-design' });
+  const d = byCode('WED-008');
+  const bring = ['Your occasion, date and venue', 'Names and the wording you have in mind', 'Colours, flowers or motifs you love', 'Screenshots or photos for reference', 'Static card, video, or both', 'Any deadline we should know about'];
+  return (
+    <>
+      <PageHead eyebrow="Custom design" title={<>Something a little <em>more personal</em>?</>} intro="Have a specific vision in mind? Share your references, preferred colours and ideas. We would love to create something that feels uniquely yours." />
+      <section className="container-x grid gap-14 md:grid-cols-12">
+        <Reveal img className="md:col-span-6"><img src={asset(d.mockups[1].image)} alt={d.mockups[1].alt} className="w-full" /></Reveal>
+        <div className="md:col-span-5 md:col-start-8">
+          <p className="eyebrow mb-5">What to send us</p>
+          <ul className="border-t border-line">
+            {bring.map((b, i) => <Reveal as="li" key={b} delay={i * 60} className="flex gap-5 border-b border-line py-4"><span className="text-[0.7rem] tracking-[0.2em] text-taupe pt-1.5">{String(i + 1).padStart(2, '0')}</span><span className="font-serif text-[1.35rem]">{b}</span></Reveal>)}
+          </ul>
+          <Reveal className="mt-8 border-l-2 border-rose pl-5 text-ink-soft">Have a design reference? Feel free to share it with us. We also welcome personalised design requests.</Reveal>
+          <Reveal className="mt-9"><a href={customLink()} target="_blank" rel="noopener" className="btn btn-wa w-full sm:w-auto"><Icon.whatsapp />Request a Custom Design</a></Reveal>
+          <p className="mt-4 text-[0.82rem] text-ink-soft">Turnaround: {site.turnaround.custom}.</p>
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function Contact() {
+  useSeo({ title: 'Contact', description: `Contact ${site.name} on WhatsApp to order a digital invitation or request a custom design.`, path: '/contact' });
+  const { contact, social } = site;
+  const d = byCode('ENG-002');
+  return (
+    <>
+      <PageHead eyebrow="Contact" title={<>Let’s make something <em>lovely</em>.</>} intro="The quickest way to reach us is WhatsApp. Tell us the design code you love, or simply say hello." />
+      <section className="container-x grid gap-14 md:grid-cols-12">
+        <div className="md:col-span-6 space-y-px bg-line">
+          <a href={helloLink()} target="_blank" rel="noopener" className="group flex items-center justify-between bg-paper py-8 pr-2">
+            <span><span className="eyebrow block">WhatsApp</span><span className="mt-2 block font-serif text-[2rem] sm:text-[2.6rem]">{contact.whatsappDisplay}</span><span className="mt-1 block text-[0.88rem] text-ink-soft">{contact.responseTime}</span></span>
+            <Icon.arrow className="size-6 transition group-hover:translate-x-1" />
+          </a>
+          {contact.email && (
+            <a href={`mailto:${contact.email}`} className="group flex items-center justify-between bg-paper py-8 pr-2">
+              <span><span className="eyebrow block">Email</span><span className="mt-2 block font-serif text-[1.6rem] sm:text-[2rem] break-all">{contact.email}</span></span><Icon.arrow className="size-6 transition group-hover:translate-x-1" />
+            </a>
+          )}
+          {social.instagram && <a href={social.instagram} target="_blank" rel="noopener" className="group flex items-center justify-between bg-paper py-8 pr-2"><span><span className="eyebrow block">Instagram</span><span className="mt-2 block font-serif text-[1.6rem] sm:text-[2rem]">Follow our latest designs</span></span><Icon.instagram className="size-6" /></a>}
+          {social.threads && <a href={social.threads} target="_blank" rel="noopener" className="group flex items-center justify-between bg-paper py-8 pr-2"><span><span className="eyebrow block">Threads</span><span className="mt-2 block font-serif text-[1.6rem] sm:text-[2rem]">Say hello on Threads</span></span><Icon.threads className="size-6" /></a>}
+          <div className="bg-paper pt-10">
+            <p className="eyebrow mb-4">Ordering a design?</p>
+            <p className="text-ink-soft">Open any design and tap <strong className="font-medium text-ink">Place an Order</strong> — your WhatsApp message will be filled in with the design name, code, format and colour.</p>
+            <div className="mt-6 flex flex-wrap gap-4"><Link to="/collections" className="btn btn-solid">Browse designs</Link><a href={customLink()} target="_blank" rel="noopener" className="btn btn-outline">Custom request</a></div>
+          </div>
+        </div>
+        <Reveal img className="md:col-span-5 md:col-start-8"><img src={asset(d.mockups[0].image)} alt={d.mockups[0].alt} className="w-full" /></Reveal>
+      </section>
+    </>
+  );
+}
