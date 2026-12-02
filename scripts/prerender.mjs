@@ -16,7 +16,7 @@ const { render, routes } = await import(pathToFileURL(path.join(SSR_OUT, 'entry-
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 fs.writeFileSync(path.join(dist, '404.html'), template); // SPA fallback for static hosts (e.g. GitHub Pages)
 const cfg = fs.readFileSync(path.join(root, 'src/config/site.ts'), 'utf8');
-const siteUrl = (cfg.match(/url:\s*'([^']+)'/) || [])[1] || '';
+const siteUrl = (process.env.VITE_SITE_URL || (cfg.match(/url:\s*'([^']+)'/) || [])[1] || '').replace(/\/$/, '');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 for (const url of routes) {

@@ -23,8 +23,8 @@ export interface Design {
   colourways: Colourway[];
   mockups: Mockup[];
   video?: { src: string; poster: string; style?: string };
-  /** Optional per-design prices (override the defaults in site.ts). */
-  price?: { static?: number; video?: number };
+  /** Optional per-design prices by package id (override the price list in site.ts). */
+  price?: Record<string, number>;
 }
 
 const collOrder = new Map(collections.map((c, i) => [c.slug, i]));
@@ -41,9 +41,18 @@ export const featured = designs.filter((d) => d.featured);
 export const allStyles = [...new Set(designs.flatMap((d) => d.styles))].sort();
 export const allPalettes = [...new Set(designs.flatMap((d) => [d.palette, ...d.colourways.map((c) => c.palette)]))].sort();
 
+export type PackageId = (typeof site.pricing.packages)[number]['id'];
+export const packages = site.pricing.packages;
+
+/** Price of one package for a design (per-design override, else the price list). */
+export const packagePrice = (d: Design, id: string): number | null =>
+  site.pricing.showPrices ? (d.price?.[id] ?? packages.find((p) => p.id === id)?.price ?? null) : null;
+
 /** Lowest price for a design if pricing is switched on. */
 export function priceFrom(d: Design): number | null {
-  if (!site.pricing.showPrices) return null;
-  const vals = [d.price?.static ?? site.pricing.static.from, d.price?.video ?? site.pricing.video.from].filter((v): v is number => typeof v === 'number');
+  const vals = packages.map((p) => packagePrice(d, p.id)).filter((v): v is number => typeof v === 'number');
   return vals.length ? Math.min(...vals) : null;
 }
+
+/** Formats a price, e.g. RM12. */
+export const money = (n: number) => `${site.pricing.currency}${n}`;

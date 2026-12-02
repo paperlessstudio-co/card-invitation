@@ -41,12 +41,15 @@ export const Icon = {
   film: (p: { className?: string }) => <svg viewBox="0 0 24 24" className={cx('size-3.5', p.className)} fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="3.5" y="5" width="17" height="14" rx="1.5" /><path d="m10 9.5 4.5 2.5-4.5 2.5z" fill="currentColor" /></svg>,
 };
 
-/** Studio wordmark. */
+/** Studio wordmark: script P monogram + paperlessstudio.co. */
 export function Wordmark({ className = '', light = false }: { className?: string; light?: boolean }) {
   return (
-    <span className={cx('inline-flex flex-col leading-none', light ? 'text-paper' : 'text-ink', className)}>
-      <span className="font-serif text-[1.65rem] tracking-[-0.01em] italic">paperless</span>
-      <span className="mt-0.5 font-sans text-[0.56rem] uppercase tracking-[0.62em] pl-[0.1em] opacity-80">studio</span>
+    <span className={cx('inline-flex items-center gap-4 leading-none', light ? 'text-paper' : 'text-ink', className)}>
+      <span aria-hidden className={cx('relative font-script text-[2.3rem] leading-[0.8] pt-1', light ? 'text-sand' : 'text-mocha')}>P<span className="absolute -right-1.5 top-0 text-[0.55rem] font-sans">✦</span></span>
+      <span className="flex flex-col">
+        <span className="font-serif text-[1.42rem] tracking-[-0.005em]">paperlessstudio<span className={light ? 'text-sand' : 'text-mocha'}>.co</span></span>
+        <span className="mt-1 font-sans text-[0.52rem] uppercase tracking-[0.42em] opacity-75">Digital Invitations</span>
+      </span>
     </span>
   );
 }

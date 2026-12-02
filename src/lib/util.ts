@@ -5,46 +5,50 @@ import { collectionBySlug } from '../data/collections';
 /** Prefix a public asset path with the deploy base (works on root and sub-path hosting). */
 export const asset = (p: string) => `${import.meta.env.BASE_URL}${p.replace(/^\//, '')}`;
 
-const wa = (text: string) => `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(text)}`;
+/** Package label with price, e.g. "Video + Image (RM15)". */
+export function packageLabel(d: Design, id: string) {
+  const p = site.pricing.packages.find((x) => x.id === id);
+  const price = site.pricing.showPrices ? (d.price?.[id] ?? p?.price) : null;
+  return p ? `${p.label}${price != null ? ` (${site.pricing.currency}${price})` : ''}` : id;
+}
 
-export const formatLabel: Record<string, string> = { static: 'Static Invitation', video: 'Video Invitation', both: 'Static + Video', custom: 'Custom Design' };
-
-/** WhatsApp order link, pre-filled with the selected design. */
-export function orderLink(d: Design, opts: { format?: string; colour?: string } = {}) {
+/** Order message for a catalogue design (the studio's order template). */
+export function orderMessage(d: Design, opts: { pkg?: string; colour?: string; date?: string } = {}) {
   const occasion = collectionBySlug(d.collection)?.name ?? d.collection;
-  const text = [
+  return [
     `Hello ${site.name}! I am interested in ordering a digital invitation.`,
     '',
     `Design name: ${d.name}`,
     `Design code: ${d.code}`,
     `Occasion: ${occasion} — ${d.occasion}`,
-    `Preferred format: ${formatLabel[opts.format ?? 'static'] ?? opts.format}`,
+    `Preferred package: ${packageLabel(d, opts.pkg ?? site.pricing.packages[0].id)}`,
     `Colour preference: ${opts.colour ?? d.colourways[0].name}`,
-    'Event date: ',
+    `Event date: ${opts.date ?? ''}`,
     '',
     'I would also like to request customisation.',
     '',
     'Please share the next steps.',
   ].join('\n');
-  return wa(text);
 }
 
-/** WhatsApp link for a custom design request. */
-export function customLink(extra = '') {
-  return wa([
+/** Message for a custom design request. */
+export function customMessage(extra = '') {
+  return [
     `Hello ${site.name}! I would like to request a custom invitation design.`,
     '',
     'Occasion: ',
     'Event date: ',
-    'Preferred format (static / video): ',
+    `Preferred package (${site.pricing.packages.map((p) => p.label.replace(' Invitation', '')).join(' / ')}): `,
     'Colours & style I like: ',
-    extra ? `Reference: ${extra}` : 'I will share my reference images here.',
+    extra ? `Reference: ${extra}` : 'I will share my reference images in this chat.',
     '',
     'Please share the next steps.',
-  ].join('\n'));
+  ].join('\n');
 }
 
-/** General enquiry link. */
-export const helloLink = () => wa(`Hello ${site.name}! I have a question about your digital invitations.`);
+export const helloMessage = () => `Hello ${site.name}! I have a question about your digital invitations.`;
+
+/** Direct WhatsApp link — only used if a WhatsApp number is set in site.ts. */
+export const waLink = (text: string) => (site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(text)}` : null);
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');

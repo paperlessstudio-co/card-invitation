@@ -12,13 +12,13 @@ mockups and a genuine animated video preview. Customers browse, filter, preview 
 | **Designs** | 36 designs · 9 collections · 108 colourway artworks |
 | **Mockups** | 108 (flat lay, standing editorial, close-up detail) |
 | **Videos** | 36 unique MP4 previews (720×900, 30 fps, 7 s, H.264) |
-| **Ordering** | WhatsApp links pre-filled with design name, code, occasion, format and colour |
+| **Ordering** | “Place an Order” prepares a message (design, code, package & price, colour) to copy and send on Threads |
 
 ```
 card invitation/original references/   earlier client work used as style reference (not published on the site)
 public/assets/<collection>/<CODE>/     generated artwork, mockups, video + poster for every design
 src/
-  config/site.ts                       ← studio name, WhatsApp, socials, prices, ordering steps (edit here)
+  config/site.ts                       ← studio name, Threads, prices, steps, what-to-prepare, terms (edit here)
   data/designs.json                    ← every design (edit here to add / change designs)
   data/collections.ts                  collection titles & intros
   components/                          Header/Footer (Layout), cards, video player, filters, sections
@@ -42,8 +42,9 @@ npm run test:e2e     # browser test of all pages (needs Playwright + Chromium)
 
 ## Edit contact details & prices
 
-Everything lives in **`src/config/site.ts`** — WhatsApp number, Instagram, Threads, email, pricing (switch on with
-`showPrices: true`), turnaround times and the 5 ordering steps. No other file hard-codes them.
+Everything lives in **`src/config/site.ts`** — Threads handle, price list, processing time, the 4 ordering steps,
+the *What to prepare* checklist and the terms & conditions. No other file hard-codes them.
+(An optional WhatsApp number can be added there later; it is empty, so no WhatsApp links appear.)
 
 ## Add designs
 

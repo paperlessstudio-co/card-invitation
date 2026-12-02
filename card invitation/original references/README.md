@@ -10,3 +10,8 @@ Earlier client work from this repository, kept here as style references for the 
 
 These are **not** shown on the public catalogue website because they contain real clients' names.
 The full original projects (videos, sources, fonts, e-card website) remain untouched on their branches.
+
+## Brand sheets (`brand-sheets/`)
+
+The studio's own price list, terms & conditions, how-to-order and what-to-prepare sheets. Their content is built
+into the website (see `src/config/site.ts`), together with the tagline *“Your moments, beautifully invited.”*

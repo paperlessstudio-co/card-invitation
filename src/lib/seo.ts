@@ -11,6 +11,9 @@ function setMeta(attr: 'name' | 'property', key: string, value: string) {
 /** Filled during server pre-rendering so the build can write per-page <head> tags. */
 export const ssrHead: { title: string; description: string; image: string; path: string } = { title: '', description: '', image: '', path: '' };
 
+/** Public site address; a build can override it with VITE_SITE_URL. */
+const SITE_URL = (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, '') || site.url;
+
 const fullTitle = (title?: string) => (title ? `${title} — ${site.name}` : `${site.name} · ${site.tagline}`);
 
 /** Sets the page title, description and social-sharing tags. */
@@ -24,10 +27,10 @@ export function useSeo({ title, description, image, path = '' }: { title?: strin
     setMeta('property', 'og:title', full);
     setMeta('property', 'og:description', description);
     setMeta('property', 'og:image', img);
-    setMeta('property', 'og:url', site.url + path);
+    setMeta('property', 'og:url', SITE_URL + path);
     setMeta('name', 'twitter:card', 'summary_large_image');
     let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
-    link.href = site.url + path;
+    link.href = SITE_URL + path;
   }, [title, description, image, path]);
 }

@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 const root = path.resolve(import.meta.dirname, '..');
 const PORT = 4321, BASE = `http://localhost:${PORT}`;
 const designs = JSON.parse(fs.readFileSync(path.join(root, 'src/data/designs.json'), 'utf8'));
-const routes = ['/', '/collections', '/about', '/how-to-order', '/custom-design', '/contact',
+const routes = ['/', '/collections', '/about', '/how-to-order', '/custom-design', '/contact', '/terms',
   ...[...new Set(designs.map((d) => d.collection))].map((c) => `/collections/${c}`),
   ...designs.map((d) => `/designs/${d.code.toLowerCase()}-${d.slug}`)];
 
@@ -83,9 +83,15 @@ if (JSON.stringify(names.slice(0, 10)) !== JSON.stringify(sorted.slice(0, 10))) 
 // Detail: colourway, WhatsApp link, video
 for (const d of designs) {
   await page.goto(`${BASE}/designs/${d.code.toLowerCase()}-${d.slug}`, { waitUntil: 'networkidle' });
-  const href = await page.locator('a:has-text("Place an Order")').getAttribute('href');
-  const msg = decodeURIComponent(href.split('text=')[1] || '');
-  if (!href.startsWith('https://wa.me/') || !msg.includes(`Design code: ${d.code}`) || !msg.includes(`Design name: ${d.name}`)) fail(`${d.code}: WhatsApp link missing design info`);
+  await page.click('button:has-text("Place an Order")');
+  const dlg = page.locator('[role=dialog]');
+  await dlg.waitFor();
+  const msg = await dlg.locator('textarea').inputValue();
+  const threads = await dlg.locator('a:has-text("Message on")').getAttribute('href');
+  if (!msg.includes(`Design code: ${d.code}`) || !msg.includes(`Design name: ${d.name}`)) fail(`${d.code}: order message missing design info`);
+  if (!threads?.startsWith('https://www.threads.net/')) fail(`${d.code}: order panel has no Threads link`);
+  await page.keyboard.press('Escape');
+  await dlg.waitFor({ state: 'detached' });
   // video slide
   await page.click('button[aria-label="Video preview"]');
   await page.click(`button[aria-label="Play ${d.name} video preview"]`);
@@ -95,14 +101,21 @@ for (const d of designs) {
   const src = await v.getAttribute('src');
   if (!src.includes(`/${d.code}/preview.mp4`)) fail(`${d.code}: wrong video ${src}`);
 }
-console.log(`  ✓ WhatsApp order links + video playback checked for ${designs.length} designs`);
+console.log(`  ✓ order panel message + Threads link + video playback checked for ${designs.length} designs`);
 await page.goto(`${BASE}/designs/wed-003-taman-mawar`, { waitUntil: 'networkidle' });
 await page.click('button[role=radio][title="Ivory & Sage"]');
 const img = await page.locator('main img.fade-in').first().getAttribute('src');
 if (!img.includes('colourway-2')) fail('colourway switch'); else console.log('  ✓ colourway switch');
-await page.click('button[role=radio]:has-text("Video")');
-const href2 = decodeURIComponent((await page.locator('a:has-text("Place an Order")').getAttribute('href')).split('text=')[1]);
-if (!href2.includes('Preferred format: Video Invitation') || !href2.includes('Colour preference: Ivory & Sage')) fail('format/colour not in WhatsApp message'); else console.log('  ✓ format + colour in WhatsApp message');
+await page.click('button[role=radio]:has-text("Video + Image + RSVP")');
+await page.click('button:has-text("Place an Order")');
+const msg2 = await page.locator('[role=dialog] textarea').inputValue();
+if (!msg2.includes('Preferred package: Video + Image + RSVP (RM30)') || !msg2.includes('Colour preference: Ivory & Sage')) fail('package/colour not in order message'); else console.log('  ✓ package + price + colour in order message');
+await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+await page.click('[role=dialog] button:has-text("Copy message")');
+const clip = await page.evaluate(() => navigator.clipboard.readText());
+if (!clip.includes('WED-003')) fail('copy message'); else console.log('  ✓ copy message to clipboard');
+await page.keyboard.press('Escape');
+if (await page.locator('a[href*="wa.me"]').count()) fail('WhatsApp link still on page'); else console.log('  ✓ no WhatsApp links');
 // 404
 const resp = await page.goto(BASE + '/designs/not-a-design', { waitUntil: 'networkidle' });
 if (!(await page.locator('text=This page has wandered off').count())) fail('404 page'); else console.log('  ✓ not-found page');

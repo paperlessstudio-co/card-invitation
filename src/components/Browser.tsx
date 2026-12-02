@@ -29,7 +29,8 @@ export default function Browser({ fixedCollection }: { fixedCollection?: string 
   const base = useMemo(() => (fixedCollection ? ALL.filter((d) => d.collection === fixedCollection) : ALL), [fixedCollection]);
   const styleOpts = useMemo(() => allStyles.filter((s) => base.some((d) => d.styles.includes(s))), [base]);
   const paletteOpts = useMemo(() => allPalettes.filter((pl) => base.some((d) => d.palette === pl || d.colourways.some((c) => c.palette === pl))), [base]);
-  const pricesOn = site.pricing.showPrices && base.some((d) => priceFrom(d) !== null);
+  // Only useful when designs are priced differently.
+  const pricesOn = site.pricing.showPrices && new Set(base.map((d) => priceFrom(d))).size > 1;
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();

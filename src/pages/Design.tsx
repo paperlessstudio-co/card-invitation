@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { site } from '../config/site';
-import { designPath, designs, findDesign, priceFrom } from '../data/catalogue';
+import { designPath, designs, findDesign, money, packagePrice, packages } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
-import { asset, customLink, cx, formatLabel, orderLink } from '../lib/util';
+import { asset, customMessage, cx, orderMessage } from '../lib/util';
+import { OrderButton } from '../components/Order';
 import { useSeo } from '../lib/seo';
 import { ProductCard } from '../components/Cards';
 import { VideoPreview } from '../components/Media';
-import { Deliverables } from '../components/Sections';
+import { PriceList } from '../components/Sections';
 import { Icon, Reveal } from '../components/ui';
 import NotFound from './NotFound';
 
@@ -18,10 +19,10 @@ export default function DesignPage() {
   const d = findDesign(param);
   const [cw, setCw] = useState(0);
   const [slide, setSlide] = useState(0);
-  const [format, setFormat] = useState<'static' | 'video' | 'both'>('static');
+  const [pkg, setPkg] = useState<string>(packages[0].id);
   const [zoom, setZoom] = useState(false);
 
-  useEffect(() => { setCw(0); setSlide(0); setFormat('static'); }, [param]);
+  useEffect(() => { setCw(0); setSlide(0); setPkg(packages[0].id); }, [param]);
   useSeo({
     title: d ? `${d.name} (${d.code}) — ${d.occasion}` : 'Design not found',
     description: d ? `${d.description} Digital ${d.occasion.toLowerCase()} invitation, available as a static card or animated video. Design code ${d.code}.` : 'Design not found',
@@ -62,7 +63,8 @@ export default function DesignPage() {
   const next = designs[(idx + 1) % designs.length];
   const related = designs.filter((x) => x.code !== d.code && (x.collection === d.collection || x.styles.some((s) => d.styles.includes(s)))).sort((a, b) => Number(b.collection === d.collection) - Number(a.collection === d.collection)).slice(0, 4);
   const current = slides[slide];
-  const price = priceFrom(d);
+  const selected = packages.find((p) => p.id === pkg) ?? packages[0];
+  const selectedPrice = packagePrice(d, selected.id);
   const colour = d.colourways[cw];
 
   return (
@@ -124,34 +126,34 @@ export default function DesignPage() {
             </div>
 
             <div className="mt-6 border-t border-line pt-6">
-              <p className="eyebrow mb-3">Format</p>
-              <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Preferred format">
-                {(['static', 'video', 'both'] as const).map((f) => (
-                  <button key={f} type="button" role="radio" aria-checked={format === f} onClick={() => setFormat(f)}
-                    className={cx('border px-3 py-3 text-[0.72rem] uppercase tracking-[0.14em] transition', format === f ? 'border-ink bg-ink text-paper' : 'border-line hover:border-ink/50')}>
-                    {f === 'both' ? 'Static + Video' : f === 'static' ? 'Static' : 'Video'}
-                  </button>
-                ))}
+              <p className="eyebrow mb-3">Package</p>
+              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Package">
+                {packages.map((p) => {
+                  const pr = packagePrice(d, p.id);
+                  return (
+                    <button key={p.id} type="button" role="radio" aria-checked={pkg === p.id} onClick={() => setPkg(p.id)}
+                      className={cx('flex items-center justify-between gap-2 border px-3.5 py-3 text-left transition', pkg === p.id ? 'border-ink bg-ink text-paper' : 'border-line hover:border-ink/50')}>
+                      <span className="text-[0.72rem] uppercase leading-snug tracking-[0.12em]">{p.label.replace(' Invitation', '')}</span>
+                      {pr !== null && <span className="font-serif text-[1.25rem] leading-none">{money(pr)}</span>}
+                    </button>
+                  );
+                })}
               </div>
-              <p className="mt-3 text-[0.85rem] text-ink-soft">
-                {format === 'static' && 'A personalised digital invitation card delivered as an image file.'}
-                {format === 'video' && 'An animated invitation video with motion graphics and transitions.'}
-                {format === 'both' && 'The image card plus the animated video — share both with your guests.'}
-              </p>
+              <p className="mt-3 text-[0.85rem] text-ink-soft">{selected.text} <span className="whitespace-nowrap">{site.pricing.note}.</span></p>
             </div>
 
             <div className="mt-7">
-              <p className="mb-4 text-[0.95rem]">{price !== null ? <>From <span className="font-serif text-2xl">{site.pricing.currency}{price}</span></> : <span className="text-ink-soft">Pricing is shared on WhatsApp based on your format and details.</span>}</p>
-              <a href={orderLink(d, { format, colour: colour.name })} target="_blank" rel="noopener" className="btn btn-wa w-full !py-4"><Icon.whatsapp />Place an Order</a>
-              <a href={customLink(`${d.name} (${d.code})`)} target="_blank" rel="noopener" className="btn btn-outline mt-3 w-full">Request a custom version</a>
-              <p className="mt-3 text-[0.78rem] text-ink-soft">Opens WhatsApp with “{d.code} · {formatLabel[format]} · {colour.name}” already filled in. No payment is taken on this website.</p>
+              <OrderButton title={`Order ${d.name}`} message={orderMessage(d, { pkg, colour: colour.name })} className="btn btn-solid w-full !py-4">Place an Order{selectedPrice !== null ? ` · ${money(selectedPrice)}` : ''} <Icon.arrow /></OrderButton>
+              <OrderButton title="Request a custom version" message={customMessage(`${d.name} (${d.code})`)} className="btn btn-outline mt-3 w-full">Request a custom version</OrderButton>
+              <p className="mt-3 text-[0.78rem] text-ink-soft">Prepares your order message with “{d.code} · {selected.label} · {colour.name}” to send us on {site.ordering.channelName}. Full payment is made after you message us, before design work begins — nothing is charged on this website. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
             </div>
 
             <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-[0.88rem]">
               <div><dt className="eyebrow !text-[0.62rem]">Occasion</dt><dd className="mt-1">{d.occasion}</dd></div>
+              <div><dt className="eyebrow !text-[0.62rem]">Ready in</dt><dd className="mt-1">{site.processingTime}</dd></div>
               <div><dt className="eyebrow !text-[0.62rem]">Wording</dt><dd className="mt-1">{d.language} (any language on request)</dd></div>
               <div><dt className="eyebrow !text-[0.62rem]">Style</dt><dd className="mt-1">{d.styles.join(', ')}</dd></div>
-              <div><dt className="eyebrow !text-[0.62rem]">Deliverables</dt><dd className="mt-1">PNG / JPG card · MP4 video</dd></div>
+              <div><dt className="eyebrow !text-[0.62rem]">Deliverables</dt><dd className="mt-1">Image (JPG/PNG) · MP4 video, via Google Drive</dd></div>
             </dl>
             <details className="mt-6 border-t border-line pt-5 group">
               <summary className="cursor-pointer list-none flex items-center justify-between eyebrow">What can be customised? <span className="text-lg transition group-open:rotate-45">+</span></summary>
@@ -162,8 +164,9 @@ export default function DesignPage() {
       </section>
 
       <section className="container-x pb-20">
-        <h2 className="sr-only">Formats</h2>
-        <Deliverables />
+        <p className="eyebrow text-center">Price list</p>
+        <h2 className="mt-3 mb-10 text-center text-h2">Choose your <em>package</em></h2>
+        <PriceList />
       </section>
 
       <div className="container-x"><nav aria-label="More designs" className="grid grid-cols-2 gap-px border-y border-line bg-line">

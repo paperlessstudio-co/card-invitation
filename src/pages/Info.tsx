@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
 import { designs } from '../data/catalogue';
-import { asset, customLink, helloLink } from '../lib/util';
+import { asset, customMessage, helloMessage } from '../lib/util';
+import { OrderButton } from '../components/Order';
 import { useSeo } from '../lib/seo';
-import { Customisation, Deliverables, Steps } from '../components/Sections';
+import { PriceList, Steps, TermsList, WhatToPrepare } from '../components/Sections';
 import { Icon, Reveal, SectionHeading } from '../components/ui';
 
 const byCode = (c: string) => designs.find((d) => d.code === c)!;
@@ -55,24 +56,27 @@ export function About() {
 }
 
 export function HowToOrder() {
-  useSeo({ title: 'How to order', description: `How to order a digital invitation from ${site.name}: choose a design, send your details on WhatsApp, review your draft and receive your final static card or video.`, path: '/how-to-order' });
+  useSeo({ title: 'How to order', description: `How to order a digital invitation from ${site.name}: choose a design, pick a package, share your details, approve your preview and receive your final image or video invitation.`, path: '/how-to-order' });
   const faqs = [
-    ['Is payment taken on this website?', 'No. Orders are confirmed on WhatsApp, where we share the price for your format and the payment details. Nothing is charged on this site.'],
-    ['What do I need to send?', 'The design code, your preferred format (static, video or both), colour preference and your event details: names, date, time, venue and address, plus any wording you would like.'],
+    ['How do I pay?', 'Nothing is charged on this website. After you message us, we share the payment details. Full payment is required before the design process begins.'],
+    ['What do I need to send?', 'The design code, your package, colour preference and your event details — see “What to prepare” above for the full list.'],
+    ['How long does it take?', `Estimated completion is ${site.processingTime}.`],
     ['Can I change the wording or language?', 'Yes. Designs can be written in Bahasa Melayu, English or a mix of both, and the wording is fully customisable.'],
-    ['How many revisions are included?', 'We send a draft for you to review and refine together. Small text and colour tweaks are part of the process; larger layout changes may be quoted as a custom design.'],
-    ['What files will I receive?', 'Static invitations arrive as high-resolution PNG/JPG images. Video invitations arrive as MP4 files sized for WhatsApp, Instagram and TikTok.'],
+    ['How many revisions are included?', 'Up to 2 minor revisions are included. Additional revisions may incur extra charges.'],
+    ['How will I receive my files?', 'All invitations are delivered through Google Drive as high-quality image (JPG/PNG) and MP4 video files. Files are available for 7 days from the delivery date, so please download and save them within this period.'],
     ['Are the names on the designs real?', 'No — all names, dates and venues shown in the catalogue are samples for display only.'],
   ];
   return (
     <>
-      <PageHead eyebrow="How to order" title={<>From browsing to <em>sending</em>, in five steps.</>} intro="Ordering happens on WhatsApp, so you talk to a real person from the first message to your final files." />
+      <PageHead eyebrow="How to order" title={<>From browsing to <em>sending</em>, in four steps.</>} intro="Ordering happens by direct message on Threads, so you talk to a real person from the first message to your final files." />
       <section className="container-x"><Steps /></section>
-      <section className="container-x py-24">
-        <SectionHeading eyebrow="Formats & turnaround" title={<>Static, video or <em>something custom</em></>} />
-        <div className="mt-12"><Deliverables /></div>
+      <section className="bg-ivory py-24 mt-24">
+        <div className="container-x">
+          <SectionHeading align="center" eyebrow="Price list" title={<>Choose your <em>package</em></>} intro="Every design in the catalogue is available in any of these packages." />
+          <div className="mt-12"><PriceList /></div>
+        </div>
       </section>
-      <Customisation />
+      <WhatToPrepare />
       <section className="container-x grid gap-12 py-12 md:grid-cols-12">
         <div className="md:col-span-4"><SectionHeading eyebrow="FAQ" title={<>Good to <em>know</em></>} /></div>
         <div className="md:col-span-8 border-t border-line">
@@ -85,7 +89,7 @@ export function HowToOrder() {
         </div>
       </section>
       <section className="container-x pt-16 text-center">
-        <Reveal className="flex flex-wrap justify-center gap-4"><Link to="/collections" className="btn btn-solid">Choose a design <Icon.arrow /></Link><a href={helloLink()} target="_blank" rel="noopener" className="btn btn-wa"><Icon.whatsapp />Ask a question</a></Reveal>
+        <Reveal className="flex flex-wrap justify-center gap-4"><Link to="/collections" className="btn btn-solid">Choose a design <Icon.arrow /></Link><Link to="/terms" className="btn btn-outline">Terms &amp; conditions</Link><OrderButton title="Ask a question" message={helloMessage()} className="btn btn-outline">Ask a question</OrderButton></Reveal>
       </section>
     </>
   );
@@ -97,7 +101,7 @@ export function CustomDesign() {
   const bring = ['Your occasion, date and venue', 'Names and the wording you have in mind', 'Colours, flowers or motifs you love', 'Screenshots or photos for reference', 'Static card, video, or both', 'Any deadline we should know about'];
   return (
     <>
-      <PageHead eyebrow="Custom design" title={<>Something a little <em>more personal</em>?</>} intro="Have a specific vision in mind? Share your references, preferred colours and ideas. We would love to create something that feels uniquely yours." />
+      <PageHead eyebrow="Custom design" title={<>Something a little <em>more personal</em>?</>} intro="Feel free to request a custom design! You can also share your reference — whether it’s a theme, colour palette, or sample design you love." />
       <section className="container-x grid gap-14 md:grid-cols-12">
         <Reveal img className="md:col-span-6"><img src={asset(d.mockups[1].image)} alt={d.mockups[1].alt} className="w-full" /></Reveal>
         <div className="md:col-span-5 md:col-start-8">
@@ -106,8 +110,8 @@ export function CustomDesign() {
             {bring.map((b, i) => <Reveal as="li" key={b} delay={i * 60} className="flex gap-5 border-b border-line py-4"><span className="text-[0.7rem] tracking-[0.2em] text-taupe pt-1.5">{String(i + 1).padStart(2, '0')}</span><span className="font-serif text-[1.35rem]">{b}</span></Reveal>)}
           </ul>
           <Reveal className="mt-8 border-l-2 border-rose pl-5 text-ink-soft">Have a design reference? Feel free to share it with us. We also welcome personalised design requests.</Reveal>
-          <Reveal className="mt-9"><a href={customLink()} target="_blank" rel="noopener" className="btn btn-wa w-full sm:w-auto"><Icon.whatsapp />Request a Custom Design</a></Reveal>
-          <p className="mt-4 text-[0.82rem] text-ink-soft">Turnaround: {site.turnaround.custom}.</p>
+          <Reveal className="mt-9"><OrderButton title="Request a custom design" message={customMessage()} className="btn btn-solid w-full sm:w-auto">Request a Custom Design</OrderButton></Reveal>
+          <p className="mt-4 text-[0.82rem] text-ink-soft">Estimated completion: {site.processingTime} after your details are confirmed. Custom work is quoted based on your request.</p>
         </div>
       </section>
     </>
@@ -115,16 +119,16 @@ export function CustomDesign() {
 }
 
 export function Contact() {
-  useSeo({ title: 'Contact', description: `Contact ${site.name} on WhatsApp to order a digital invitation or request a custom design.`, path: '/contact' });
+  useSeo({ title: 'Contact', description: `Contact ${site.name} on Threads to order a digital invitation or request a custom design.`, path: '/contact' });
   const { contact, social } = site;
   const d = byCode('ENG-002');
   return (
     <>
-      <PageHead eyebrow="Contact" title={<>Let’s make something <em>lovely</em>.</>} intro="The quickest way to reach us is WhatsApp. Tell us the design code you love, or simply say hello." />
+      <PageHead eyebrow="Contact" title={<>Let’s make something <em>lovely</em>.</>} intro="The quickest way to reach us is a direct message on Threads. Tell us the design code you love, or simply say hello." />
       <section className="container-x grid gap-14 md:grid-cols-12">
         <div className="md:col-span-6 space-y-px bg-line">
-          <a href={helloLink()} target="_blank" rel="noopener" className="group flex items-center justify-between bg-paper py-8 pr-2">
-            <span><span className="eyebrow block">WhatsApp</span><span className="mt-2 block font-serif text-[2rem] sm:text-[2.6rem]">{contact.whatsappDisplay}</span><span className="mt-1 block text-[0.88rem] text-ink-soft">{contact.responseTime}</span></span>
+          <a href={site.ordering.url} target="_blank" rel="noopener" className="group flex items-center justify-between bg-paper py-8 pr-2">
+            <span><span className="eyebrow block">{site.ordering.channelName}</span><span className="mt-2 block font-serif text-[2rem] sm:text-[2.6rem] break-all">{site.ordering.handle}</span><span className="mt-1 block text-[0.88rem] text-ink-soft">{contact.responseTime}</span></span>
             <Icon.arrow className="size-6 transition group-hover:translate-x-1" />
           </a>
           {contact.email && (
@@ -133,14 +137,26 @@ export function Contact() {
             </a>
           )}
           {social.instagram && <a href={social.instagram} target="_blank" rel="noopener" className="group flex items-center justify-between bg-paper py-8 pr-2"><span><span className="eyebrow block">Instagram</span><span className="mt-2 block font-serif text-[1.6rem] sm:text-[2rem]">Follow our latest designs</span></span><Icon.instagram className="size-6" /></a>}
-          {social.threads && <a href={social.threads} target="_blank" rel="noopener" className="group flex items-center justify-between bg-paper py-8 pr-2"><span><span className="eyebrow block">Threads</span><span className="mt-2 block font-serif text-[1.6rem] sm:text-[2rem]">Say hello on Threads</span></span><Icon.threads className="size-6" /></a>}
           <div className="bg-paper pt-10">
             <p className="eyebrow mb-4">Ordering a design?</p>
-            <p className="text-ink-soft">Open any design and tap <strong className="font-medium text-ink">Place an Order</strong> — your WhatsApp message will be filled in with the design name, code, format and colour.</p>
-            <div className="mt-6 flex flex-wrap gap-4"><Link to="/collections" className="btn btn-solid">Browse designs</Link><a href={customLink()} target="_blank" rel="noopener" className="btn btn-outline">Custom request</a></div>
+            <p className="text-ink-soft">Open any design and tap <strong className="font-medium text-ink">Place an Order</strong> — your order message is prepared with the design name, code, format and colour, ready to send us on Threads.</p>
+            <div className="mt-6 flex flex-wrap gap-4"><Link to="/collections" className="btn btn-solid">Browse designs</Link><OrderButton title="Request a custom design" message={customMessage()} className="btn btn-outline">Custom request</OrderButton></div>
           </div>
         </div>
         <Reveal img className="md:col-span-5 md:col-start-8"><img src={asset(d.mockups[0].image)} alt={d.mockups[0].alt} className="w-full" /></Reveal>
+      </section>
+    </>
+  );
+}
+
+export function Terms() {
+  useSeo({ title: 'Terms & conditions', description: `Terms & conditions for ${site.name} digital invitations: payment, processing time, file storage, revisions, Google Drive delivery and final approval.`, path: '/terms' });
+  return (
+    <>
+      <PageHead eyebrow="Terms & conditions" title={<>The <em>small print</em>, kept simple.</>} intro="Please read these before placing your order. By confirming an order you agree to the terms below." />
+      <section className="container-x"><TermsList /></section>
+      <section className="container-x pt-16 text-center">
+        <Reveal className="flex flex-wrap justify-center gap-4"><Link to="/how-to-order" className="btn btn-solid">How to order <Icon.arrow /></Link><Link to="/collections" className="btn btn-outline">Browse designs</Link></Reveal>
       </section>
     </>
   );

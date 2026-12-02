@@ -91,7 +91,7 @@ Field notes:
 * **formats** — `["static"]` for image-only designs (then remove the `"video"` line), or `["static", "video"]`.
 * **featured** — `true` shows it in *Featured designs* on the homepage.
 * **colourways** — add more blocks for extra colour versions (each with its own image). `swatches` are the colour chips shown on the page.
-* **price** *(optional)* — `"price": { "static": 35, "video": 79 }` overrides the default prices for this design.
+* **price** *(optional)* — `"price": { "video": 15, "image": 10 }` overrides the price list for this design (keys are the package ids in `site.ts`).
 
 Commit the change. The new design appears in its collection, in search and in the filters automatically.
 
@@ -121,21 +121,19 @@ props (`mockup`), and the video style (`video.style`: `envelope`, `reveal`, `cin
 
 ---
 
-## Changing prices
+## Changing prices, steps or terms
 
-Open `src/config/site.ts`, set `showPrices: true` and fill in the `from` numbers:
+Open `src/config/site.ts`:
 
-```ts
-pricing: {
-  showPrices: true,
-  currency: 'RM',
-  static: { from: 35, ... },
-  video:  { from: 79, ... },
-  custom: { from: 150, ... },
-},
-```
+* `pricing.packages` — the price list (Video RM12, Image RM8, Video + Image RM15, Video + Image + RSVP RM30).
+  Change a `price`, rename a `label`, or add a package. `showPrices: false` hides all prices.
+* `orderSteps` — the 4 *How to order* steps.
+* `whatToPrepare` — the *What to prepare?* checklist.
+* `terms` and `termsImportant` — the *Terms & conditions* page.
+* `processingTime` — shown on design pages and the price list.
+* `ordering` — your Threads handle and link used by every *Place an Order* / *Enquire* button.
 
-Prices then show on every design and the *Price* filter appears on the collection pages.
+The *Price* filter appears on collection pages automatically once designs have different prices.
 
 ## Removing a design
 

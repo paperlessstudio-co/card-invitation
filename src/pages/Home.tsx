@@ -6,7 +6,7 @@ import { asset } from '../lib/util';
 import { useSeo } from '../lib/seo';
 import { CollectionCard, ProductCard } from '../components/Cards';
 import { AmbientVideo } from '../components/Media';
-import { CustomBand, Steps } from '../components/Sections';
+import { CustomBand, PricingTeaser, Steps } from '../components/Sections';
 import { Icon, Reveal, SectionHeading } from '../components/ui';
 
 const byCode = (c: string) => designs.find((d) => d.code === c)!;
@@ -40,7 +40,7 @@ function Hero() {
           <Reveal img delay={450} className="absolute bottom-0 right-[8%] w-[42%] sm:w-[36%] z-20 shadow-[0_30px_60px_-20px_rgba(40,25,15,.4)]">
             <img src={asset(c.mockups[0].thumb)} alt={c.mockups[0].alt} width={600} height={750} className="w-full" />
           </Reveal>
-          <p className="absolute bottom-6 left-0 z-20 hidden sm:block font-script text-[2.6rem] text-mocha -rotate-6">made with love</p>
+          <p className="absolute bottom-4 left-0 z-20 hidden sm:block font-script text-[2.5rem] leading-[1.05] text-mocha -rotate-6">Your moments,<br />beautifully invited.</p>
         </div>
       </div>
     </section>
@@ -108,7 +108,7 @@ function Studio() {
 }
 
 export default function Home() {
-  useSeo({ description: `${site.name} — curated digital wedding, engagement, birthday, aqiqah, Hari Raya and event invitations. Static cards and animated video invitations, personalised and ordered via WhatsApp.`, path: '/' });
+  useSeo({ description: `${site.name} — curated digital wedding, engagement, birthday, aqiqah, Hari Raya and event invitations. Static cards and animated video invitations, personalised and ordered by message.`, path: '/' });
   return (
     <>
       <Hero />
@@ -117,11 +117,12 @@ export default function Home() {
       <Studio />
       <section className="container-x pb-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHeading eyebrow="How it works" title={<>Five gentle <em>steps</em></>} />
+          <SectionHeading eyebrow="How it works" title={<>Four simple <em>steps</em></>} />
           <Reveal><Link to="/how-to-order" className="btn btn-ghost">Ordering details <Icon.arrow /></Link></Reveal>
         </div>
         <div className="mt-12"><Steps /></div>
       </section>
+      <PricingTeaser />
       <CustomBand />
     </>
   );

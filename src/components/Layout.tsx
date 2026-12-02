@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { site } from '../config/site';
 import { collections } from '../data/collections';
-import { cx, helloLink } from '../lib/util';
+import { cx, helloMessage } from '../lib/util';
+import { OrderButton, OrderProvider } from './Order';
 import { Icon, Wordmark } from './ui';
 
 const nav = [
@@ -37,7 +38,7 @@ function Header() {
             ))}
           </ul>
         </nav>
-        <a href={helloLink()} target="_blank" rel="noopener" className="hidden md:inline-flex btn btn-outline !py-2.5 !px-4"><Icon.whatsapp />Enquire</a>
+        <OrderButton title="Say hello" message={helloMessage()} className="hidden md:inline-flex btn btn-outline !py-2.5 !px-4">Enquire</OrderButton>
         <button className="md:hidden -mr-2 p-2" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mnav" aria-label={open ? 'Close menu' : 'Open menu'}>{open ? <Icon.close /> : <Icon.menu />}</button>
       </div>
       <div id="mnav" className={cx('md:hidden fixed inset-x-0 top-[inherit] bottom-0 bg-paper transition-all duration-500 overflow-y-auto', open ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none')} style={{ top: scrolled ? 64 : 80 }}>
@@ -54,7 +55,7 @@ function Header() {
           <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             {collections.map((c) => <li key={c.slug}><Link to={`/collections/${c.slug}`} className="text-ink-soft">{c.name}</Link></li>)}
           </ul>
-          <a href={helloLink()} target="_blank" rel="noopener" className="btn btn-wa mt-10 w-full"><Icon.whatsapp />Chat on WhatsApp</a>
+          <a href={site.ordering.url} target="_blank" rel="noopener" className="btn btn-solid mt-10 w-full"><Icon.threads />Message us on {site.ordering.channelName}</a>
         </nav>
       </div>
     </header>
@@ -69,11 +70,10 @@ function Footer() {
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
             <Wordmark light />
-            <p className="mt-6 max-w-sm text-paper/70 text-[0.95rem]">{site.tagline}. Thoughtfully designed digital invitations, made in {site.location} and sent straight to your phone.</p>
+            <p className="mt-6 max-w-sm text-paper/70 text-[0.95rem]">{site.tagline} Thoughtfully designed digital invitations, made in {site.location} and sent straight to your phone.</p>
             <div className="mt-7 flex gap-3">
               {social.instagram && <a href={social.instagram} target="_blank" rel="noopener" aria-label="Instagram" className="grid size-10 place-items-center border border-paper/25 hover:bg-paper hover:text-ink transition"><Icon.instagram /></a>}
               {social.threads && <a href={social.threads} target="_blank" rel="noopener" aria-label="Threads" className="grid size-10 place-items-center border border-paper/25 hover:bg-paper hover:text-ink transition"><Icon.threads /></a>}
-              <a href={helloLink()} target="_blank" rel="noopener" aria-label="WhatsApp" className="grid size-10 place-items-center border border-paper/25 hover:bg-paper hover:text-ink transition"><Icon.whatsapp /></a>
             </div>
           </div>
           <div className="md:col-span-3">
@@ -87,15 +87,15 @@ function Footer() {
             <ul className="space-y-2 text-[0.92rem]">
               {nav.map((n) => <li key={n.to}><Link to={n.to} className="link-u">{n.label}</Link></li>)}
               <li><Link to="/custom-design" className="link-u">Custom Design</Link></li>
+              <li><Link to="/terms" className="link-u">Terms &amp; Conditions</Link></li>
             </ul>
           </div>
           <div className="md:col-span-2">
             <p className="eyebrow !text-paper/50 mb-5">Contact</p>
             <ul className="space-y-2 text-[0.92rem]">
-              <li><a href={helloLink()} target="_blank" rel="noopener" className="link-u">WhatsApp<br /><span className="text-paper/60">{contact.whatsappDisplay}</span></a></li>
+              <li><a href={site.ordering.url} target="_blank" rel="noopener" className="link-u">{site.ordering.channelName}<br /><span className="text-paper/60">{site.ordering.handle}</span></a></li>
               {contact.email && <li><a href={`mailto:${contact.email}`} className="link-u break-all">{contact.email}</a></li>}
               {social.instagram && <li><a href={social.instagram} target="_blank" rel="noopener" className="link-u">Instagram</a></li>}
-              {social.threads && <li><a href={social.threads} target="_blank" rel="noopener" className="link-u">Threads</a></li>}
             </ul>
           </div>
         </div>
@@ -114,9 +114,11 @@ export default function Layout() {
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">Skip to content</a>
-      <Header />
-      <main id="main" key={loc.pathname} className="page-enter"><Outlet /></main>
-      <Footer />
+      <OrderProvider>
+        <Header />
+        <main id="main" key={loc.pathname} className="page-enter"><Outlet /></main>
+        <Footer />
+      </OrderProvider>
     </>
   );
 }

@@ -8,64 +8,104 @@
  */
 
 export const site = {
-  /** Studio name shown in the header, footer, page titles and WhatsApp messages. */
-  name: 'Paperless Studio',
+  /** Studio name shown in the header, footer, page titles and order messages. */
+  name: 'paperlessstudio.co',
   /** Short line used under the logo and in search results. */
-  tagline: 'Digital invitations for life’s special moments',
-  /** Public website address (used for SEO / social sharing). No trailing slash. */
+  tagline: 'Your moments, beautifully invited.',
+  /** Small line under the wordmark. */
+  descriptor: 'Digital Invitations',
+  /**
+   * Public website address (used for SEO / social sharing). No trailing slash.
+   * A build can override it with the VITE_SITE_URL environment variable.
+   */
   url: 'https://paperlessstudio.co',
   /** Where the studio is based (shown in the footer). */
   location: 'Malaysia',
 
+  /**
+   * How customers place orders. Customers tap "Place an Order", review a ready-made
+   * message, copy it and send it to the studio on Threads.
+   */
+  ordering: {
+    /** Where the "Message us" buttons go. */
+    channelName: 'Threads',
+    /** Your Threads handle (shown on the site). */
+    handle: '@paperlessstudio.co',
+    /** Link opened by the "Message us" buttons. */
+    url: 'https://www.threads.net/@paperlessstudio.co',
+  },
+
   contact: {
     /**
-     * WhatsApp number in international format, digits only (no +, spaces or dashes).
-     * Example: Malaysia 018-909 4773  →  '60189094773'
+     * Optional WhatsApp number in international format, digits only (e.g. '60123456789').
+     * Leave '' to keep WhatsApp off the site. When filled in, order buttons open WhatsApp
+     * with the message pre-filled instead of the copy-and-send panel.
      */
-    whatsapp: '60189094773',
-    /** How the number is displayed on the site. */
-    whatsappDisplay: '+60 18-909 4773',
+    whatsapp: '',
     /** Contact email, e.g. 'hello@paperlessstudio.co'. Leave '' to hide it. */
     email: '',
     /** Typical reply time shown on the contact page. */
-    responseTime: 'We usually reply within a few hours, 9am – 9pm daily.',
+    responseTime: 'We usually reply within a day.',
   },
 
   social: {
-    /** Full profile URLs. Leave '' to hide an icon. */
-    instagram: 'https://www.instagram.com/paperlessstudio.co',
+    /** Full profile URLs. Leave '' to hide a link. */
     threads: 'https://www.threads.net/@paperlessstudio.co',
+    instagram: '',
     tiktok: '',
   },
 
   /**
-   * Pricing. Set `showPrices: true` and fill in the numbers to display prices
-   * on every design page and to enable the price filter. While false, the site
-   * says "Pricing shared on WhatsApp".
+   * Price list. Packages are shown on every design page, the Pricing section and
+   * in the order message. Edit the numbers here; set showPrices: false to hide them.
    */
   pricing: {
-    showPrices: false,
+    showPrices: true,
     currency: 'RM',
-    static: { from: null as number | null, label: 'Static Invitation', note: 'Personalised image card (PNG / JPG)' },
-    video: { from: null as number | null, label: 'Video Invitation', note: 'Animated MP4 with motion & transitions' },
-    custom: { from: null as number | null, label: 'Custom Design', note: 'Created from your references & ideas' },
+    /** Small print under the price list. */
+    note: 'One event · one video · one image',
+    packages: [
+      { id: 'video', label: 'Video Invitation', price: 12, text: 'An animated invitation video with motion graphics and transitions.' },
+      { id: 'image', label: 'Image Invitation', price: 8, text: 'A personalised digital invitation card delivered as an image file.' },
+      { id: 'video-image', label: 'Video + Image', price: 15, text: 'The animated video plus the image card — share both with your guests.' },
+      { id: 'video-image-rsvp', label: 'Video + Image + RSVP', price: 30, text: 'The video and image card, plus RSVP for your guests.' },
+    ],
+    custom: { label: 'Custom Design', text: 'A personalised invitation created from your theme, colour palette or a sample design you love. Quoted based on your request.' },
   },
 
   /** Ordering steps shown on the homepage and How to Order page. */
   orderSteps: [
-    { title: 'Explore the collection', text: 'Browse by occasion, style or colour and save the designs you love.' },
-    { title: 'Choose your favourite design', text: 'Note the design code and pick a static card, a video, or both.' },
-    { title: 'Send your event details', text: 'Message us on WhatsApp with names, date, time, venue and wording.' },
-    { title: 'Review your personalised design', text: 'We send a draft for you to check. Small tweaks are part of the process.' },
-    { title: 'Receive your final invitation', text: 'Your finished files arrive on WhatsApp, ready to share with guests.' },
+    { title: 'Place your order', text: 'Browse our designs and select your preferred package.' },
+    { title: 'Share your details', text: 'Tell us your event details, including wording and any special requests.' },
+    { title: 'Get your design preview', text: 'We’ll prepare a draft based on your details for your approval.' },
+    { title: 'Confirm & receive', text: 'Once approved, we’ll send you your final design in high quality.' },
   ],
 
-  /** Typical turnaround, shown on How to Order. */
-  turnaround: {
-    static: '1 – 3 working days',
-    video: '3 – 5 working days',
-    custom: 'From 5 working days, depending on the brief',
-  },
+  /** Estimated completion time. */
+  processingTime: '2–4 working days',
+
+  /** What customers should prepare before ordering. */
+  whatToPrepare: [
+    { title: 'Event details', items: ['Type of event (wedding / engagement / birthday etc.)', 'Full names', 'Date & day of event', 'Time', 'Venue & full address'] },
+    { title: 'Additional information', items: ['RSVP contact number (if any)', 'RSVP deadline (if any)', 'Event itinerary (if any)', 'Special message or wording'] },
+    { title: 'Design preference', items: ['Preferred theme or colour palette', 'Reference design (if any)', 'Preferred font / style', 'Photos (if any)', 'Music choice (if any) — for video invitations'] },
+    { title: 'Other requests', items: ['Any special requests or additional details you’d like to include'] },
+  ],
+
+  /** Terms & conditions. */
+  terms: [
+    { title: 'Payment', text: 'Full payment is required before the design process begins.' },
+    { title: 'Processing time', text: 'Estimated completion: 2–4 working days.' },
+    { title: 'File storage & download', text: 'All files will be available for 7 days from the delivery date. Please download and save your videos and images within this period.' },
+    { title: 'Design & revision', text: 'Up to 2 minor revisions are included. Additional revisions may incur extra charges.' },
+    { title: 'Digital delivery', text: 'All invitations will be delivered through Google Drive.' },
+    { title: 'Final approval', text: 'Please double-check all details before approval. One approval; further changes may incur charges.' },
+  ],
+  termsImportant: [
+    'Files may be removed from Google Drive after 7 days from the delivery date.',
+    'Please download and save your videos and images within this period.',
+    'paperlessstudio.co will not be responsible for lost files after the stated storage period.',
+  ],
 } as const;
 
 export type Site = typeof site;

@@ -14,13 +14,13 @@ h1{font-family:'Instrument Serif';font-weight:400;font-size:74px;line-height:.98
 .w{position:absolute;left:70px;bottom:56px;display:flex;flex-direction:column;line-height:1}.w b{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-size:34px}.w i{font-style:normal;font-size:10px;letter-spacing:.6em;text-transform:uppercase;margin-top:4px}
 img{position:absolute;box-shadow:0 30px 50px -20px rgba(40,25,15,.45)}
 </style></head><body>
-<div class="t"><div class="e">Digital invitation studio</div><h1>Invitations for <em>life’s special</em> moments.</h1></div>
-<div class="w"><b>paperless</b><i>studio</i></div>
+<div class="t"><div class="e">Digital invitations</div><h1>Your moments, <em>beautifully</em> invited.</h1></div>
+<div class="w"><b>paperlessstudio.co</b><i>digital invitations</i></div>
 <img src="${a('wedding/WED-003/mockup-02.webp')}" style="left:640px;top:40px;width:300px">
 <img src="${a('engagement/ENG-001/mockup-01.webp')}" style="left:880px;top:150px;width:270px">
 <img src="${a('wedding/WED-001/mockup-01-sm.webp')}" style="left:600px;top:330px;width:220px">
 </body></html>`;
-const icon = `<!doctype html><html><head>${fontLinks(['Instrument Serif'])}<style>*{margin:0}body{width:180px;height:180px;background:#33251d;display:grid;place-items:center;font-family:'Instrument Serif';font-style:italic;color:#fbf8f3;font-size:96px;position:relative}i{position:absolute;right:34px;top:38px;width:12px;height:12px;border-radius:50%;background:#c4948b}</style></head><body>ps<i></i></body></html>`;
+const icon = `<!doctype html><html><head>${fontLinks(['Instrument Serif', 'Pinyon Script'])}<style>*{margin:0}body{width:180px;height:180px;background:#33251d;display:grid;place-items:center;font-family:'Instrument Serif';font-style:italic;color:#e3d0b4;font-size:120px;position:relative}i{position:absolute;right:30px;top:30px;font-style:normal;font-family:sans-serif;font-size:22px}</style></head><body><span style="font-family:'Pinyon Script';font-style:normal">P</span><i>✦</i></body></html>`;
 
 const b = await chromium.launch();
 const p = await b.newPage();

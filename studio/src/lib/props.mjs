@@ -150,7 +150,7 @@ export function detailCard({ w = 300, h = 420, paper = '#fbf6ef', ink = '#5b4a3a
   return `<rect width="${w}" height="${h}" fill="${paper}"/><rect x="16" y="16" width="${w - 32}" height="${h - 32}" fill="none" stroke="${ink}" stroke-width="1" opacity=".5"/>
    <text x="${w / 2}" y="${h * .42}" text-anchor="middle" font-family="${font}" font-size="30" fill="${ink}">${label}</text>
    <line x1="${w * .25}" y1="${h * .52}" x2="${w * .75}" y2="${h * .52}" stroke="${ink}" opacity=".5"/>
-   <text x="${w / 2}" y="${h * .62}" text-anchor="middle" font-family="Jost" font-size="12" letter-spacing="4" fill="${ink}" opacity=".7">BY WHATSAPP</text>`;
+   <text x="${w / 2}" y="${h * .62}" text-anchor="middle" font-family="Jost" font-size="12" letter-spacing="4" fill="${ink}" opacity=".7">BY 1 MARCH</text>`;
 }
 
 /** Dappled leaf shadow overlay (to be blurred & multiplied). */
