@@ -82,7 +82,7 @@ function Portfolio() {
   return (
     <section className="container-x py-20 lg:py-28">
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <SectionHeading eyebrow="From the studio" title={<>Recently <em>completed</em></>} intro="Real invitations we have designed and delivered — each one can be personalised with your own names, date and venue." />
+        <SectionHeading eyebrow="From the studio" title={<>Recently <em>completed</em></>} intro="Completed invitations designed in the studio — each one can be personalised with your own names, date and venue." />
         <Reveal><Link to="/collections?type=portfolio" className="btn btn-ghost">View the portfolio <Icon.arrow /></Link></Reveal>
       </div>
       <div className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 sm:gap-x-6">
