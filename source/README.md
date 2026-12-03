@@ -20,7 +20,7 @@ Deliverables are in `../final_output/`:
 5. `tools/export_layers.py`: exports 2160×3840 layers (`assets/layers/`). It also cuts the artwork's own small crown and sparkle as ornaments.
 6. `tools/extend_song.py`: extends the 20 s TikTok song to 30 s. It repeats one 16-beat phrase at the most similar beat-synchronous splice (12.04 s → 2.10 s), which falls on the song's own phrase boundary.
 7. `video/index.html`: the animation. `renderAt(t)` is deterministic. `render/render_video.js` captures every frame with Playwright and pipes them to ffmpeg.
-8. `card/card.html`: the static key visual. It uses the same layers, CSS (`style/invitation.css`) and ornaments (`style/ornaments.js`), and is rendered at 2× with `render/snap.js`.
+8. `card/card.html`: the static key visual. It uses the same layers, CSS (`style/invitation.css`) and ornaments (`style/ornaments.js`), and is rendered at 2× with `render/snap.js`. The card shows the names, the date, the venue and the time. The parents and the Atur Cara appear in the video only.
 
 ```bash
 cd source/render
