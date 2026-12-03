@@ -485,7 +485,7 @@ class Scene:
                 Item(hr, t0 + 0.8, 1.0, rise=16, scale_from=0.6, p=1.03, t_out=out, amb=bob(3.1, 4.0, 2, start=t0 + 1.8, rot=0.06))]
 
     @staticmethod
-    def _swatch(col, r=62, ss=4):
+    def _swatch(col, r=62, ss=4, edge=(196, 150, 135)):
         n = (r + 16) * 2
         N = n * ss
         yy, xx = (np.mgrid[0:N, 0:N].astype(np.float32) + 0.5) / ss - n / 2
@@ -502,7 +502,7 @@ class Scene:
         c = np.array(col, np.float32)
         colr = c[None, None, :] * (0.95 + 0.05 * (1 - light[..., None])) + light[..., None] * 14 + tex[..., None]
         colr = np.clip(colr, 0, 255)
-        edge = np.array([196, 150, 135], np.float32)
+        edge = np.array(edge, np.float32)
         colr = colr * (1 - ring[..., None] * 0.8) + edge * ring[..., None] * 0.8
         a = np.clip(inside + ring * 0.8, 0, 1)
         # soft contact shadow
@@ -514,7 +514,7 @@ class Scene:
         return out.astype(np.float32)
 
     @staticmethod
-    def _pin(ss=4):
+    def _pin(ss=4, colour=ROSE):
         w, h = 40, 56
         im = Image.new("L", (w * ss, h * ss), 0)
         d = ImageDraw.Draw(im)
@@ -525,7 +525,7 @@ class Scene:
         hr = 6.5 * ss
         d.ellipse([cx - hr, cy - hr, cx + hr, cy + hr], fill=0)
         a = np.array(im.resize((w, h), Image.LANCZOS), np.float32) / 255.0
-        return np.dstack([a[..., None] * np.array(ROSE, np.float32), a * 255]).astype(np.float32)
+        return np.dstack([a[..., None] * np.array(colour, np.float32), a * 255]).astype(np.float32)
 
     # -- scene 4: closing ---------------------------------------------------
     def _closing(self):
@@ -625,8 +625,8 @@ class Scene:
 class _CircleItem:
     """Hand-drawn rose circle that draws itself around the 28th."""
 
-    def __init__(self, scene, centre, t0, t_out):
-        self.sc, self.c, self.t0, self.t_out = scene, centre, t0, t_out
+    def __init__(self, scene, centre, t0, t_out, colour=ROSE, blush=(244, 196, 198)):
+        self.sc, self.c, self.t0, self.t_out, self.colour = scene, centre, t0, t_out, colour
         self.s = Sprite("circle", np.zeros((1, 1, 4), np.float32), centre[0], centre[1], "content")
         th = np.linspace(-0.5, 2 * np.pi + 0.55, 160)
         rx = 44 + 3.0 * np.sin(3 * th + 1.0) + 2.5 * th / (2 * np.pi)
@@ -634,8 +634,8 @@ class _CircleItem:
         self.pts = np.stack([np.cos(th - 2.2) * rx, np.sin(th - 2.2) * ry], 1)
         self.size = 130
         yy, xx = np.mgrid[0:self.size, 0:self.size].astype(np.float32) - self.size / 2
-        blush = np.exp(-((xx / 40) ** 2 + (yy / 34) ** 2) ** 2) * 0.55
-        self.blush = np.dstack([blush[..., None] * np.array([244, 196, 198], np.float32), blush * 255]).astype(np.float32)
+        blush_a = np.exp(-((xx / 40) ** 2 + (yy / 34) ** 2) ** 2) * 0.55
+        self.blush = np.dstack([blush_a[..., None] * np.array(blush, np.float32), blush_a * 255]).astype(np.float32)
         self.cache = {}
 
     def stroke(self, k, ss=4):
@@ -652,7 +652,7 @@ class _CircleItem:
             thick = max(1, int(ss * (1.2 + 2.6 * max(taper, 0.15))))
             cv2.line(im, tuple(np.round(P[i]).astype(int)), tuple(np.round(P[i + 1]).astype(int)), 1.0, thick, cv2.LINE_AA)
         a = cv2.resize(im, (self.size, self.size), interpolation=cv2.INTER_AREA)
-        out = np.dstack([a[..., None] * np.array(ROSE, np.float32), a * 255]).astype(np.float32)
+        out = np.dstack([a[..., None] * np.array(self.colour, np.float32), a * 255]).astype(np.float32)
         if len(self.cache) < 400:
             self.cache[q] = out
         return out

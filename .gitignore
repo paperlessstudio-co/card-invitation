@@ -2,3 +2,6 @@ __pycache__/
 assets/music.m4a
 output/stills/
 output/*_silent.mp4
+output/*/stills/
+output/*/_plate.png
+output/*/*_silent.mp4

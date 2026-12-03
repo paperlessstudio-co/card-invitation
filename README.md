@@ -43,3 +43,39 @@ python3 src/render_video.py --still 12,20  # preview frames into output/stills/
 To change the venue or dress code, edit `VENUE` / `DRESS_CODE` at the top of
 `src/layers.py` (and the swatch colours in `Scene._details` of
 `src/render_video.py`), then re-run both commands.
+
+---
+
+# Megat Arrash Turns 4 — Invitation
+
+Built the same way from `assets/megat/reference.png` (already 9:16, so nothing is stretched).
+
+| File | What |
+|---|---|
+| `output/megat/invitation_card_1080x1920.png` | Static card, exactly as designed |
+| `output/megat/invitation_card_2160x3840.png` | 2x version for sharing/printing |
+| `output/megat/page_save_the_date.png` | Calendar page from the video, as a still |
+| `output/megat/page_dress_code_venue.png` | Dress code + venue page, as a still |
+| `output/megat/invitation_video.mp4` | 46.5 s animated invitation, 1080x1920, 60 fps, with music |
+
+Because this card's paper is textured, `src/megat_layers.py` rebuilds a clean
+paper plate (drawings removed, paper grain re-synthesised) and lifts every
+element off it, so the toys can move without leaving holes.
+
+Extra motion compared with the first card: the frame draws itself, clouds drift
+in and float, the crown drops in, the rocket flies in along its trail with a
+flickering flame (and blasts off at the end), both cars drive in with a little
+suspension bounce, the "4" pops, the blocks drop, the ball rolls in, shooting
+stars cross the sky, blue and gold sparkles twinkle throughout.
+
+Scenes: main card → Save the Date (November 2026, the 28th circled, car drives
+in) → Dress Code (Grey, White, Dark Blue swatches) & Venue (blocks and ball) →
+See you there! (illustration, rocket lift-off, sparkles gather, zoom out, glow).
+
+```bash
+python3 src/megat_static.py
+python3 src/megat_video.py --fps 60
+python3 src/megat_video.py --pages        # calendar + details PNGs
+```
+
+Venue and dress code live at the top of `src/megat_layers.py`.
