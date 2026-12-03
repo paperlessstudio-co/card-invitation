@@ -108,7 +108,7 @@ def inner_mask(arch):
     return (d > 50).astype(np.uint8)
 
 
-def make_plate(C, fg, clean=None):
+def make_plate(C, fg, clean=None, low=None):
     """Cream paper with every element removed. The smooth colour comes from an
     inpaint of a downsampled copy (works for holes of any size); paper grain is
     borrowed from nearby clean areas. Only pixels under a drawing are replaced."""
@@ -116,9 +116,10 @@ def make_plate(C, fg, clean=None):
     f = 6
     sm = cv2.resize(C, (W // f, H // f), interpolation=cv2.INTER_AREA)
     hm = (cv2.resize(est.astype(np.float32), (W // f, H // f), interpolation=cv2.INTER_AREA) > 0.02).astype(np.uint8)
-    low = cv2.inpaint(np.clip(sm, 0, 255).astype(np.uint8), hm, 9, cv2.INPAINT_TELEA).astype(np.float32)
-    low = cv2.GaussianBlur(low, (0, 0), 2.0)
-    low = cv2.resize(low, (W, H), interpolation=cv2.INTER_CUBIC)
+    if low is None:
+        low = cv2.inpaint(np.clip(sm, 0, 255).astype(np.uint8), hm, 9, cv2.INPAINT_TELEA).astype(np.float32)
+        low = cv2.GaussianBlur(low, (0, 0), 2.0)
+        low = cv2.resize(low, (W, H), interpolation=cv2.INTER_CUBIC)
     keep = 1 - est.astype(np.float32)
     hp = np.clip(C - cv2.GaussianBlur(C, (0, 0), 3), -5.0, 5.0)
     if clean is not None:  # only borrow grain from plain paper (no rim / gold line edges)

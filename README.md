@@ -113,3 +113,36 @@ python3 src/rayyan_static.py
 python3 src/rayyan_video.py --fps 60
 python3 src/rayyan_video.py --pages       # calendar + location PNGs
 ```
+
+---
+
+# Gender Reveal — Nabil & Qistina
+
+Built the same way from `assets/reveal/reference.png`. Music: the TikTok sound
+from the brief (`yt-dlp -x --audio-format m4a -o "assets/reveal/music.%(ext)s" "https://vt.tiktok.com/ZSsgYXLy1/"`).
+The sound is 30 s long, so it plays once and crossfades back to its start to cover the 44 s video.
+
+| File | What |
+|---|---|
+| `output/reveal/invitation_card_1080x1920.png` | Static card, exactly as designed |
+| `output/reveal/invitation_card_2160x3840.png` | 2x version for sharing/printing |
+| `output/reveal/page_save_the_date.png` | Calendar page from the video, as a still |
+| `output/reveal/page_venue.png` | Venue page from the video, as a still |
+| `output/reveal/invitation_video.mp4` | 44 s animated invitation, 1080x1920, 60 fps, with music |
+
+`src/reveal_layers.py` rebuilds the clean pink/blue paper (the diagonal is fitted
+and re-joined where drawings crossed it), lifts the frame line and every element
+onto its own layer, and splits the paper into its pink and blue halves.
+
+Scenes:
+1. **Intro (0–4 s)** the pink and blue halves slide in from opposite corners and meet on the diagonal, the frame draws itself, stars twinkle in, both balloons float up on their strings.
+2. **Main card (4–17 s)** the card as designed: "Gender Reveal" written in with a confetti puff from the balloons, the heart beats, the calendar icon pops and the pin drops, the leaves grow, the shoes hop in and keep tapping. The balloons sway, then drift up and away.
+3. **Save the Date (18–25 s)** February 2027 calendar, the 20th circled with a beating heart, Saturday · 20 February 2027 · 4 pm, the shoes hop back in.
+4. **The Venue (26–33 s)** the pin drops with ripples, Taman Tasik Titiwangsa, Kuala Lumpur, date and hosts; the balloons float up from below.
+5. **Closing (34–44 s)** "See you there!", the balloons return, a pink, blue and gold confetti shower, sparkles gather on the frame, zoom out, soft fade.
+
+```bash
+python3 src/reveal_static.py
+python3 src/reveal_video.py --fps 60
+python3 src/reveal_video.py --pages       # calendar + venue PNGs
+```
