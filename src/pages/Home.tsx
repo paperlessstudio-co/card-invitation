@@ -1,18 +1,18 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
-import { designs, featured, portfolio } from '../data/catalogue';
+import { designs, featured, pick, portfolio } from '../data/catalogue';
 import { collections } from '../data/collections';
 import { asset } from '../lib/util';
 import { useSeo } from '../lib/seo';
-import { CollectionCard, ProductCard } from '../components/Cards';
+import { ArtFan, CollectionCard, ProductCard } from '../components/Cards';
 import { AmbientVideo } from '../components/Media';
 import { CustomBand, PricingTeaser, Steps } from '../components/Sections';
 import { Icon, Reveal, SectionHeading } from '../components/ui';
 
-const byCode = (c: string) => designs.find((d) => d.code === c)!;
-
 function Hero() {
-  const a = byCode('WED-003'), b = byCode('ENG-001'), c = byCode('WED-001');
+  // Your own designs lead the homepage; falls back to whatever portfolio pieces exist.
+  const hero = [...pick('W01', 'E04', 'E01'), ...portfolio].filter((d, i, all) => all.indexOf(d) === i);
+  const heroVideo = pick('E04')[0] ?? portfolio.find((d) => d.video);
   return (
     <section className="relative overflow-hidden">
       <div className="container-x grid gap-12 pb-20 pt-8 lg:grid-cols-12 lg:gap-8 lg:pb-28 lg:pt-14">
@@ -30,17 +30,23 @@ function Hero() {
             <div><dt className="eyebrow !tracking-[0.2em]">Formats</dt><dd className="mt-1 font-serif text-3xl">Static &amp; video</dd></div>
           </dl>
         </div>
-        <div className="relative lg:col-span-7 h-[470px] xs:h-[560px] sm:h-[680px] lg:h-[760px]">
-          <Reveal img className="absolute right-0 top-0 w-[62%] sm:w-[56%]">
-            <img src={asset(a.mockups[1].image)} alt={a.mockups[1].alt} width={1200} height={1500} fetchPriority="high" className="w-full" />
-          </Reveal>
-          <Reveal img delay={250} className="absolute left-0 top-[16%] w-[46%] sm:w-[42%] z-10 shadow-[0_30px_60px_-20px_rgba(40,25,15,.45)]">
-            <AmbientVideo src={b.video!.src} poster={b.video!.poster} className="w-full aspect-[4/5] object-cover bg-cream" label={`${b.name} animated invitation`} />
-          </Reveal>
-          <Reveal img delay={450} className="absolute bottom-0 right-[8%] w-[42%] sm:w-[36%] z-20 shadow-[0_30px_60px_-20px_rgba(40,25,15,.4)]">
-            <img src={asset(c.mockups[0].thumb)} alt={c.mockups[0].alt} width={600} height={750} className="w-full" />
-          </Reveal>
-          <p className="absolute bottom-4 left-0 z-20 hidden sm:block font-script text-[2.5rem] leading-[1.05] text-mocha -rotate-6">Your moments,<br />beautifully invited.</p>
+        <div className="relative lg:col-span-7 h-[520px] xs:h-[600px] sm:h-[700px] lg:h-[780px]">
+          {hero[0] && (
+            <Reveal img className="absolute right-0 top-0 w-[46%] sm:w-[40%] z-10">
+              <img src={asset(hero[0].colourways[0].image)} alt={`${hero[0].name} invitation`} width={1080} height={1920} fetchPriority="high" className="w-full drop-shadow-[0_30px_40px_rgba(40,25,15,.35)]" />
+            </Reveal>
+          )}
+          {heroVideo?.video && (
+            <Reveal img delay={250} className="absolute left-0 top-[8%] w-[40%] sm:w-[34%] z-20 shadow-[0_30px_60px_-20px_rgba(40,25,15,.5)]">
+              <AmbientVideo src={heroVideo.video.src} poster={heroVideo.video.poster} className="w-full aspect-[9/16] object-cover bg-cream" label={`${heroVideo.name} animated invitation`} />
+            </Reveal>
+          )}
+          {hero[2] && (
+            <Reveal img delay={450} className="absolute bottom-0 left-[36%] sm:left-[38%] w-[30%] sm:w-[26%] z-30">
+              <img src={asset(hero[2].colourways[0].thumb)} alt={`${hero[2].name} invitation`} width={540} height={960} className="w-full drop-shadow-[0_24px_32px_rgba(40,25,15,.4)]" />
+            </Reveal>
+          )}
+          <p className="absolute bottom-4 left-0 z-40 hidden sm:block font-script text-[2.5rem] leading-[1.05] text-mocha -rotate-6">Your moments,<br />beautifully invited.</p>
         </div>
       </div>
     </section>
@@ -107,10 +113,10 @@ function Bestsellers() {
 }
 
 function Studio() {
-  const d = byCode('WED-002');
+  const art = pick('W02', 'E02', 'E03');
   return (
     <section className="container-x grid items-center gap-14 py-24 md:grid-cols-12 lg:py-32">
-      <Reveal img className="md:col-span-5"><img src={asset(d.mockups[2].image)} alt="Close-up of invitation typography" loading="lazy" className="w-full" /></Reveal>
+      <Reveal img className="md:col-span-5"><ArtFan items={art.length ? art : portfolio} className="aspect-[4/5]" /></Reveal>
       <div className="md:col-span-6 md:col-start-7">
         <p className="eyebrow mb-5">The studio</p>
         <Reveal as="h2" className="text-h1">A little studio for <em>meaningful</em> moments.</Reveal>

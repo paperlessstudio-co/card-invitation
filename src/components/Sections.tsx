@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
-import { designs, money } from '../data/catalogue';
+import { money, pick } from '../data/catalogue';
 import { asset, customMessage } from '../lib/util';
 import { OrderButton } from './Order';
 import { Icon, Reveal, SectionHeading } from './ui';
@@ -22,7 +22,7 @@ export function Steps() {
 
 /** Custom design band. */
 export function CustomBand() {
-  const pick = ['WED-006', 'SPC-002', 'GRD-001'].map((c) => designs.find((d) => d.code === c)!).filter(Boolean);
+  const pickd = pick('E03', 'W01', 'E02');
   return (
     <section className="relative overflow-hidden bg-cream paper-grain">
       <div className="container-x grid items-center gap-14 py-24 md:grid-cols-2 lg:py-32">
@@ -36,7 +36,7 @@ export function CustomBand() {
           </Reveal>
         </div>
         <div className="relative h-[420px] sm:h-[500px]">
-          {pick.map((d, i) => (
+          {pickd.map((d, i) => (
             <Reveal key={d.code} delay={i * 140} img className={['absolute left-0 top-10 w-[46%] rotate-[-5deg]', 'absolute left-[27%] top-0 z-10 w-[48%]', 'absolute right-0 top-16 w-[44%] rotate-[6deg]'][i]}>
               <img src={asset(d.colourways[0].thumb)} alt={`${d.name} invitation`} loading="lazy" className="w-full drop-shadow-[0_18px_24px_rgba(50,30,20,.25)]" />
             </Reveal>

@@ -16,16 +16,16 @@ export interface Collection {
 
 export const collections: Collection[] = [
   {
-    slug: 'wedding', code: 'WED', name: 'Wedding', cover: 'WED-003',
+    slug: 'wedding', code: 'W', name: 'Wedding', cover: 'W01',
     short: 'Walimatulurus, nikah & receptions',
     intro: 'From hushed, reverent walimatulurus to black-tie ballroom evenings — wedding invitations designed to feel like the first page of your story.',
-    covers: ['Islamic', 'Minimal editorial', 'Floral', 'Botanical', 'Vintage', 'Monochrome', 'Traditional', 'Contemporary luxury'],
+    covers: ['Majlis Raja Sehari', 'Walimatulurus', 'Floral', 'Fairytale'],
   },
   {
-    slug: 'engagement', code: 'ENG', name: 'Engagement', cover: 'ENG-001',
+    slug: 'engagement', code: 'E', name: 'Engagement', cover: 'E04',
     short: 'Pertunangan, merisik & announcements',
     intro: 'Sweet, soft and full of doa — for merisik, bertunang and modern “we’re engaged” announcements.',
-    covers: ['Traditional Malay', 'Minimal', 'Floral', 'Soft pastel'],
+    covers: ['Majlis Pertunangan', 'Save the date', 'Floral', 'Satin & roses'],
   },
   {
     slug: 'birthday', code: 'BDY', name: 'Birthday', cover: 'BDY-003',

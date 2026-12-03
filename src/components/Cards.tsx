@@ -43,15 +43,44 @@ export function ProductCard({ d, delay = 0, priority = false }: { d: Design; del
   );
 }
 
+/** A fan of up to three invitation cards (shown full, never cropped) on a soft paper panel. */
+export function ArtFan({ items, className = '', eager = false, top = false }: { items: Design[]; className?: string; eager?: boolean; top?: boolean }) {
+  const list = items.slice(0, 3);
+  const pos = list.length === 1 ? ['left-1/2 -translate-x-1/2 h-[84%] z-10']
+    : list.length === 2 ? ['left-[12%] h-[74%] -rotate-[5deg]', 'right-[12%] h-[80%] rotate-[4deg] z-10']
+    : ['left-[6%] h-[66%] -rotate-[7deg]', 'left-1/2 -translate-x-1/2 h-[80%] z-10', 'right-[6%] h-[66%] rotate-[7deg]'];
+  const order = list.length === 3 ? [list[1], list[0], list[2]] : list;
+  // `top`: keep the cards in the upper part so text laid over the bottom stays readable.
+  // (Tailwind needs these literal classes: h-[48%] h-[58%] h-[53%] h-[60%])
+  const fit = (c: string) => (top ? c.replace(/h-\[(\d+)%\]/, (_, n) => `h-[${Math.round(Number(n) * 0.72)}%]`) : c);
+  return (
+    <div className={cx(/\babsolute\b/.test(className) ? '' : 'relative', 'overflow-hidden bg-gradient-to-br from-cream via-ivory to-beige paper-grain', className)}>
+      {order.map((d, i) => (
+        <img key={d.code} src={asset(d.colourways[0].thumb)} alt={`${d.name} invitation`} loading={eager ? 'eager' : 'lazy'} decoding="async"
+          className={cx('absolute w-auto drop-shadow-[0_18px_26px_rgba(40,25,15,.28)] transition-transform duration-[1200ms] ease-[var(--ease-soft)] group-hover:scale-[1.03]', top ? 'top-[7%]' : 'top-1/2 -translate-y-1/2', fit(pos[i]))} />
+      ))}
+    </div>
+  );
+}
+
+/** Cover visual for a collection: its cover mockup photo, or a fan of its portfolio cards. */
+export function CollectionArt({ c, mockup = 0, className = '', eager = false, top = false }: { c: Collection; mockup?: number; className?: string; eager?: boolean; top?: boolean }) {
+  const list = designsIn(c.slug);
+  const cover = list.find((d) => d.code === c.cover) ?? list[0];
+  if (!cover) return <div className={cx('bg-cream', className)} />;
+  const m = cover.mockups[mockup] ?? cover.mockups[0];
+  if (m) return <div className={cx('overflow-hidden bg-cream', className)}><img src={asset(m.image)} alt={`${c.name} collection`} loading={eager ? 'eager' : 'lazy'} decoding="async" className="size-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-soft)] group-hover:scale-[1.04]" /></div>;
+  return <ArtFan items={[cover, ...list.filter((d) => d !== cover)]} className={className} eager={eager} top={top} />;
+}
+
 /** Collection card for the homepage / collections index. */
 export function CollectionCard({ c, size = 'md', delay = 0 }: { c: Collection; size?: 'lg' | 'md'; delay?: number }) {
   const list = designsIn(c.slug);
-  const cover = list.find((d) => d.code === c.cover) ?? list[0];
   return (
     <Reveal delay={delay} className="group">
       <Link to={`/collections/${c.slug}`} className="block">
         <div className={cx('relative overflow-hidden bg-cream', size === 'lg' ? 'aspect-[4/5] md:aspect-[5/6]' : 'aspect-[4/5]')}>
-          {cover && <img src={asset(cover.mockups[size === 'lg' ? 1 : 0].image)} alt={`${c.name} collection`} loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-soft)] group-hover:scale-[1.04]" />}
+          <CollectionArt c={c} mockup={size === 'lg' ? 1 : 0} className="absolute inset-0" top />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/55 via-ink/5 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 text-paper">
             <p className="text-[0.68rem] uppercase tracking-[0.3em] opacity-85">{String(list.length).padStart(2, '0')} designs</p>

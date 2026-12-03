@@ -47,6 +47,9 @@ export const designPath = (d: Design) => `/designs/${d.code.toLowerCase()}-${d.s
 export const findDesign = (param: string) => designs.find((d) => param.toUpperCase().startsWith(d.code));
 export const designsIn = (slug: string) => designs.filter((d) => d.collection === slug);
 export const isPortfolio = (d: Design) => d.kind === 'portfolio';
+export const byCode = (code: string) => designs.find((d) => d.code === code);
+/** The designs for these codes that exist (missing codes are skipped). */
+export const pick = (...codes: string[]) => codes.map(byCode).filter((d): d is Design => !!d);
 export const featured = designs.filter((d) => d.featured && !isPortfolio(d));
 /** Completed studio designs, newest catalogue code first within each category. */
 export const portfolio = designs.filter(isPortfolio);

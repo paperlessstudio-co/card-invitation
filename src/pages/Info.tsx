@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
-import { designs } from '../data/catalogue';
+import { designs, pick } from '../data/catalogue';
+import { ArtFan } from '../components/Cards';
 import { asset, customMessage, helloMessage } from '../lib/util';
 import { OrderButton } from '../components/Order';
 import { useSeo } from '../lib/seo';
 import { PriceList, Steps, TermsList, WhatToPrepare } from '../components/Sections';
 import { Icon, Reveal, SectionHeading } from '../components/ui';
 
-const byCode = (c: string) => designs.find((d) => d.code === c)!;
+const byCode = (c: string) => designs.find((d) => d.code === c);
 
 function PageHead({ eyebrow, title, intro }: { eyebrow: string; title: React.ReactNode; intro: string }) {
   return (
@@ -21,15 +22,16 @@ function PageHead({ eyebrow, title, intro }: { eyebrow: string; title: React.Rea
 
 export function About() {
   useSeo({ title: 'About the studio', description: `${site.name} is a small Malaysian design studio creating original digital invitations — static cards and animated videos — for weddings, engagements, birthdays and every special moment.`, path: '/about' });
-  const a = byCode('WED-005'), b = byCode('BAB-001'), c = byCode('FST-002');
+  const a = pick('W02', 'E04', 'W01'), b = byCode('BAB-001'), c = byCode('FST-002');
   return (
     <>
       <PageHead eyebrow="About" title={<>A little studio, <em>a lot of care</em>.</>} intro="A little studio creating thoughtful digital invitations for meaningful moments. From intimate celebrations to grand occasions, every design is created with care, creativity and attention to detail." />
       <section className="container-x grid gap-6 md:grid-cols-12">
-        <Reveal img className="md:col-span-7"><img src={asset(a.mockups[0].image)} alt={a.mockups[0].alt} className="w-full" /></Reveal>
+        <Reveal img className="md:col-span-7"><ArtFan items={a} className="aspect-[4/5] md:aspect-auto md:h-full md:min-h-[560px]" /></Reveal>
         <div className="md:col-span-5 grid gap-6">
-          <Reveal img delay={120}><img src={asset(b.mockups[2].image)} alt={b.mockups[2].alt} className="w-full aspect-[4/3] object-cover" /></Reveal>
-          <Reveal img delay={220}><img src={asset(c.mockups[1].image)} alt={c.mockups[1].alt} className="w-full aspect-[4/3] object-cover" /></Reveal>
+          {b?.mockups[2] && <Reveal img delay={120}><img src={asset(b.mockups[2].image)} alt={b.mockups[2].alt} className="w-full aspect-[4/3] object-cover" /></Reveal>}
+          {c?.mockups[1] && <Reveal img delay={220}><img src={asset(c.mockups[1].image)} alt={c.mockups[1].alt} className="w-full aspect-[4/3] object-cover" /></Reveal>}
+          {!b?.mockups[2] && !c?.mockups[1] && <ArtFan items={pick('E01', 'E03')} className="aspect-[4/3]" />}
         </div>
       </section>
       <section className="container-x grid gap-14 py-24 md:grid-cols-12">
@@ -97,13 +99,13 @@ export function HowToOrder() {
 
 export function CustomDesign() {
   useSeo({ title: 'Custom invitation design', description: `Request a fully personalised digital invitation from ${site.name}. Share your references, colours and ideas and we will design something uniquely yours.`, path: '/custom-design' });
-  const d = byCode('WED-008');
+  const art = pick('W02', 'E01', 'E02');
   const bring = ['Your occasion, date and venue', 'Names and the wording you have in mind', 'Colours, flowers or motifs you love', 'Screenshots or photos for reference', 'Static card, video, or both', 'Any deadline we should know about'];
   return (
     <>
       <PageHead eyebrow="Custom design" title={<>Something a little <em>more personal</em>?</>} intro="Feel free to request a custom design! You can also share your reference — whether it’s a theme, colour palette, or sample design you love." />
       <section className="container-x grid gap-14 md:grid-cols-12">
-        <Reveal img className="md:col-span-6"><img src={asset(d.mockups[1].image)} alt={d.mockups[1].alt} className="w-full" /></Reveal>
+        <Reveal img className="md:col-span-6"><ArtFan items={art} className="aspect-[4/5]" /></Reveal>
         <div className="md:col-span-5 md:col-start-8">
           <p className="eyebrow mb-5">What to send us</p>
           <ul className="border-t border-line">
@@ -121,7 +123,7 @@ export function CustomDesign() {
 export function Contact() {
   useSeo({ title: 'Contact', description: `Contact ${site.name} on Threads to order a digital invitation or request a custom design.`, path: '/contact' });
   const { contact, social } = site;
-  const d = byCode('ENG-002');
+  const art = pick('E04', 'W01', 'E03');
   return (
     <>
       <PageHead eyebrow="Contact" title={<>Let’s make something <em>lovely</em>.</>} intro="The quickest way to reach us is a direct message on Threads. Tell us the design code you love, or simply say hello." />
@@ -143,7 +145,7 @@ export function Contact() {
             <div className="mt-6 flex flex-wrap gap-4"><Link to="/collections" className="btn btn-solid">Browse designs</Link><OrderButton title="Request a custom design" message={customMessage()} className="btn btn-outline">Custom request</OrderButton></div>
           </div>
         </div>
-        <Reveal img className="md:col-span-5 md:col-start-8"><img src={asset(d.mockups[0].image)} alt={d.mockups[0].alt} className="w-full" /></Reveal>
+        <Reveal img className="md:col-span-5 md:col-start-8"><ArtFan items={art} className="aspect-[4/5]" /></Reveal>
       </section>
     </>
   );

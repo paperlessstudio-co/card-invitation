@@ -1,957 +1,7 @@
 [
   {
-    "code": "WED-001",
-    "slug": "seri-laman",
-    "name": "Seri Laman",
-    "collection": "wedding",
-    "occasion": "Islamic Wedding",
-    "description": "A softly pointed mihrab arch framed by a fine eight-point geometric lattice, with Bismillah calligraphy and a Quranic verse to close. Serene, reverent and refined.",
-    "styles": [
-      "Islamic",
-      "Classic",
-      "Elegant"
-    ],
-    "palette": "Ivory & Champagne",
-    "language": "Bahasa Melayu",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": true,
-    "added": "2026-12-02",
-    "order": 0,
-    "colourways": [
-      {
-        "name": "Champagne Ivory",
-        "palette": "Ivory & Champagne",
-        "swatches": [
-          "#f4ecdf",
-          "#fbf7f0",
-          "#b8955f",
-          "#4f3a26"
-        ],
-        "image": "assets/wedding/WED-001/invitation.webp",
-        "thumb": "assets/wedding/WED-001/invitation-sm.webp"
-      },
-      {
-        "name": "Sage & Gold",
-        "palette": "Sage & Green",
-        "swatches": [
-          "#e9ece0",
-          "#f8f8f2",
-          "#a8915f",
-          "#36432f"
-        ],
-        "image": "assets/wedding/WED-001/colourway-2.webp",
-        "thumb": "assets/wedding/WED-001/colourway-2-sm.webp"
-      },
-      {
-        "name": "Dusty Rose",
-        "palette": "Blush & Rose",
-        "swatches": [
-          "#f1e2dc",
-          "#fcf6f3",
-          "#b48a6a",
-          "#5b3338"
-        ],
-        "image": "assets/wedding/WED-001/colourway-3.webp",
-        "thumb": "assets/wedding/WED-001/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/wedding/WED-001/mockup-01.webp",
-        "thumb": "assets/wedding/WED-001/mockup-01-sm.webp",
-        "alt": "Seri Laman invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/wedding/WED-001/mockup-02.webp",
-        "thumb": "assets/wedding/WED-001/mockup-02-sm.webp",
-        "alt": "Seri Laman invitation standing on a table"
-      },
-      {
-        "image": "assets/wedding/WED-001/mockup-03.webp",
-        "thumb": "assets/wedding/WED-001/mockup-03-sm.webp",
-        "alt": "Close-up of the Seri Laman typography"
-      }
-    ],
-    "video": {
-      "src": "assets/wedding/WED-001/preview.mp4",
-      "poster": "assets/wedding/WED-001/poster.webp",
-      "style": "reveal"
-    }
-  },
-  {
-    "code": "WED-002",
-    "slug": "atelier",
-    "name": "Atelier",
-    "collection": "wedding",
-    "occasion": "Minimalist Editorial Wedding",
-    "description": "Oversized high-contrast serif names, a whisper-thin rule and a magazine-style information grid. Pure typography with plenty of room to breathe.",
-    "styles": [
-      "Minimal",
-      "Editorial",
-      "Modern"
-    ],
-    "palette": "Ivory & Champagne",
-    "language": "English",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": true,
-    "added": "2026-12-02",
-    "order": 1,
-    "colourways": [
-      {
-        "name": "Ivory & Ink",
-        "palette": "Ivory & Champagne",
-        "swatches": [
-          "#f4efe6",
-          "#9b8466",
-          "#1f1b18"
-        ],
-        "image": "assets/wedding/WED-002/invitation.webp",
-        "thumb": "assets/wedding/WED-002/invitation-sm.webp"
-      },
-      {
-        "name": "Oat & Chocolate",
-        "palette": "Mocha & Earth",
-        "swatches": [
-          "#ebe1d3",
-          "#a07c5e",
-          "#3d2a20"
-        ],
-        "image": "assets/wedding/WED-002/colourway-2.webp",
-        "thumb": "assets/wedding/WED-002/colourway-2-sm.webp"
-      },
-      {
-        "name": "Blush & Plum",
-        "palette": "Blush & Rose",
-        "swatches": [
-          "#f3e4df",
-          "#b07f80",
-          "#3f2230"
-        ],
-        "image": "assets/wedding/WED-002/colourway-3.webp",
-        "thumb": "assets/wedding/WED-002/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/wedding/WED-002/mockup-01.webp",
-        "thumb": "assets/wedding/WED-002/mockup-01-sm.webp",
-        "alt": "Atelier invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/wedding/WED-002/mockup-02.webp",
-        "thumb": "assets/wedding/WED-002/mockup-02-sm.webp",
-        "alt": "Atelier invitation standing on a table"
-      },
-      {
-        "image": "assets/wedding/WED-002/mockup-03.webp",
-        "thumb": "assets/wedding/WED-002/mockup-03-sm.webp",
-        "alt": "Close-up of the Atelier typography"
-      }
-    ],
-    "video": {
-      "src": "assets/wedding/WED-002/preview.mp4",
-      "poster": "assets/wedding/WED-002/poster.webp",
-      "style": "detail"
-    }
-  },
-  {
-    "code": "WED-004",
-    "slug": "olive-grove",
-    "name": "Olive Grove",
-    "collection": "wedding",
-    "occasion": "Botanical Wedding",
-    "description": "A single sweeping olive branch climbs the left edge while a signature script and airy serif sit in the open field beside it. Natural, calm and garden-fresh.",
-    "styles": [
-      "Botanical",
-      "Minimal",
-      "Romantic"
-    ],
-    "palette": "Sage & Green",
-    "language": "English",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": false,
-    "added": "2026-12-02",
-    "order": 2,
-    "colourways": [
-      {
-        "name": "Olive & Cream",
-        "palette": "Sage & Green",
-        "swatches": [
-          "#f6f3ea",
-          "#3c4434"
-        ],
-        "image": "assets/wedding/WED-004/invitation.webp",
-        "thumb": "assets/wedding/WED-004/invitation-sm.webp"
-      },
-      {
-        "name": "Eucalyptus Grey",
-        "palette": "Sage & Green",
-        "swatches": [
-          "#f3f4f0",
-          "#33433f"
-        ],
-        "image": "assets/wedding/WED-004/colourway-2.webp",
-        "thumb": "assets/wedding/WED-004/colourway-2-sm.webp"
-      },
-      {
-        "name": "Autumn Olive",
-        "palette": "Mocha & Earth",
-        "swatches": [
-          "#f5efe4",
-          "#4a3628"
-        ],
-        "image": "assets/wedding/WED-004/colourway-3.webp",
-        "thumb": "assets/wedding/WED-004/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/wedding/WED-004/mockup-01.webp",
-        "thumb": "assets/wedding/WED-004/mockup-01-sm.webp",
-        "alt": "Olive Grove invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/wedding/WED-004/mockup-02.webp",
-        "thumb": "assets/wedding/WED-004/mockup-02-sm.webp",
-        "alt": "Olive Grove invitation standing on a table"
-      },
-      {
-        "image": "assets/wedding/WED-004/mockup-03.webp",
-        "thumb": "assets/wedding/WED-004/mockup-03-sm.webp",
-        "alt": "Close-up of the Olive Grove typography"
-      }
-    ],
-    "video": {
-      "src": "assets/wedding/WED-004/preview.mp4",
-      "poster": "assets/wedding/WED-004/poster.webp",
-      "style": "cinematic"
-    }
-  },
-  {
-    "code": "WED-005",
-    "slug": "heirloom",
-    "name": "Heirloom",
-    "collection": "wedding",
-    "occasion": "Vintage-Inspired Wedding",
-    "description": "An antique cartouche frame, letterpress-style capitals and a wreathed monogram on aged, deckle-edged paper. Feels like a keepsake found in a grandmother's drawer.",
-    "styles": [
-      "Vintage",
-      "Classic",
-      "Elegant"
-    ],
-    "palette": "Mocha & Earth",
-    "language": "English",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": false,
-    "added": "2026-12-02",
-    "order": 3,
-    "colourways": [
-      {
-        "name": "Sepia & Oxblood",
-        "palette": "Mocha & Earth",
-        "swatches": [
-          "#efe4cf",
-          "#7b2f2a",
-          "#4b3424"
-        ],
-        "image": "assets/wedding/WED-005/invitation.webp",
-        "thumb": "assets/wedding/WED-005/invitation-sm.webp"
-      },
-      {
-        "name": "Antique Blue",
-        "palette": "Ivory & Champagne",
-        "swatches": [
-          "#ede6d6",
-          "#5d6f8a",
-          "#2e3b4e"
-        ],
-        "image": "assets/wedding/WED-005/colourway-2.webp",
-        "thumb": "assets/wedding/WED-005/colourway-2-sm.webp"
-      },
-      {
-        "name": "Faded Rose",
-        "palette": "Blush & Rose",
-        "swatches": [
-          "#f1e3d8",
-          "#9a5a55",
-          "#583433"
-        ],
-        "image": "assets/wedding/WED-005/colourway-3.webp",
-        "thumb": "assets/wedding/WED-005/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/wedding/WED-005/mockup-01.webp",
-        "thumb": "assets/wedding/WED-005/mockup-01-sm.webp",
-        "alt": "Heirloom invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/wedding/WED-005/mockup-02.webp",
-        "thumb": "assets/wedding/WED-005/mockup-02-sm.webp",
-        "alt": "Heirloom invitation standing on a table"
-      },
-      {
-        "image": "assets/wedding/WED-005/mockup-03.webp",
-        "thumb": "assets/wedding/WED-005/mockup-03-sm.webp",
-        "alt": "Close-up of the Heirloom typography"
-      }
-    ],
-    "video": {
-      "src": "assets/wedding/WED-005/preview.mp4",
-      "poster": "assets/wedding/WED-005/poster.webp",
-      "style": "envelope"
-    }
-  },
-  {
-    "code": "WED-006",
-    "slug": "noir-ivoire",
-    "name": "Noir Ivoire",
-    "collection": "wedding",
-    "occasion": "Elegant Monochrome Wedding",
-    "description": "Ivory lettering on a deep ink ground with a single fine-line botanical. Dramatic, modern and timeless — perfect for evening receptions.",
-    "styles": [
-      "Monochrome",
-      "Modern",
-      "Luxe"
-    ],
-    "palette": "Black & Monochrome",
-    "language": "English",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": false,
-    "added": "2026-12-02",
-    "order": 4,
-    "colourways": [
-      {
-        "name": "Noir",
-        "palette": "Black & Monochrome",
-        "swatches": [
-          "#161514",
-          "#d9d0c1",
-          "#efe9de"
-        ],
-        "image": "assets/wedding/WED-006/invitation.webp",
-        "thumb": "assets/wedding/WED-006/invitation-sm.webp"
-      },
-      {
-        "name": "Midnight Navy",
-        "palette": "Navy & Midnight",
-        "swatches": [
-          "#141b2b",
-          "#d4c7a8",
-          "#eee8dc"
-        ],
-        "image": "assets/wedding/WED-006/colourway-2.webp",
-        "thumb": "assets/wedding/WED-006/colourway-2-sm.webp"
-      },
-      {
-        "name": "Ivory Reverse",
-        "palette": "Ivory & Champagne",
-        "swatches": [
-          "#f2ede4",
-          "#2d2b28",
-          "#1b1a18"
-        ],
-        "image": "assets/wedding/WED-006/colourway-3.webp",
-        "thumb": "assets/wedding/WED-006/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/wedding/WED-006/mockup-01.webp",
-        "thumb": "assets/wedding/WED-006/mockup-01-sm.webp",
-        "alt": "Noir Ivoire invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/wedding/WED-006/mockup-02.webp",
-        "thumb": "assets/wedding/WED-006/mockup-02-sm.webp",
-        "alt": "Noir Ivoire invitation standing on a table"
-      },
-      {
-        "image": "assets/wedding/WED-006/mockup-03.webp",
-        "thumb": "assets/wedding/WED-006/mockup-03-sm.webp",
-        "alt": "Close-up of the Noir Ivoire typography"
-      }
-    ],
-    "video": {
-      "src": "assets/wedding/WED-006/preview.mp4",
-      "poster": "assets/wedding/WED-006/poster.webp",
-      "style": "tilt"
-    }
-  },
-  {
-    "code": "WED-007",
-    "slug": "songket-diraja",
-    "name": "Songket Diraja",
-    "collection": "wedding",
-    "occasion": "Classic Traditional Wedding",
-    "description": "Inspired by woven songket: pucuk rebung borders in gilded line frame a cream panel on a jewel-toned ground. A regal choice for a true Raja Sehari.",
-    "styles": [
-      "Traditional",
-      "Classic",
-      "Luxe"
-    ],
-    "palette": "Burgundy & Plum",
-    "language": "Bahasa Melayu",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": false,
-    "added": "2026-12-02",
-    "order": 5,
-    "colourways": [
-      {
-        "name": "Maroon & Gold",
-        "palette": "Burgundy & Plum",
-        "swatches": [
-          "#5a1f2b",
-          "#f8f0e1",
-          "#d6b46e"
-        ],
-        "image": "assets/wedding/WED-007/invitation.webp",
-        "thumb": "assets/wedding/WED-007/invitation-sm.webp"
-      },
-      {
-        "name": "Emerald & Gold",
-        "palette": "Emerald & Forest",
-        "swatches": [
-          "#1f4a3c",
-          "#f6f1e3",
-          "#d2b673",
-          "#1f3f33"
-        ],
-        "image": "assets/wedding/WED-007/colourway-2.webp",
-        "thumb": "assets/wedding/WED-007/colourway-2-sm.webp"
-      },
-      {
-        "name": "Royal Navy",
-        "palette": "Navy & Midnight",
-        "swatches": [
-          "#1c2a4a",
-          "#f6f1e6",
-          "#d1b277"
-        ],
-        "image": "assets/wedding/WED-007/colourway-3.webp",
-        "thumb": "assets/wedding/WED-007/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/wedding/WED-007/mockup-01.webp",
-        "thumb": "assets/wedding/WED-007/mockup-01-sm.webp",
-        "alt": "Songket Diraja invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/wedding/WED-007/mockup-02.webp",
-        "thumb": "assets/wedding/WED-007/mockup-02-sm.webp",
-        "alt": "Songket Diraja invitation standing on a table"
-      },
-      {
-        "image": "assets/wedding/WED-007/mockup-03.webp",
-        "thumb": "assets/wedding/WED-007/mockup-03-sm.webp",
-        "alt": "Close-up of the Songket Diraja typography"
-      }
-    ],
-    "video": {
-      "src": "assets/wedding/WED-007/preview.mp4",
-      "poster": "assets/wedding/WED-007/poster.webp",
-      "style": "envelope"
-    }
-  },
-  {
-    "code": "WED-008",
-    "slug": "lumiere",
-    "name": "Lumière",
-    "collection": "wedding",
-    "occasion": "Contemporary Luxury Wedding",
-    "description": "An arch-cut card with a foil-effect sunburst, fine high-contrast capitals and a flowing modern script. Glamorous yet restrained — made for ballroom evenings.",
-    "styles": [
-      "Luxe",
-      "Modern",
-      "Elegant"
-    ],
-    "palette": "Ivory & Champagne",
-    "language": "English",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": true,
-    "added": "2026-12-02",
-    "order": 6,
-    "colourways": [
-      {
-        "name": "Champagne Foil",
-        "palette": "Ivory & Champagne",
-        "swatches": [
-          "#f3eadb",
-          "#fbf6ee",
-          "#b48a4e",
-          "#3a2c20"
-        ],
-        "image": "assets/wedding/WED-008/invitation.webp",
-        "thumb": "assets/wedding/WED-008/invitation-sm.webp"
-      },
-      {
-        "name": "Rose Gold",
-        "palette": "Blush & Rose",
-        "swatches": [
-          "#f3e3dc",
-          "#fcf4f0",
-          "#b77d6c",
-          "#432a28"
-        ],
-        "image": "assets/wedding/WED-008/colourway-2.webp",
-        "thumb": "assets/wedding/WED-008/colourway-2-sm.webp"
-      },
-      {
-        "name": "Silver Mist",
-        "palette": "Black & Monochrome",
-        "swatches": [
-          "#e9e9e6",
-          "#f8f8f6",
-          "#6c7075",
-          "#26282c"
-        ],
-        "image": "assets/wedding/WED-008/colourway-3.webp",
-        "thumb": "assets/wedding/WED-008/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/wedding/WED-008/mockup-01.webp",
-        "thumb": "assets/wedding/WED-008/mockup-01-sm.webp",
-        "alt": "Lumière invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/wedding/WED-008/mockup-02.webp",
-        "thumb": "assets/wedding/WED-008/mockup-02-sm.webp",
-        "alt": "Lumière invitation standing on a table"
-      },
-      {
-        "image": "assets/wedding/WED-008/mockup-03.webp",
-        "thumb": "assets/wedding/WED-008/mockup-03-sm.webp",
-        "alt": "Close-up of the Lumière typography"
-      }
-    ],
-    "video": {
-      "src": "assets/wedding/WED-008/preview.mp4",
-      "poster": "assets/wedding/WED-008/poster.webp",
-      "style": "tilt"
-    }
-  },
-  {
-    "code": "WED-003",
-    "slug": "taman-mawar",
-    "name": "Taman Mawar",
-    "collection": "wedding",
-    "occasion": "Floral Illustration Wedding",
-    "description": "Hand-painted garden roses gather in soft corners around a classic Malay walimatulurus layout. Romantic, airy and quietly traditional.",
-    "styles": [
-      "Floral",
-      "Romantic",
-      "Classic"
-    ],
-    "palette": "Blush & Rose",
-    "language": "Bahasa Melayu",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": true,
-    "added": "2026-12-02",
-    "order": 7,
-    "colourways": [
-      {
-        "name": "Blush & Mocha",
-        "palette": "Blush & Rose",
-        "swatches": [
-          "#fbf4ec",
-          "#b98474",
-          "#6b3a2c"
-        ],
-        "image": "assets/wedding/WED-003/invitation.webp",
-        "thumb": "assets/wedding/WED-003/invitation-sm.webp"
-      },
-      {
-        "name": "Ivory & Sage",
-        "palette": "Sage & Green",
-        "swatches": [
-          "#f8f6ef",
-          "#8b977b",
-          "#3f4a3a"
-        ],
-        "image": "assets/wedding/WED-003/colourway-2.webp",
-        "thumb": "assets/wedding/WED-003/colourway-2-sm.webp"
-      },
-      {
-        "name": "Dusty Mauve",
-        "palette": "Blush & Rose",
-        "swatches": [
-          "#f9f1ef",
-          "#a46d78",
-          "#5a2f38"
-        ],
-        "image": "assets/wedding/WED-003/colourway-3.webp",
-        "thumb": "assets/wedding/WED-003/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/wedding/WED-003/mockup-01.webp",
-        "thumb": "assets/wedding/WED-003/mockup-01-sm.webp",
-        "alt": "Taman Mawar invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/wedding/WED-003/mockup-02.webp",
-        "thumb": "assets/wedding/WED-003/mockup-02-sm.webp",
-        "alt": "Taman Mawar invitation standing on a table"
-      },
-      {
-        "image": "assets/wedding/WED-003/mockup-03.webp",
-        "thumb": "assets/wedding/WED-003/mockup-03-sm.webp",
-        "alt": "Close-up of the Taman Mawar typography"
-      }
-    ],
-    "video": {
-      "src": "assets/wedding/WED-003/preview.mp4",
-      "poster": "assets/wedding/WED-003/poster.webp",
-      "style": "envelope"
-    }
-  },
-  {
-    "code": "ENG-001",
-    "slug": "ikatan-kasih",
-    "name": "Ikatan Kasih",
-    "collection": "engagement",
-    "occasion": "Traditional Malay Engagement",
-    "description": "Soft satin bows, painted roses and twinkling hearts around a classic Majlis Pertunangan layout. Sweet, feminine and full of doa.",
-    "styles": [
-      "Traditional",
-      "Romantic",
-      "Floral"
-    ],
-    "palette": "Blush & Rose",
-    "language": "Bahasa Melayu",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": true,
-    "added": "2026-12-02",
-    "order": 8,
-    "colourways": [
-      {
-        "name": "Rose & Cream",
-        "palette": "Blush & Rose",
-        "swatches": [
-          "#f8efe6",
-          "#c98580",
-          "#5e2c22"
-        ],
-        "image": "assets/engagement/ENG-001/invitation.webp",
-        "thumb": "assets/engagement/ENG-001/invitation-sm.webp"
-      },
-      {
-        "name": "Sage & Ivory",
-        "palette": "Sage & Green",
-        "swatches": [
-          "#f5f3ea",
-          "#8f9e7d",
-          "#38452f"
-        ],
-        "image": "assets/engagement/ENG-001/colourway-2.webp",
-        "thumb": "assets/engagement/ENG-001/colourway-2-sm.webp"
-      },
-      {
-        "name": "Lilac Haze",
-        "palette": "Lilac & Lavender",
-        "swatches": [
-          "#f5f0f3",
-          "#a387a8",
-          "#4a3150"
-        ],
-        "image": "assets/engagement/ENG-001/colourway-3.webp",
-        "thumb": "assets/engagement/ENG-001/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/engagement/ENG-001/mockup-01.webp",
-        "thumb": "assets/engagement/ENG-001/mockup-01-sm.webp",
-        "alt": "Ikatan Kasih invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/engagement/ENG-001/mockup-02.webp",
-        "thumb": "assets/engagement/ENG-001/mockup-02-sm.webp",
-        "alt": "Ikatan Kasih invitation standing on a table"
-      },
-      {
-        "image": "assets/engagement/ENG-001/mockup-03.webp",
-        "thumb": "assets/engagement/ENG-001/mockup-03-sm.webp",
-        "alt": "Close-up of the Ikatan Kasih typography"
-      }
-    ],
-    "video": {
-      "src": "assets/engagement/ENG-001/preview.mp4",
-      "poster": "assets/engagement/ENG-001/poster.webp",
-      "style": "envelope"
-    }
-  },
-  {
-    "code": "ENG-002",
-    "slug": "one-line",
-    "name": "One Line",
-    "collection": "engagement",
-    "occasion": "Minimal Engagement Announcement",
-    "description": "A single continuous line draws two linked rings across an open, gallery-white card. Understated and modern — the announcement that says it all quietly.",
-    "styles": [
-      "Minimal",
-      "Modern",
-      "Editorial"
-    ],
-    "palette": "Ivory & Champagne",
-    "language": "English",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": false,
-    "added": "2026-12-02",
-    "order": 9,
-    "colourways": [
-      {
-        "name": "Gallery White",
-        "palette": "Ivory & Champagne",
-        "swatches": [
-          "#f7f5f1",
-          "#23211f"
-        ],
-        "image": "assets/engagement/ENG-002/invitation.webp",
-        "thumb": "assets/engagement/ENG-002/invitation-sm.webp"
-      },
-      {
-        "name": "Clay Blush",
-        "palette": "Blush & Rose",
-        "swatches": [
-          "#efe0d8",
-          "#9e5d4f",
-          "#4a2d27"
-        ],
-        "image": "assets/engagement/ENG-002/colourway-2.webp",
-        "thumb": "assets/engagement/ENG-002/colourway-2-sm.webp"
-      },
-      {
-        "name": "Coastal Blue",
-        "palette": "Powder Blue",
-        "swatches": [
-          "#eef1f2",
-          "#3d5a80",
-          "#21324a"
-        ],
-        "image": "assets/engagement/ENG-002/colourway-3.webp",
-        "thumb": "assets/engagement/ENG-002/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/engagement/ENG-002/mockup-01.webp",
-        "thumb": "assets/engagement/ENG-002/mockup-01-sm.webp",
-        "alt": "One Line invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/engagement/ENG-002/mockup-02.webp",
-        "thumb": "assets/engagement/ENG-002/mockup-02-sm.webp",
-        "alt": "One Line invitation standing on a table"
-      },
-      {
-        "image": "assets/engagement/ENG-002/mockup-03.webp",
-        "thumb": "assets/engagement/ENG-002/mockup-03-sm.webp",
-        "alt": "Close-up of the One Line typography"
-      }
-    ],
-    "video": {
-      "src": "assets/engagement/ENG-002/preview.mp4",
-      "poster": "assets/engagement/ENG-002/poster.webp",
-      "style": "detail"
-    }
-  },
-  {
-    "code": "ENG-003",
-    "slug": "wildflower-promise",
-    "name": "Wildflower Promise",
-    "collection": "engagement",
-    "occasion": "Floral Engagement Invitation",
-    "description": "A loose meadow of hand-painted wildflowers rises from the base of the card beneath a soft, characterful serif. Free-spirited, warm and garden-party ready.",
-    "styles": [
-      "Floral",
-      "Romantic",
-      "Botanical"
-    ],
-    "palette": "Sage & Green",
-    "language": "English",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": false,
-    "added": "2026-12-02",
-    "order": 10,
-    "colourways": [
-      {
-        "name": "Meadow",
-        "palette": "Sage & Green",
-        "swatches": [
-          "#f8f4ea",
-          "#3d4630"
-        ],
-        "image": "assets/engagement/ENG-003/invitation.webp",
-        "thumb": "assets/engagement/ENG-003/invitation-sm.webp"
-      },
-      {
-        "name": "Lavender Field",
-        "palette": "Lilac & Lavender",
-        "swatches": [
-          "#f6f3f4",
-          "#3e3450"
-        ],
-        "image": "assets/engagement/ENG-003/colourway-2.webp",
-        "thumb": "assets/engagement/ENG-003/colourway-2-sm.webp"
-      },
-      {
-        "name": "Golden Hour",
-        "palette": "Mocha & Earth",
-        "swatches": [
-          "#f8f0e3",
-          "#5a3a24"
-        ],
-        "image": "assets/engagement/ENG-003/colourway-3.webp",
-        "thumb": "assets/engagement/ENG-003/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/engagement/ENG-003/mockup-01.webp",
-        "thumb": "assets/engagement/ENG-003/mockup-01-sm.webp",
-        "alt": "Wildflower Promise invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/engagement/ENG-003/mockup-02.webp",
-        "thumb": "assets/engagement/ENG-003/mockup-02-sm.webp",
-        "alt": "Wildflower Promise invitation standing on a table"
-      },
-      {
-        "image": "assets/engagement/ENG-003/mockup-03.webp",
-        "thumb": "assets/engagement/ENG-003/mockup-03-sm.webp",
-        "alt": "Close-up of the Wildflower Promise typography"
-      }
-    ],
-    "video": {
-      "src": "assets/engagement/ENG-003/preview.mp4",
-      "poster": "assets/engagement/ENG-003/poster.webp",
-      "style": "cinematic"
-    }
-  },
-  {
-    "code": "ENG-004",
-    "slug": "sugared-almond",
-    "name": "Sugared Almond",
-    "collection": "engagement",
-    "occasion": "Soft Pastel Engagement",
-    "description": "A scalloped pastel frame like a sugared-almond box, finished with tiny ribbon bows and a romantic italic. Light, sweet and gently modern.",
-    "styles": [
-      "Pastel",
-      "Romantic",
-      "Playful"
-    ],
-    "palette": "Soft Pastel",
-    "language": "Bahasa Melayu",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": false,
-    "added": "2026-12-02",
-    "order": 11,
-    "colourways": [
-      {
-        "name": "Pistachio & Blush",
-        "palette": "Soft Pastel",
-        "swatches": [
-          "#f4e1dc",
-          "#fbf6f1",
-          "#9db08e",
-          "#4f3b3a"
-        ],
-        "image": "assets/engagement/ENG-004/invitation.webp",
-        "thumb": "assets/engagement/ENG-004/invitation-sm.webp"
-      },
-      {
-        "name": "Butter & Sky",
-        "palette": "Soft Pastel",
-        "swatches": [
-          "#dde8ef",
-          "#fdfbf4",
-          "#c9a95a",
-          "#2f3e4f"
-        ],
-        "image": "assets/engagement/ENG-004/colourway-2.webp",
-        "thumb": "assets/engagement/ENG-004/colourway-2-sm.webp"
-      },
-      {
-        "name": "Peach & Lilac",
-        "palette": "Soft Pastel",
-        "swatches": [
-          "#ece2ef",
-          "#fdf8f5",
-          "#d79a7f",
-          "#4a3550"
-        ],
-        "image": "assets/engagement/ENG-004/colourway-3.webp",
-        "thumb": "assets/engagement/ENG-004/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/engagement/ENG-004/mockup-01.webp",
-        "thumb": "assets/engagement/ENG-004/mockup-01-sm.webp",
-        "alt": "Sugared Almond invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/engagement/ENG-004/mockup-02.webp",
-        "thumb": "assets/engagement/ENG-004/mockup-02-sm.webp",
-        "alt": "Sugared Almond invitation standing on a table"
-      },
-      {
-        "image": "assets/engagement/ENG-004/mockup-03.webp",
-        "thumb": "assets/engagement/ENG-004/mockup-03-sm.webp",
-        "alt": "Close-up of the Sugared Almond typography"
-      }
-    ],
-    "video": {
-      "src": "assets/engagement/ENG-004/preview.mp4",
-      "poster": "assets/engagement/ENG-004/poster.webp",
-      "style": "playful"
-    }
-  },
-  {
     "code": "BDY-001",
+    "kind": "sample",
     "slug": "thirty-darling",
     "name": "Thirty, Darling",
     "collection": "birthday",
@@ -970,7 +20,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 12,
+    "order": 0,
     "colourways": [
       {
         "name": "Chocolate & Cream",
@@ -1028,6 +78,7 @@
   },
   {
     "code": "BDY-002",
+    "kind": "sample",
     "slug": "balloon-parade",
     "name": "Balloon Parade",
     "collection": "birthday",
@@ -1046,7 +97,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 13,
+    "order": 1,
     "colourways": [
       {
         "name": "Sorbet",
@@ -1107,6 +158,7 @@
   },
   {
     "code": "BDY-003",
+    "kind": "sample",
     "slug": "candlelit-supper",
     "name": "Candlelit Supper",
     "collection": "birthday",
@@ -1125,7 +177,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 14,
+    "order": 2,
     "colourways": [
       {
         "name": "Bordeaux",
@@ -1186,6 +238,7 @@
   },
   {
     "code": "BDY-004",
+    "kind": "sample",
     "slug": "confetti-hour",
     "name": "Confetti Hour",
     "collection": "birthday",
@@ -1204,7 +257,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 15,
+    "order": 3,
     "colourways": [
       {
         "name": "Peach Fizz",
@@ -1265,6 +318,7 @@
   },
   {
     "code": "BAB-001",
+    "kind": "sample",
     "slug": "cahaya-aqiqah",
     "name": "Cahaya Aqiqah",
     "collection": "baby-family",
@@ -1283,7 +337,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 16,
+    "order": 4,
     "colourways": [
       {
         "name": "Sage & Gold",
@@ -1347,6 +401,7 @@
   },
   {
     "code": "BAB-002",
+    "kind": "sample",
     "slug": "little-cloud",
     "name": "Little Cloud",
     "collection": "baby-family",
@@ -1365,7 +420,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 17,
+    "order": 5,
     "colourways": [
       {
         "name": "Powder Sky",
@@ -1426,6 +481,7 @@
   },
   {
     "code": "BAB-003",
+    "kind": "sample",
     "slug": "pink-or-blue",
     "name": "Pink or Blue?",
     "collection": "baby-family",
@@ -1444,7 +500,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 18,
+    "order": 6,
     "colourways": [
       {
         "name": "Classic Pink & Blue",
@@ -1502,6 +558,7 @@
   },
   {
     "code": "BAB-004",
+    "kind": "sample",
     "slug": "first-bloom",
     "name": "First Bloom",
     "collection": "baby-family",
@@ -1520,7 +577,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 19,
+    "order": 7,
     "colourways": [
       {
         "name": "Peach Daisy",
@@ -1581,6 +638,7 @@
   },
   {
     "code": "BRD-001",
+    "kind": "sample",
     "slug": "bow-and-blush",
     "name": "Bow & Blush",
     "collection": "bridal-events",
@@ -1597,9 +655,9 @@
       "static",
       "video"
     ],
-    "featured": false,
+    "featured": true,
     "added": "2026-12-02",
-    "order": 20,
+    "order": 8,
     "colourways": [
       {
         "name": "Ballet Pink",
@@ -1660,6 +718,7 @@
   },
   {
     "code": "BRD-002",
+    "kind": "sample",
     "slug": "pop-the-bubbly",
     "name": "Pop the Bubbly",
     "collection": "bridal-events",
@@ -1678,7 +737,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 21,
+    "order": 9,
     "colourways": [
       {
         "name": "Berry Fizz",
@@ -1739,6 +798,7 @@
   },
   {
     "code": "BRD-003",
+    "kind": "sample",
     "slug": "lemon-luncheon",
     "name": "Lemon Luncheon",
     "collection": "bridal-events",
@@ -1757,7 +817,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 22,
+    "order": 10,
     "colourways": [
       {
         "name": "Amalfi Blue",
@@ -1815,6 +875,7 @@
   },
   {
     "code": "GRD-001",
+    "kind": "sample",
     "slug": "laurel-and-ink",
     "name": "Laurel & Ink",
     "collection": "graduation",
@@ -1831,9 +892,9 @@
       "static",
       "video"
     ],
-    "featured": false,
+    "featured": true,
     "added": "2026-12-02",
-    "order": 23,
+    "order": 11,
     "colourways": [
       {
         "name": "Academic Navy",
@@ -1894,6 +955,7 @@
   },
   {
     "code": "GRD-002",
+    "kind": "sample",
     "slug": "class-of",
     "name": "Class Of",
     "collection": "graduation",
@@ -1912,7 +974,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 24,
+    "order": 12,
     "colourways": [
       {
         "name": "Terracotta",
@@ -1970,6 +1032,7 @@
   },
   {
     "code": "GRD-003",
+    "kind": "sample",
     "slug": "scholars-note",
     "name": "Scholar's Note",
     "collection": "graduation",
@@ -1988,7 +1051,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 25,
+    "order": 13,
     "colourways": [
       {
         "name": "Sage Ivory",
@@ -2049,6 +1112,7 @@
   },
   {
     "code": "CRP-001",
+    "kind": "sample",
     "slug": "launch-edition",
     "name": "Launch Edition",
     "collection": "corporate",
@@ -2067,7 +1131,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 26,
+    "order": 14,
     "colourways": [
       {
         "name": "Graphite & Champagne",
@@ -2128,6 +1192,7 @@
   },
   {
     "code": "CRP-002",
+    "kind": "sample",
     "slug": "grand-opening",
     "name": "Grand Opening",
     "collection": "corporate",
@@ -2146,7 +1211,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 27,
+    "order": 15,
     "colourways": [
       {
         "name": "Forest & Cream",
@@ -2208,6 +1273,7 @@
   },
   {
     "code": "CRP-003",
+    "kind": "sample",
     "slug": "evening-of-gratitude",
     "name": "An Evening of Gratitude",
     "collection": "corporate",
@@ -2224,9 +1290,9 @@
       "static",
       "video"
     ],
-    "featured": false,
+    "featured": true,
     "added": "2026-12-02",
-    "order": 28,
+    "order": 16,
     "colourways": [
       {
         "name": "Black Tie Gold",
@@ -2287,6 +1353,7 @@
   },
   {
     "code": "FST-001",
+    "kind": "sample",
     "slug": "lebaran-di-kampung",
     "name": "Lebaran di Kampung",
     "collection": "festive",
@@ -2305,7 +1372,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 29,
+    "order": 17,
     "colourways": [
       {
         "name": "Daun Pisang",
@@ -2366,6 +1433,7 @@
   },
   {
     "code": "FST-002",
+    "kind": "sample",
     "slug": "lantern-night",
     "name": "Lantern Night",
     "collection": "festive",
@@ -2382,9 +1450,9 @@
       "static",
       "video"
     ],
-    "featured": false,
+    "featured": true,
     "added": "2026-12-02",
-    "order": 30,
+    "order": 18,
     "colourways": [
       {
         "name": "Midnight Gold",
@@ -2445,6 +1513,7 @@
   },
   {
     "code": "FST-003",
+    "kind": "sample",
     "slug": "evergreen-gathering",
     "name": "Evergreen Gathering",
     "collection": "festive",
@@ -2463,7 +1532,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 31,
+    "order": 19,
     "colourways": [
       {
         "name": "Classic Evergreen",
@@ -2521,6 +1590,7 @@
   },
   {
     "code": "FST-004",
+    "kind": "sample",
     "slug": "midnight-toast",
     "name": "Midnight Toast",
     "collection": "festive",
@@ -2539,7 +1609,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 32,
+    "order": 20,
     "colourways": [
       {
         "name": "Black & Gold",
@@ -2600,6 +1670,7 @@
   },
   {
     "code": "SPC-001",
+    "kind": "sample",
     "slug": "come-home",
     "name": "Come Home",
     "collection": "special-occasions",
@@ -2618,7 +1689,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 33,
+    "order": 21,
     "colourways": [
       {
         "name": "Terracotta & Sand",
@@ -2679,6 +1750,7 @@
   },
   {
     "code": "SPC-002",
+    "kind": "sample",
     "slug": "silver-years",
     "name": "Silver Years",
     "collection": "special-occasions",
@@ -2695,9 +1767,9 @@
       "static",
       "video"
     ],
-    "featured": false,
+    "featured": true,
     "added": "2026-12-02",
-    "order": 34,
+    "order": 22,
     "colourways": [
       {
         "name": "Silver Dove",
@@ -2758,6 +1830,7 @@
   },
   {
     "code": "SPC-003",
+    "kind": "sample",
     "slug": "the-next-chapter",
     "name": "The Next Chapter",
     "collection": "special-occasions",
@@ -2776,7 +1849,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 35,
+    "order": 23,
     "colourways": [
       {
         "name": "Deep Teal & Sand",
@@ -2947,7 +2020,7 @@
       "src": "portfolio/W02/preview.mp4",
       "poster": "portfolio/W02/invitation.webp",
       "aspect": "9/16",
-      "duration": 30.0,
+      "duration": 30,
       "audio": true
     },
     "source": {
@@ -3148,7 +2221,7 @@
       "src": "portfolio/E03/preview.mp4",
       "poster": "portfolio/E03/invitation.webp",
       "aspect": "9/16",
-      "duration": 53.0,
+      "duration": 53,
       "audio": true
     },
     "source": {
@@ -3225,7 +2298,7 @@
       "src": "portfolio/E04/preview.mp4",
       "poster": "portfolio/E04/invitation.webp",
       "aspect": "9/16",
-      "duration": 33.0,
+      "duration": 33,
       "audio": true
     },
     "source": {

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { STUDIO_ROOT } from './lib/page.mjs';
-import { allDesigns } from './designs/index.mjs';
+import { allDesigns, retired } from './designs/index.mjs';
 
 const REPO = path.resolve(STUDIO_ROOT, '..');
 const FILE = path.join(REPO, 'src/data/designs.json');
@@ -11,7 +11,7 @@ const existing = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8'))
 const generatedCodes = new Set(allDesigns.map((d) => d.code));
 
 // A small curated set to feature on the homepage.
-const FEATURED = ['WED-003', 'WED-001', 'WED-008', 'ENG-001', 'WED-002', 'BDY-003', 'BAB-001', 'FST-001'];
+const FEATURED = ['BDY-003', 'BAB-001', 'FST-001', 'BRD-001', 'GRD-001', 'CRP-003', 'SPC-002', 'FST-002'];
 
 const swatches = (c) => {
   const vals = [c.paper, c.panel || c.inner || c.p2, c.acc || c.gold || c.g1 || c.accent || c.line || c.frame, c.ink].filter((v) => typeof v === 'string' && v.startsWith('#'));
@@ -27,6 +27,7 @@ const generated = allDesigns.map((d, i) => {
   const base = `assets/${d.collection}/${d.code}`;
   return {
     code: d.code,
+    kind: 'sample',
     slug: d.slug,
     name: d.name,
     collection: d.collection,
@@ -55,7 +56,8 @@ const generated = allDesigns.map((d, i) => {
   };
 });
 
-const manual = existing.filter((x) => !generatedCodes.has(x.code));
+// Keep hand-added and portfolio designs; drop generated samples that are no longer generated (retired).
+const manual = existing.filter((x) => !generatedCodes.has(x.code) && x.kind !== 'sample' && !retired.includes(x.code));
 fs.mkdirSync(path.dirname(FILE), { recursive: true });
 fs.writeFileSync(FILE, JSON.stringify([...generated, ...manual], null, 2) + '\n');
 console.log(`wrote ${generated.length} generated + ${manual.length} hand-added designs to src/data/designs.json`);

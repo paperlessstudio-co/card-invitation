@@ -1,9 +1,9 @@
 import { Link, useParams } from 'react-router-dom';
-import { designs, designsIn } from '../data/catalogue';
+import { coverImage, designs, designsIn } from '../data/catalogue';
 import { collectionBySlug, collections } from '../data/collections';
-import { asset } from '../lib/util';
 import { useSeo } from '../lib/seo';
 import Browser from '../components/Browser';
+import { CollectionArt } from '../components/Cards';
 import { CustomBand } from '../components/Sections';
 import { Icon, Reveal } from '../components/ui';
 import NotFound from './NotFound';
@@ -21,10 +21,9 @@ export function AllCollections() {
       <section className="container-x pb-16">
         <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-9 lg:overflow-visible lg:px-0">
           {collections.map((c) => {
-            const cover = designs.find((d) => d.code === c.cover)!;
             return (
               <Link key={c.slug} to={`/collections/${c.slug}`} className="group w-36 shrink-0 snap-start lg:w-auto">
-                <div className="aspect-[4/5] overflow-hidden bg-cream"><img src={asset(cover.mockups[0].thumb)} alt="" loading="lazy" className="size-full object-cover transition duration-700 group-hover:scale-105" /></div>
+                <CollectionArt c={c} className="aspect-[4/5]" />
                 <p className="mt-2.5 font-serif text-[1.15rem] leading-tight">{c.name}</p>
                 <p className="text-[0.7rem] tracking-[0.16em] text-ink-soft">{designsIn(c.slug).length} DESIGNS</p>
               </Link>
@@ -42,9 +41,8 @@ export function CollectionPage() {
   const { slug = '' } = useParams();
   const c = collectionBySlug(slug);
   const list = designsIn(slug);
-  useSeo({ title: c ? `${c.name} Invitations` : 'Not found', description: c ? `${c.intro} ${list.length} digital ${c.name.toLowerCase()} invitation designs, available as static cards and animated videos.` : 'Collection not found', path: `/collections/${slug}`, image: list.find((d) => d.code === c?.cover)?.mockups[0]?.image });
+  useSeo({ title: c ? `${c.name} Invitations` : 'Not found', description: c ? `${c.intro} ${list.length} digital ${c.name.toLowerCase()} invitation designs, available as static cards and animated videos.` : 'Collection not found', path: `/collections/${slug}`, image: (() => { const cv = list.find((d) => d.code === c?.cover); return cv ? coverImage(cv) : undefined; })() });
   if (!c) return <NotFound />;
-  const cover = list.find((d) => d.code === c.cover) ?? list[0];
   const idx = collections.indexOf(c);
   const next = collections[(idx + 1) % collections.length];
   return (
@@ -58,7 +56,7 @@ export function CollectionPage() {
         </div>
         <div className="md:col-span-6">
           <Reveal img className="relative aspect-[16/11] overflow-hidden bg-cream">
-            {cover && <img src={asset(cover.mockups[2].image)} alt={`${c.name} invitation detail`} className="size-full object-cover" fetchPriority="high" />}
+            <CollectionArt c={c} mockup={2} className="absolute inset-0" eager />
           </Reveal>
         </div>
       </section>
@@ -69,7 +67,7 @@ export function CollectionPage() {
             <p className="eyebrow">Next collection</p>
             <Link to={`/collections/${next.slug}`} className="group mt-3 inline-flex items-center gap-4 font-serif text-[2.4rem] sm:text-[3.2rem]"><span className="link-u">{next.name}</span><Icon.arrow className="size-6 transition group-hover:translate-x-1" /></Link>
           </div>
-          <Link to={`/collections/${next.slug}`} className="hidden w-44 sm:block"><img src={asset(designs.find((d) => d.code === next.cover)!.mockups[0].thumb)} alt={`${next.name} collection`} loading="lazy" className="w-full aspect-[4/5] object-cover" /></Link>
+          <Link to={`/collections/${next.slug}`} className="group hidden w-44 sm:block" aria-label={`${next.name} collection`}><CollectionArt c={next} className="aspect-[4/5]" /></Link>
         </div>
       </section>
       <div className="mt-24"><CustomBand /></div>

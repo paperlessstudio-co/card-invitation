@@ -1,17 +1,18 @@
 # Paperless Studio — Digital Invitation Catalogue
 
-An editorial catalogue website for **Paperless Studio** (paperlessstudio.co): 36 original digital invitation
-designs across 9 occasion collections, each with artwork in three colourways, three photographic-style
-mockups and a genuine animated video preview. Customers browse, filter, preview and order through WhatsApp.
+An editorial catalogue website for **paperlessstudio.co**. Wedding and Engagement show the studio's own completed
+designs (W01…, E01…); the other occasion collections still hold generated sample designs (artwork in three
+colourways, three mockups and an animated video preview each) until they are replaced. Customers browse, filter,
+preview and order through a ready-made message sent on Threads.
 
 ## What's inside
 
 | | |
 |---|---|
 | **Website** | React 19 + TypeScript + Vite 6 + Tailwind CSS 4 + React Router 7, pre-rendered to static HTML (51 pages) |
-| **Designs** | 36 designs · 9 collections · 108 colourway artworks |
-| **Mockups** | 108 (flat lay, standing editorial, close-up detail) |
-| **Videos** | 36 unique MP4 previews (720×900, 30 fps, 7 s, H.264) |
+| **Designs** | 6 studio portfolio designs (W01–W02, E01–E04) + 24 generated samples in 7 collections |
+| **Mockups** | 72 for the samples (flat lay, standing editorial, close-up detail) |
+| **Videos** | 30 unique MP4 previews (portfolio: full videos with music; samples: 7 s) |
 | **Ordering** | “Place an Order” prepares a message (design, code, package & price, colour) to copy and send on Threads |
 
 ```

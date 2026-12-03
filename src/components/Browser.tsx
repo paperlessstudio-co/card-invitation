@@ -94,7 +94,7 @@ export default function Browser({ fixedCollection }: { fixedCollection?: string 
           <label className="relative flex-1 min-w-[180px] max-w-md">
             <span className="sr-only">Search by design name or code</span>
             <Icon.search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-taupe" />
-            <input type="search" value={q} onChange={(e) => setOne('q', e.target.value)} placeholder="Search name or code, e.g. WED-003" className="field !pl-10 !py-2.5" />
+            <input type="search" value={q} onChange={(e) => setOne('q', e.target.value)} placeholder="Search name or code, e.g. W01" className="field !pl-10 !py-2.5" />
           </label>
           <button type="button" onClick={() => setPanel(!panel)} aria-expanded={panel} aria-controls="filters" className="btn btn-outline !py-2.5 !px-4">Filters{active ? ` · ${active}` : ''}</button>
           <label className="flex items-center gap-2 text-[0.75rem] uppercase tracking-[0.16em] text-ink-soft">
