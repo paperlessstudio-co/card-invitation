@@ -452,11 +452,11 @@ def render_frame(cv, A, anchors, t, mode="video"):
 
     # --- text ---------------------------------------------------------------
     if card:
-        for name in ["c_bism", "c_walima", "c_intro", "c_parents", "c_invite", "c_n1", "c_amp", "c_n2", "c_full",
-                     "c_date", "c_venue", "c_atur", "c_tt", "c_close"]:
+        for name in ["c_bism", "c_walima", "c_title", "c_n1", "c_amp", "c_n2", "c_full",
+                     "c_date", "c_vlabel", "c_venue", "c_close"]:
             cv.draw(A[name], np.eye(3), v1)
-        for an in ["c_div1", "c_div2"]:
-            d = A["divider"]
+        for an in ["c_div0", "c_div1", "c_div2s"]:
+            d = A["divider_s" if an.endswith("s") or an == "c_div0" else "divider"]
             b = d.box
             ax, ay = anchors[an]
             cv.draw(d, T(ax - (b["x"] + b["w"] / 2), ay - (b["y"] + b["h"] / 2)), v1)
