@@ -6,7 +6,7 @@ Two deliverables built from the reference illustration (`assets/reference.png`):
 |---|---|
 | `output/invitation_card_1080x1920.png` | Static 9:16 invitation card |
 | `output/invitation_card_2160x3840.png` | Same card, 2x upscale for sharing/printing |
-| `output/invitation_video.mp4` | 30 s animated 9:16 invitation, 1080x1920, 60 fps, with music |
+| `output/invitation_video.mp4` | 46 s animated 9:16 invitation, 1080x1920, 60 fps, with the full song |
 
 ## How it is made
 
@@ -17,11 +17,17 @@ frame is lengthened only along its vertical sides so the card fills 9:16; the
 extra room at the bottom holds the new **Dress Code** and **Venue** lines, set
 in Cormorant Garamond to match the date typography.
 
-`src/render_video.py` animates those layers:
+`src/render_video.py` animates those layers. The ribbon frame stays on screen
+the whole time and the content inside changes scene by scene with soft,
+staggered fades and a little shower of glints (no hard cuts):
 
-- **Intro (0–5 s)** warm cream fade-in, the drawn sparkles twinkle in, the ribbons draw themselves on from the top bow with glowing tips.
-- **Main (5–24 s)** text fades up, the name writes itself left to right, the "3", hearts, girl, cake and bear rise in, candles light and flicker, then date, time, dress code and venue. Slow parallax camera moves; bows sway, sparkles twinkle, light motes float.
-- **Closing (24–30 s)** sparkles gather around the card, the camera zooms out to show the whole card, ribbons settle, then a soft glow fades to cream.
+1. **Intro (0–5 s)** warm cream fade-in, the drawn sparkles twinkle in, the ribbons draw themselves on with glowing tips.
+2. **Main card (5–19 s)** the invitation exactly as designed: text fades up, the name writes itself, "3", hearts, girl, cake and bear rise in, the candles light, then date and time. Slow parallax camera moves.
+3. **Save the Date (19–28 s)** November 2026 calendar; the numbers cascade in and a hand-drawn rose circle wraps the 28th, with a heart and a sparkle burst; Saturday · 28 November 2026 · 8pm – 11pm; the teddy bear sits below.
+4. **Dress Code & Venue (28–37 s)** Nude, Champagne and White colour swatches pop in, then the venue with a location pin and the cake with flickering candles.
+5. **See you there! (37–46.5 s)** crown, closing line and the illustration; sparkles gather around the card, the camera zooms out to show the whole card, ribbons settle, soft glow to cream.
+
+Throughout: bows and ribbons sway, gold sparkles twinkle, light motes float upward.
 
 ## Re-render
 
@@ -30,9 +36,10 @@ pip install opencv-python-headless numpy pillow scipy yt-dlp
 # music (TikTok sound from the brief)
 yt-dlp -x --audio-format m4a -o "assets/music.%(ext)s" "https://vt.tiktok.com/ZSsqvdTB7/"
 python3 src/static_card.py               # PNG cards
-python3 src/render_video.py --fps 60     # video (about 5 min on 4 cores)
+python3 src/render_video.py --fps 60     # video (about 10 min on 4 cores)
 python3 src/render_video.py --still 12,20  # preview frames into output/stills/
 ```
 
 To change the venue or dress code, edit `VENUE` / `DRESS_CODE` at the top of
-`src/layers.py` and re-run both commands.
+`src/layers.py` (and the swatch colours in `Scene._details` of
+`src/render_video.py`), then re-run both commands.

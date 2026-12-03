@@ -192,33 +192,64 @@ def _font(path, size, wght):
     return f
 
 
-def text_sprite(name, text, font, colour, cx, top, tracking=0.0, ss=3):
-    """Render centred text (supersampled) as a premultiplied sprite."""
+def text_sprite(name, text, font, colour, cx, top, tracking=0.0, ss=3, stroke=0.0, colour2=None):
+    """Render centred text (supersampled) as a premultiplied sprite.
+    colour2 gives a soft top-to-bottom gradient; stroke thickens the letters."""
     fs = ImageFont.truetype(font.path, font.size * ss)
     try:
         fs.set_variation_by_axes([font._wght])
     except Exception:
         pass
-    # measure with tracking
-    widths = [fs.getlength(ch) for ch in text]
-    track = tracking * font.size * ss
-    tw = sum(widths) + track * (len(text) - 1)
+    sw = int(round(stroke * ss))
     asc, desc = fs.getmetrics()
-    pad = 6 * ss
+    pad = 30 * ss
+    if tracking:
+        widths = [fs.getlength(ch) for ch in text]
+        track = tracking * font.size * ss
+        tw = sum(widths) + track * (len(text) - 1)
+    else:
+        tw = fs.getlength(text)
     img = Image.new("L", (int(tw + 2 * pad), asc + desc + 2 * pad), 0)
     dr = ImageDraw.Draw(img)
-    x = pad
-    for ch, wch in zip(text, widths):
-        dr.text((x, pad), ch, font=fs, fill=255)
-        x += wch + track
+    if tracking:
+        x = pad
+        for ch, wch in zip(text, widths):
+            dr.text((x, pad), ch, font=fs, fill=255, stroke_width=sw, stroke_fill=255)
+            x += wch + track
+    else:
+        dr.text((pad, pad), text, font=fs, fill=255, stroke_width=sw, stroke_fill=255)
     a = np.array(img, np.float32) / 255.0
     nh, nw = a.shape[0] // ss, a.shape[1] // ss
     a = cv2.resize(a[: nh * ss, : nw * ss], (nw, nh), interpolation=cv2.INTER_AREA)
     ys, xs = np.nonzero(a > 0.003)
     a = a[ys.min() - 2: ys.max() + 3, xs.min() - 2: xs.max() + 3]
-    col = np.array(colour, np.float32)
+    col = np.array(colour, np.float32)[None, None, :]
+    if colour2 is not None:
+        g = np.linspace(0, 1, a.shape[0], dtype=np.float32)[:, None, None]
+        col = col * (1 - g) + np.array(colour2, np.float32)[None, None, :] * g
     img = np.dstack([a[..., None] * col, a * 255.0]).astype(np.float32)
     return Sprite(name, img, cx - a.shape[1] / 2.0, top, "content")
+
+
+def make_font(path, size, wght=None):
+    f = ImageFont.truetype(os.path.join(FONTS, path), size)
+    f._wght = wght
+    if wght is not None:
+        try:
+            f.set_variation_by_axes([wght])
+        except Exception:
+            pass
+    return f
+
+
+def scaled(sprite, f, x, y, name=None):
+    """Resized copy of a sprite placed with its top-left at (x, y)."""
+    h, w = sprite.img.shape[:2]
+    nw, nh = max(1, int(round(w * f))), max(1, int(round(h * f)))
+    interp = cv2.INTER_AREA if f < 1 else cv2.INTER_CUBIC
+    img = np.clip(cv2.resize(sprite.img, (nw, nh), interpolation=interp), 0, None)
+    img[..., :3] = np.minimum(img[..., :3], img[..., 3:4])
+    return Sprite(name or sprite.name, img, x, y, sprite.kind)
 
 
 def star_sprite(r, colour=GOLD, core=(255, 246, 228), glow=0.0, ss=4, sharp=7.0):
