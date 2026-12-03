@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Aria & Akif — Invitation Card</title>
+<link rel="stylesheet" href="../style/invitation.css">
+<style>
+  /* Static key visual: same layers, palette, type and ornaments as the video, composed as one card. */
+  .haze { position: absolute; left: 110px; width: 860px; border-radius: 50%;
+          background: radial-gradient(ellipse at center, rgba(255,247,241,.6) 0%, rgba(255,247,241,.32) 48%, rgba(255,247,241,0) 72%); }
+  #cpanel { position: absolute; left: 130px; top: 1046px; width: 820px; height: 690px; }
+  #cpanel .frost { position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,251,248,.66), rgba(255,246,242,.56) 60%, rgba(255,243,240,.62));
+    backdrop-filter: blur(14px) saturate(1.08); -webkit-backdrop-filter: blur(14px) saturate(1.08); }
+  #cpanel > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  .dateside { position: absolute; width: 150px; text-align: center; font-family: 'Cinzel', serif; font-weight: 600; font-size: 26px; letter-spacing: .2em; color: var(--ink); padding: 8px 0; border-top: 1.5px solid var(--gold); border-bottom: 1.5px solid var(--gold); }
+  .tt { position: absolute; font-size: 25px; white-space: nowrap; }
+  .tt b { font-family: 'Cinzel', serif; font-weight: 600; color: var(--gold); font-size: 22px; letter-spacing: .05em; display: inline-block; width: 74px; text-align: right; margin-right: 14px; }
+  .tt span { font-family: 'Cormorant Garamond', serif; font-weight: 600; color: var(--ink); }
+  .divider svg .dl { stroke-dasharray: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="layer"><img class="art" src="../assets/layers/layer_back.jpg"></div>
+  <div class="layer" style="background:radial-gradient(ellipse 70% 45% at 78% 8%, rgba(255,236,214,.6), rgba(255,236,214,0) 70%);mix-blend-mode:screen"></div>
+  <div class="layer"><img class="art" src="../assets/layers/layer_frame.png"></div>
+
+  <div class="layer">
+    <div class="haze" style="top:205px;height:900px"></div>
+    <div class="t arabic" style="top:222px;font-size:56px;line-height:1.5">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+    <div class="t caps" style="top:322px;font-size:44px">Jemputan Majlis</div>
+    <div class="t caps" style="top:378px;font-size:44px">Raja Sehari</div>
+    <div class="divider" style="top:440px" data-w="420"></div>
+    <img src="../assets/layers/crown_small.png" style="position:absolute;left:480px;top:474px;width:120px">
+    <div class="t script" style="top:516px;font-size:178px;line-height:1.15">Aria</div>
+    <div class="t script amp" style="top:700px;font-size:94px;line-height:1.1">&amp;</div>
+    <div class="t script" style="top:760px;font-size:178px;line-height:1.15">Akif</div>
+    <div class="t ital" style="top:994px;font-size:27px;color:var(--ink-soft)">Aria Masyitah binti Ariff &nbsp;<span class="amp" style="font-style:normal;font-family:'Great Vibes'">&amp;</span>&nbsp; Mohd Akif bin Mohd Zaki</div>
+  </div>
+
+  <div class="layer">
+    <div id="cpanel"><div class="frost" id="cfrost"></div><svg id="cborder" width="820" height="690"></svg>
+      <div class="t caps" style="top:40px;font-size:30px;letter-spacing:.34em">November</div>
+      <div class="dateside" style="left:182px;top:96px">Sabtu</div>
+      <div class="t serif" style="top:62px;font-size:118px;line-height:1.1">28</div>
+      <div class="dateside" style="left:488px;top:96px">2026</div>
+      <div class="divider" style="top:198px" data-w="360"></div>
+      <div class="t label" style="top:238px;font-size:19px">Tempat &amp; Masa</div>
+      <div class="t serif" style="top:266px;font-size:38px">Dewan Gelas Kaca, Shah Alam, Selangor</div>
+      <div class="t ital" style="top:314px;font-size:31px">11.00 pagi – 4.00 petang</div>
+      <div class="t label" style="top:376px;font-size:19px">Atur Cara Majlis</div>
+      <div class="tt" style="left:58px;top:410px"><b>11.00</b><span>Ketibaan Tetamu</span></div>
+      <div class="tt" style="left:58px;top:448px"><b>12.30</b><span>Ketibaan Pengantin</span></div>
+      <div class="tt" style="left:58px;top:486px"><b>1.00</b><span>Makan Beradab</span></div>
+      <div class="tt" style="left:430px;top:410px"><b>1.30</b><span>Upacara Potong Kek</span></div>
+      <div class="tt" style="left:430px;top:448px"><b>2.00</b><span>Sesi Bergambar</span></div>
+      <div class="tt" style="left:430px;top:486px"><b>4.00</b><span>Majlis Bersurai</span></div>
+      <div class="divider" style="top:532px" data-w="300"></div>
+      <div class="t label" style="top:566px;font-size:17px">Daripada</div>
+      <div class="t ital" style="top:590px;font-size:26px">Ariff bin Abu &amp; Cahaya Anita binti Mat Rima</div>
+      <div class="t ital" style="top:624px;font-size:26px">Hj Mohd Zaki bin Muhamad Roni &amp; Hjh Asitah binti Awang</div>
+    </div>
+  </div>
+
+  <div class="layer"><img class="art" src="../assets/layers/layer_roses.png"></div>
+  <div class="layer" id="fx"></div>
+</div>
+<script src="../style/ornaments.js"></script>
+<script>
+// card panel: same family of shape as the video panel, shorter
+const w = 820, h = 690, R = 120;
+const d = `M0,${R} C0,${R * .45} ${w * .22},${R * .11} ${w * .436},${R * .04} Q${w / 2},${-R * .03} ${w * .564},${R * .04} C${w * .78},${R * .11} ${w},${R * .45} ${w},${R} L${w},${h - 70} C${w},${h - 45} ${w - 20},${h - 36} ${w - 48},${h - 34} L${w * .6},${h - 22} Q${w * .527},${h - 17} ${w / 2},${h} Q${w * .473},${h - 17} ${w * .4},${h - 22} L48,${h - 34} C20,${h - 36} 0,${h - 45} 0,${h - 70} Z`;
+document.getElementById('cfrost').style.clipPath = `path('${d}')`;
+document.getElementById('cborder').innerHTML = `<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7b06a"/><stop offset=".5" stop-color="#b8873f"/><stop offset="1" stop-color="#d7b06a"/></linearGradient></defs>
+  <path d="${d}" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="3"/>
+  <path d="${d}" fill="none" stroke="url(#pg)" stroke-width="1.6" transform="translate(15 15) scale(${(w - 30) / w} ${(h - 30) / h})"/>`;
+document.querySelectorAll('.divider').forEach(el => el.innerHTML = ORN.divider(+el.dataset.w || 400));
+[[178, 805, .95], [902, 830, .85], [262, 330, .7], [818, 318, .7], [128, 1040, .55], [962, 560, .6]].forEach(([x, y, s]) => {
+  const im = document.createElement('img'); im.src = '../assets/layers/sparkle.png'; im.className = 'sparkle';
+  im.style.cssText = `left:${x}px;top:${y}px;transform:scale(${s})`; document.getElementById('fx').appendChild(im);
+});
+// two small butterflies resting near the roses
+[[236, 1688, 'pink', -18], [880, 1650, 'blue', 16]].forEach(([x, y, hue, r]) => {
+  const b = document.createElement('div'); b.style.cssText = `position:absolute;left:${x - 23}px;top:${y - 23}px;width:46px;height:46px;transform:rotate(${r}deg)`;
+  b.innerHTML = ORN.butterfly(hue); document.getElementById('fx').appendChild(b);
+});
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))]);
+</script>
+</body>
+</html>

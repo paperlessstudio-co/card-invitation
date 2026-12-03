@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Aria & Akif — Animated Invitation</title>
+<link rel="stylesheet" href="../style/invitation.css">
+<style>
+  .glint { position: absolute; width: 7px; height: 7px; margin: -3px; border-radius: 50%;
+           background: radial-gradient(circle, #fff 0%, rgba(255,255,255,.7) 35%, rgba(255,255,255,0) 70%); }
+  #glow { background: radial-gradient(ellipse 70% 45% at 78% 8%, rgba(255,236,214,.75), rgba(255,236,214,0) 70%);
+          mix-blend-mode: screen; pointer-events: none; }
+  .haze { position: absolute; left: 90px; width: 900px; border-radius: 50%;
+          background: radial-gradient(ellipse at center, rgba(255,247,241,.62) 0%, rgba(255,247,241,.34) 45%, rgba(255,247,241,0) 72%); }
+  #fade { background: var(--cream); }
+  .bfly { position: absolute; width: 46px; height: 46px; margin: -23px; }
+  .sweep { position: absolute; top: -10%; height: 120%; width: 260px;
+           background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.55) 50%, rgba(255,255,255,0) 100%); }
+  .row { position: absolute; left: 0; width: 100%; height: 60px; }
+  .row .tm { position: absolute; right: 615px; top: 8px; font-family: 'Cinzel', serif; font-weight: 600; font-size: 31px; color: var(--gold); letter-spacing: .06em; }
+  .row .dot { position: absolute; left: 487px; top: 24px; width: 9px; height: 9px; transform: rotate(45deg); background: var(--gold-light); border: 1.2px solid var(--gold); }
+  .row .ev { position: absolute; left: 518px; top: 0; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 38px; color: var(--ink); }
+  .nameline { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 31px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink); }
+  .dateside { position: absolute; width: 170px; text-align: center; font-family: 'Cinzel', serif; font-weight: 600; font-size: 30px; letter-spacing: .2em; color: var(--ink); padding: 10px 0; border-top: 1.5px solid var(--gold); border-bottom: 1.5px solid var(--gold); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- BACK: sky, castle, fountain garden -->
+  <div class="layer" id="back"><img class="art" src="../assets/layers/layer_back.jpg"><div id="glints"></div></div>
+  <div class="layer" id="glow"></div>
+  <!-- FRAME: golden crowned arch -->
+  <div class="layer" id="frame"><img class="art" src="../assets/layers/layer_frame.png"></div>
+
+  <!-- text on sky (opening / closing) -->
+  <div class="layer" id="skytext">
+    <div class="haze" id="hazeA" style="top:430px;height:560px"></div>
+    <div class="t arabic" id="a_bism" style="top:470px;font-size:70px;line-height:1.5;color:var(--ink)" data-fx="up" data-in="3.15" data-out="5.35">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+    <div class="t ital" id="a_sub1" style="top:600px;font-size:33px" data-fx="up" data-in="3.55" data-out="5.35">Dengan nama Allah Yang Maha Pemurah</div>
+    <div class="t ital" id="a_sub2" style="top:641px;font-size:33px" data-fx="up" data-in="3.7" data-out="5.35">lagi Maha Penyayang</div>
+    <div class="divider" id="a_div" style="top:712px" data-fx="draw" data-in="3.95" data-out="5.35" data-w="440"></div>
+    <div class="t caps" id="a_t1" style="top:762px;font-size:52px" data-fx="track" data-in="4.1" data-out="5.4">Jemputan Majlis</div>
+    <div class="t caps" id="a_t2" style="top:832px;font-size:52px" data-fx="track" data-in="4.3" data-out="5.4">Raja Sehari</div>
+
+    <!-- closing key visual -->
+    <div class="haze" id="hazeG" style="top:420px;height:1000px"></div>
+    <img id="g_crown" src="../assets/layers/crown_small.png" style="position:absolute;left:460px;top:470px;width:160px" data-fx="scale" data-in="25.75" data-out="99">
+    <div class="t script" id="g_aria" style="top:545px;font-size:236px;line-height:1.15" data-fx="wipe" data-in="25.9" data-dur="1.0" data-out="99">Aria</div>
+    <div class="t script amp" id="g_amp" style="top:790px;font-size:130px;line-height:1.1" data-fx="scale" data-in="26.5" data-out="99">&amp;</div>
+    <div class="t script" id="g_akif" style="top:880px;font-size:236px;line-height:1.15" data-fx="wipe" data-in="26.6" data-dur="1.0" data-out="99">Akif</div>
+    <div class="divider" id="g_div1" style="top:1158px" data-fx="draw" data-in="27.15" data-out="99" data-w="380"></div>
+    <div class="t caps" id="g_date" style="top:1196px;font-size:40px;letter-spacing:.24em;font-weight:500" data-fx="track" data-in="27.3" data-out="99">28 · 11 · 2026</div>
+    <div class="t ital" id="g_msg1" style="top:1262px;font-size:35px" data-fx="up" data-in="27.6" data-out="99">Kehadiran dan doa restu anda</div>
+    <div class="t ital" id="g_msg2" style="top:1302px;font-size:35px" data-fx="up" data-in="27.75" data-out="99">amatlah kami hargai</div>
+  </div>
+
+  <!-- frosted princess panel -->
+  <div class="layer" id="panelLayer">
+    <div id="panel">
+      <div class="frost"><div class="sweep" id="sweep"></div></div>
+      <img class="crown" src="../assets/layers/crown_small.png">
+      <div id="panelBorder"></div>
+    </div>
+
+    <!-- B: monogram -->
+    <div id="b_mono" style="position:absolute;left:260px;top:790px;width:560px;height:548px"></div>
+
+    <!-- C: couple -->
+    <div class="t label" id="c_lab" style="top:712px;font-size:25px" data-fx="track" data-in="8.4" data-out="11.75">Walimatulurus</div>
+    <div class="divider" id="c_div" style="top:752px" data-fx="draw" data-in="8.55" data-out="11.75" data-w="300"></div>
+    <div class="t script" id="c_aria" style="top:770px;font-size:212px;line-height:1.15" data-fx="wipe" data-in="8.75" data-dur="1.05" data-out="11.8">Aria</div>
+    <div class="t script amp" id="c_amp" style="top:990px;font-size:118px;line-height:1.1" data-fx="scale" data-in="9.55" data-out="11.8">&amp;</div>
+    <div class="t script" id="c_akif" style="top:1075px;font-size:212px;line-height:1.15" data-fx="wipe" data-in="9.75" data-dur="1.05" data-out="11.8">Akif</div>
+    <div class="divider" id="c_div2" style="top:1342px" data-fx="draw" data-in="10.5" data-out="11.8" data-w="340"></div>
+    <div class="t caps" id="c_date" style="top:1382px;font-size:34px;letter-spacing:.24em" data-fx="track" data-in="10.65" data-out="11.8">28 · 11 · 2026</div>
+
+    <!-- D: invitation & parents -->
+    <div class="t ital" id="d_1" style="top:680px;font-size:30px" data-fx="up" data-in="12.75" data-out="16.85">Assalamualaikum Warahmatullahi Wabarakatuh</div>
+    <div class="t ital" id="d_2" style="top:726px;font-size:30px" data-fx="up" data-in="12.9" data-out="16.85">Dengan segala hormatnya, kami</div>
+    <div class="t nameline" id="d_3" style="top:788px" data-fx="up" data-in="13.1" data-out="16.85">Ariff bin Abu</div>
+    <div class="t script amp" id="d_4" style="top:824px;font-size:40px" data-fx="up" data-in="13.2" data-out="16.85">&amp;</div>
+    <div class="t nameline" id="d_5" style="top:864px" data-fx="up" data-in="13.3" data-out="16.85">Cahaya Anita binti Mat Rima</div>
+    <div class="t ital" id="d_6" style="top:912px;font-size:30px" data-fx="up" data-in="13.45" data-out="16.85">serta</div>
+    <div class="t nameline" id="d_7" style="top:956px" data-fx="up" data-in="13.6" data-out="16.85">Hj Mohd Zaki bin Muhamad Roni</div>
+    <div class="t script amp" id="d_8" style="top:992px;font-size:40px" data-fx="up" data-in="13.7" data-out="16.85">&amp;</div>
+    <div class="t nameline" id="d_9" style="top:1032px" data-fx="up" data-in="13.8" data-out="16.85">Hjh Asitah binti Awang</div>
+    <div class="t ital" id="d_10" style="top:1098px;font-size:30px" data-fx="up" data-in="14.0" data-out="16.85">dengan penuh kesyukuran menjemput</div>
+    <div class="t label" id="d_11" style="top:1144px;font-size:20px;letter-spacing:.2em" data-fx="up" data-in="14.1" data-out="16.85">Dato' · Datin · Tuan · Puan · Encik · Cik</div>
+    <div class="t ital" id="d_12" style="top:1178px;font-size:30px" data-fx="up" data-in="14.2" data-out="16.85">ke majlis perkahwinan anakanda kami</div>
+    <div class="t script" id="d_13" style="top:1234px;font-size:64px;line-height:1.3" data-fx="wipe" data-in="14.45" data-dur="0.9" data-out="16.9">Aria Masyitah binti Ariff</div>
+    <div class="t script amp" id="d_14" style="top:1312px;font-size:46px;line-height:1.2" data-fx="scale" data-in="14.85" data-out="16.9">&amp;</div>
+    <div class="t script" id="d_15" style="top:1358px;font-size:64px;line-height:1.3" data-fx="wipe" data-in="15.0" data-dur="0.9" data-out="16.9">Mohd Akif bin Mohd Zaki</div>
+
+    <!-- E: date, venue, time -->
+    <div class="t label" id="e_lab" style="top:745px;font-size:24px" data-fx="track" data-in="17.2" data-out="20.85">Simpan Tarikh</div>
+    <div class="t caps" id="e_mon" style="top:797px;font-size:38px;letter-spacing:.34em;font-weight:500" data-fx="track" data-in="17.4" data-out="20.85">November</div>
+    <div class="dateside" id="e_day" style="left:258px;top:893px" data-fx="up" data-in="17.65" data-out="20.85">Sabtu</div>
+    <div class="t serif" id="e_28" style="top:825px;font-size:168px;line-height:1.1;font-weight:600" data-fx="scale" data-in="17.55" data-out="20.85">28</div>
+    <div class="dateside" id="e_yr" style="left:652px;top:893px" data-fx="up" data-in="17.65" data-out="20.85">2026</div>
+    <div class="divider" id="e_div" style="top:1037px" data-fx="draw" data-in="17.95" data-out="20.85" data-w="420"></div>
+    <div class="t label" id="e_l1" style="top:1095px" data-fx="up" data-in="18.15" data-out="20.85">Tempat</div>
+    <div class="t serif" id="e_v1" style="top:1129px;font-size:50px" data-fx="up" data-in="18.3" data-out="20.85">Dewan Gelas Kaca</div>
+    <div class="t ital" id="e_v2" style="top:1191px;font-size:36px" data-fx="up" data-in="18.45" data-out="20.85">Shah Alam, Selangor</div>
+    <div class="t label" id="e_l2" style="top:1277px" data-fx="up" data-in="18.7" data-out="20.85">Masa</div>
+    <div class="t serif" id="e_tm" style="top:1311px;font-size:44px" data-fx="up" data-in="18.85" data-out="20.85">11.00 pagi – 4.00 petang</div>
+
+    <!-- F: tentative -->
+    <div class="t script" id="f_tit" style="top:730px;font-size:96px;line-height:1.3" data-fx="wipe" data-in="21.1" data-dur="0.9" data-out="24.85">Atur Cara Majlis</div>
+    <div class="divider" id="f_div" style="top:868px" data-fx="draw" data-in="21.4" data-out="24.85" data-w="380"></div>
+    <div class="row" id="f_r1" style="top:925px" data-fx="slide" data-in="21.6" data-out="24.85"><span class="tm">11.00</span><span class="dot"></span><span class="ev">Ketibaan Tetamu</span></div>
+    <div class="row" id="f_r2" style="top:1005px" data-fx="slide" data-in="21.78" data-out="24.85"><span class="tm">12.30</span><span class="dot"></span><span class="ev">Ketibaan Pengantin</span></div>
+    <div class="row" id="f_r3" style="top:1085px" data-fx="slide" data-in="21.96" data-out="24.85"><span class="tm">1.00</span><span class="dot"></span><span class="ev">Makan Beradab</span></div>
+    <div class="row" id="f_r4" style="top:1165px" data-fx="slide" data-in="22.14" data-out="24.85"><span class="tm">1.30</span><span class="dot"></span><span class="ev">Upacara Potong Kek</span></div>
+    <div class="row" id="f_r5" style="top:1245px" data-fx="slide" data-in="22.32" data-out="24.85"><span class="tm">2.00</span><span class="dot"></span><span class="ev">Sesi Bergambar</span></div>
+    <div class="row" id="f_r6" style="top:1325px" data-fx="slide" data-in="22.5" data-out="24.85"><span class="tm">4.00</span><span class="dot"></span><span class="ev">Majlis Bersurai</span></div>
+  </div>
+
+  <!-- FRONT: roses -->
+  <div class="layer" id="roses"><img class="art" src="../assets/layers/layer_roses.png"></div>
+  <div class="layer" id="fx"></div>
+  <div class="layer" id="fade"></div>
+</div>
+
+<script src="../assets/glyphs_greatvibes.js"></script>
+<script src="../style/ornaments.js"></script>
+<script>
+const DURATION = 30.0;
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const E = {
+  lin: t => t,
+  inOut: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  out: t => 1 - Math.pow(1 - t, 3),
+  out5: t => 1 - Math.pow(1 - t, 5),
+  sine: t => -(Math.cos(Math.PI * t) - 1) / 2,
+};
+// keyframes: [[time, value, easeOfSegmentEndingHere], ...]
+function kf(t, k) {
+  if (t <= k[0][0]) return k[0][1];
+  for (let i = 1; i < k.length; i++) if (t <= k[i][0]) {
+    const [t0, v0] = k[i - 1], [t1, v1, e] = k[i];
+    return v0 + (v1 - v0) * E[e || 'inOut']((t - t0) / (t1 - t0));
+  }
+  return k[k.length - 1][1];
+}
+// scale about a pivot (transform-origin 0 0)
+const sAbout = (s, px, py) => `translate(${px}px,${py}px) scale(${s}) translate(${-px}px,${-py}px)`;
+
+// ---------- build ornaments ----------
+document.querySelectorAll('.divider').forEach(d => d.innerHTML = ORN.divider(+d.dataset.w || 400));
+$('panelBorder').innerHTML = ORN.panelBorder();
+$('b_mono').innerHTML = ORN.monogram();
+
+// fountain glints (live inside BACK so they follow the camera)
+const GL = [];
+for (let i = 0; i < 26; i++) {
+  const g = document.createElement('div'); g.className = 'glint';
+  const x = 395 + ((i * 97) % 290), y = 1440 + ((i * 131) % 250);
+  g.style.left = x + 'px'; g.style.top = y + 'px'; $('glints').appendChild(g);
+  GL.push({ el: g, ph: (i * 0.618) % 1, sp: 1.6 + (i % 5) * .35, y });
+}
+// twinkling sparkles (cut from the artwork's own sparkle)
+const SPK = [[178, 805, 1.0, 0], [902, 830, .9, .37], [262, 330, .7, .71], [818, 318, .75, .15], [540, 228, .55, .52], [128, 1040, .6, .83], [962, 560, .6, .27]].map(([x, y, s, ph]) => {
+  const im = document.createElement('img'); im.src = '../assets/layers/sparkle.png'; im.className = 'sparkle';
+  im.style.left = x + 'px'; im.style.top = y + 'px'; $('fx').appendChild(im); return { el: im, s, ph };
+});
+// butterflies: [t0, t1, colour, bezier points]
+const BF = [
+  [2.9, 11.2, 'pink', [[40, 1560], [260, 1180], [60, 760], [330, 300]]],
+  [12.6, 22.4, 'blue', [[1130, 1260], [900, 1060], [1080, 700], [860, 240]]],
+  [24.6, 30.2, 'lilac', [[-60, 1180], [220, 1330], [260, 1010], [140, 860]]],
+].map(([t0, t1, hue, P]) => {
+  const d = document.createElement('div'); d.className = 'bfly'; d.innerHTML = ORN.butterfly(hue); $('fx').appendChild(d);
+  return { el: d, t0, t1, P, wl: d.querySelector('.wl'), wr: d.querySelector('.wr') };
+});
+const bez = (P, u) => { const m = 1 - u; return [0, 1].map(k => m * m * m * P[0][k] + 3 * m * m * u * P[1][k] + 3 * m * u * u * P[2][k] + u * u * u * P[3][k]); };
+
+// animated elements
+const ANIM = [...document.querySelectorAll('[data-fx]')].map(el => ({
+  el, fx: el.dataset.fx, tin: +el.dataset.in, tout: +el.dataset.out, dur: +(el.dataset.dur || (el.dataset.fx === 'track' ? 1.2 : 0.9)),
+  ls: parseFloat(getComputedStyle(el).letterSpacing) || 0,
+}));
+
+function animate(a, t) {
+  const { el, fx, tin, tout, dur } = a;
+  const pi = E.out(clamp((t - tin) / dur));
+  const po = E.inOut(clamp((t - tout) / 0.6));
+  const vis = pi * (1 - po);
+  el.style.visibility = vis <= 0.001 ? 'hidden' : 'visible';
+  if (vis <= 0.001) return;
+  const blurOut = po * 7;
+  if (fx === 'up') {
+    el.style.opacity = vis;
+    el.style.transform = `translateY(${(1 - pi) * 28 - po * 16}px)`;
+    el.style.filter = `blur(${(1 - pi) * 5 + blurOut}px)`;
+  } else if (fx === 'slide') {
+    el.style.opacity = vis;
+    el.style.transform = `translateX(${(1 - pi) * -36}px) translateY(${-po * 14}px)`;
+    el.style.filter = `blur(${(1 - pi) * 4 + blurOut}px)`;
+  } else if (fx === 'track') {
+    el.style.opacity = vis;
+    el.style.letterSpacing = (a.ls + (1 - pi) * 14) + 'px';
+    el.style.transform = `translateY(${-po * 16}px)`;
+    el.style.filter = `blur(${(1 - pi) * 4 + blurOut}px)`;
+  } else if (fx === 'scale') {
+    el.style.opacity = vis;
+    el.style.transform = `scale(${1.12 - .12 * pi + po * .04})`;
+    el.style.filter = `blur(${(1 - pi) * 6 + blurOut}px)`;
+  } else if (fx === 'wipe') {
+    // hand-lettered reveal: a soft diagonal mask sweeps left → right
+    const lin = clamp((t - tin) / dur); const p = -20 + E.sine(lin) * 140;
+    const m = `linear-gradient(105deg, #000 ${p - 14}%, rgba(0,0,0,0) ${p + 6}%)`;
+    el.style.webkitMaskImage = m; el.style.maskImage = m;
+    el.style.opacity = 1 - po;
+    el.style.transform = `translateY(${(1 - E.out(lin)) * 10 - po * 16}px)`;
+    el.style.filter = `blur(${blurOut}px)`;
+  } else if (fx === 'draw') {
+    const p = E.inOut(clamp((t - tin) / 1.0));
+    el.querySelectorAll('.dl').forEach(l => { l.style.strokeDasharray = 1; l.style.strokeDashoffset = 1 - p; });
+    el.querySelectorAll('.ds').forEach(s => s.style.transform = `scale(${E.out(clamp((t - tin) / .7))}) rotate(${(1 - p) * 90}deg)`);
+    el.querySelectorAll('.dd').forEach(s => s.style.opacity = clamp((p - .7) / .3));
+    el.style.opacity = 1 - po; el.style.filter = `blur(${blurOut}px)`;
+  }
+}
+
+function renderAt(t) {
+  // ---------- camera ----------
+  // intro: pull back through the crowned arch (TikTok-style layered reveal)
+  const bIntro = kf(t, [[0, 1.38], [3.9, 1.0, 'inOut']]);
+  const fIntro = kf(t, [[1.05, 2.35], [3.45, 1.0, 'out']]);
+  const rUp = kf(t, [[1.7, 380], [3.7, 0, 'out']]);
+  const rIntro = kf(t, [[1.7, 1.22], [3.7, 1.0, 'out']]);
+  // push-in on the musical phrase change (12 s), slow drift, then pull back for the finale
+  const push = kf(t, [[11.65, 0], [12.9, 1, 'inOut'], [24.8, 1.3, 'lin'], [27.2, 0, 'inOut']]);
+  $('back').style.transformOrigin = '0 0';
+  $('back').style.transform = sAbout(1 + .045 * push, 540, 1150) + ' ' + sAbout(bIntro, 540, 1330);
+  $('back').style.filter = `blur(${kf(t, [[0, 12], [2.1, 0, 'out']])}px)`;
+  $('frame').style.transformOrigin = '0 0';
+  $('frame').style.transform = sAbout(1 + .08 * push, 540, 150) + ' ' + sAbout(fIntro, 540, 760);
+  $('frame').style.opacity = kf(t, [[1.05, 0], [2.0, 1, 'lin']]);
+  $('frame').style.filter = `blur(${kf(t, [[1.05, 9], [2.9, 0, 'out']])}px)`;
+  $('roses').style.transformOrigin = '0 0';
+  $('roses').style.transform = sAbout(1 + .1 * push, 540, 1920) + ` translateY(${rUp}px) ` + sAbout(rIntro, 540, 1920);
+  $('roses').style.opacity = kf(t, [[1.7, 0], [2.5, 1, 'lin']]);
+  $('glow').style.opacity = kf(t, [[0.5, 0], [3.0, 1]]) * (0.75 + 0.25 * Math.sin(t * 0.9));
+
+  // ---------- frosted panel ----------
+  const pin = E.out(clamp((t - 5.35) / 1.0)), pout = E.inOut(clamp((t - 25.0) / 0.9));
+  const pv = pin * (1 - pout);
+  $('panel').style.visibility = pv > 0.001 ? 'visible' : 'hidden';
+  $('panel').style.opacity = pv;
+  $('panel').style.transform = `scale(${0.95 + 0.05 * pin + 0.03 * pout}) translateY(${(1 - pin) * 24}px)`;
+  $('panel').style.filter = `blur(${(1 - pin) * 6 + pout * 6}px)`;
+  const pb = E.inOut(clamp((t - 5.55) / 1.4));
+  $('panel').querySelectorAll('.pb1,.pb2').forEach(p => { p.style.strokeDasharray = 1; p.style.strokeDashoffset = 1 - pb; });
+  $('panel').querySelector('.crown').style.transform = `translateY(${(1 - E.out(clamp((t - 5.9) / 1.0))) * 18}px)`;
+  $('panel').querySelector('.crown').style.opacity = clamp((t - 5.9) / 0.8);
+  // light sweep across the panel at each scene change
+  let sw = -400;
+  for (const s of [5.9, 11.75, 16.75, 20.8, 24.75]) { const u = (t - s) / 1.3; if (u >= 0 && u <= 1) sw = -300 + E.sine(u) * 1400; }
+  $('sweep').style.left = sw + 'px';
+
+  // ---------- monogram (line draw → gold fill) ----------
+  const mo = $('b_mono');
+  const mIn = clamp((t - 5.95) / 0.5), mOut = E.inOut(clamp((t - 8.05) / 0.55));
+  mo.style.visibility = (t > 5.9 && mOut < 1) ? 'visible' : 'hidden';
+  mo.style.opacity = mIn * (1 - mOut);
+  mo.style.filter = `blur(${mOut * 8}px)`;
+  mo.style.transform = `scale(${1 + 0.035 * E.sine(clamp((t - 6) / 2.4)) + mOut * .04})`;
+  const draw = E.sine(clamp((t - 6.0) / 1.55));
+  mo.querySelectorAll('.ms').forEach((p, i) => { const d = E.sine(clamp((t - 6.0 - i * 0.18) / 1.5)); p.style.strokeDasharray = 1; p.style.strokeDashoffset = 1 - d; p.style.opacity = 1 - 0.65 * clamp((t - 7.3) / .6); });
+  mo.querySelectorAll('.mf').forEach(p => p.style.opacity = E.out(clamp((t - 7.05) / 0.8)));
+
+  // ---------- haze behind sky text ----------
+  $('hazeA').style.opacity = kf(t, [[2.9, 0], [3.8, 1], [5.2, 1], [5.9, 0]]);
+  $('hazeG').style.opacity = kf(t, [[25.3, 0], [26.4, 1]]);
+
+  ANIM.forEach(a => animate(a, t));
+
+  // ---------- fx ----------
+  const fxOn = kf(t, [[2.6, 0], [3.8, 1]]);
+  SPK.forEach(({ el, s, ph }) => {
+    const w = Math.pow(0.5 + 0.5 * Math.sin((t * 0.55 + ph) * Math.PI * 2), 3);
+    el.style.opacity = fxOn * (0.2 + 0.8 * w);
+    el.style.transform = `scale(${s * (0.7 + 0.35 * w)}) rotate(${w * 20}deg)`;
+  });
+  GL.forEach(g => {
+    const u = (t * g.sp / 3 + g.ph) % 1;
+    g.el.style.opacity = Math.pow(Math.sin(u * Math.PI), 4) * 0.9 * kf(t, [[1.0, 0], [2.5, 1]]);
+    g.el.style.transform = `translateY(${u * 34}px)`;
+  });
+  BF.forEach(b => {
+    const u = clamp((t - b.t0) / (b.t1 - b.t0));
+    const vis = (t > b.t0 && t < b.t1) ? Math.min(1, (t - b.t0) / 0.6, (b.t1 - t) / 0.6) : 0;
+    b.el.style.opacity = vis; if (!vis) return;
+    const [x, y] = bez(b.P, E.sine(u));
+    const [x2, y2] = bez(b.P, E.sine(Math.min(1, u + 0.01)));
+    const ang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI + 90;
+    const bob = Math.sin(t * 5.1) * 6;
+    b.el.style.transform = `translate(${x}px, ${y + bob}px) rotate(${clamp(ang, -40, 40) * 0.6}deg)`;
+    const f = 0.28 + 0.72 * Math.abs(Math.cos(t * Math.PI * 3.4));
+    b.wl.style.transform = `scaleX(${f})`; b.wr.style.transform = `scaleX(${f})`;
+  });
+
+  $('fade').style.opacity = kf(t, [[0, 1], [1.1, 0, 'out'], [29.15, 0], [30.0, 1, 'inOut']]);
+}
+window.renderAt = renderAt;
+window.DURATION = DURATION;
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))]);
+renderAt(+(new URLSearchParams(location.search).get('t') || 0));
+</script>
+</body>
+</html>

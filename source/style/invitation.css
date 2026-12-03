@@ -1,0 +1,63 @@
+/* Aria & Akif — Princess Royal wedding invitation
+   Shared visual identity for the animated video and the static card. */
+
+@font-face { font-family: 'Great Vibes'; src: url('../fonts/great-vibes-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Cinzel'; src: url('../fonts/cinzel-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Cinzel'; src: url('../fonts/cinzel-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+@font-face { font-family: 'Cinzel'; src: url('../fonts/cinzel-latin-600-normal.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'Cormorant Garamond'; src: url('../fonts/cormorant-garamond-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+@font-face { font-family: 'Cormorant Garamond'; src: url('../fonts/cormorant-garamond-latin-600-normal.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'Cormorant Garamond'; src: url('../fonts/cormorant-garamond-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Cormorant Garamond'; src: url('../fonts/cormorant-garamond-latin-500-italic.woff2') format('woff2'); font-weight: 500; font-style: italic; }
+@font-face { font-family: 'Cormorant Garamond'; src: url('../fonts/cormorant-garamond-latin-600-italic.woff2') format('woff2'); font-weight: 600; font-style: italic; }
+@font-face { font-family: 'Amiri'; src: url('../fonts/amiri-arabic-400-normal.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Amiri'; src: url('../fonts/amiri-arabic-700-normal.woff2') format('woff2'); font-weight: 700; }
+
+:root {
+  --ink: #6a4322;          /* warm brown, taken from the reference lettering */
+  --ink-soft: #7d5634;
+  --gold: #b0803c;
+  --gold-light: #e3c48a;
+  --rose: #d98d8c;         /* the reference ampersand pink */
+  --cream: #fbf2ec;
+  --panel: rgba(255, 249, 245, 0.50);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-variant-numeric: lining-nums; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--cream); }
+
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--cream); }
+.layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; will-change: transform, opacity, filter; }
+.layer > img.art { width: 1080px; height: 1920px; display: block; }
+
+/* ---------- typography ---------- */
+.t { position: absolute; left: 0; width: 100%; text-align: center; color: var(--ink); white-space: nowrap; }
+.script { font-family: 'Great Vibes', cursive; font-weight: 400; color: var(--ink); line-height: 1; }
+.caps { font-family: 'Cinzel', serif; font-weight: 500; text-transform: uppercase; letter-spacing: .16em; }
+.serif { font-family: 'Cormorant Garamond', serif; font-weight: 600; }
+.ital { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; }
+.arabic { font-family: 'Amiri', serif; direction: rtl; }
+.amp { color: var(--rose); }
+.gold { color: var(--gold); }
+.goldtext {
+  background: linear-gradient(180deg, #c99a52 0%, #9a6a2c 55%, #b8873f 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.label { font-family: 'Cinzel', serif; font-weight: 600; letter-spacing: .28em; color: var(--gold); font-size: 22px; }
+
+/* ---------- frosted princess panel ---------- */
+#panel { position: absolute; left: 150px; top: 560px; width: 780px; height: 1020px; }
+#panel .frost {
+  position: absolute; inset: 0;
+  clip-path: path('M0,200 C0,90 170,22 340,8 Q390,-4 440,8 C610,22 780,90 780,200 L780,930 C780,960 760,972 730,975 L470,990 Q410,996 390,1020 Q370,996 310,990 L50,975 C20,972 0,960 0,930 Z');
+  background: linear-gradient(180deg, rgba(255,251,248,.62), rgba(255,246,242,.50) 55%, rgba(255,243,240,.58));
+  backdrop-filter: blur(14px) saturate(1.08);
+  -webkit-backdrop-filter: blur(14px) saturate(1.08);
+}
+#panel svg.border { position: absolute; left: 0; top: 0; overflow: visible; }
+#panel .crown { position: absolute; left: 320px; top: -78px; width: 140px; }
+
+/* ornaments */
+.divider { position: absolute; left: 50%; transform: translateX(-50%); }
+.sparkle { position: absolute; width: 34px; margin-left: -17px; margin-top: -17px; }
