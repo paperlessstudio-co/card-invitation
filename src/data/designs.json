@@ -1,322 +1,5 @@
 [
   {
-    "code": "BDY-001",
-    "kind": "sample",
-    "slug": "thirty-darling",
-    "name": "Thirty, Darling",
-    "collection": "birthday",
-    "occasion": "Editorial Adult Birthday",
-    "description": "A magazine-cover approach: a monumental serif numeral, a handwritten name laid over it and crisp small-caps details. Chic, confident and grown-up.",
-    "styles": [
-      "Editorial",
-      "Modern",
-      "Minimal"
-    ],
-    "palette": "Mocha & Earth",
-    "language": "English",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": false,
-    "added": "2026-12-02",
-    "order": 0,
-    "colourways": [
-      {
-        "name": "Chocolate & Cream",
-        "palette": "Mocha & Earth",
-        "swatches": [
-          "#3b2a22",
-          "#f3e8da"
-        ],
-        "image": "assets/birthday/BDY-001/invitation.webp",
-        "thumb": "assets/birthday/BDY-001/invitation-sm.webp"
-      },
-      {
-        "name": "Cream & Espresso",
-        "palette": "Ivory & Champagne",
-        "swatches": [
-          "#f1e9dd",
-          "#2f221b"
-        ],
-        "image": "assets/birthday/BDY-001/colourway-2.webp",
-        "thumb": "assets/birthday/BDY-001/colourway-2-sm.webp"
-      },
-      {
-        "name": "Olive Martini",
-        "palette": "Sage & Green",
-        "swatches": [
-          "#4a4d36",
-          "#f2efe2"
-        ],
-        "image": "assets/birthday/BDY-001/colourway-3.webp",
-        "thumb": "assets/birthday/BDY-001/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/birthday/BDY-001/mockup-01.webp",
-        "thumb": "assets/birthday/BDY-001/mockup-01-sm.webp",
-        "alt": "Thirty, Darling invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/birthday/BDY-001/mockup-02.webp",
-        "thumb": "assets/birthday/BDY-001/mockup-02-sm.webp",
-        "alt": "Thirty, Darling invitation standing on a table"
-      },
-      {
-        "image": "assets/birthday/BDY-001/mockup-03.webp",
-        "thumb": "assets/birthday/BDY-001/mockup-03-sm.webp",
-        "alt": "Close-up of the Thirty, Darling typography"
-      }
-    ],
-    "video": {
-      "src": "assets/birthday/BDY-001/preview.mp4",
-      "poster": "assets/birthday/BDY-001/poster.webp",
-      "style": "detail"
-    }
-  },
-  {
-    "code": "BDY-002",
-    "kind": "sample",
-    "slug": "balloon-parade",
-    "name": "Balloon Parade",
-    "collection": "birthday",
-    "occasion": "Kids' Birthday Invitation",
-    "description": "Bunting, a bobbing balloon bunch and scattered confetti in a soft, grown-up palette that kids still love. Playful but polished.",
-    "styles": [
-      "Playful",
-      "Illustrated",
-      "Pastel"
-    ],
-    "palette": "Soft Pastel",
-    "language": "English",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": false,
-    "added": "2026-12-02",
-    "order": 1,
-    "colourways": [
-      {
-        "name": "Sorbet",
-        "palette": "Soft Pastel",
-        "swatches": [
-          "#fbf4ea",
-          "#e48d74",
-          "#5b4037"
-        ],
-        "image": "assets/birthday/BDY-002/invitation.webp",
-        "thumb": "assets/birthday/BDY-002/invitation-sm.webp"
-      },
-      {
-        "name": "Ocean Day",
-        "palette": "Powder Blue",
-        "swatches": [
-          "#f2f6f6",
-          "#4f8db0",
-          "#24425a"
-        ],
-        "image": "assets/birthday/BDY-002/colourway-2.webp",
-        "thumb": "assets/birthday/BDY-002/colourway-2-sm.webp"
-      },
-      {
-        "name": "Jungle Picnic",
-        "palette": "Sage & Green",
-        "swatches": [
-          "#f7f3e6",
-          "#c98d3f",
-          "#3d4a2b"
-        ],
-        "image": "assets/birthday/BDY-002/colourway-3.webp",
-        "thumb": "assets/birthday/BDY-002/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/birthday/BDY-002/mockup-01.webp",
-        "thumb": "assets/birthday/BDY-002/mockup-01-sm.webp",
-        "alt": "Balloon Parade invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/birthday/BDY-002/mockup-02.webp",
-        "thumb": "assets/birthday/BDY-002/mockup-02-sm.webp",
-        "alt": "Balloon Parade invitation standing on a table"
-      },
-      {
-        "image": "assets/birthday/BDY-002/mockup-03.webp",
-        "thumb": "assets/birthday/BDY-002/mockup-03-sm.webp",
-        "alt": "Close-up of the Balloon Parade typography"
-      }
-    ],
-    "video": {
-      "src": "assets/birthday/BDY-002/preview.mp4",
-      "poster": "assets/birthday/BDY-002/poster.webp",
-      "style": "playful"
-    }
-  },
-  {
-    "code": "BDY-003",
-    "kind": "sample",
-    "slug": "candlelit-supper",
-    "name": "Candlelit Supper",
-    "collection": "birthday",
-    "occasion": "Elegant Birthday Dinner",
-    "description": "A row of tapered candles glows above foil-effect script on a rich, moody ground. Intimate and grown-up — for a long table and a good bottle.",
-    "styles": [
-      "Elegant",
-      "Luxe",
-      "Classic"
-    ],
-    "palette": "Burgundy & Plum",
-    "language": "English",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": true,
-    "added": "2026-12-02",
-    "order": 2,
-    "colourways": [
-      {
-        "name": "Bordeaux",
-        "palette": "Burgundy & Plum",
-        "swatches": [
-          "#4a1c24",
-          "#c9a265",
-          "#f3e7d6"
-        ],
-        "image": "assets/birthday/BDY-003/invitation.webp",
-        "thumb": "assets/birthday/BDY-003/invitation-sm.webp"
-      },
-      {
-        "name": "Forest",
-        "palette": "Emerald & Forest",
-        "swatches": [
-          "#22362c",
-          "#c6a86a",
-          "#efe8d8"
-        ],
-        "image": "assets/birthday/BDY-003/colourway-2.webp",
-        "thumb": "assets/birthday/BDY-003/colourway-2-sm.webp"
-      },
-      {
-        "name": "Midnight",
-        "palette": "Navy & Midnight",
-        "swatches": [
-          "#1b2233",
-          "#c0a06c",
-          "#ece6da"
-        ],
-        "image": "assets/birthday/BDY-003/colourway-3.webp",
-        "thumb": "assets/birthday/BDY-003/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/birthday/BDY-003/mockup-01.webp",
-        "thumb": "assets/birthday/BDY-003/mockup-01-sm.webp",
-        "alt": "Candlelit Supper invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/birthday/BDY-003/mockup-02.webp",
-        "thumb": "assets/birthday/BDY-003/mockup-02-sm.webp",
-        "alt": "Candlelit Supper invitation standing on a table"
-      },
-      {
-        "image": "assets/birthday/BDY-003/mockup-03.webp",
-        "thumb": "assets/birthday/BDY-003/mockup-03-sm.webp",
-        "alt": "Close-up of the Candlelit Supper typography"
-      }
-    ],
-    "video": {
-      "src": "assets/birthday/BDY-003/preview.mp4",
-      "poster": "assets/birthday/BDY-003/poster.webp",
-      "style": "cinematic"
-    }
-  },
-  {
-    "code": "BDY-004",
-    "kind": "sample",
-    "slug": "confetti-hour",
-    "name": "Confetti Hour",
-    "collection": "birthday",
-    "occasion": "Minimal Pastel Birthday Party",
-    "description": "Clean, bold sans-serif caps with a breezy script and a sprinkle of confetti on a soft pastel ground. Minimal with just the right amount of party.",
-    "styles": [
-      "Minimal",
-      "Pastel",
-      "Modern"
-    ],
-    "palette": "Soft Pastel",
-    "language": "English",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": false,
-    "added": "2026-12-02",
-    "order": 3,
-    "colourways": [
-      {
-        "name": "Peach Fizz",
-        "palette": "Soft Pastel",
-        "swatches": [
-          "#f8dccd",
-          "#e0866c",
-          "#3b2a3a"
-        ],
-        "image": "assets/birthday/BDY-004/invitation.webp",
-        "thumb": "assets/birthday/BDY-004/invitation-sm.webp"
-      },
-      {
-        "name": "Lilac Pop",
-        "palette": "Lilac & Lavender",
-        "swatches": [
-          "#e3dbf1",
-          "#8c6fc7",
-          "#2d2540"
-        ],
-        "image": "assets/birthday/BDY-004/colourway-2.webp",
-        "thumb": "assets/birthday/BDY-004/colourway-2-sm.webp"
-      },
-      {
-        "name": "Mint Sorbet",
-        "palette": "Sage & Green",
-        "swatches": [
-          "#d7ebe0",
-          "#3f8f7a",
-          "#1f3a33"
-        ],
-        "image": "assets/birthday/BDY-004/colourway-3.webp",
-        "thumb": "assets/birthday/BDY-004/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/birthday/BDY-004/mockup-01.webp",
-        "thumb": "assets/birthday/BDY-004/mockup-01-sm.webp",
-        "alt": "Confetti Hour invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/birthday/BDY-004/mockup-02.webp",
-        "thumb": "assets/birthday/BDY-004/mockup-02-sm.webp",
-        "alt": "Confetti Hour invitation standing on a table"
-      },
-      {
-        "image": "assets/birthday/BDY-004/mockup-03.webp",
-        "thumb": "assets/birthday/BDY-004/mockup-03-sm.webp",
-        "alt": "Close-up of the Confetti Hour typography"
-      }
-    ],
-    "video": {
-      "src": "assets/birthday/BDY-004/preview.mp4",
-      "poster": "assets/birthday/BDY-004/poster.webp",
-      "style": "playful"
-    }
-  },
-  {
     "code": "BAB-001",
     "kind": "sample",
     "slug": "cahaya-aqiqah",
@@ -337,7 +20,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 4,
+    "order": 0,
     "colourways": [
       {
         "name": "Sage & Gold",
@@ -420,7 +103,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 5,
+    "order": 1,
     "colourways": [
       {
         "name": "Powder Sky",
@@ -500,7 +183,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 6,
+    "order": 2,
     "colourways": [
       {
         "name": "Classic Pink & Blue",
@@ -575,9 +258,9 @@
       "static",
       "video"
     ],
-    "featured": false,
+    "featured": true,
     "added": "2026-12-02",
-    "order": 7,
+    "order": 3,
     "colourways": [
       {
         "name": "Peach Daisy",
@@ -657,7 +340,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 8,
+    "order": 4,
     "colourways": [
       {
         "name": "Ballet Pink",
@@ -737,7 +420,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 9,
+    "order": 5,
     "colourways": [
       {
         "name": "Berry Fizz",
@@ -817,7 +500,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 10,
+    "order": 6,
     "colourways": [
       {
         "name": "Amalfi Blue",
@@ -894,7 +577,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 11,
+    "order": 7,
     "colourways": [
       {
         "name": "Academic Navy",
@@ -974,7 +657,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 12,
+    "order": 8,
     "colourways": [
       {
         "name": "Terracotta",
@@ -1051,7 +734,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 13,
+    "order": 9,
     "colourways": [
       {
         "name": "Sage Ivory",
@@ -1131,7 +814,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 14,
+    "order": 10,
     "colourways": [
       {
         "name": "Graphite & Champagne",
@@ -1211,7 +894,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 15,
+    "order": 11,
     "colourways": [
       {
         "name": "Forest & Cream",
@@ -1292,7 +975,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 16,
+    "order": 12,
     "colourways": [
       {
         "name": "Black Tie Gold",
@@ -1372,7 +1055,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 17,
+    "order": 13,
     "colourways": [
       {
         "name": "Daun Pisang",
@@ -1452,7 +1135,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 18,
+    "order": 14,
     "colourways": [
       {
         "name": "Midnight Gold",
@@ -1532,7 +1215,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 19,
+    "order": 15,
     "colourways": [
       {
         "name": "Classic Evergreen",
@@ -1609,7 +1292,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 20,
+    "order": 16,
     "colourways": [
       {
         "name": "Black & Gold",
@@ -1689,7 +1372,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 21,
+    "order": 17,
     "colourways": [
       {
         "name": "Terracotta & Sand",
@@ -1769,7 +1452,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 22,
+    "order": 18,
     "colourways": [
       {
         "name": "Silver Dove",
@@ -1849,7 +1532,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 23,
+    "order": 19,
     "colourways": [
       {
         "name": "Deep Teal & Sand",
@@ -2327,6 +2010,139 @@
           "driveId": "1TFwnP-wwo5EM_ICDoHNnDxSsgk0PAt6P",
           "sha256": "6e9cda6a9ae84df30ad2d240800b743197e179a795786b534e404120ac5e4d8d",
           "bytes": 26035743
+        }
+      ]
+    }
+  },
+  {
+    "code": "W03",
+    "catalogueCode": "W03",
+    "category": "W",
+    "kind": "portfolio",
+    "slug": "enchanted-hydrangea",
+    "name": "Wedding Enchanted Hydrangea",
+    "collection": "wedding",
+    "occasion": "Walimatulurus",
+    "theme": "Fairytale castle with hydrangeas and tiara",
+    "description": "A frosted panel crowned with a jewelled tiara, set in a fairytale garden of blue hydrangeas, blush roses and wisteria beneath a soft sky and castle spires. Elegant blue script names, Bismillah calligraphy and a fountain finish the scene.",
+    "styles": [
+      "Illustrated",
+      "Romantic",
+      "Floral",
+      "Islamic"
+    ],
+    "palette": "Powder Blue",
+    "language": "English & Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 106,
+    "colourways": [
+      {
+        "name": "Hydrangea Blue & Blush",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#f8f6fb",
+          "#d2d9ec",
+          "#eedfe3",
+          "#3e5a98"
+        ],
+        "image": "portfolio/W03/invitation.webp",
+        "thumb": "portfolio/W03/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/W03/preview.mp4",
+      "poster": "portfolio/W03/invitation.webp",
+      "aspect": "9/16",
+      "duration": 30,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6347.PNG",
+          "driveId": "1P9NKAD99vIXgQCkDtyL7ql0hDZ3JvcMg",
+          "sha256": "fd29f11c7349b56b9f22602e8f755e1e0951845bd85f02dc9a8f1bf1b6a53c11",
+          "bytes": 4125546
+        },
+        {
+          "name": "01_Wedding_Invitation_Video.mp4",
+          "driveId": "19Pol-y0bKmOBKSpw6ULvVuRdTgRH5exC",
+          "sha256": "bceac539eaba851541fc1664eeada221e0d8922fdbb405ff3868dff4f8220fdb",
+          "bytes": 15361494
+        }
+      ]
+    }
+  },
+  {
+    "code": "B01",
+    "catalogueCode": "B01",
+    "category": "B",
+    "kind": "portfolio",
+    "slug": "ribbon-sweetheart",
+    "name": "Birthday Ribbon Sweetheart",
+    "collection": "birthday",
+    "occasion": "Kids' Birthday Party",
+    "theme": "Pink ribbon frame with little girl, cake & teddy",
+    "description": "A sweet hand-illustrated scene of a little girl with her birthday cake and teddy bear, framed by looping pink satin ribbons and twinkles. The video adds a save-the-date calendar, a dress-code palette and a “See you there!” finale.",
+    "styles": [
+      "Illustrated",
+      "Playful",
+      "Pastel"
+    ],
+    "palette": "Blush & Rose",
+    "language": "English",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 107,
+    "colourways": [
+      {
+        "name": "Ballet Pink & Cream",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#fdf2ec",
+          "#f0cbc4",
+          "#d9727c",
+          "#7a4a3a"
+        ],
+        "image": "portfolio/B01/invitation.webp",
+        "thumb": "portfolio/B01/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/B01/preview.mp4",
+      "poster": "portfolio/B01/invitation.webp",
+      "aspect": "9/16",
+      "duration": 46.5,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6359.PNG",
+          "driveId": "1zomdVyKSwypNSW371pbKq7OJBrF3DaJU",
+          "sha256": "102feb1c693685319b8120953daf9cab5ec97a5bde0967100f90c4463092c6bf",
+          "bytes": 319985
+        },
+        {
+          "name": "invitation_video.mp4",
+          "driveId": "19-E68hRhILSP8SFAixPEuaX-02gvwgS9",
+          "sha256": "fdf6cf943b6474a1d21f4acd719caaba9693ced17ae65cab5d7df13def86c5ab",
+          "bytes": 20574973
         }
       ]
     }

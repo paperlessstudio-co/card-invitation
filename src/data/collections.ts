@@ -28,10 +28,10 @@ export const collections: Collection[] = [
     covers: ['Majlis Pertunangan', 'Save the date', 'Floral', 'Satin & roses'],
   },
   {
-    slug: 'birthday', code: 'BDY', name: 'Birthday', cover: 'BDY-003',
-    short: 'Milestones, dinners & parties',
-    intro: 'Editorial milestone birthdays, candlelit dinners, pastel parties and playful kids’ celebrations.',
-    covers: ['Adult', 'Kids', 'Minimal', 'Elegant dinner', 'Pastel', 'Editorial'],
+    slug: 'birthday', code: 'B', name: 'Birthday', cover: 'B01',
+    short: 'Kids’ parties & milestone celebrations',
+    intro: 'From sweet little parties to milestone celebrations — birthday invitations full of joy, ribbons and cake.',
+    covers: ['Kids’ birthday', 'Ribbons & teddy', 'Pastel'],
   },
   {
     slug: 'baby-family', code: 'BAB', name: 'Baby & Family', cover: 'BAB-001',

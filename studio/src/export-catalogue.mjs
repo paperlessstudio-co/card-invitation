@@ -11,7 +11,7 @@ const existing = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8'))
 const generatedCodes = new Set(allDesigns.map((d) => d.code));
 
 // A small curated set to feature on the homepage.
-const FEATURED = ['BDY-003', 'BAB-001', 'FST-001', 'BRD-001', 'GRD-001', 'CRP-003', 'SPC-002', 'FST-002'];
+const FEATURED = ['BAB-001', 'FST-001', 'BRD-001', 'GRD-001', 'CRP-003', 'SPC-002', 'FST-002', 'BAB-004'];
 
 const swatches = (c) => {
   const vals = [c.paper, c.panel || c.inner || c.p2, c.acc || c.gold || c.g1 || c.accent || c.line || c.frame, c.ink].filter((v) => typeof v === 'string' && v.startsWith('#'));

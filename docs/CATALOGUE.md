@@ -10,6 +10,7 @@ Original files are kept unaltered in Google Drive (folder *My Design*); the webs
 |---|---|---|---|---|---|
 | **W01 — Wedding Blush Rose Garden** | Majlis Raja Sehari (Walimatulurus) | Watercolour rose garden | Floral, Romantic, Islamic, Classic | Blush & Rose (#fbf3e9 #f2e1d3 #d5b8a6 #8b5a45) | `IMG_6311.PNG`, `01_Wedding_Invitation_Video.mp4` |
 | **W02 — Wedding Fairytale Castle** | Majlis Raja Sehari (Walimatulurus) | Storybook palace garden | Illustrated, Romantic, Luxe, Islamic | Soft Pastel (#f3e3e2 #f4cabc #cac8cf #b9a084) | `IMG_6338.PNG`, `01_Wedding_Invitation_Video.mp4` |
+| **W03 — Wedding Enchanted Hydrangea** | Walimatulurus | Fairytale castle with hydrangeas and tiara | Illustrated, Romantic, Floral, Islamic | Powder Blue (#f8f6fb #d2d9ec #eedfe3 #3e5a98) | `IMG_6347.PNG`, `01_Wedding_Invitation_Video.mp4` |
 
 ### E — Engagement
 
@@ -22,8 +23,9 @@ Original files are kept unaltered in Google Drive (folder *My Design*); the webs
 
 ### B — Birthday
 
-_No designs yet. Next code: B01._
-
+| Code & name | Occasion | Theme | Style | Palette | Original files |
+|---|---|---|---|---|---|
+| **B01 — Birthday Ribbon Sweetheart** | Kids' Birthday Party | Pink ribbon frame with little girl, cake & teddy | Illustrated, Playful, Pastel | Blush & Rose (#fdf2ec #f0cbc4 #d9727c #7a4a3a) | `IMG_6359.PNG`, `invitation_video.mp4` |
 
 ### A — Baby, Aqiqah & Children's Events
 
@@ -40,4 +42,4 @@ _No designs yet. Next code: M01._
 _No designs yet. Next code: S01._
 
 
-_Total: 6 designs._
+_Total: 8 designs._
