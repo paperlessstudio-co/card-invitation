@@ -42,7 +42,7 @@ export function CollectionPage() {
   const { slug = '' } = useParams();
   const c = collectionBySlug(slug);
   const list = designsIn(slug);
-  useSeo({ title: c ? `${c.name} Invitations` : 'Not found', description: c ? `${c.intro} ${list.length} digital ${c.name.toLowerCase()} invitation designs, available as static cards and animated videos.` : 'Collection not found', path: `/collections/${slug}`, image: list[0]?.mockups[0].image });
+  useSeo({ title: c ? `${c.name} Invitations` : 'Not found', description: c ? `${c.intro} ${list.length} digital ${c.name.toLowerCase()} invitation designs, available as static cards and animated videos.` : 'Collection not found', path: `/collections/${slug}`, image: list.find((d) => d.code === c?.cover)?.mockups[0]?.image });
   if (!c) return <NotFound />;
   const cover = list.find((d) => d.code === c.cover) ?? list[0];
   const idx = collections.indexOf(c);

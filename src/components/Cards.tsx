@@ -13,14 +13,21 @@ export function ProductCard({ d, delay = 0, priority = false }: { d: Design; del
     <Reveal delay={delay} className="group">
       <Link to={designPath(d)} className="block" aria-label={`${d.name}, ${d.code} — view details`}>
         <div className="relative aspect-[4/5] overflow-hidden bg-cream">
-          <img src={asset(d.mockups[0].thumb)} alt={d.mockups[0].alt} width={600} height={750} loading={priority ? 'eager' : 'lazy'} decoding="async"
-            className="absolute inset-0 size-full object-cover transition-all duration-[1100ms] ease-[var(--ease-soft)] group-hover:scale-[1.045] group-hover:opacity-0" />
-          <img src={asset(d.colourways[0].thumb)} alt="" width={600} height={840} loading="lazy" decoding="async" aria-hidden
-            className="absolute inset-0 m-auto h-[86%] w-auto object-contain opacity-0 scale-95 transition-all duration-[900ms] ease-[var(--ease-soft)] group-hover:opacity-100 group-hover:scale-100 drop-shadow-[0_12px_18px_rgba(40,25,15,.22)]" />
+          {d.mockups.length ? (
+            <>
+              <img src={asset(d.mockups[0].thumb)} alt={d.mockups[0].alt} width={600} height={750} loading={priority ? 'eager' : 'lazy'} decoding="async"
+                className="absolute inset-0 size-full object-cover transition-all duration-[1100ms] ease-[var(--ease-soft)] group-hover:scale-[1.045] group-hover:opacity-0" />
+              <img src={asset(d.colourways[0].thumb)} alt="" width={600} height={840} loading="lazy" decoding="async" aria-hidden
+                className="absolute inset-0 m-auto h-[86%] w-auto object-contain opacity-0 scale-95 transition-all duration-[900ms] ease-[var(--ease-soft)] group-hover:opacity-100 group-hover:scale-100 drop-shadow-[0_12px_18px_rgba(40,25,15,.22)]" />
+            </>
+          ) : (
+            <img src={asset(d.colourways[0].thumb)} alt={`${d.name} invitation`} width={540} height={960} loading={priority ? 'eager' : 'lazy'} decoding="async"
+              className="absolute inset-x-0 bottom-0 top-8 m-auto h-[84%] w-auto object-contain drop-shadow-[0_14px_20px_rgba(40,25,15,.25)] transition-transform duration-[1100ms] ease-[var(--ease-soft)] group-hover:scale-[1.04]" />
+          )}
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
             {d.formats.includes('video') && <span className="tag inline-flex items-center gap-1"><Icon.film />Video</span>}
           </div>
-          <span className="absolute right-3 top-3 tag">Sample</span>
+          <span className="absolute right-3 top-3 tag">{d.kind === 'portfolio' ? 'Portfolio' : 'Sample'}</span>
           <span className="absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:opacity-100">
             <span className="btn btn-light w-full !py-3">Preview design <Icon.arrow /></span>
           </span>

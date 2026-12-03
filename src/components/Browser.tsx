@@ -18,6 +18,7 @@ export default function Browser({ fixedCollection }: { fixedCollection?: string 
   const styles = params.getAll('style');
   const palettes = params.getAll('palette');
   const format = params.get('format') ?? '';
+  const type = params.get('type') ?? '';
   const maxPrice = params.get('max') ?? '';
   const sort = (params.get('sort') as Sort) || 'featured';
 
@@ -36,18 +37,19 @@ export default function Browser({ fixedCollection }: { fixedCollection?: string 
     const needle = q.trim().toLowerCase();
     let out = base.filter((d: Design) =>
       (!occasion || d.collection === occasion) &&
-      (!needle || d.name.toLowerCase().includes(needle) || d.code.toLowerCase().includes(needle) || d.occasion.toLowerCase().includes(needle)) &&
+      (!needle || d.name.toLowerCase().includes(needle) || d.code.toLowerCase().includes(needle) || d.occasion.toLowerCase().includes(needle) || (d.theme ?? '').toLowerCase().includes(needle)) &&
       (!styles.length || styles.every((s) => d.styles.includes(s))) &&
       (!palettes.length || palettes.some((pl) => d.palette === pl || d.colourways.some((c) => c.palette === pl))) &&
       (!format || d.formats.includes(format as Design['formats'][number])) &&
+      (!type || (type === 'portfolio' ? d.kind === 'portfolio' : d.kind !== 'portfolio')) &&
       (!maxPrice || (priceFrom(d) ?? Infinity) <= Number(maxPrice)));
     if (sort === 'newest') out = out.slice().sort((a, b) => b.added.localeCompare(a.added) || b.order - a.order);
     else if (sort === 'name') out = out.slice().sort((a, b) => a.name.localeCompare(b.name));
     else out = out.slice().sort((a, b) => Number(b.featured) - Number(a.featured));
     return out;
-  }, [base, q, occasion, styles, palettes, format, maxPrice, sort]);
+  }, [base, q, occasion, styles, palettes, format, type, maxPrice, sort]);
 
-  const active = (occasion && !fixedCollection ? 1 : 0) + styles.length + palettes.length + (format ? 1 : 0) + (maxPrice ? 1 : 0);
+  const active = (occasion && !fixedCollection ? 1 : 0) + styles.length + palettes.length + (format ? 1 : 0) + (type ? 1 : 0) + (maxPrice ? 1 : 0);
 
   const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <fieldset className="border-t border-line pt-5">
@@ -68,6 +70,10 @@ export default function Browser({ fixedCollection }: { fixedCollection?: string 
       </Group>
       <Group title="Colour palette">
         {paletteOpts.map((pl) => <button key={pl} type="button" className="chip" aria-pressed={palettes.includes(pl)} onClick={() => toggle('palette', pl)}>{pl}</button>)}
+      </Group>
+      <Group title="Design type">
+        <button type="button" className="chip" aria-pressed={type === 'portfolio'} onClick={() => setOne('type', type === 'portfolio' ? '' : 'portfolio')}>Studio portfolio</button>
+        <button type="button" className="chip" aria-pressed={type === 'sample'} onClick={() => setOne('type', type === 'sample' ? '' : 'sample')}>Catalogue samples</button>
       </Group>
       <Group title="Format">
         <button type="button" className="chip" aria-pressed={format === 'video'} onClick={() => setOne('format', format === 'video' ? '' : 'video')}><Icon.film />Video invitation</button>

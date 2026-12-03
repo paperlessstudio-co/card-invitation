@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { site } from '../config/site';
-import { designPath, designs, findDesign, money, packagePrice, packages } from '../data/catalogue';
+import { coverImage, designPath, designs, findDesign, isPortfolio, money, packagePrice, packages } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, customMessage, cx, orderMessage } from '../lib/util';
 import { OrderButton } from '../components/Order';
@@ -26,21 +26,19 @@ export default function DesignPage() {
   useSeo({
     title: d ? `${d.name} (${d.code}) — ${d.occasion}` : 'Design not found',
     description: d ? `${d.description} Digital ${d.occasion.toLowerCase()} invitation, available as a static card or animated video. Design code ${d.code}.` : 'Design not found',
-    image: d?.mockups[0].image,
+    image: d ? coverImage(d) : undefined,
     path: d ? designPath(d) : '',
   });
 
   const slides: Slide[] = useMemo(() => {
     if (!d) return [];
     const c = d.colourways[cw];
-    const s: Slide[] = [
-      { kind: 'image', src: d.mockups[0].image, thumb: d.mockups[0].thumb, alt: d.mockups[0].alt },
-      { kind: 'image', src: c.image, thumb: c.thumb, alt: `${d.name} invitation artwork — ${c.name}` },
-    ];
-    if (d.video) s.push({ kind: 'video', src: d.video.src, poster: d.video.poster });
-    s.push({ kind: 'image', src: d.mockups[1].image, thumb: d.mockups[1].thumb, alt: d.mockups[1].alt });
-    s.push({ kind: 'image', src: d.mockups[2].image, thumb: d.mockups[2].thumb, alt: d.mockups[2].alt });
-    return s;
+    const art: Slide = { kind: 'image', src: c.image, thumb: c.thumb, alt: `${d.name} invitation artwork — ${c.name}` };
+    const m = d.mockups.map((x): Slide => ({ kind: 'image', src: x.image, thumb: x.thumb, alt: x.alt }));
+    const pages = (d.pages ?? []).map((x): Slide => ({ kind: 'image', src: x.image, thumb: x.thumb, alt: x.alt }));
+    const vid: Slide[] = d.video ? [{ kind: 'video', src: d.video.src, poster: d.video.poster }] : [];
+    // Samples: mockup, artwork, video, more mockups. Portfolio: the original design, its pages, then the video.
+    return m.length ? [m[0], art, ...vid, ...m.slice(1), ...pages] : [art, ...vid, ...pages];
   }, [d, cw]);
 
   const go = useCallback((n: number) => setSlide((i) => (i + n + slides.length) % slides.length), [slides.length]);
@@ -79,7 +77,7 @@ export default function DesignPage() {
         <div className="lg:col-span-7">
           <div className="relative bg-cream">
             {current.kind === 'video' ? (
-              <VideoPreview src={current.src} poster={current.poster} title={d.name} />
+              <VideoPreview src={current.src} poster={current.poster} title={d.name} contain={d.video?.aspect === '9/16'} sound={!!d.video?.audio} />
             ) : (
               <button type="button" onClick={() => setZoom(true)} className="block w-full cursor-zoom-in" aria-label="View larger image">
                 <div className="aspect-[4/5] flex items-center justify-center overflow-hidden">
@@ -89,14 +87,14 @@ export default function DesignPage() {
             )}
             <button type="button" onClick={() => go(-1)} className="absolute left-3 top-1/2 -translate-y-1/2 grid size-11 place-items-center bg-paper/85 backdrop-blur hover:bg-paper" aria-label="Previous image"><Icon.back /></button>
             <button type="button" onClick={() => go(1)} className="absolute right-3 top-1/2 -translate-y-1/2 grid size-11 place-items-center bg-paper/85 backdrop-blur hover:bg-paper" aria-label="Next image"><Icon.arrow /></button>
-            <span className="absolute left-3 top-3 tag">Sample design · {slide + 1} / {slides.length}</span>
+            <span className="absolute left-3 top-3 tag">{isPortfolio(d) ? 'Studio portfolio' : 'Sample design'} · {slide + 1} / {slides.length}</span>
           </div>
           <ul className="mt-3 grid grid-cols-5 gap-2 sm:gap-3" aria-label="Gallery thumbnails">
             {slides.map((s, i) => (
               <li key={i}>
                 <button type="button" onClick={() => setSlide(i)} aria-label={s.kind === 'video' ? 'Video preview' : s.alt} aria-current={i === slide}
                   className={cx('relative block aspect-[4/5] w-full overflow-hidden bg-cream transition', i === slide ? 'ring-1 ring-ink ring-offset-2 ring-offset-paper' : 'opacity-70 hover:opacity-100')}>
-                  <img src={asset(s.kind === 'video' ? s.poster : s.thumb)} alt="" loading="lazy" className={cx('size-full', s.kind === 'image' && !s.src.includes('mockup') ? 'object-contain p-1' : 'object-cover')} />
+                  <img src={asset(s.kind === 'video' ? s.poster : s.thumb)} alt="" loading="lazy" className={cx('size-full', (s.kind === 'image' && !s.src.includes('mockup')) || (s.kind === 'video' && d.video?.aspect === '9/16') ? 'object-contain p-1' : 'object-cover')} />
                   {s.kind === 'video' && <span className="absolute inset-0 grid place-items-center bg-ink/25 text-paper"><Icon.play className="size-5" /></span>}
                 </button>
               </li>

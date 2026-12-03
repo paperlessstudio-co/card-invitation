@@ -2833,5 +2833,429 @@
       "poster": "assets/special-occasions/SPC-003/poster.webp",
       "style": "cinematic"
     }
+  },
+  {
+    "code": "W01",
+    "catalogueCode": "W01",
+    "category": "W",
+    "kind": "portfolio",
+    "slug": "blush-rose-garden",
+    "name": "Wedding Blush Rose Garden",
+    "collection": "wedding",
+    "occasion": "Majlis Raja Sehari (Walimatulurus)",
+    "theme": "Watercolour rose garden",
+    "description": "Soft watercolour garden roses in blush, ivory and mocha frame a classic Raja Sehari layout, with Bismillah calligraphy, Jawi name accents and a delicate wedding-rings motif.",
+    "styles": [
+      "Floral",
+      "Romantic",
+      "Islamic",
+      "Classic"
+    ],
+    "palette": "Blush & Rose",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 100,
+    "colourways": [
+      {
+        "name": "Blush & Ivory",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#fbf3e9",
+          "#f2e1d3",
+          "#d5b8a6",
+          "#8b5a45"
+        ],
+        "image": "portfolio/W01/invitation.webp",
+        "thumb": "portfolio/W01/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/W01/preview.mp4",
+      "poster": "portfolio/W01/invitation.webp",
+      "aspect": "9/16",
+      "duration": 27.5,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6311.PNG",
+          "driveId": "1fopTmR2vstboV_EeZzOjI2LDzqN2fwZ4",
+          "sha256": "0a1c2f5c8b2001a5467bcf378f3e89e014245f141b2b2dd6d3565ef43dac479a",
+          "bytes": 7105367
+        },
+        {
+          "name": "01_Wedding_Invitation_Video.mp4",
+          "driveId": "1eRhRqq4PBSls1xOOasPmmihYKqwLKmd3",
+          "sha256": "47ff96a5a697631872a5dd9eed70771db9ce7a1031a8365a13627c574fc8d6d0",
+          "bytes": 24534125
+        }
+      ]
+    }
+  },
+  {
+    "code": "W02",
+    "catalogueCode": "W02",
+    "category": "W",
+    "kind": "portfolio",
+    "slug": "fairytale-castle",
+    "name": "Wedding Fairytale Castle",
+    "collection": "wedding",
+    "occasion": "Majlis Raja Sehari (Walimatulurus)",
+    "theme": "Storybook palace garden",
+    "description": "A storybook Raja Sehari: a gilded crown arch opens onto a pastel sky, a fairytale castle and a rose-filled palace garden, with a frosted-glass panel holding the date and venue.",
+    "styles": [
+      "Illustrated",
+      "Romantic",
+      "Luxe",
+      "Islamic"
+    ],
+    "palette": "Soft Pastel",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 101,
+    "colourways": [
+      {
+        "name": "Pastel Sky & Gold",
+        "palette": "Soft Pastel",
+        "swatches": [
+          "#f3e3e2",
+          "#f4cabc",
+          "#cac8cf",
+          "#b9a084"
+        ],
+        "image": "portfolio/W02/invitation.webp",
+        "thumb": "portfolio/W02/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/W02/preview.mp4",
+      "poster": "portfolio/W02/invitation.webp",
+      "aspect": "9/16",
+      "duration": 30.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6338.PNG",
+          "driveId": "1qqSDRRDBBNTrQ4DMPS63fdVEO3dvJ6Q2",
+          "sha256": "40f0e2692f735e0f81eac3165d95a83e5190f41a8acf33865e2e1ba8b7e72551",
+          "bytes": 9164914
+        },
+        {
+          "name": "01_Wedding_Invitation_Video.mp4",
+          "driveId": "1ft8rFkF-q8TFvCMJqpPylAB4M8wHZcGO",
+          "sha256": "aa8f2495c9c7209009dd37ee7dd0c0b2862292e5432512ed9ab322a418d62bba",
+          "bytes": 26757252
+        }
+      ]
+    }
+  },
+  {
+    "code": "E01",
+    "catalogueCode": "E01",
+    "category": "E",
+    "kind": "portfolio",
+    "slug": "burgundy-rose-arch",
+    "name": "Engagement Burgundy Rose Arch",
+    "collection": "engagement",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Arched window with crimson roses",
+    "description": "A cream arch set on deep burgundy damask, crowned with crimson and ivory roses and fine gold detailing. The video moves through the invitation, an October calendar, a doa page and a monogram finale, set to music.",
+    "styles": [
+      "Classic",
+      "Floral",
+      "Islamic",
+      "Elegant"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 102,
+    "colourways": [
+      {
+        "name": "Burgundy & Cream",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#4b0e18",
+          "#8a4b4c",
+          "#f2e7d1",
+          "#dbc8ae"
+        ],
+        "image": "portfolio/E01/invitation.webp",
+        "thumb": "portfolio/E01/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/E01/preview.mp4",
+      "poster": "portfolio/E01/invitation.webp",
+      "aspect": "9/16",
+      "duration": 32.5,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6249.JPG",
+          "driveId": "1yNn5Vc4u1E7BZd9Lg3GLK-I00zOy29jh",
+          "sha256": "94651694b692d82ebd782915034afc078fa668d99f1eda7d1121915bb2e28562",
+          "bytes": 225674
+        },
+        {
+          "name": "Jemputan-Amirah-Aliff-dengan-lagu.mp4",
+          "driveId": "1-Nb2DOjaXO5IJ2l4PBY34OED3QDDG6dC",
+          "sha256": "ef9a14209fe7bfb52dbaccc577d5b73bddac67ccabb6708e7c190c7ebaee09f5",
+          "bytes": 9910814
+        }
+      ]
+    }
+  },
+  {
+    "code": "E02",
+    "catalogueCode": "E02",
+    "category": "E",
+    "kind": "portfolio",
+    "slug": "mocha-ivory-arch",
+    "name": "Engagement Mocha Ivory Arch",
+    "collection": "engagement",
+    "occasion": "Save the Date — Engagement",
+    "theme": "Ivory arch on chocolate brown",
+    "description": "An ivory arch window on rich chocolate brown, framed by antique white and dusty-rose blooms. An English save-the-date for an engagement, with a November calendar and a prayer page in the video.",
+    "styles": [
+      "Classic",
+      "Floral",
+      "Elegant",
+      "Islamic"
+    ],
+    "palette": "Mocha & Earth",
+    "language": "English",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 103,
+    "colourways": [
+      {
+        "name": "Mocha & Ivory",
+        "palette": "Mocha & Earth",
+        "swatches": [
+          "#46220a",
+          "#ad977f",
+          "#ecdec9",
+          "#f6edde"
+        ],
+        "image": "portfolio/E02/invitation.webp",
+        "thumb": "portfolio/E02/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/E02/preview.mp4",
+      "poster": "portfolio/E02/invitation.webp",
+      "aspect": "9/16",
+      "duration": 51.5,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6251.JPG",
+          "driveId": "110be_v6Gv4XG8arnG8hCTbW-n5bxxYI6",
+          "sha256": "61b0219cbeb824216e6ae3deca2c80ab2b278b64fab163d45d21dee215bde6a7",
+          "bytes": 424555
+        },
+        {
+          "name": "SaveTheDate-Wan-Orked-full.mp4",
+          "driveId": "1Ny9fzq6PobXCoONFR_fixyCUx-FYIIar",
+          "sha256": "698cb668ab264ed6c7b80f0ab32902ae8da06faa3b818ac2bc476f95a6a287bc",
+          "bytes": 28504783
+        }
+      ]
+    }
+  },
+  {
+    "code": "E03",
+    "catalogueCode": "E03",
+    "category": "E",
+    "kind": "portfolio",
+    "slug": "crimson-satin-rose",
+    "name": "Engagement Crimson Satin Rose",
+    "collection": "engagement",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Torn paper on burgundy satin",
+    "description": "Torn-edge cream paper on burgundy satin with deep red roses, sage hydrangea and a burgundy wax seal. The video unfolds into a September calendar, a doa page and an M & A monogram.",
+    "styles": [
+      "Romantic",
+      "Floral",
+      "Vintage",
+      "Traditional"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 104,
+    "colourways": [
+      {
+        "name": "Crimson & Cream",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#4c1217",
+          "#622b29",
+          "#e3d6bf",
+          "#a88c71"
+        ],
+        "image": "portfolio/E03/invitation.webp",
+        "thumb": "portfolio/E03/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/E03/preview.mp4",
+      "poster": "portfolio/E03/invitation.webp",
+      "aspect": "9/16",
+      "duration": 53.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6259.JPG",
+          "driveId": "1k5Fnq2o5gRO21jw1F6kxBz6i6-aNnMdF",
+          "sha256": "6fb1d5255c8aeb8262762c5f648c3e7b8e4c522653279b84707c058338b1ce5b",
+          "bytes": 390380
+        },
+        {
+          "name": "Pertunangan-Maleeqa-Aniq.mp4",
+          "driveId": "1OeFwO6Njc1Wx1BI2kPbXX79VaGmuZX6a",
+          "sha256": "870ece32fb285d84265e7374d06731b76c3098c60947f965d289af9e5ba30310",
+          "bytes": 21473381
+        }
+      ]
+    }
+  },
+  {
+    "code": "E04",
+    "catalogueCode": "E04",
+    "category": "E",
+    "kind": "portfolio",
+    "slug": "satin-bow-romance",
+    "name": "Engagement Satin Bow Romance",
+    "collection": "engagement",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Satin bows, blush roses and pearls",
+    "description": "Blush roses, satin bows and pearls gather around torn-edge paper on mocha satin, sealed with a bow wax seal. Comes with Simpan Tarikh and Terima Kasih pages and an envelope-opening video.",
+    "styles": [
+      "Romantic",
+      "Floral",
+      "Traditional"
+    ],
+    "palette": "Blush & Rose",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 105,
+    "colourways": [
+      {
+        "name": "Blush & Mocha Satin",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#653824",
+          "#b17c67",
+          "#d7a997",
+          "#edd7c2"
+        ],
+        "image": "portfolio/E04/invitation.webp",
+        "thumb": "portfolio/E04/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E04/page-2.webp",
+        "thumb": "portfolio/E04/page-2-sm.webp",
+        "alt": "Simpan Tarikh (save the date) page"
+      },
+      {
+        "image": "portfolio/E04/page-3.webp",
+        "thumb": "portfolio/E04/page-3-sm.webp",
+        "alt": "Terima Kasih (thank you) page"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E04/preview.mp4",
+      "poster": "portfolio/E04/invitation.webp",
+      "aspect": "9/16",
+      "duration": 33.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6271.PNG",
+          "driveId": "1CEdSSOHSWnRH2a2JIjJJG-jSke91Z8XX",
+          "sha256": "ef8c34e0abcb157fc511f633744c60767011f78de98d79f1211fdfdb4e086306",
+          "bytes": 3180635
+        },
+        {
+          "name": "IMG_6272.PNG",
+          "driveId": "19KUxkD35OnqU7zEy8ORKQORuI2NNaSX9",
+          "sha256": "b1f7773beb46a6781861c9de3779e37022a1aa21d8b9a3a6e0d761331ff19cf4",
+          "bytes": 3109309
+        },
+        {
+          "name": "IMG_6273.PNG",
+          "driveId": "16pG6a9jWmNP804M3P-iw2wjc-l_HfHAa",
+          "sha256": "472bc8e2b132fe28055d5c2ba6b50a3b1601b50b441e8f96d424e443d185aa7a",
+          "bytes": 3089802
+        },
+        {
+          "name": "Arien_Amir_Invitation.mp4",
+          "driveId": "1TFwnP-wwo5EM_ICDoHNnDxSsgk0PAt6P",
+          "sha256": "6e9cda6a9ae84df30ad2d240800b743197e179a795786b534e404120ac5e4d8d",
+          "bytes": 26035743
+        }
+      ]
+    }
   }
 ]

@@ -22,7 +22,17 @@ export interface Design {
   order: number;
   colourways: Colourway[];
   mockups: Mockup[];
-  video?: { src: string; poster: string; style?: string };
+  video?: { src: string; poster: string; style?: string; aspect?: string; duration?: number; audio?: boolean };
+  /** 'portfolio' = a completed studio design (W01, E01…); otherwise a catalogue sample. */
+  kind?: 'portfolio' | 'sample';
+  /** Studio catalogue code (W01, E01…) and category letter (W, E, B, A, M, S). */
+  catalogueCode?: string;
+  category?: string;
+  theme?: string;
+  /** Extra pages of the same design (save the date, thank you…). */
+  pages?: Mockup[];
+  /** Where the original files live, with fingerprints used to prevent duplicates. */
+  source?: { folder: string; files: { name: string; driveId: string; sha256: string; bytes: number }[] };
   /** Optional per-design prices by package id (override the price list in site.ts). */
   price?: Record<string, number>;
 }
@@ -36,7 +46,12 @@ export const designs: Design[] = (raw as Design[]).slice().sort((a, b) =>
 export const designPath = (d: Design) => `/designs/${d.code.toLowerCase()}-${d.slug}`;
 export const findDesign = (param: string) => designs.find((d) => param.toUpperCase().startsWith(d.code));
 export const designsIn = (slug: string) => designs.filter((d) => d.collection === slug);
-export const featured = designs.filter((d) => d.featured);
+export const isPortfolio = (d: Design) => d.kind === 'portfolio';
+export const featured = designs.filter((d) => d.featured && !isPortfolio(d));
+/** Completed studio designs, newest catalogue code first within each category. */
+export const portfolio = designs.filter(isPortfolio);
+/** Main display image: first mockup, or the invitation itself for portfolio pieces. */
+export const coverImage = (d: Design) => d.mockups[0]?.image ?? d.colourways[0].image;
 
 export const allStyles = [...new Set(designs.flatMap((d) => d.styles))].sort();
 export const allPalettes = [...new Set(designs.flatMap((d) => [d.palette, ...d.colourways.map((c) => c.palette)]))].sort();

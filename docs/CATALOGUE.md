@@ -1,0 +1,43 @@
+# Studio catalogue register
+
+Completed paperlessstudio.co designs, organised by category. Generated from `src/data/designs.json` — run `node scripts/catalogue.mjs register` after adding designs.
+
+Original files are kept unaltered in Google Drive (folder *My Design*); the website shows resized copies. Each source file is fingerprinted (SHA-256 + Drive file ID) so the same design is never catalogued twice.
+
+### W — Wedding
+
+| Code & name | Occasion | Theme | Style | Palette | Original files |
+|---|---|---|---|---|---|
+| **W01 — Wedding Blush Rose Garden** | Majlis Raja Sehari (Walimatulurus) | Watercolour rose garden | Floral, Romantic, Islamic, Classic | Blush & Rose (#fbf3e9 #f2e1d3 #d5b8a6 #8b5a45) | `IMG_6311.PNG`, `01_Wedding_Invitation_Video.mp4` |
+| **W02 — Wedding Fairytale Castle** | Majlis Raja Sehari (Walimatulurus) | Storybook palace garden | Illustrated, Romantic, Luxe, Islamic | Soft Pastel (#f3e3e2 #f4cabc #cac8cf #b9a084) | `IMG_6338.PNG`, `01_Wedding_Invitation_Video.mp4` |
+
+### E — Engagement
+
+| Code & name | Occasion | Theme | Style | Palette | Original files |
+|---|---|---|---|---|---|
+| **E01 — Engagement Burgundy Rose Arch** | Majlis Pertunangan | Arched window with crimson roses | Classic, Floral, Islamic, Elegant | Burgundy & Plum (#4b0e18 #8a4b4c #f2e7d1 #dbc8ae) | `IMG_6249.JPG`, `Jemputan-Amirah-Aliff-dengan-lagu.mp4` |
+| **E02 — Engagement Mocha Ivory Arch** | Save the Date — Engagement | Ivory arch on chocolate brown | Classic, Floral, Elegant, Islamic | Mocha & Earth (#46220a #ad977f #ecdec9 #f6edde) | `IMG_6251.JPG`, `SaveTheDate-Wan-Orked-full.mp4` |
+| **E03 — Engagement Crimson Satin Rose** | Majlis Pertunangan | Torn paper on burgundy satin | Romantic, Floral, Vintage, Traditional | Burgundy & Plum (#4c1217 #622b29 #e3d6bf #a88c71) | `IMG_6259.JPG`, `Pertunangan-Maleeqa-Aniq.mp4` |
+| **E04 — Engagement Satin Bow Romance** | Majlis Pertunangan | Satin bows, blush roses and pearls | Romantic, Floral, Traditional | Blush & Rose (#653824 #b17c67 #d7a997 #edd7c2) | `IMG_6271.PNG`, `IMG_6272.PNG`, `IMG_6273.PNG`, `Arien_Amir_Invitation.mp4` |
+
+### B — Birthday
+
+_No designs yet. Next code: B01._
+
+
+### A — Baby, Aqiqah & Children's Events
+
+_No designs yet. Next code: A01._
+
+
+### M — Modern & Minimalist
+
+_No designs yet. Next code: M01._
+
+
+### S — Special Occasions
+
+_No designs yet. Next code: S01._
+
+
+_Total: 6 designs._

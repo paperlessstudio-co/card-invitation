@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
-import { designs, featured } from '../data/catalogue';
+import { designs, featured, portfolio } from '../data/catalogue';
 import { collections } from '../data/collections';
 import { asset } from '../lib/util';
 import { useSeo } from '../lib/seo';
@@ -77,6 +77,21 @@ function Featured() {
   );
 }
 
+function Portfolio() {
+  if (!portfolio.length) return null;
+  return (
+    <section className="container-x py-20 lg:py-28">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <SectionHeading eyebrow="From the studio" title={<>Recently <em>completed</em></>} intro="Real invitations we have designed and delivered — each one can be personalised with your own names, date and venue." />
+        <Reveal><Link to="/collections?type=portfolio" className="btn btn-ghost">View the portfolio <Icon.arrow /></Link></Reveal>
+      </div>
+      <div className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 sm:gap-x-6">
+        {portfolio.map((d, i) => <ProductCard key={d.code} d={d} delay={(i % 3) * 80} />)}
+      </div>
+    </section>
+  );
+}
+
 function Bestsellers() {
   return (
     <section className="bg-ivory py-20 lg:py-28">
@@ -113,6 +128,7 @@ export default function Home() {
     <>
       <Hero />
       <Featured />
+      <Portfolio />
       <Bestsellers />
       <Studio />
       <section className="container-x pb-24">

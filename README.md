@@ -51,6 +51,20 @@ the *What to prepare* checklist and the terms & conditions. No other file hard-c
 See **[docs/ADDING-DESIGNS.md](docs/ADDING-DESIGNS.md)** — upload a folder of images, add one block to
 `src/data/designs.json`, commit. The design appears in its collection, search and filters automatically.
 
+## Studio portfolio (your completed designs)
+
+Completed designs are catalogued with studio codes — `W` Wedding, `E` Engagement, `B` Birthday,
+`A` Baby, Aqiqah & Children's Events, `M` Modern & Minimalist, `S` Special Occasions — named like
+`W01 — Wedding Floral Elegance`. See **[docs/CATALOGUE.md](docs/CATALOGUE.md)** for the register.
+
+```bash
+node scripts/catalogue.mjs scan       # check the Drive "My Design" folder for new (not yet catalogued) files
+node scripts/catalogue.mjs next       # next free code per category
+node scripts/catalogue.mjs register   # refresh docs/CATALOGUE.md
+```
+
+Originals stay unaltered in Google Drive; the site uses resized copies in `public/portfolio/<CODE>/`.
+
 ## Deploy
 
 The site is a static build (`dist/`), so any static host works.

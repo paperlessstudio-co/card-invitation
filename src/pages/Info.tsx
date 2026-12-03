@@ -64,7 +64,7 @@ export function HowToOrder() {
     ['Can I change the wording or language?', 'Yes. Designs can be written in Bahasa Melayu, English or a mix of both, and the wording is fully customisable.'],
     ['How many revisions are included?', 'Up to 2 minor revisions are included. Additional revisions may incur extra charges.'],
     ['How will I receive my files?', 'All invitations are delivered through Google Drive as high-quality image (JPG/PNG) and MP4 video files. Files are available for 7 days from the delivery date, so please download and save them within this period.'],
-    ['Are the names on the designs real?', 'No — all names, dates and venues shown in the catalogue are samples for display only.'],
+    ['Are the names on the designs real?', 'Designs marked “Sample” use fictional names. Designs marked “Portfolio” (codes like W01 or E01) are real invitations we have designed — yours will be personalised with your own details.'],
   ];
   return (
     <>
