@@ -342,10 +342,10 @@ def draw_butterfly(cv, A, pos, head, flap_phase, size, view, opacity=1.0, open_a
 
 BUTTERFLIES = [
     dict(size=0.66, hover=(16, 11), ph=0.3, rest_head=-28, keys=[
-        (0.6, 1220, 170), (2.8, 815, 330), (20.6, 812, 335), (21.6, 520, 420), (22.8, -180, 470),
+        (0.6, 1220, 170), (2.8, 815, 330), (20.5, 812, 335), (21.5, 520, 250), (22.7, -180, 300),
         (25.7, 1260, 230), (27.4, 830, 330), (40, 830, 330)]),
     dict(size=0.58, hover=(12, 15), ph=2.1, rest_head=24, keys=[
-        (1.0, -170, 1060), (3.2, 128, 820), (15.2, 128, 822), (16.3, 540, 700), (17.6, 1260, 600),
+        (1.0, -170, 1060), (3.2, 128, 820), (15.3, 128, 822), (16.3, 540, 1180), (17.4, 1260, 1260),
         (25.6, -180, 1000), (27.3, 128, 820), (40, 128, 820)]),
     dict(size=0.48, hover=(10, 8), ph=4.0, rest_head=-40, keys=[
         (1.6, 1220, 1820), (3.6, 790, 1600), (40, 790, 1600)]),
@@ -431,7 +431,8 @@ def render_frame(cv, A, anchors, t, mode="video"):
     cv.draw(A["land"], T(0, edge_push * 0.3), vw(0.85))
     if t_focus > 0.3:
         s = t_focus * cv.f
-        cv.rgb[:] = cv2.GaussianBlur(cv.rgb, (0, 0), s)
+        sm = cv2.resize(cv.rgb, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+        cv.rgb[:] = cv2.resize(cv2.GaussianBlur(sm, (0, 0), s / 2), (cv.W, cv.H), interpolation=cv2.INTER_LINEAR)
 
     # --- plaque -----------------------------------------------------------
     if card:
@@ -503,17 +504,17 @@ def render_frame(cv, A, anchors, t, mode="video"):
         cv.rgb[:] = cv.rgb * (1 - wash) + CREAM * wash
     clouds = [("cloud_a", -330, -380, 1.5, False), ("cloud_b", 760, -60, 1.6, True), ("cloud_a", -260, 620, 1.7, True),
               ("cloud_b", 820, 1080, 1.6, False), ("cloud_a", 540, 1500, 1.5, False), ("cloud_b", 540, 300, 1.4, True)]
-    pc = ease_io_cubic((t - 0.1) / 2.5)
-    if pc < 1:
+    pc = ease_out((t - 0.15) / 2.6)  # parting starts at once and decelerates
+    if t < 2.75:
         for (nm, x, y, s, flip) in clouds:
             a = A[nm]
             b = a.box
             ccx, ccy = b["x"] + b["w"] / 2, b["y"] + b["h"] / 2
             dirx, diry = x - 540, y - 960
-            nx, ny = x + dirx * 1.4 * pc, y + diry * 1.4 * pc
-            sc = s * (1 + 1.2 * pc)
+            nx, ny = x + dirx * 1.5 * pc, y + diry * 1.5 * pc
+            sc = s * (1 + 1.3 * pc)
             M = T(nx, ny) @ S(sc * (-1 if flip else 1), sc) @ T(-ccx, -ccy)
-            op = 1 - ease_in_out((pc - 0.35) / 0.65)
+            op = 1 - ease_in_out((t - 0.9) / 1.8)
             cv.draw(a, M, cv.view(1, 540, 960, 1), op, blur=3 + 6 * pc)
 
     # --- light wash at scene changes ------------------------------------------
@@ -580,7 +581,7 @@ def main():
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS), "-i", "-"]
     if audio:
         cmd += ["-i", audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k", "-shortest"]
-    cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", "15", "-pix_fmt", "yuv420p", "-profile:v", "high",
+    cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p", "-profile:v", "high",
             "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
             "-movflags", "+faststart", out]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)

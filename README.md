@@ -10,7 +10,7 @@ built from the approved key-art illustration.
 
 | File | Spec |
 |---|---|
-| `01_Wedding_Invitation_Video.mp4` | 1080×1920, 9:16, 30 fps, 30 s, H.264 + AAC (WhatsApp / IG Stories / TikTok) |
+| `01_Wedding_Invitation_Video.mp4` | 1080×1920, 9:16, 30 fps, 30 s, H.264 + AAC, ~15 MB (WhatsApp / IG Stories / TikTok) |
 | `02_Wedding_Invitation_Card.png` | 2160×3840 portrait PNG, all invitation details |
 
 ## Video storyboard
