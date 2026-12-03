@@ -668,14 +668,14 @@ def main():
         xf = 2.0
         rest = DURATION - SONG_LOOP + xf + 0.5
         fade_st = DURATION - 2.5
-        fc = (f"[1:a]asplit=2[s1][s2];[s1]atrim=0:{SONG_LOOP},asetpts=N/SR/TB[a1];"
-              f"[s2]atrim=0:{rest},asetpts=N/SR/TB[a2];[a1][a2]acrossfade=d={xf}:c1=tri:c2=tri,"
+        fc = (f"[1:a]atrim=0:{SONG_LOOP},asetpts=N/SR/TB[a1];[2:a]atrim=0:{rest},asetpts=N/SR/TB[a2];"
+              f"[a1][a2]acrossfade=d={xf}:c1=tri:c2=tri,"
               f"atrim=0:{DURATION},afade=t=in:d=0.4,afade=t=out:st={fade_st}:d=2.5,asetpts=N/SR/TB[a]")
         subprocess.run([
-            "ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", args.music,
+            "ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", args.music, "-i", args.music,
             "-filter_complex", fc,
             "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-            "-shortest", "-dn", "-map_chapters", "-1", "-map_metadata", "-1", "-movflags", "+faststart", args.out,
+            "-t", str(DURATION), "-dn", "-map_chapters", "-1", "-map_metadata", "-1", "-movflags", "+faststart", args.out,
         ], check=True)
         os.remove(silent)
     else:
