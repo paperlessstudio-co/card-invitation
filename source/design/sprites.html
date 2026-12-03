@@ -1,0 +1,343 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Zaid & Alisa — sprite sheet</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  /* World space = 1080 x 1920 (video frame at camera scale 1). Every [data-sprite]
+     element is captured separately with a transparent background by make_sprites.js. */
+  :root {
+    --navy: #3d5b91;
+    --ink: #4b5f8c;
+    --rose: #dc9db0;
+    --gold: #b8915f;
+    --gold-soft: #c9a877;
+  }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  body { width: 1400px; height: 1920px; position: relative; }
+  .abs { position: absolute; }
+  .scene {
+    position: absolute; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center;
+  }
+  /* Sprites get padding so script swashes are never clipped; negative margins keep layout. */
+  [data-sprite] { padding: 22px 40px; margin: -22px -40px; }
+  svg[data-sprite] { padding: 0; margin: 0; }
+  .scene > * { flex-shrink: 0; }
+
+  .serif { font-family: 'Cormorant Garamond', serif; color: var(--ink); }
+  .script { font-family: 'Great Vibes', cursive; color: var(--navy); font-weight: 400; line-height: 1; }
+  .arabic { font-family: 'Amiri', serif; color: var(--navy); direction: rtl; }
+  .caps { text-transform: uppercase; letter-spacing: .16em; font-weight: 600; }
+  .label { font-family: 'Cormorant Garamond', serif; font-weight: 600; letter-spacing: .32em;
+           text-transform: uppercase; color: var(--gold); }
+  .ital { font-style: italic; font-weight: 500; }
+  .amp { color: var(--rose); }
+  .gold { color: var(--gold); }
+
+  .row { display: flex; align-items: center; justify-content: center; }
+  .rule { height: 1.4px; background: linear-gradient(90deg, rgba(184,145,95,0), var(--gold-soft) 30%, var(--gold-soft) 70%, rgba(184,145,95,0)); }
+  .tt { display: grid; grid-template-columns: 250px 26px 360px; align-items: center; row-gap: 0; }
+  .tt .t { text-align: right; font-weight: 600; color: var(--navy); }
+  .tt .d { text-align: center; color: var(--gold); font-size: 15px; }
+  .tt .e { text-align: left; font-style: italic; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- ======================= PLAQUE (video) ======================= -->
+<svg class="abs" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="goldg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e9d2a8"/>
+      <stop offset=".35" stop-color="#b98f5c"/>
+      <stop offset=".6" stop-color="#e3c897"/>
+      <stop offset="1" stop-color="#a97f4f"/>
+    </linearGradient>
+  </defs>
+  <g id="plaque_frame" data-sprite="plaque_frame"></g>
+  <g id="plaque_fill" data-sprite="plaque_fill"></g>
+  <g id="card_frame" data-sprite="card_frame"></g>
+  <g id="card_fill" data-sprite="card_fill"></g>
+  <g id="divider" data-sprite="divider"></g>
+  <g id="divider_s" data-sprite="divider_s"></g>
+  <g id="sparkle" data-sprite="sparkle"></g>
+</svg>
+
+<!-- ======================= BUTTERFLY (top view, right wing + body) ======================= -->
+<svg class="abs" style="left:20px;top:20px" width="100" height="130" viewBox="-6 -10 100 130" data-sprite="bf_wing" id="bf_wing">
+  <defs>
+    <radialGradient id="wingg" cx="0" cy="50" r="95" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f4f8ff"/>
+      <stop offset=".55" stop-color="#bcd3f7"/>
+      <stop offset="1" stop-color="#7fa0e0"/>
+    </radialGradient>
+    <radialGradient id="wingh" cx="0" cy="55" r="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f6f9ff"/>
+      <stop offset=".6" stop-color="#c3d6f6"/>
+      <stop offset="1" stop-color="#8eaee6"/>
+    </radialGradient>
+  </defs>
+  <!-- hind wing -->
+  <path d="M1,52 C18,50 44,52 58,62 C68,70 66,86 56,96 C46,106 30,108 20,98 C12,90 6,76 1,62 Z"
+        fill="url(#wingh)" stroke="#55699a" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M58,62 C68,70 66,86 56,96 C46,106 30,108 20,98" fill="none" stroke="#6d80ad" stroke-width="5" opacity=".55"/>
+  <!-- fore wing -->
+  <path d="M1,30 C10,14 34,0 62,-4 C76,-6 86,2 84,14 C82,26 74,38 62,46 C46,54 20,54 1,50 Z"
+        fill="url(#wingg)" stroke="#4e6496" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M62,-4 C76,-6 86,2 84,14 C82,26 74,38 62,46" fill="none" stroke="#5f73a3" stroke-width="7" opacity=".6"/>
+  <!-- veins -->
+  <g stroke="#ffffff" stroke-width="1.1" opacity=".75" fill="none">
+    <path d="M2,40 C24,30 46,16 70,4"/><path d="M2,42 C26,38 50,30 76,22"/><path d="M2,46 C26,46 46,44 64,40"/>
+    <path d="M2,56 C20,62 36,74 46,94"/><path d="M2,58 C22,60 42,66 58,76"/>
+  </g>
+  <!-- rim jewels -->
+  <g fill="#fff6ef"><circle cx="78" cy="6" r="2.6"/><circle cx="81" cy="15" r="2.2"/><circle cx="77" cy="25" r="2"/>
+    <circle cx="70" cy="34" r="1.8"/><circle cx="60" cy="68" r="1.8"/><circle cx="58" cy="82" r="1.7"/><circle cx="50" cy="95" r="1.6"/></g>
+  <g fill="#f3c9a8"><circle cx="72" cy="2" r="1.6"/><circle cx="66" cy="40" r="1.4"/></g>
+  <ellipse cx="44" cy="16" rx="9" ry="5" fill="#ffffff" opacity=".7" transform="rotate(-28 44 16)"/>
+</svg>
+<svg class="abs" style="left:200px;top:20px" width="30" height="130" viewBox="-15 -10 30 130" data-sprite="bf_body" id="bf_body">
+  <path d="M-1,30 C-12,10 -16,0 -20,-8" stroke="#465a88" stroke-width="1.4" fill="none"/>
+  <path d="M1,30 C12,10 16,0 20,-8" stroke="#465a88" stroke-width="1.4" fill="none"/>
+  <circle cx="-20" cy="-8" r="2" fill="#465a88"/><circle cx="20" cy="-8" r="2" fill="#465a88"/>
+  <ellipse cx="0" cy="34" rx="4.2" ry="5" fill="#3f527f"/>
+  <ellipse cx="0" cy="62" rx="3.6" ry="26" fill="#475b8a"/>
+  <ellipse cx="-1" cy="58" rx="1.2" ry="18" fill="#8ea3cf" opacity=".7"/>
+</svg>
+
+<!-- ======================= CLOUDS (opening fly-through) ======================= -->
+<svg class="abs" style="left:0;top:0" width="1400" height="900" viewBox="0 0 1400 900" data-sprite="cloud_a" id="cloud_a">
+  <defs>
+    <filter id="fluff" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="4" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="7"/>
+    </filter>
+    <radialGradient id="cg1" cx=".5" cy=".38" r=".62"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fdf1f6"/><stop offset="1" stop-color="#f1c9da"/></radialGradient>
+    <radialGradient id="cg2" cx=".5" cy=".38" r=".62"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef1fd"/><stop offset="1" stop-color="#cbd5f4"/></radialGradient>
+  </defs>
+  <g filter="url(#fluff)">
+    <circle cx="300" cy="520" r="230" fill="url(#cg1)"/><circle cx="560" cy="420" r="280" fill="url(#cg1)"/>
+    <circle cx="860" cy="470" r="250" fill="url(#cg1)"/><circle cx="1110" cy="560" r="210" fill="url(#cg1)"/>
+    <ellipse cx="700" cy="640" rx="620" ry="170" fill="url(#cg1)"/>
+  </g>
+</svg>
+<svg class="abs" style="left:0;top:0" width="1400" height="900" viewBox="0 0 1400 900" data-sprite="cloud_b" id="cloud_b">
+  <defs>
+    <filter id="fluff2" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.013" numOctaves="4" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="80" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="7"/>
+    </filter>
+  </defs>
+  <g filter="url(#fluff2)">
+    <circle cx="260" cy="540" r="200" fill="url(#cg2)"/><circle cx="520" cy="440" r="260" fill="url(#cg2)"/>
+    <circle cx="820" cy="430" r="230" fill="url(#cg1)"/><circle cx="1100" cy="530" r="240" fill="url(#cg2)"/>
+    <ellipse cx="700" cy="650" rx="640" ry="160" fill="url(#cg2)"/>
+  </g>
+</svg>
+
+<!-- ======================= SCENE 1 — OPENING ======================= -->
+<div class="scene" style="left:160px;top:470px;width:760px;height:1060px">
+  <div data-sprite="s1_bism" class="arabic" style="font-size:58px;line-height:1.5">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+  <div data-sprite="s1_sub" class="serif ital" style="font-size:33px;margin-top:6px">Dengan izin &amp; rahmat Allah S.W.T.</div>
+  <div data-anchor="s1_div" style="height:56px"></div>
+  <div data-sprite="s1_walima" class="serif caps" style="font-size:50px;letter-spacing:.24em;color:var(--navy);font-weight:600">Walimatulurus</div>
+  <div data-sprite="s1_majlis" class="serif ital" style="font-size:31px;margin-top:10px;color:var(--gold)">majlis perkahwinan</div>
+</div>
+
+<!-- ======================= SCENE 2 — COUPLE ======================= -->
+<div class="scene" style="left:160px;top:470px;width:760px;height:1060px">
+  <div data-sprite="s2_title" class="serif" style="font-size:44px;letter-spacing:.14em;font-weight:500;color:var(--navy)">The Wedding of</div>
+  <div data-anchor="s2_div1" style="height:70px"></div>
+  <div data-sprite="s2_n1" class="script" style="font-size:205px;line-height:.92">Zaid</div>
+  <div data-sprite="s2_amp" class="script amp" style="font-size:120px;line-height:.8;margin-top:-8px;margin-bottom:-8px">&amp;</div>
+  <div data-sprite="s2_n2" class="script" style="font-size:205px;line-height:.92">Alisa</div>
+  <div data-anchor="s2_div2" style="height:70px"></div>
+  <div data-sprite="s2_date" class="serif" style="font-size:46px;letter-spacing:.22em;font-weight:500;color:var(--navy)">06 . 12 . 2026</div>
+</div>
+
+<!-- ======================= SCENE 3 — INVITATION ======================= -->
+<div class="scene" style="left:160px;top:470px;width:760px;height:1060px">
+  <div data-sprite="s3_salam" class="arabic" style="font-size:40px;line-height:1.5">ٱلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ ٱللَّٰهِ وَبَرَكَاتُهُ</div>
+  <div data-sprite="s3_l1" class="serif ital" style="font-size:31px;margin-top:8px">Dengan penuh kesyukuran ke hadrat Ilahi, kami</div>
+  <div data-sprite="s3_p1" style="margin-top:22px">
+    <div class="serif caps" style="font-size:29px;letter-spacing:.1em;color:var(--navy)">Mohd Zubir bin Mamat</div>
+    <div class="script amp" style="font-size:44px;line-height:1.05">&amp;</div>
+    <div class="serif caps" style="font-size:29px;letter-spacing:.1em;color:var(--navy)">Hjh Nor Asiah binti Abdullah</div>
+  </div>
+  <div data-sprite="s3_serta" class="serif ital gold" style="font-size:29px;margin:8px 0 8px">serta</div>
+  <div data-sprite="s3_p2">
+    <div class="serif caps" style="font-size:29px;letter-spacing:.1em;color:var(--navy)">Zainudin bin Fakhri</div>
+    <div class="script amp" style="font-size:44px;line-height:1.05">&amp;</div>
+    <div class="serif caps" style="font-size:29px;letter-spacing:.1em;color:var(--navy)">Nor Anisah binti Abdul Mustaqim</div>
+  </div>
+  <div data-sprite="s3_l2" class="serif ital" style="font-size:30px;line-height:1.35;margin-top:24px">dengan segala hormatnya menjemput<br><span style="font-style:normal;font-weight:600;letter-spacing:.04em">Dato’ | Datin | Tuan | Puan | Encik | Cik</span><br>ke majlis perkahwinan putera &amp; puteri kami</div>
+  <div data-sprite="s3_g" class="script" style="font-size:66px;margin-top:20px">Mohd Zaid bin Mohd Zubir</div>
+  <div data-sprite="s3_amp" class="script amp" style="font-size:52px;line-height:.9">&amp;</div>
+  <div data-sprite="s3_b" class="script" style="font-size:66px">Nur Alisa binti Zainudin</div>
+</div>
+
+<!-- ======================= SCENE 4 — DATE / TIME / VENUE ======================= -->
+<div class="scene" style="left:160px;top:470px;width:760px;height:1060px">
+  <div data-sprite="s4_label1" class="label" style="font-size:25px">Tarikh</div>
+  <div data-sprite="s4_day" class="serif caps" style="font-size:40px;letter-spacing:.32em;color:var(--navy);margin-top:16px">Ahad</div>
+  <div data-sprite="s4_date" class="row" style="margin-top:6px">
+    <div class="serif caps" style="font-size:31px;letter-spacing:.22em;color:var(--navy);width:220px;text-align:right">Disember</div>
+    <div style="width:1.5px;height:84px;background:var(--gold-soft);margin:0 26px"></div>
+    <div class="serif" style="font-size:132px;font-weight:500;color:var(--navy);line-height:1">06</div>
+    <div style="width:1.5px;height:84px;background:var(--gold-soft);margin:0 26px"></div>
+    <div class="serif caps" style="font-size:31px;letter-spacing:.22em;color:var(--navy);width:220px;text-align:left">2026</div>
+  </div>
+  <div data-sprite="s4_hijri" class="serif ital" style="font-size:28px;margin-top:4px;color:var(--gold)">Majlis Walimatulurus</div>
+  <div data-anchor="s4_div1" style="height:64px"></div>
+  <div data-sprite="s4_label2" class="label" style="font-size:25px">Masa</div>
+  <div data-sprite="s4_time" class="serif" style="font-size:44px;font-weight:500;color:var(--navy);margin-top:12px;letter-spacing:.04em">11.00 pagi – 4.00 petang</div>
+  <div data-anchor="s4_div2" style="height:64px"></div>
+  <div data-sprite="s4_label3" class="label" style="font-size:25px">Tempat</div>
+  <div data-sprite="s4_venue" class="serif" style="font-size:46px;font-weight:600;color:var(--navy);margin-top:12px;letter-spacing:.12em">xxxxx</div>
+  <div data-sprite="s4_addr" class="serif ital" style="font-size:29px;margin-top:6px">(alamat penuh tempat majlis)</div>
+</div>
+
+<!-- ======================= SCENE 5 — ATUR CARA ======================= -->
+<div class="scene" style="left:160px;top:470px;width:760px;height:1060px">
+  <div data-sprite="s5_title" class="script" style="font-size:96px">Atur Cara Majlis</div>
+  <div data-anchor="s5_div" style="height:60px"></div>
+  <div data-sprite="s5_r1" class="tt serif" style="font-size:33px;margin-top:14px"><div class="t">11.00 pagi</div><div class="d">✦</div><div class="e">Ketibaan Tetamu</div></div>
+  <div data-sprite="s5_r2" class="tt serif" style="font-size:33px;margin-top:30px"><div class="t">12.30 tgh</div><div class="d">✦</div><div class="e">Ketibaan Pengantin</div></div>
+  <div data-sprite="s5_r3" class="tt serif" style="font-size:33px;margin-top:30px"><div class="t">1.00 petang</div><div class="d">✦</div><div class="e">Makan Beradab</div></div>
+  <div data-sprite="s5_r4" class="tt serif" style="font-size:33px;margin-top:30px"><div class="t">1.30 petang</div><div class="d">✦</div><div class="e">Upacara Potong Kek</div></div>
+  <div data-sprite="s5_r5" class="tt serif" style="font-size:33px;margin-top:30px"><div class="t">2.00 petang</div><div class="d">✦</div><div class="e">Sesi Bergambar</div></div>
+  <div data-sprite="s5_r6" class="tt serif" style="font-size:33px;margin-top:30px"><div class="t">4.00 petang</div><div class="d">✦</div><div class="e">Majlis Bersurai</div></div>
+</div>
+
+<!-- ======================= SCENE 6 — CLOSING ======================= -->
+<div class="scene" style="left:160px;top:470px;width:760px;height:1060px">
+  <div data-sprite="s6_doa" class="arabic gold" style="font-size:44px;line-height:1.5;color:var(--gold)">بَارَكَ ٱللَّٰهُ لَكُمَا</div>
+  <div data-sprite="s6_msg" class="serif ital" style="font-size:35px;line-height:1.4;margin-top:14px">Kehadiran serta doa restu anda<br>amatlah kami hargai</div>
+  <div data-anchor="s6_div" style="height:70px"></div>
+  <div data-sprite="s6_names" class="script" style="font-size:150px;line-height:1">Zaid <span class="amp" style="font-size:100px">&amp;</span> Alisa</div>
+  <div data-sprite="s6_date" class="serif" style="font-size:40px;letter-spacing:.22em;font-weight:500;color:var(--navy);margin-top:18px">06 . 12 . 2026</div>
+  <div data-sprite="s6_thanks" class="serif caps" style="font-size:26px;letter-spacing:.36em;color:var(--gold);margin-top:34px">Terima Kasih</div>
+</div>
+
+<!-- ======================= STATIC CARD (all details) ======================= -->
+<div class="scene" style="left:150px;top:432px;width:780px;height:1212px">
+  <div data-sprite="c_bism" class="arabic" style="font-size:44px;line-height:1.45">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+  <div data-sprite="c_walima" class="serif caps" style="font-size:30px;letter-spacing:.3em;color:var(--gold);margin-top:2px">Walimatulurus</div>
+  <div data-sprite="c_intro" class="serif ital" style="font-size:22px;margin-top:12px">Dengan penuh kesyukuran ke hadrat Ilahi, kami</div>
+  <div data-sprite="c_parents" class="row" style="margin-top:12px;align-items:stretch">
+    <div class="serif caps" style="font-size:18.5px;letter-spacing:.04em;line-height:1.35;color:var(--navy);width:340px">Mohd Zubir bin Mamat<br><span class="script amp" style="font-size:28px;text-transform:none;letter-spacing:0;line-height:1">&amp;</span><br>Hjh Nor Asiah binti Abdullah</div>
+    <div style="width:1.2px;background:var(--gold-soft);margin:6px 14px"></div>
+    <div class="serif caps" style="font-size:18.5px;letter-spacing:.04em;line-height:1.35;color:var(--navy);width:372px">Zainudin bin Fakhri<br><span class="script amp" style="font-size:28px;text-transform:none;letter-spacing:0;line-height:1">&amp;</span><br>Nor Anisah binti Abdul Mustaqim</div>
+  </div>
+  <div data-sprite="c_invite" class="serif ital" style="font-size:22px;line-height:1.35;margin-top:12px">dengan segala hormatnya menjemput <span style="font-style:normal;font-weight:600">Dato’ | Datin | Tuan | Puan | Encik | Cik</span><br>ke majlis perkahwinan putera &amp; puteri kami</div>
+  <div data-sprite="c_n1" class="script" style="font-size:116px;line-height:.92;margin-top:10px">Zaid</div>
+  <div data-sprite="c_amp" class="script amp" style="font-size:68px;line-height:.8">&amp;</div>
+  <div data-sprite="c_n2" class="script" style="font-size:116px;line-height:.92">Alisa</div>
+  <div data-sprite="c_full" class="serif ital" style="font-size:21px;margin-top:10px;letter-spacing:.02em">Mohd Zaid bin Mohd Zubir &nbsp;<span class="amp" style="font-style:normal">&amp;</span>&nbsp; Nur Alisa binti Zainudin</div>
+  <div data-anchor="c_div1" style="height:40px"></div>
+  <div data-sprite="c_date" class="row">
+    <div class="serif caps" style="font-size:24px;letter-spacing:.24em;color:var(--navy);width:200px;text-align:right">Ahad</div>
+    <div style="width:1.2px;height:62px;background:var(--gold-soft);margin:0 22px"></div>
+    <div class="serif" style="font-size:52px;font-weight:500;color:var(--navy);line-height:1;letter-spacing:.06em">06.12.2026</div>
+    <div style="width:1.2px;height:62px;background:var(--gold-soft);margin:0 22px"></div>
+    <div class="serif" style="font-size:22px;letter-spacing:.06em;color:var(--navy);width:200px;text-align:left;line-height:1.2;font-weight:600">11.00 pagi –<br>4.00 petang</div>
+  </div>
+  <div data-sprite="c_venue" class="serif" style="font-size:24px;margin-top:12px;color:var(--navy)"><span class="label" style="font-size:18px;margin-right:12px">Tempat</span><span style="font-weight:600;letter-spacing:.12em">xxxxx</span></div>
+  <div data-anchor="c_div2" style="height:40px"></div>
+  <div data-sprite="c_atur" class="script" style="font-size:50px">Atur Cara Majlis</div>
+  <div data-sprite="c_tt" style="display:flex;gap:26px;margin-top:6px">
+    <div class="tt serif" style="font-size:19.5px;grid-template-columns:104px 20px 196px;row-gap:5px">
+      <div class="t">11.00 pagi</div><div class="d" style="font-size:10px">✦</div><div class="e">Ketibaan Tetamu</div>
+      <div class="t">12.30 tgh</div><div class="d" style="font-size:10px">✦</div><div class="e">Ketibaan Pengantin</div>
+      <div class="t">1.00 petang</div><div class="d" style="font-size:10px">✦</div><div class="e">Makan Beradab</div>
+    </div>
+    <div class="tt serif" style="font-size:19.5px;grid-template-columns:104px 20px 196px;row-gap:5px">
+      <div class="t">1.30 petang</div><div class="d" style="font-size:10px">✦</div><div class="e">Upacara Potong Kek</div>
+      <div class="t">2.00 petang</div><div class="d" style="font-size:10px">✦</div><div class="e">Sesi Bergambar</div>
+      <div class="t">4.00 petang</div><div class="d" style="font-size:10px">✦</div><div class="e">Majlis Bersurai</div>
+    </div>
+  </div>
+  <div data-sprite="c_close" class="serif ital" style="font-size:21px;margin-top:14px;color:var(--gold)">Kehadiran serta doa restu anda amatlah kami hargai</div>
+</div>
+
+<script>
+// ---------- vector geometry for plaque, dividers and sparkle (world coords) ----------
+function plaquePath(L, T, R, B, r, tip, peak) {
+  const cx = (L + R) / 2;
+  return [
+    `M${L + r},${T}`,
+    `L${cx - 70},${T}`, `C${cx - 30},${T} ${cx - 16},${T - peak} ${cx},${T - peak}`,
+    `C${cx + 16},${T - peak} ${cx + 30},${T} ${cx + 70},${T}`,
+    `L${R - r},${T}`, `A${r},${r} 0 0 0 ${R},${T + r}`,
+    `L${R},${B - r}`, `A${r},${r} 0 0 0 ${R - r},${B}`,
+    `L${cx + 80},${B}`, `C${cx + 36},${B} ${cx + 18},${B + tip} ${cx},${B + tip}`,
+    `C${cx - 18},${B + tip} ${cx - 36},${B} ${cx - 80},${B}`,
+    `L${L + r},${B}`, `A${r},${r} 0 0 0 ${L},${B - r}`,
+    `L${L},${T + r}`, `A${r},${r} 0 0 0 ${L + r},${T}`, 'Z'].join(' ');
+}
+function star(x, y, s) {
+  const k = 0.16 * s;
+  return `M${x},${y - s} C${x + k},${y - k} ${x + k},${y - k} ${x + s},${y} C${x + k},${y + k} ${x + k},${y + k} ${x},${y + s} ` +
+         `C${x - k},${y + k} ${x - k},${y + k} ${x - s},${y} C${x - k},${y - k} ${x - k},${y - k} ${x},${y - s} Z`;
+}
+const NS = 'http://www.w3.org/2000/svg';
+function el(parent, tag, attrs) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+
+function buildPlaque(frameId, fillId, L, T, R, B) {
+  const fr = document.getElementById(frameId), fi = document.getElementById(fillId);
+  el(fi, 'path', { d: plaquePath(L, T, R, B, 38, 40, 16), fill: '#ffffff' });
+  // outer double line + inner line
+  el(fr, 'path', { d: plaquePath(L, T, R, B, 38, 40, 16), fill: 'none', stroke: 'url(#goldg)', 'stroke-width': 3.2 });
+  el(fr, 'path', { d: plaquePath(L + 9, T + 9, R - 9, B - 9, 30, 33, 12), fill: 'none', stroke: 'url(#goldg)', 'stroke-width': 1.3, opacity: .9 });
+  el(fr, 'path', { d: plaquePath(L + 20, T + 20, R - 20, B - 20, 20, 24, 0), fill: 'none', stroke: '#c9a877', 'stroke-width': .9, opacity: .55 });
+  // corner jewels
+  for (const [x, y] of [[L, T], [R, T], [L, B], [R, B]]) {
+    el(fr, 'path', { d: star(x + (x === L ? 9 : -9), y + (y === T ? 9 : -9), 11), fill: 'url(#goldg)' });
+  }
+  // side ornaments (small stars mid-height)
+  const my = (T + B) / 2;
+  el(fr, 'path', { d: star(L, my, 14), fill: 'url(#goldg)' });
+  el(fr, 'path', { d: star(R, my, 14), fill: 'url(#goldg)' });
+  el(fr, 'circle', { cx: L, cy: my - 26, r: 2.4, fill: '#c9a877' }); el(fr, 'circle', { cx: L, cy: my + 26, r: 2.4, fill: '#c9a877' });
+  el(fr, 'circle', { cx: R, cy: my - 26, r: 2.4, fill: '#c9a877' }); el(fr, 'circle', { cx: R, cy: my + 26, r: 2.4, fill: '#c9a877' });
+  el(fr, 'path', { d: star((L + R) / 2, B + 40 + 2, 10), fill: 'url(#goldg)' });
+  // corner filigree: delicate inset arc with tiny star and dots
+  const scroll = (x, y, sx, sy) => {
+    const g = el(fr, 'g', { transform: `translate(${x},${y}) scale(${sx},${sy})`, fill: 'none', stroke: 'url(#goldg)', 'stroke-width': 1.3, 'stroke-linecap': 'round' });
+    el(g, 'path', { d: 'M0,64 C0,26 26,0 64,0' });
+    el(g, 'path', { d: 'M64,0 C72,0 76,5 74,10' });
+    el(g, 'path', { d: 'M0,64 C0,72 5,76 10,74' });
+    el(g, 'path', { d: star(17, 17, 7), fill: 'url(#goldg)', stroke: 'none' });
+    el(g, 'circle', { cx: 82, cy: 4, r: 1.8, fill: '#c9a877', stroke: 'none' });
+    el(g, 'circle', { cx: 4, cy: 82, r: 1.8, fill: '#c9a877', stroke: 'none' });
+  };
+  const o = 30;
+  scroll(L + o, T + o, 1, 1); scroll(R - o, T + o, -1, 1); scroll(L + o, B - o, 1, -1); scroll(R - o, B - o, -1, -1);
+}
+buildPlaque('plaque_frame', 'plaque_fill', 140, 440, 940, 1545);
+buildPlaque('card_frame', 'card_fill', 112, 392, 968, 1664);
+
+function buildDivider(id, cx, cy, half, s) {
+  const g = document.getElementById(id);
+  const defs = el(g, 'defs', {});
+  const lg = el(defs, 'linearGradient', { id: id + 'g', x1: cx - half, x2: cx + half, y1: 0, y2: 0, gradientUnits: 'userSpaceOnUse' });
+  el(lg, 'stop', { offset: 0, 'stop-color': '#c9a877', 'stop-opacity': 0 });
+  el(lg, 'stop', { offset: .3, 'stop-color': '#c4a070' });
+  el(lg, 'stop', { offset: .7, 'stop-color': '#c4a070' });
+  el(lg, 'stop', { offset: 1, 'stop-color': '#c9a877', 'stop-opacity': 0 });
+  el(g, 'rect', { x: cx - half, y: cy - .75, width: half - s * 1.9, height: 1.5, fill: `url(#${id}g)` });
+  el(g, 'rect', { x: cx + s * 1.9, y: cy - .75, width: half - s * 1.9, height: 1.5, fill: `url(#${id}g)` });
+  el(g, 'path', { d: star(cx, cy, s), fill: 'url(#goldg)' });
+  el(g, 'circle', { cx: cx - s * 1.45, cy, r: 2, fill: '#c4a070' });
+  el(g, 'circle', { cx: cx + s * 1.45, cy, r: 2, fill: '#c4a070' });
+}
+buildDivider('divider', 540, 1800, 270, 15);
+buildDivider('divider_s', 540, 1860, 170, 10);
+document.getElementById('sparkle').innerHTML = `<path d="${star(60, 1760, 26)}" fill="#fffaf0"/>`;
+</script>
+</body>
+</html>
