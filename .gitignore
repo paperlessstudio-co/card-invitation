@@ -5,3 +5,4 @@ output/*_silent.mp4
 output/*/stills/
 output/*/_plate.png
 output/*/*_silent.mp4
+assets/*/music.m4a

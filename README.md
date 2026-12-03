@@ -79,3 +79,37 @@ python3 src/megat_video.py --pages        # calendar + details PNGs
 ```
 
 Venue and dress code live at the top of `src/megat_layers.py`.
+
+---
+
+# Majlis Aqiqah & Cukur Jambul — Muhammad Rayyan
+
+Built the same way from `assets/rayyan/reference.png`. Music: the TikTok sound
+from the brief (`yt-dlp -x --audio-format m4a -o "assets/rayyan/music.%(ext)s" "https://vt.tiktok.com/ZSsbBPfaa/"`).
+
+| File | What |
+|---|---|
+| `output/rayyan/invitation_card_1080x1920.png` | Static card, exactly as designed |
+| `output/rayyan/invitation_card_2160x3840.png` | 2x version for sharing/printing |
+| `output/rayyan/page_simpan_tarikh.png` | Calendar page from the video, as a still |
+| `output/rayyan/page_lokasi.png` | Location page from the video, as a still |
+| `output/rayyan/invitation_video.mp4` | 47 s animated invitation, 1080x1920, 60 fps, with music |
+
+`src/rayyan_layers.py` splits the card into the green watercolour backdrop, the
+cream arch card (with its white rim and gold line), and every drawing/line of
+text as its own layer on a rebuilt clean paper plate.
+
+Scenes:
+1. **Pembukaan (0–5 s)** the arch card rises onto the green, a glint runs down the gold line, the moon and stars are lowered on their strings and swing, bismillah is written in right to left.
+2. **Kad utama (5–19 s)** the card as designed: "Aqiqah" and "Cukur Jambul" written in with a gold glint, "&" pops, the mosque divider rises, the illustration settles in (baby breathing, lantern glowing, leaves swaying, mosque drifting), the name is written and shimmers, then the details. The camera moves top → illustration → name.
+3. **Simpan Tarikh (20–28 s)** February 2027 calendar (A I S R K J S); the 6th is circled; Sabtu · 6 Februari 2027 · 11.00 pagi – 3.00 petang; two glowing lanterns are lowered in.
+4. **Lokasi (29–36 s)** pin with ripples, "Kediaman kami, Bangi", date and time, the closing line, and the mosque rising in large between swaying leaves.
+5. **Penutup (37–47 s)** "Terima Kasih", the name, the illustration returns, sparkles gather along the gold line, zoom out over the green, soft glow to cream.
+
+Throughout: the hanging moon and stars sway, star dust falls from the moon, sparkles twinkle, light motes float.
+
+```bash
+python3 src/rayyan_static.py
+python3 src/rayyan_video.py --fps 60
+python3 src/rayyan_video.py --pages       # calendar + location PNGs
+```
