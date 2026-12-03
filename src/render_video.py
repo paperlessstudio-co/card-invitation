@@ -537,7 +537,7 @@ def main():
             "ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", args.music,
             "-filter_complex", f"[1:a]atrim=0:{DURATION},afade=t=in:d=0.6,afade=t=out:st={fade_st}:d=3.2,asetpts=N/SR/TB[a]",
             "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-            "-shortest", "-movflags", "+faststart", args.out,
+            "-shortest", "-dn", "-map_chapters", "-1", "-movflags", "+faststart", args.out,
         ], check=True)
         os.remove(silent)
     else:
