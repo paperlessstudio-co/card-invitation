@@ -1,325 +1,5 @@
 [
   {
-    "code": "BAB-001",
-    "kind": "sample",
-    "slug": "cahaya-aqiqah",
-    "name": "Cahaya Aqiqah",
-    "collection": "baby-family",
-    "occasion": "Aqiqah & Cukur Jambul",
-    "description": "A rounded arch window with a hanging crescent and stars, Bismillah calligraphy and gentle serif type. Made for Majlis Aqiqah, Cukur Jambul or Tahnik.",
-    "styles": [
-      "Islamic",
-      "Traditional",
-      "Elegant"
-    ],
-    "palette": "Sage & Green",
-    "language": "Bahasa Melayu",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": true,
-    "added": "2026-12-02",
-    "order": 0,
-    "colourways": [
-      {
-        "name": "Sage & Gold",
-        "palette": "Sage & Green",
-        "swatches": [
-          "#a9b59c",
-          "#f8f5ec",
-          "#b39459",
-          "#3b4a36"
-        ],
-        "image": "assets/baby-family/BAB-001/invitation.webp",
-        "thumb": "assets/baby-family/BAB-001/invitation-sm.webp"
-      },
-      {
-        "name": "Powder Blue",
-        "palette": "Powder Blue",
-        "swatches": [
-          "#a9bccb",
-          "#f6f7f6",
-          "#b39a62",
-          "#2c3e52"
-        ],
-        "image": "assets/baby-family/BAB-001/colourway-2.webp",
-        "thumb": "assets/baby-family/BAB-001/colourway-2-sm.webp"
-      },
-      {
-        "name": "Blush Gold",
-        "palette": "Blush & Rose",
-        "swatches": [
-          "#dcb7ad",
-          "#fbf5f1",
-          "#b48a5e",
-          "#5a3a35"
-        ],
-        "image": "assets/baby-family/BAB-001/colourway-3.webp",
-        "thumb": "assets/baby-family/BAB-001/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/baby-family/BAB-001/mockup-01.webp",
-        "thumb": "assets/baby-family/BAB-001/mockup-01-sm.webp",
-        "alt": "Cahaya Aqiqah invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/baby-family/BAB-001/mockup-02.webp",
-        "thumb": "assets/baby-family/BAB-001/mockup-02-sm.webp",
-        "alt": "Cahaya Aqiqah invitation standing on a table"
-      },
-      {
-        "image": "assets/baby-family/BAB-001/mockup-03.webp",
-        "thumb": "assets/baby-family/BAB-001/mockup-03-sm.webp",
-        "alt": "Close-up of the Cahaya Aqiqah typography"
-      }
-    ],
-    "video": {
-      "src": "assets/baby-family/BAB-001/preview.mp4",
-      "poster": "assets/baby-family/BAB-001/poster.webp",
-      "style": "reveal"
-    }
-  },
-  {
-    "code": "BAB-002",
-    "kind": "sample",
-    "slug": "little-cloud",
-    "name": "Little Cloud",
-    "collection": "baby-family",
-    "occasion": "Baby Shower",
-    "description": "Puffy clouds, a sleepy crescent moon and tiny stars drift over a powder-soft sky. Dreamy, calm and sweet for a baby shower or baby announcement.",
-    "styles": [
-      "Pastel",
-      "Illustrated",
-      "Playful"
-    ],
-    "palette": "Powder Blue",
-    "language": "English",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": false,
-    "added": "2026-12-02",
-    "order": 1,
-    "colourways": [
-      {
-        "name": "Powder Sky",
-        "palette": "Powder Blue",
-        "swatches": [
-          "#dce8ef",
-          "#e7c77c",
-          "#2f4a5f"
-        ],
-        "image": "assets/baby-family/BAB-002/invitation.webp",
-        "thumb": "assets/baby-family/BAB-002/invitation-sm.webp"
-      },
-      {
-        "name": "Blush Dawn",
-        "palette": "Blush & Rose",
-        "swatches": [
-          "#f3dcd6",
-          "#e0b46e",
-          "#5b3a3a"
-        ],
-        "image": "assets/baby-family/BAB-002/colourway-2.webp",
-        "thumb": "assets/baby-family/BAB-002/colourway-2-sm.webp"
-      },
-      {
-        "name": "Butter Morning",
-        "palette": "Soft Pastel",
-        "swatches": [
-          "#f5ecc9",
-          "#d9a35a",
-          "#4f4528"
-        ],
-        "image": "assets/baby-family/BAB-002/colourway-3.webp",
-        "thumb": "assets/baby-family/BAB-002/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/baby-family/BAB-002/mockup-01.webp",
-        "thumb": "assets/baby-family/BAB-002/mockup-01-sm.webp",
-        "alt": "Little Cloud invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/baby-family/BAB-002/mockup-02.webp",
-        "thumb": "assets/baby-family/BAB-002/mockup-02-sm.webp",
-        "alt": "Little Cloud invitation standing on a table"
-      },
-      {
-        "image": "assets/baby-family/BAB-002/mockup-03.webp",
-        "thumb": "assets/baby-family/BAB-002/mockup-03-sm.webp",
-        "alt": "Close-up of the Little Cloud typography"
-      }
-    ],
-    "video": {
-      "src": "assets/baby-family/BAB-002/preview.mp4",
-      "poster": "assets/baby-family/BAB-002/poster.webp",
-      "style": "playful"
-    }
-  },
-  {
-    "code": "BAB-003",
-    "kind": "sample",
-    "slug": "pink-or-blue",
-    "name": "Pink or Blue?",
-    "collection": "baby-family",
-    "occasion": "Gender Reveal",
-    "description": "A soft diagonal split of two pastel tones with a single balloon holding the big question. Simple, joyful and very shareable.",
-    "styles": [
-      "Playful",
-      "Pastel",
-      "Modern"
-    ],
-    "palette": "Soft Pastel",
-    "language": "English",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": false,
-    "added": "2026-12-02",
-    "order": 2,
-    "colourways": [
-      {
-        "name": "Classic Pink & Blue",
-        "palette": "Soft Pastel",
-        "swatches": [
-          "#f2cfd1",
-          "#3b3a4a"
-        ],
-        "image": "assets/baby-family/BAB-003/invitation.webp",
-        "thumb": "assets/baby-family/BAB-003/invitation-sm.webp"
-      },
-      {
-        "name": "Sage & Blush",
-        "palette": "Sage & Green",
-        "swatches": [
-          "#f0d5cc",
-          "#3d4136"
-        ],
-        "image": "assets/baby-family/BAB-003/colourway-2.webp",
-        "thumb": "assets/baby-family/BAB-003/colourway-2-sm.webp"
-      },
-      {
-        "name": "Lilac & Lemon",
-        "palette": "Lilac & Lavender",
-        "swatches": [
-          "#e2d6ef",
-          "#3e3650"
-        ],
-        "image": "assets/baby-family/BAB-003/colourway-3.webp",
-        "thumb": "assets/baby-family/BAB-003/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/baby-family/BAB-003/mockup-01.webp",
-        "thumb": "assets/baby-family/BAB-003/mockup-01-sm.webp",
-        "alt": "Pink or Blue? invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/baby-family/BAB-003/mockup-02.webp",
-        "thumb": "assets/baby-family/BAB-003/mockup-02-sm.webp",
-        "alt": "Pink or Blue? invitation standing on a table"
-      },
-      {
-        "image": "assets/baby-family/BAB-003/mockup-03.webp",
-        "thumb": "assets/baby-family/BAB-003/mockup-03-sm.webp",
-        "alt": "Close-up of the Pink or Blue? typography"
-      }
-    ],
-    "video": {
-      "src": "assets/baby-family/BAB-003/preview.mp4",
-      "poster": "assets/baby-family/BAB-003/poster.webp",
-      "style": "playful"
-    }
-  },
-  {
-    "code": "BAB-004",
-    "kind": "sample",
-    "slug": "first-bloom",
-    "name": "First Bloom",
-    "collection": "baby-family",
-    "occasion": "First Birthday",
-    "description": "A wreath of painted daisies and tiny buds encircles a big, friendly numeral. Fresh, gentle and garden-sweet for a first birthday or family celebration.",
-    "styles": [
-      "Floral",
-      "Pastel",
-      "Illustrated"
-    ],
-    "palette": "Soft Pastel",
-    "language": "English",
-    "formats": [
-      "static",
-      "video"
-    ],
-    "featured": true,
-    "added": "2026-12-02",
-    "order": 3,
-    "colourways": [
-      {
-        "name": "Peach Daisy",
-        "palette": "Soft Pastel",
-        "swatches": [
-          "#fbeee4",
-          "#e7a07f",
-          "#5d3d2e"
-        ],
-        "image": "assets/baby-family/BAB-004/invitation.webp",
-        "thumb": "assets/baby-family/BAB-004/invitation-sm.webp"
-      },
-      {
-        "name": "Sky Daisy",
-        "palette": "Powder Blue",
-        "swatches": [
-          "#eaf1f4",
-          "#7aa6c2",
-          "#2b4253"
-        ],
-        "image": "assets/baby-family/BAB-004/colourway-2.webp",
-        "thumb": "assets/baby-family/BAB-004/colourway-2-sm.webp"
-      },
-      {
-        "name": "Lemon Daisy",
-        "palette": "Soft Pastel",
-        "swatches": [
-          "#f8f3dc",
-          "#d7ae47",
-          "#4d4524"
-        ],
-        "image": "assets/baby-family/BAB-004/colourway-3.webp",
-        "thumb": "assets/baby-family/BAB-004/colourway-3-sm.webp"
-      }
-    ],
-    "mockups": [
-      {
-        "image": "assets/baby-family/BAB-004/mockup-01.webp",
-        "thumb": "assets/baby-family/BAB-004/mockup-01-sm.webp",
-        "alt": "First Bloom invitation flat lay with envelope"
-      },
-      {
-        "image": "assets/baby-family/BAB-004/mockup-02.webp",
-        "thumb": "assets/baby-family/BAB-004/mockup-02-sm.webp",
-        "alt": "First Bloom invitation standing on a table"
-      },
-      {
-        "image": "assets/baby-family/BAB-004/mockup-03.webp",
-        "thumb": "assets/baby-family/BAB-004/mockup-03-sm.webp",
-        "alt": "Close-up of the First Bloom typography"
-      }
-    ],
-    "video": {
-      "src": "assets/baby-family/BAB-004/preview.mp4",
-      "poster": "assets/baby-family/BAB-004/poster.webp",
-      "style": "reveal"
-    }
-  },
-  {
     "code": "BRD-001",
     "kind": "sample",
     "slug": "bow-and-blush",
@@ -340,7 +20,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 4,
+    "order": 0,
     "colourways": [
       {
         "name": "Ballet Pink",
@@ -420,7 +100,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 5,
+    "order": 1,
     "colourways": [
       {
         "name": "Berry Fizz",
@@ -498,9 +178,9 @@
       "static",
       "video"
     ],
-    "featured": false,
+    "featured": true,
     "added": "2026-12-02",
-    "order": 6,
+    "order": 2,
     "colourways": [
       {
         "name": "Amalfi Blue",
@@ -577,7 +257,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 7,
+    "order": 3,
     "colourways": [
       {
         "name": "Academic Navy",
@@ -655,9 +335,9 @@
       "static",
       "video"
     ],
-    "featured": false,
+    "featured": true,
     "added": "2026-12-02",
-    "order": 8,
+    "order": 4,
     "colourways": [
       {
         "name": "Terracotta",
@@ -734,7 +414,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 9,
+    "order": 5,
     "colourways": [
       {
         "name": "Sage Ivory",
@@ -814,7 +494,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 10,
+    "order": 6,
     "colourways": [
       {
         "name": "Graphite & Champagne",
@@ -894,7 +574,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 11,
+    "order": 7,
     "colourways": [
       {
         "name": "Forest & Cream",
@@ -975,7 +655,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 12,
+    "order": 8,
     "colourways": [
       {
         "name": "Black Tie Gold",
@@ -1055,7 +735,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 13,
+    "order": 9,
     "colourways": [
       {
         "name": "Daun Pisang",
@@ -1135,7 +815,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 14,
+    "order": 10,
     "colourways": [
       {
         "name": "Midnight Gold",
@@ -1215,7 +895,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 15,
+    "order": 11,
     "colourways": [
       {
         "name": "Classic Evergreen",
@@ -1292,7 +972,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 16,
+    "order": 12,
     "colourways": [
       {
         "name": "Black & Gold",
@@ -1372,7 +1052,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 17,
+    "order": 13,
     "colourways": [
       {
         "name": "Terracotta & Sand",
@@ -1452,7 +1132,7 @@
     ],
     "featured": true,
     "added": "2026-12-02",
-    "order": 18,
+    "order": 14,
     "colourways": [
       {
         "name": "Silver Dove",
@@ -1532,7 +1212,7 @@
     ],
     "featured": false,
     "added": "2026-12-02",
-    "order": 19,
+    "order": 15,
     "colourways": [
       {
         "name": "Deep Teal & Sand",
@@ -2143,6 +1823,206 @@
           "driveId": "19-E68hRhILSP8SFAixPEuaX-02gvwgS9",
           "sha256": "fdf6cf943b6474a1d21f4acd719caaba9693ced17ae65cab5d7df13def86c5ab",
           "bytes": 20574973
+        }
+      ]
+    }
+  },
+  {
+    "code": "B02",
+    "catalogueCode": "B02",
+    "category": "B",
+    "kind": "portfolio",
+    "slug": "little-adventurer",
+    "name": "Birthday Little Adventurer",
+    "collection": "birthday",
+    "occasion": "Kids' Birthday Party",
+    "theme": "Toy cars, rocket, teddy and twinkling stars",
+    "description": "A dreamy storybook scene of a little boy with his teddy, toy blocks and cars, under a sky of stars, clouds and a tiny rocket — framed by a scalloped border with a golden crown. The video adds a save-the-date calendar, a dress-code palette and a “See you there!” finale.",
+    "styles": [
+      "Illustrated",
+      "Playful",
+      "Pastel"
+    ],
+    "palette": "Powder Blue",
+    "language": "English",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-04",
+    "order": 108,
+    "colourways": [
+      {
+        "name": "Sky Blue & Cream",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#fdf6ed",
+          "#d8e3f0",
+          "#4d6aa8",
+          "#e2b84f"
+        ],
+        "image": "portfolio/B02/invitation.webp",
+        "thumb": "portfolio/B02/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/B02/preview.mp4",
+      "poster": "portfolio/B02/invitation.webp",
+      "aspect": "9/16",
+      "duration": 46.5,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6371.PNG",
+          "driveId": "1pIasD8MdDwD2lJT6IDXDff9a5jMov_Kb",
+          "sha256": "af892a744c10db474a60a22ee836cacf676864df5cd61132cc23f1e9a306d5aa",
+          "bytes": 2451554
+        },
+        {
+          "name": "invitation_video.mp4",
+          "driveId": "1WRtaIPtLkFMYB9FyKRYQXErBiWWMfEMo",
+          "sha256": "a1390a7680a4e124857c122dc9a41273400aef4faf597f998cf145520ea07209",
+          "bytes": 25658218
+        }
+      ]
+    }
+  },
+  {
+    "code": "A01",
+    "catalogueCode": "A01",
+    "category": "A",
+    "kind": "portfolio",
+    "slug": "crescent-dreams",
+    "name": "Aqiqah Crescent Dreams",
+    "collection": "baby-family",
+    "occasion": "Majlis Aqiqah & Cukur Jambul",
+    "theme": "Sleeping baby under a crescent moon",
+    "description": "A soft sage mihrab arch hung with a golden crescent moon and stars, Bismillah calligraphy, a glowing lantern and a sleeping baby with his teddy beside a mosque silhouette. The video moves through a Simpan Tarikh calendar, a Lokasi page and a Terima Kasih finale.",
+    "styles": [
+      "Islamic",
+      "Illustrated",
+      "Traditional",
+      "Pastel"
+    ],
+    "palette": "Sage & Green",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-04",
+    "order": 109,
+    "colourways": [
+      {
+        "name": "Sage & Cream",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#fcf4e6",
+          "#c6c4a7",
+          "#6f7d58",
+          "#c9a35a"
+        ],
+        "image": "portfolio/A01/invitation.webp",
+        "thumb": "portfolio/A01/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/A01/preview.mp4",
+      "poster": "portfolio/A01/invitation.webp",
+      "aspect": "9/16",
+      "duration": 47,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6373.PNG",
+          "driveId": "1gSefG5o5k8frmJsHtaozwNg9Fh-evYR6",
+          "sha256": "50c41be8f6a93cc932c34babd1f30208deedbd0d8415dc81f8d9999dbc890c36",
+          "bytes": 2550319
+        },
+        {
+          "name": "invitation_video.mp4",
+          "driveId": "1etfdOx877ToIyBMBUOK79isdl0z3ic5l",
+          "sha256": "554257925f4035efdc858ce643bf436917004b64176ebc797a685b22b3bddee4",
+          "bytes": 27828127
+        }
+      ]
+    }
+  },
+  {
+    "code": "A02",
+    "catalogueCode": "A02",
+    "category": "A",
+    "kind": "portfolio",
+    "slug": "balloon-duet",
+    "name": "Gender Reveal Balloon Duet",
+    "collection": "baby-family",
+    "occasion": "Gender Reveal",
+    "theme": "Pink & blue split with question-mark balloons",
+    "description": "A gentle diagonal split of blush pink and powder blue with two question-mark balloons and a pair of little sneakers — he or she? The video adds a save-the-date calendar, a venue page and a confetti “See you there!” finale.",
+    "styles": [
+      "Playful",
+      "Pastel",
+      "Illustrated",
+      "Modern"
+    ],
+    "palette": "Soft Pastel",
+    "language": "English",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-04",
+    "order": 110,
+    "colourways": [
+      {
+        "name": "Pink & Powder Blue",
+        "palette": "Soft Pastel",
+        "swatches": [
+          "#fad8da",
+          "#d8e4ec",
+          "#3e4a6b",
+          "#c9a35f"
+        ],
+        "image": "portfolio/A02/invitation.webp",
+        "thumb": "portfolio/A02/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/A02/preview.mp4",
+      "poster": "portfolio/A02/invitation.webp",
+      "aspect": "9/16",
+      "duration": 44,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6375.PNG",
+          "driveId": "11KYmCPnBDOHI-PmN3pvitaGt74I69Hq0",
+          "sha256": "1241a5f68420d3cb229582bb85cfc2b82ce83629a26d18e74bc0af2948c28967",
+          "bytes": 2396468
+        },
+        {
+          "name": "invitation_video.mp4",
+          "driveId": "1iautJW256Pr7g1eKTUkeQXaCaHX9Extp",
+          "sha256": "0e5f82f72c8d3709d9a08e4bb20aaf7e4dc077fa823e650463d3a7e59706474e",
+          "bytes": 22574632
         }
       ]
     }

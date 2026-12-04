@@ -26,11 +26,14 @@ Original files are kept unaltered in Google Drive (folder *My Design*); the webs
 | Code & name | Occasion | Theme | Style | Palette | Original files |
 |---|---|---|---|---|---|
 | **B01 — Birthday Ribbon Sweetheart** | Kids' Birthday Party | Pink ribbon frame with little girl, cake & teddy | Illustrated, Playful, Pastel | Blush & Rose (#fdf2ec #f0cbc4 #d9727c #7a4a3a) | `IMG_6359.PNG`, `invitation_video.mp4` |
+| **B02 — Birthday Little Adventurer** | Kids' Birthday Party | Toy cars, rocket, teddy and twinkling stars | Illustrated, Playful, Pastel | Powder Blue (#fdf6ed #d8e3f0 #4d6aa8 #e2b84f) | `IMG_6371.PNG`, `invitation_video.mp4` |
 
 ### A — Baby, Aqiqah & Children's Events
 
-_No designs yet. Next code: A01._
-
+| Code & name | Occasion | Theme | Style | Palette | Original files |
+|---|---|---|---|---|---|
+| **A01 — Aqiqah Crescent Dreams** | Majlis Aqiqah & Cukur Jambul | Sleeping baby under a crescent moon | Islamic, Illustrated, Traditional, Pastel | Sage & Green (#fcf4e6 #c6c4a7 #6f7d58 #c9a35a) | `IMG_6373.PNG`, `invitation_video.mp4` |
+| **A02 — Gender Reveal Balloon Duet** | Gender Reveal | Pink & blue split with question-mark balloons | Playful, Pastel, Illustrated, Modern | Soft Pastel (#fad8da #d8e4ec #3e4a6b #c9a35f) | `IMG_6375.PNG`, `invitation_video.mp4` |
 
 ### M — Modern & Minimalist
 
@@ -42,4 +45,4 @@ _No designs yet. Next code: M01._
 _No designs yet. Next code: S01._
 
 
-_Total: 8 designs._
+_Total: 11 designs._

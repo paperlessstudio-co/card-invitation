@@ -34,10 +34,10 @@ export const collections: Collection[] = [
     covers: ['Kids’ birthday', 'Ribbons & teddy', 'Pastel'],
   },
   {
-    slug: 'baby-family', code: 'BAB', name: 'Baby & Family', cover: 'BAB-001',
+    slug: 'baby-family', code: 'A', name: 'Baby & Family', cover: 'A01',
     short: 'Aqiqah, cukur jambul, showers & first birthdays',
     intro: 'Gentle designs for the littlest celebrations: aqiqah, cukur jambul, baby showers, gender reveals and first birthdays.',
-    covers: ['Aqiqah', 'Cukur jambul', 'Baby shower', 'Gender reveal', 'Baby announcement', 'First birthday', 'Family celebration'],
+    covers: ['Aqiqah', 'Cukur jambul', 'Gender reveal'],
   },
   {
     slug: 'bridal-events', code: 'BRD', name: 'Bridal Events', cover: 'BRD-001',

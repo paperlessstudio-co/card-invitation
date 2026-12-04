@@ -7,8 +7,8 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 
 * React + Vite + Tailwind static site. All content settings live in `src/config/site.ts` (Threads ordering link, price
   list, steps, what-to-prepare, terms). **No WhatsApp or phone number, no Instagram** — the owner asked for Threads only.
-* **Wedding, Engagement and Birthday show only the owner's portfolio designs** (old generated samples WED-/ENG-/BDY-
-  were removed on 2026-12-03 at the owner's request). The other collections still use generated samples until the owner sends
+* **Wedding, Engagement, Birthday and Baby & Family show only the owner's portfolio designs** (old generated samples
+  WED-/ENG-/BDY-/BAB- were removed on 2026-12-03/04 at the owner's request). The other collections still use generated samples until the owner sends
   their own designs — when they do, retire that collection's samples the same way (`retired` in
   `studio/src/designs/index.mjs`, delete `public/assets/<collection>/`, set the collection `cover` to a portfolio code).
 * Every design is an entry in `src/data/designs.json`. `kind: "portfolio"` = a real completed studio design;

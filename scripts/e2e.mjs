@@ -61,7 +61,7 @@ const n1 = await page.locator('main a[href*="/designs/"]').count();
 if (n1 !== 1) fail(`search E04 returned ${n1} cards`); else console.log('  ✓ search by code');
 await page.fill('input[type=search]', 'aqiqah');
 await page.waitForTimeout(300);
-if ((await page.locator('main a[href*="/designs/bab-001"]').count()) !== 1) fail('search by name/occasion failed'); else console.log('  ✓ search by occasion');
+if ((await page.locator('main a[href*="/designs/a01"]').count()) !== 1) fail('search by name/occasion failed'); else console.log('  ✓ search by occasion');
 // Filters
 await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
 const all = await page.locator('main a[href*="/designs/"]').count();
@@ -102,18 +102,18 @@ for (const d of designs) {
   if (!src.includes(`/${d.code}/preview.mp4`)) fail(`${d.code}: wrong video ${src}`);
 }
 console.log(`  ✓ order panel message + Threads link + video playback checked for ${designs.length} designs`);
-await page.goto(`${BASE}/designs/bab-001-cahaya-aqiqah`, { waitUntil: 'networkidle' });
-await page.click('button[role=radio][title="Powder Blue"]');
+await page.goto(`${BASE}/designs/fst-001-lebaran-di-kampung`, { waitUntil: 'networkidle' });
+await page.click('button[role=radio][title="Biru Malam"]');
 const img = await page.locator('main img.fade-in').first().getAttribute('src');
 if (!img.includes('colourway-2')) fail('colourway switch'); else console.log('  ✓ colourway switch');
 await page.click('button[role=radio]:has-text("Video + Image + RSVP")');
 await page.click('button:has-text("Place an Order")');
 const msg2 = await page.locator('[role=dialog] textarea').inputValue();
-if (!msg2.includes('Preferred package: Video + Image + RSVP (RM30)') || !msg2.includes('Colour preference: Powder Blue')) fail('package/colour not in order message'); else console.log('  ✓ package + price + colour in order message');
+if (!msg2.includes('Preferred package: Video + Image + RSVP (RM30)') || !msg2.includes('Colour preference: Biru Malam')) fail('package/colour not in order message'); else console.log('  ✓ package + price + colour in order message');
 await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 await page.click('[role=dialog] button:has-text("Copy message")');
 const clip = await page.evaluate(() => navigator.clipboard.readText());
-if (!clip.includes('BAB-001')) fail('copy message'); else console.log('  ✓ copy message to clipboard');
+if (!clip.includes('FST-001')) fail('copy message'); else console.log('  ✓ copy message to clipboard');
 await page.keyboard.press('Escape');
 if (await page.locator('a[href*="wa.me"]').count()) fail('WhatsApp link still on page'); else console.log('  ✓ no WhatsApp links');
 // 404

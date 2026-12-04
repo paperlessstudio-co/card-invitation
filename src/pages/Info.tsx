@@ -22,16 +22,16 @@ function PageHead({ eyebrow, title, intro }: { eyebrow: string; title: React.Rea
 
 export function About() {
   useSeo({ title: 'About the studio', description: `${site.name} is a small Malaysian design studio creating original digital invitations — static cards and animated videos — for weddings, engagements, birthdays and every special moment.`, path: '/about' });
-  const a = pick('W02', 'E04', 'W01'), b = byCode('BAB-001'), c = byCode('FST-002');
+  const a = pick('W02', 'E04', 'W01'), kids = pick('A01', 'B02', 'A02'), c = byCode('FST-002');
   return (
     <>
       <PageHead eyebrow="About" title={<>A little studio, <em>a lot of care</em>.</>} intro="A little studio creating thoughtful digital invitations for meaningful moments. From intimate celebrations to grand occasions, every design is created with care, creativity and attention to detail." />
       <section className="container-x grid gap-6 md:grid-cols-12">
         <Reveal img className="md:col-span-7"><ArtFan items={a} className="aspect-[4/5] md:aspect-auto md:h-full md:min-h-[560px]" /></Reveal>
         <div className="md:col-span-5 grid gap-6">
-          {b?.mockups[2] && <Reveal img delay={120}><img src={asset(b.mockups[2].image)} alt={b.mockups[2].alt} className="w-full aspect-[4/3] object-cover" /></Reveal>}
+          {kids.length > 0 && <Reveal img delay={120}><ArtFan items={kids} className="aspect-[4/3]" /></Reveal>}
           {c?.mockups[1] && <Reveal img delay={220}><img src={asset(c.mockups[1].image)} alt={c.mockups[1].alt} className="w-full aspect-[4/3] object-cover" /></Reveal>}
-          {!b?.mockups[2] && !c?.mockups[1] && <ArtFan items={pick('E01', 'E03')} className="aspect-[4/3]" />}
+          {!c?.mockups[1] && <ArtFan items={pick('E01', 'E03')} className="aspect-[4/3]" />}
         </div>
       </section>
       <section className="container-x grid gap-14 py-24 md:grid-cols-12">
