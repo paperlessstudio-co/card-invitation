@@ -30,7 +30,7 @@ function Header() {
   return (
     <header className={cx('sticky top-0 z-40 transition-all duration-500', scrolled ? 'bg-paper/92 backdrop-blur-md shadow-[0_1px_0_var(--color-line)]' : 'bg-paper')}>
       <div className={cx('container-x flex items-center justify-between transition-all duration-500', scrolled ? 'h-16' : 'h-20 lg:h-24')}>
-        <Link to="/" aria-label={`${site.name} — home`}><Wordmark /></Link>
+        <Link to="/" aria-label={`${site.name} — home`}><Wordmark className={cx('transition-all duration-500', scrolled ? '!h-[46px] lg:!h-[54px]' : '!h-[58px] lg:!h-[74px]')} /></Link>
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-9">
             {nav.map((n) => (
@@ -69,7 +69,7 @@ function Footer() {
       <div className="container-x pt-20 pb-10">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <Wordmark light />
+            <Wordmark light className="!h-24" />
             <p className="mt-6 max-w-sm text-paper/70 text-[0.95rem]">{site.tagline} Thoughtfully designed digital invitations, made in {site.location} and sent straight to your phone.</p>
             <div className="mt-7 flex gap-3">
               {social.instagram && <a href={social.instagram} target="_blank" rel="noopener" aria-label="Instagram" className="grid size-10 place-items-center border border-paper/25 hover:bg-paper hover:text-ink transition"><Icon.instagram /></a>}
@@ -101,7 +101,7 @@ function Footer() {
         </div>
         <div className="mt-16 flex flex-col gap-3 border-t border-paper/15 pt-8 text-[0.75rem] text-paper/50 sm:flex-row sm:justify-between">
           <p>© {new Date().getFullYear()} {site.name}. All designs are original works of the studio.</p>
-          <p>Catalogue sample designs use fictional names. Portfolio pieces (W01, E01…) are completed studio designs.</p>
+          <p>Names, dates and venues shown on the designs are samples — yours will be personalised.</p>
         </div>
       </div>
     </footer>

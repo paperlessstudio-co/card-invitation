@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
-import { designs, featured, pick, portfolio } from '../data/catalogue';
+import { designs, pick, portfolio } from '../data/catalogue';
 import { collections } from '../data/collections';
 import { asset } from '../lib/util';
 import { useSeo } from '../lib/seo';
@@ -54,31 +54,19 @@ function Hero() {
 }
 
 function Featured() {
-  const order = ['wedding', 'engagement', 'birthday', 'baby-family'];
-  const big = collections.filter((c) => order.includes(c.slug));
-  const rest = collections.filter((c) => !order.includes(c.slug));
+  const [w, e, b, a] = collections;
   return (
     <section className="container-x py-20 lg:py-28">
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <SectionHeading eyebrow="The collections" title={<>An invitation for <em>every occasion</em></>} intro="Nine curated collections, each with its own mood — from reverent walimatulurus to confetti-filled birthdays." />
+        <SectionHeading eyebrow="The collections" title={<>An invitation for <em>every occasion</em></>} intro="Curated collections, each with its own mood — from reverent walimatulurus to sweet little birthday parties." />
         <Reveal><Link to="/collections" className="btn btn-ghost">View all collections <Icon.arrow /></Link></Reveal>
       </div>
       <div className="mt-14 grid gap-5 sm:gap-6 md:grid-cols-12">
-        <div className="md:col-span-7"><CollectionCard c={big[0]} size="lg" /></div>
-        <div className="grid gap-5 sm:gap-6 md:col-span-5 md:mt-24 sm:grid-cols-2 md:grid-cols-1">
-          <CollectionCard c={big[1]} delay={120} />
-        </div>
-        <div className="md:col-span-4 md:-mt-10"><CollectionCard c={big[2]} delay={60} /></div>
-        <div className="md:col-span-4 md:mt-12"><CollectionCard c={big[3]} delay={140} /></div>
-        <div className="md:col-span-4"><CollectionCard c={rest[0]} delay={220} /></div>
+        {w && <div className="md:col-span-7"><CollectionCard c={w} size="lg" /></div>}
+        {e && <div className="md:col-span-5 md:mt-24"><CollectionCard c={e} delay={120} /></div>}
+        {b && <div className="md:col-span-5 md:-mt-16"><CollectionCard c={b} delay={60} /></div>}
+        {a && <div className="md:col-span-5 md:col-start-8 md:mt-10"><CollectionCard c={a} delay={140} /></div>}
       </div>
-      <Reveal className="mt-14">
-        <ul className="flex flex-wrap gap-x-8 gap-y-3 border-t border-line pt-8">
-          {rest.slice(1).map((c) => (
-            <li key={c.slug}><Link to={`/collections/${c.slug}`} className="group inline-flex items-baseline gap-3 font-serif text-[1.6rem] sm:text-[2rem]"><span className="link-u">{c.name}</span><Icon.arrow className="opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100" /></Link></li>
-          ))}
-        </ul>
-      </Reveal>
     </section>
   );
 }
@@ -93,20 +81,6 @@ function Portfolio() {
       </div>
       <div className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 sm:gap-x-6">
         {portfolio.map((d, i) => <ProductCard key={d.code} d={d} delay={(i % 3) * 80} />)}
-      </div>
-    </section>
-  );
-}
-
-function Bestsellers() {
-  return (
-    <section className="bg-ivory py-20 lg:py-28">
-      <div className="container-x">
-        <SectionHeading eyebrow="Studio favourites" title={<>Featured <em>designs</em></>} intro="A few pieces we keep coming back to. Every design is available as a static card and an animated video." />
-        <div className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
-          {featured.slice(0, 8).map((d, i) => <ProductCard key={d.code} d={d} delay={(i % 4) * 80} />)}
-        </div>
-        <Reveal className="mt-14 text-center"><Link to="/collections" className="btn btn-outline">Browse all {designs.length} designs</Link></Reveal>
       </div>
     </section>
   );
@@ -129,13 +103,12 @@ function Studio() {
 }
 
 export default function Home() {
-  useSeo({ description: `${site.name} — curated digital wedding, engagement, birthday, aqiqah, Hari Raya and event invitations. Static cards and animated video invitations, personalised and ordered by message.`, path: '/' });
+  useSeo({ description: `${site.name} — curated digital wedding, engagement, birthday, aqiqah and baby invitations. Static cards and animated video invitations, personalised and ordered by message.`, path: '/' });
   return (
     <>
       <Hero />
       <Featured />
       <Portfolio />
-      <Bestsellers />
       <Studio />
       <section className="container-x pb-24">
         <div className="flex flex-wrap items-end justify-between gap-6">

@@ -10,7 +10,7 @@ import NotFound from './NotFound';
 
 /** /collections — all designs with every filter. */
 export function AllCollections() {
-  useSeo({ title: 'Collections', description: `Browse ${designs.length} digital invitation designs across ${collections.length} occasions: weddings, engagements, birthdays, aqiqah, bridal events, graduations, corporate, festive and more.`, path: '/collections' });
+  useSeo({ title: 'Collections', description: `Browse ${designs.length} digital invitation designs across ${collections.length} occasions: weddings, engagements, birthdays, aqiqah and baby celebrations.`, path: '/collections' });
   return (
     <>
       <section className="container-x pt-10 pb-14 lg:pt-16">
@@ -19,7 +19,7 @@ export function AllCollections() {
         <p className="mt-6 max-w-xl text-[1.05rem] text-ink-soft">{designs.length} original designs across {collections.length} occasions. Every design comes as a static card or an animated video, and can be personalised.</p>
       </section>
       <section className="container-x pb-16">
-        <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-9 lg:overflow-visible lg:px-0">
+        <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
           {collections.map((c) => {
             return (
               <Link key={c.slug} to={`/collections/${c.slug}`} className="group w-36 shrink-0 snap-start lg:w-auto">

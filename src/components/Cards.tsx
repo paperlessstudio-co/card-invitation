@@ -27,7 +27,7 @@ export function ProductCard({ d, delay = 0, priority = false }: { d: Design; del
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
             {d.formats.includes('video') && <span className="tag inline-flex items-center gap-1"><Icon.film />Video</span>}
           </div>
-          <span className="absolute right-3 top-3 tag">{d.kind === 'portfolio' ? 'Portfolio' : 'Sample'}</span>
+          {d.kind !== 'portfolio' && <span className="absolute right-3 top-3 tag">Sample</span>}
           <span className="absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:opacity-100">
             <span className="btn btn-light w-full !py-3">Preview design <Icon.arrow /></span>
           </span>

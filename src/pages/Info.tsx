@@ -39,7 +39,7 @@ export function About() {
         <div className="md:col-span-6 md:col-start-7 space-y-6 text-[1.05rem] text-ink-soft">
           <Reveal as="p">We love the feeling of a beautifully made paper invitation — the weight of the card, the careful type, the little ribbon. Our designs bring that same care to the phone screen, where most invitations are opened today.</Reveal>
           <Reveal as="p" delay={80}>Every design in the catalogue is original: illustrated, typeset and animated in the studio. Each one has its own palette, its own typography and its own personality — never the same template in a different colour.</Reveal>
-          <Reveal as="p" delay={160}>We design for Malaysian celebrations first — walimatulurus, majlis pertunangan, aqiqah, rumah terbuka — and just as happily for showers, launches, graduations and New Year’s Eve.</Reveal>
+          <Reveal as="p" delay={160}>We design for Malaysian celebrations — walimatulurus, majlis pertunangan, birthdays, aqiqah, cukur jambul and gender reveals.</Reveal>
         </div>
       </section>
       <section className="bg-ivory py-20">
@@ -66,7 +66,7 @@ export function HowToOrder() {
     ['Can I change the wording or language?', 'Yes. Designs can be written in Bahasa Melayu, English or a mix of both, and the wording is fully customisable.'],
     ['How many revisions are included?', 'Up to 2 minor revisions are included. Additional revisions may incur extra charges.'],
     ['How will I receive my files?', 'All invitations are delivered through Google Drive as high-quality image (JPG/PNG) and MP4 video files. Files are available for 7 days from the delivery date, so please download and save them within this period.'],
-    ['Are the names on the designs real?', 'Designs marked “Sample” use fictional names. Designs marked “Portfolio” (codes like W01 or E01) are completed studio designs — yours will be personalised with your own names, date and venue.'],
+    ['Are the names on the designs real?', 'No — the names, dates and venues on our designs are sample details. Yours will be personalised with your own.'],
   ];
   return (
     <>

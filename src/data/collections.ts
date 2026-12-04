@@ -1,6 +1,6 @@
 /**
- * Occasion collections. To add a collection: add an entry here, then add designs
- * to designs.json with "collection" set to the new slug.
+ * Occasion collections. To add a collection (e.g. for S Special Occasions or M Modern & Minimalist designs):
+ * add an entry here, then add designs to designs.json with "collection" set to the new slug.
  */
 export interface Collection {
   slug: string;
@@ -35,39 +35,9 @@ export const collections: Collection[] = [
   },
   {
     slug: 'baby-family', code: 'A', name: 'Baby & Family', cover: 'A01',
-    short: 'Aqiqah, cukur jambul, showers & first birthdays',
+    short: 'Aqiqah, cukur jambul & gender reveals',
     intro: 'Gentle designs for the littlest celebrations: aqiqah, cukur jambul, baby showers, gender reveals and first birthdays.',
     covers: ['Aqiqah', 'Cukur jambul', 'Gender reveal'],
-  },
-  {
-    slug: 'bridal-events', code: 'BRD', name: 'Bridal Events', cover: 'BRD-001',
-    short: 'Showers, hen nights & luncheons',
-    intro: 'Bows, bubbles and lemons — invitations for the parties that lead up to the big day.',
-    covers: ['Bridal shower', 'Hen party', 'Bachelorette', 'Bridal luncheon', 'Bridesmaid'],
-  },
-  {
-    slug: 'graduation', code: 'GRD', name: 'Graduation', cover: 'GRD-001',
-    short: 'Convocation, grad parties & announcements',
-    intro: 'Celebrate the scroll — from formal convocation dinners to loud-and-proud graduation parties.',
-    covers: ['University graduation', 'Graduation party', 'Announcement', 'Minimal academic'],
-  },
-  {
-    slug: 'corporate', code: 'CRP', name: 'Corporate & Special Events', cover: 'CRP-001',
-    short: 'Launches, openings & appreciation dinners',
-    intro: 'Clean, confident invitations for product launches, grand openings, networking nights and exclusive dinners.',
-    covers: ['Corporate event', 'Product launch', 'Business opening', 'Appreciation dinner', 'Networking', 'Private event'],
-  },
-  {
-    slug: 'festive', code: 'FST', name: 'Festive & Seasonal', cover: 'FST-001',
-    short: 'Hari Raya, Eid, Christmas & New Year',
-    intro: 'Rumah terbuka, Eid dinners, Christmas suppers and New Year countdowns — festive invitations with warmth and polish.',
-    covers: ['Hari Raya', 'Open house', 'Eid', 'Christmas', 'New Year', 'Festive dinner'],
-  },
-  {
-    slug: 'special-occasions', code: 'SPC', name: 'Other Special Occasions', cover: 'SPC-002',
-    short: 'Housewarmings, anniversaries & retirements',
-    intro: 'For every other moment worth gathering for: new homes, anniversaries, retirements, reunions and private celebrations.',
-    covers: ['Housewarming', 'Anniversary', 'Retirement', 'Family reunion', 'Private celebration'],
   },
 ];
 

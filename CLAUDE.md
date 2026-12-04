@@ -7,10 +7,12 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 
 * React + Vite + Tailwind static site. All content settings live in `src/config/site.ts` (Threads ordering link, price
   list, steps, what-to-prepare, terms). **No WhatsApp or phone number, no Instagram** — the owner asked for Threads only.
-* **Wedding, Engagement, Birthday and Baby & Family show only the owner's portfolio designs** (old generated samples
-  WED-/ENG-/BDY-/BAB- were removed on 2026-12-03/04 at the owner's request). The other collections still use generated samples until the owner sends
-  their own designs — when they do, retire that collection's samples the same way (`retired` in
-  `studio/src/designs/index.mjs`, delete `public/assets/<collection>/`, set the collection `cover` to a portfolio code).
+* Brand name on the site is **paperless.co** (the owner's logo, `public/brand/`; header/footer use
+  `logo-lockup*.webp`, icons use the ribbon bow). The Threads handle is still @paperlessstudio.co.
+* The site has **4 collections only — Wedding, Engagement, Birthday, Baby & Family** — and shows **only the owner's
+  portfolio designs**. All generated samples and the other collections were removed on 2026-12-04 at the owner's
+  request (`studio/` is kept for reference only; `retired` in `studio/src/designs/index.mjs`). If an `S` or `M` design
+  arrives, add its collection back to `src/data/collections.ts` (slug `special-occasions` / `modern-minimalist`).
 * Every design is an entry in `src/data/designs.json`. `kind: "portfolio"` = a real completed studio design;
   anything else = a generated catalogue sample (codes `WED-001` … made by `studio/`).
 * Live copy: GitHub Pages, sub-folder `/catalogue/` on branch `claude/trusting-maxwell-etfksw`
@@ -41,7 +43,7 @@ Whenever the owner uploads completed invitation designs (Google Drive folder *My
 8. Add the entry to `designs.json` (copy an existing portfolio entry: `kind`, `catalogueCode`, `category`, `theme`,
    `pages`, `video.aspect: "9/16"`, `source.files` with name, driveId, sha256, bytes).
    Category → site collection: W wedding, E engagement, B birthday, A baby-family, S special-occasions,
-   M modern-minimalist (add that collection to `src/data/collections.ts` the first time an M design arrives).
+   M modern-minimalist (S and M collections don't exist yet — add them to `src/data/collections.ts` when needed).
 9. `node scripts/catalogue.mjs register` (updates `docs/CATALOGUE.md`), `npm run check` (verifies files,
    sequential codes and no duplicate source files), `npm run build`, `npm run test:e2e`.
 10. Commit and push the working branch, then republish the live site (build command above; only replace `catalogue/`).

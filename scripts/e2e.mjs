@@ -102,18 +102,15 @@ for (const d of designs) {
   if (!src.includes(`/${d.code}/preview.mp4`)) fail(`${d.code}: wrong video ${src}`);
 }
 console.log(`  ✓ order panel message + Threads link + video playback checked for ${designs.length} designs`);
-await page.goto(`${BASE}/designs/fst-001-lebaran-di-kampung`, { waitUntil: 'networkidle' });
-await page.click('button[role=radio][title="Biru Malam"]');
-const img = await page.locator('main img.fade-in').first().getAttribute('src');
-if (!img.includes('colourway-2')) fail('colourway switch'); else console.log('  ✓ colourway switch');
+await page.goto(`${BASE}/designs/w01-blush-rose-garden`, { waitUntil: 'networkidle' });
 await page.click('button[role=radio]:has-text("Video + Image + RSVP")');
 await page.click('button:has-text("Place an Order")');
 const msg2 = await page.locator('[role=dialog] textarea').inputValue();
-if (!msg2.includes('Preferred package: Video + Image + RSVP (RM30)') || !msg2.includes('Colour preference: Biru Malam')) fail('package/colour not in order message'); else console.log('  ✓ package + price + colour in order message');
+if (!msg2.includes('Preferred package: Video + Image + RSVP (RM30)') || !msg2.includes('Design code: W01')) fail('package not in order message'); else console.log('  ✓ package + price in order message');
 await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 await page.click('[role=dialog] button:has-text("Copy message")');
 const clip = await page.evaluate(() => navigator.clipboard.readText());
-if (!clip.includes('FST-001')) fail('copy message'); else console.log('  ✓ copy message to clipboard');
+if (!clip.includes('W01')) fail('copy message'); else console.log('  ✓ copy message to clipboard');
 await page.keyboard.press('Escape');
 if (await page.locator('a[href*="wa.me"]').count()) fail('WhatsApp link still on page'); else console.log('  ✓ no WhatsApp links');
 // 404

@@ -22,10 +22,11 @@ export const collections = [
   { slug: 'special-occasions', code: 'SPC', name: 'Other Special Occasions' },
 ];
 
-// Wedding, engagement & birthday samples were retired on 2026-12-03, baby & family on 2026-12-04 — those collections now show the studio's own
+// All generated samples are retired: wedding, engagement & birthday on 2026-12-03, the rest on 2026-12-04.
+// The site now shows only the studio's own designs; these definitions are kept for reference only. — those collections now show the studio's own
 // portfolio designs (W01…, E01…). Their definitions are kept in wedding.mjs / engagement.mjs for reference only.
-export const retired = [wedding, engagement, birthday, baby].flat().map((d) => d.code);
-const mods = [bridal, graduation, corporate, festive, special];
+export const retired = [wedding, engagement, birthday, baby, bridal, graduation, corporate, festive, special].flat().map((d) => d.code);
+const mods = [];
 export const allDesigns = mods.flat();
 
 /** Pieces of an invitation for embedding in other pages (videos). */

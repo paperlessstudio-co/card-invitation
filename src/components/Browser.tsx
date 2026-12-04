@@ -31,6 +31,8 @@ export default function Browser({ fixedCollection }: { fixedCollection?: string 
   const styleOpts = useMemo(() => allStyles.filter((s) => base.some((d) => d.styles.includes(s))), [base]);
   const paletteOpts = useMemo(() => allPalettes.filter((pl) => base.some((d) => d.palette === pl || d.colourways.some((c) => c.palette === pl))), [base]);
   // Only useful when designs are priced differently.
+  // The type filter only matters while generated samples and portfolio designs are mixed.
+  const hasSamples = base.some((d) => d.kind !== 'portfolio') && base.some((d) => d.kind === 'portfolio');
   const pricesOn = site.pricing.showPrices && new Set(base.map((d) => priceFrom(d))).size > 1;
 
   const list = useMemo(() => {
@@ -71,10 +73,10 @@ export default function Browser({ fixedCollection }: { fixedCollection?: string 
       <Group title="Colour palette">
         {paletteOpts.map((pl) => <button key={pl} type="button" className="chip" aria-pressed={palettes.includes(pl)} onClick={() => toggle('palette', pl)}>{pl}</button>)}
       </Group>
-      <Group title="Design type">
+      {hasSamples && <Group title="Design type">
         <button type="button" className="chip" aria-pressed={type === 'portfolio'} onClick={() => setOne('type', type === 'portfolio' ? '' : 'portfolio')}>Studio portfolio</button>
         <button type="button" className="chip" aria-pressed={type === 'sample'} onClick={() => setOne('type', type === 'sample' ? '' : 'sample')}>Catalogue samples</button>
-      </Group>
+      </Group>}
       <Group title="Format">
         <button type="button" className="chip" aria-pressed={format === 'video'} onClick={() => setOne('format', format === 'video' ? '' : 'video')}><Icon.film />Video invitation</button>
         <button type="button" className="chip" aria-pressed={format === 'static'} onClick={() => setOne('format', format === 'static' ? '' : 'static')}>Static card</button>

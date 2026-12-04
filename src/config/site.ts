@@ -1,6 +1,6 @@
 /**
  * ============================================================
- *  PAPERLESS STUDIO — CENTRAL SITE CONFIGURATION
+ *  PAPERLESS.CO — CENTRAL SITE CONFIGURATION
  * ============================================================
  *  Edit this one file to change the studio name, contact details,
  *  social links, pricing and ordering text everywhere on the site.
@@ -9,7 +9,7 @@
 
 export const site = {
   /** Studio name shown in the header, footer, page titles and order messages. */
-  name: 'paperlessstudio.co',
+  name: 'paperless.co',
   /** Short line used under the logo and in search results. */
   tagline: 'Your moments, beautifully invited.',
   /** Small line under the wordmark. */
@@ -104,7 +104,7 @@ export const site = {
   termsImportant: [
     'Files may be removed from Google Drive after 7 days from the delivery date.',
     'Please download and save your videos and images within this period.',
-    'paperlessstudio.co will not be responsible for lost files after the stated storage period.',
+    'paperless.co will not be responsible for lost files after the stated storage period.',
   ],
 } as const;
 
