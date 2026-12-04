@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Corm;src:url(fonts/cormorant-garamond-latin-500-normal.woff2);font-weight:400}
+@font-face{font-family:Corm;src:url(fonts/cormorant-garamond-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Corm;src:url(fonts/cormorant-garamond-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Corm;src:url(fonts/cormorant-garamond-latin-500-italic.woff2);font-style:italic}
+@font-face{font-family:Cinzel;src:url(fonts/cinzel-latin-500-normal.woff2);font-weight:400}
+@font-face{font-family:Cinzel;src:url(fonts/cinzel-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Pinyon;src:url(fonts/pinyon.woff2)}
+@font-face{font-family:GV;src:url(fonts/great-vibes-latin-400-normal.woff2)}
+@font-face{font-family:Amiri;src:url(fonts/amiri-arabic-400-normal.woff2)}
+@font-face{font-family:Amiri;src:url(fonts/amiri-arabic-700-normal.woff2);font-weight:700}
+:root{--rose:#9c5466;--rosed:#8a3f53;--gold:#b0906a;--goldd:#9b7a52}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#f1d3d6}
+#stage{position:absolute;inset:0;overflow:hidden}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#bg{background:radial-gradient(ellipse 80% 60% at 50% 45%,#f8e4e3 0%,#f2d5d7 55%,#e9c3c8 100%)}
+#arch,#shadow{position:absolute;left:0;top:0}
+.rose{position:absolute;will-change:transform}
+#sweep{mask-image:url(assets/arch.png);-webkit-mask-image:url(assets/arch.png);mask-size:1080px 1920px;-webkit-mask-size:1080px 1920px;pointer-events:none}
+#sweep .band{position:absolute;width:420px;height:3200px;top:-700px;left:-600px;transform:rotate(28deg);
+ background:linear-gradient(90deg,rgba(255,252,246,0) 0%,rgba(255,252,246,.08) 20%,rgba(255,252,246,.3) 38%,rgba(255,255,252,.6) 50%,rgba(255,252,246,.3) 62%,rgba(255,252,246,.08) 80%,rgba(255,252,246,0) 100%)}
+.scene{position:absolute;left:150px;width:780px;top:0;height:1920px;text-align:center;color:var(--rose)}
+.el{position:absolute;left:0;width:780px;text-align:center;white-space:nowrap}
+.ar{font-family:Amiri;color:var(--gold);direction:rtl}
+.cap{font-family:Cinzel;letter-spacing:.32em;color:var(--gold)}
+.capd{font-family:Cinzel;letter-spacing:.16em;color:var(--rosed);font-weight:600}
+.body{font-family:Corm;color:var(--rosed);font-weight:400}
+.ital{font-family:Corm;font-style:italic;color:var(--gold)}
+.scr{font-family:Pinyon;color:var(--rosed);line-height:1}
+.amp{font-family:GV;line-height:1;color:var(--gold)}
+.div{color:var(--gold);font-size:22px;letter-spacing:10px}
+.div i{display:inline-block;width:14px;height:14px;transform:rotate(45deg);background:linear-gradient(135deg,#e9d3b0,#b08f66);vertical-align:middle;margin:0 2px}
+.div b{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c4a57c;vertical-align:middle}
+.petal{position:absolute;left:0;top:0;width:34px;height:22px;border-radius:60% 40% 60% 40%/70% 60% 40% 30%}
+.spark{position:absolute;left:0;top:0;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle,#fffaf0 0%,rgba(236,214,170,.8) 40%,rgba(236,214,170,0) 70%)}
+table.cal{position:absolute;left:90px;width:600px;border-collapse:collapse;font-family:Corm;font-weight:600;color:var(--rosed);font-size:38px}
+table.cal td{width:85.7px;height:68px;text-align:center;position:relative}
+table.cal th{font-family:Cinzel;font-weight:400;color:var(--gold);font-size:24px;height:56px;border-bottom:1.5px solid rgba(176,144,106,.55)}
+.hl{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e9a9b5,#c27486);box-shadow:0 0 0 3px #f6ead8,0 0 0 5px #c9a67a}
+table.cal td.on{color:#fffaf5;z-index:1}
+table.cal td span{position:relative;z-index:2}
+</style></head>
+<body><div id="stage">
+<div id="bg" class="full">
+<svg class="full" width="1080" height="1920"><defs>
+<pattern id="pt" width="238" height="333" patternUnits="userSpaceOnUse" patternTransform="translate(-2 2)">
+ <g fill="none" stroke="#fff6f0" stroke-width="2.2" stroke-opacity=".5">
+ <g id="cell">
+  <path d="M0,0 C24,28 59,58 59.5,98 C59.5,132 30,152 0,166.5 C-30,152 -59.5,132 -59.5,98 C-59,58 -24,28 0,0Z"/>
+ </g>
+ <use href="#cell" x="238"/><use href="#cell" y="166.5"/><use href="#cell" x="238" y="166.5"/>
+ <use href="#cell" y="-166.5"/><use href="#cell" x="238" y="-166.5"/>
+ <use href="#cell" x="119"/><use href="#cell" x="119" y="166.5"/><use href="#cell" x="119" y="-166.5"/>
+ <g id="dec"><path d="M119,52 C129,68 134,80 134,90 C134,100 129,108 119,118 C109,108 104,100 104,90 C104,80 109,68 119,52Z"/><circle cx="119" cy="0" r="7"/><circle cx="119" cy="0" r="2.2" fill="#fff6f0" fill-opacity=".6"/></g>
+ <use href="#dec" y="166.5"/><use href="#dec" y="333"/>
+ </g></pattern></defs>
+<rect width="1080" height="1920" fill="url(#pt)"/></svg>
+</div>
+<img id="shadow" src="assets/arch_shadow.png">
+<img id="arch" src="assets/arch.png">
+<div id="sweep" class="full"><div class="band"></div></div>
+<div id="scenes"></div>
+<div id="petals" class="full"></div>
+<img id="rtl" class="rose" src="assets/rose_tl.png" style="left:2px;top:2px">
+<img id="rbr" class="rose" src="assets/rose_br.png" style="left:640px;top:1530px">
+<div id="sparks" class="full"></div>
+</div>
+<script src="scenes.js"></script>
+</body></html>
