@@ -6,7 +6,7 @@ Based on catalogue design **E01 (Engagement Burgundy Rose Arch)**. It keeps the 
 
 | File | What |
 |---|---|
-| `final_output/Kad_Pertunangan_Sakinah_Norhisham.png` | Static card, 1080×1920 (same layout as the catalogue E01 card; parents' names are in the video only) |
+| `final_output/Kad_Pertunangan_Sakinah_Norhisham.png` | Static card, 1080×1920: the video's opening layout (Sakinah & Hisham, date) plus the venue name |
 | `final_output/Jemputan_Pertunangan_Sakinah_Norhisham.mp4` | Video, 1080×1920, 35 s, with music (Penjaga Hati, Nadhif Basalamah, from the TikTok link) |
 
 Details used:
