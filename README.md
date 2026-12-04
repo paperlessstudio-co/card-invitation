@@ -7,6 +7,8 @@ Based on catalogue design **E01 (Engagement Burgundy Rose Arch)**. It keeps the 
 | File | What |
 |---|---|
 | `final_output/Kad_Pertunangan_Sakinah_Norhisham.png` | Static card, 1080×1920: the video's opening layout (Sakinah & Hisham, date) plus the venue name |
+| `final_output/Kad_Pertunangan_Sakinah_Norhisham.pdf` | Static card as a 1-page PDF |
+| `final_output/Jemputan_Pertunangan_Sakinah_Norhisham.pdf` | The video as a 5-page PDF, one page per scene (title, invitation, calendar, doa, monogram) |
 | `final_output/Jemputan_Pertunangan_Sakinah_Norhisham.mp4` | Video, 1080×1920, 35 s, with music (Penjaga Hati, Nadhif Basalamah, from the TikTok link) |
 
 Details used:
@@ -24,4 +26,4 @@ date/time/venue → doa → S & H monogram.
 * `assets/`: arch and rose layers lifted from the original E01 artwork and recoloured
   (`tools/extract.py`, `tools/build_layers.py`, `tools/recolour.py`).
 * `tools/render.js <out.mp4>` renders the 35 s video (30 fps, no audio; audio muxed with ffmpeg),
-  `tools/snap.js static 0` renders the card.
+  `tools/snap.js static 0` renders the card, `tools/pages.js <dir>` renders the PDF pages at 2x.
