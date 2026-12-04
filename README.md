@@ -146,3 +146,38 @@ python3 src/reveal_static.py
 python3 src/reveal_video.py --fps 60
 python3 src/reveal_video.py --pages       # calendar + venue PNGs
 ```
+
+---
+
+# "oh baby" Baby Shower — Hannah
+
+Built the same way from `assets/shower/reference.png`. Music: the TikTok sound
+from the brief (`yt-dlp -x --audio-format m4a -o "assets/shower/music.%(ext)s" "https://vt.tiktok.com/ZSsgyaf2y/"`).
+The sound is 26 s long, so it plays once and crossfades back to its start to cover the 44 s video.
+
+| File | What |
+|---|---|
+| `output/shower/invitation_card_1080x1920.png` | Static card, exactly as designed |
+| `output/shower/invitation_card_2160x3840.png` | 2x version for sharing/printing |
+| `output/shower/page_save_the_date.png` | Calendar page from the video, as a still |
+| `output/shower/page_venue.png` | Venue page from the video, as a still |
+| `output/shower/invitation_video.mp4` | 44 s animated invitation, 1080x1920, 60 fps, with music |
+
+`src/shower_layers.py` rebuilds the clean sky, lifts the clouds (with their soft
+watercolour edges), the sleepy moon (separated from its cloud by colour), the
+rays, stars and every line of lettering.
+
+Scenes:
+1. **Intro (0–4 s)** clouds drift in from the sides and rise from below, stars twinkle in, the moon rises from behind its cloud and its rays glint; little "z"s float up from the sleeping moon.
+2. **Main card (4–17 s)** the card as designed: "oh baby" is written with a glint, "A Baby Shower" rises, "for Hannah" is written and shimmers, the heart beats, the invitation words and details appear; a gentle shower of tiny hearts and stars starts falling.
+3. **Save the Date (18–25 s)** March 2027 calendar, the 14th circled with a heart, Sunday · 14 March 2027 · 2 pm.
+4. **The Venue (26–33 s)** the pin drops with ripples, The Nest Café, Subang, date line and the invitation words.
+5. **Closing (34–44 s)** "oh baby" and "See you there!", Hannah's Baby Shower · 14.03.2027, a burst of hearts, sparkles gather, zoom out, soft fade.
+
+Throughout: clouds float, the moon rocks gently and sleeps, shooting stars cross the sky, drawn stars twinkle (and step aside under page text).
+
+```bash
+python3 src/shower_static.py
+python3 src/shower_video.py --fps 60
+python3 src/shower_video.py --pages       # calendar + venue PNGs
+```
