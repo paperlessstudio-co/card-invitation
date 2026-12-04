@@ -12,7 +12,7 @@ Based on catalogue design **E01 (Engagement Burgundy Rose Arch)**. It keeps the 
 Details used:
 * Nor Sakinah (puteri kepada Saiful bin Syahadan & Ayang binti Yusof)
 * Mohd Norhisham (putera kepada Mohd Alaudin bin Suud & Sadarwati @ Andi Wati binti A Mohd Noor)
-* Sabtu, 12 Disember 2026 / 3 Rejab 1448H, jam 10.00 pagi
+* Sabtu, 12 Disember 2026 / 3 Rejab 1448H (on the card and in every date scene of the video), jam 10.00 pagi
 * Lot 80, Lorong Bahagia 2, Homestay Taman Bahagia 2, Batu 7, Sandakan, Sabah
 
 Video scenes: title (Sakinah & Hisham) → invitation with parents' names → December 2026 calendar with
