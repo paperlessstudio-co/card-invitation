@@ -35,9 +35,9 @@ export const collections: Collection[] = [
   },
   {
     slug: 'baby-family', code: 'A', name: 'Baby & Family', cover: 'A01',
-    short: 'Aqiqah, cukur jambul & gender reveals',
+    short: 'Aqiqah, cukur jambul, gender reveals & baby showers',
     intro: 'Gentle designs for the littlest celebrations: aqiqah, cukur jambul, baby showers, gender reveals and first birthdays.',
-    covers: ['Aqiqah', 'Cukur jambul', 'Gender reveal'],
+    covers: ['Aqiqah', 'Cukur jambul', 'Gender reveal', 'Baby shower'],
   },
 ];
 

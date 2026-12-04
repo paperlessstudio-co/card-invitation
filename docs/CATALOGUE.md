@@ -34,6 +34,7 @@ Original files are kept unaltered in Google Drive (folder *My Design*); the webs
 |---|---|---|---|---|---|
 | **A01 — Aqiqah Crescent Dreams** | Majlis Aqiqah & Cukur Jambul | Sleeping baby under a crescent moon | Islamic, Illustrated, Traditional, Pastel | Sage & Green (#fcf4e6 #c6c4a7 #6f7d58 #c9a35a) | `IMG_6373.PNG`, `invitation_video.mp4` |
 | **A02 — Gender Reveal Balloon Duet** | Gender Reveal | Pink & blue split with question-mark balloons | Playful, Pastel, Illustrated, Modern | Soft Pastel (#fad8da #d8e4ec #3e4a6b #c9a35f) | `IMG_6375.PNG`, `invitation_video.mp4` |
+| **A03 — Baby Shower Sleepy Moon** | Baby Shower | Sleeping crescent moon on a cloud | Illustrated, Pastel, Playful | Powder Blue (#dbe7f2 #faf7f4 #3d5677 #e2b864) | `IMG_6378.PNG`, `invitation_video.mp4` |
 
 ### M — Modern & Minimalist
 
@@ -45,4 +46,4 @@ _No designs yet. Next code: M01._
 _No designs yet. Next code: S01._
 
 
-_Total: 11 designs._
+_Total: 12 designs._

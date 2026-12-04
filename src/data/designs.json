@@ -755,5 +755,71 @@
         }
       ]
     }
+  },
+  {
+    "code": "A03",
+    "catalogueCode": "A03",
+    "category": "A",
+    "kind": "portfolio",
+    "slug": "sleepy-moon",
+    "name": "Baby Shower Sleepy Moon",
+    "collection": "baby-family",
+    "occasion": "Baby Shower",
+    "theme": "Sleeping crescent moon on a cloud",
+    "description": "A sleepy golden crescent moon resting on a soft cloud, with scattered gold stars across a powder-blue sky and a flowing “oh baby” script. The video adds a save-the-date calendar, a venue page and a sparkling “See you there!” finale.",
+    "styles": [
+      "Illustrated",
+      "Pastel",
+      "Playful"
+    ],
+    "palette": "Powder Blue",
+    "language": "English",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-04",
+    "order": 111,
+    "colourways": [
+      {
+        "name": "Powder Blue & Gold",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#dbe7f2",
+          "#faf7f4",
+          "#3d5677",
+          "#e2b864"
+        ],
+        "image": "portfolio/A03/invitation.webp",
+        "thumb": "portfolio/A03/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/A03/preview.mp4",
+      "poster": "portfolio/A03/invitation.webp",
+      "aspect": "9/16",
+      "duration": 44.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6378.PNG",
+          "driveId": "1TOTaFXLJMl0AmezA3qoL4YfhY7H50kz2",
+          "sha256": "5e4f27d12edbc8a883653f2bdaa5a10808ffb87a745c112b39b43ec919f912fe",
+          "bytes": 1704735
+        },
+        {
+          "name": "invitation_video.mp4",
+          "driveId": "1VASeDgXY1zy9ZAt22C16tqpwJZ3cu6cP",
+          "sha256": "0415ca12867d796a8ceac700773895c6f1fbc78dc8cfe2ed11f470fc3002d9ee",
+          "bytes": 17203119
+        }
+      ]
+    }
   }
 ]
