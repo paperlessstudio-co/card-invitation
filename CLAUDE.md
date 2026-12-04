@@ -7,6 +7,9 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 
 * React + Vite + Tailwind static site. All content settings live in `src/config/site.ts` (Threads ordering link, price
   list, steps, what-to-prepare, terms). **No WhatsApp or phone number, no Instagram** — the owner asked for Threads only.
+* Ordering: Threads has no link that opens a DM with prefilled text (only post/follow web intents). So every order
+  button is a real link to the Threads profile (opens the app on phones) that also copies the order message and
+  shows a small panel with it — customer taps Message, pastes, sends. See `src/components/Order.tsx`.
 * Brand name on the site is **paperless.co** (the owner's logo, `public/brand/`; header/footer use
   `logo-lockup*.webp`, icons use the ribbon bow). The Threads handle is still @paperlessstudio.co.
 * The site has **4 collections only — Wedding, Engagement, Birthday, Baby & Family** — and shows **only the owner's

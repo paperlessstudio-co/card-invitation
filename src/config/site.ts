@@ -23,8 +23,8 @@ export const site = {
   location: 'Malaysia',
 
   /**
-   * How customers place orders. Customers tap "Place an Order", review a ready-made
-   * message, copy it and send it to the studio on Threads.
+   * How customers place orders. Tapping "Place an Order" opens this Threads profile and copies a
+   * ready-made order message; the customer taps Message, pastes and sends.
    */
   ordering: {
     /** Where the "Message us" buttons go. */
@@ -32,7 +32,7 @@ export const site = {
     /** Your Threads handle (shown on the site). */
     handle: '@paperlessstudio.co',
     /** Link opened by the "Message us" buttons. */
-    url: 'https://www.threads.net/@paperlessstudio.co',
+    url: 'https://www.threads.com/@paperlessstudio.co',
   },
 
   contact: {
@@ -50,7 +50,7 @@ export const site = {
 
   social: {
     /** Full profile URLs. Leave '' to hide a link. */
-    threads: 'https://www.threads.net/@paperlessstudio.co',
+    threads: 'https://www.threads.com/@paperlessstudio.co',
     instagram: '',
     tiktok: '',
   },

@@ -143,7 +143,7 @@ export default function DesignPage() {
             <div className="mt-7">
               <OrderButton title={`Order ${d.name}`} message={orderMessage(d, { pkg, colour: colour.name })} className="btn btn-solid w-full !py-4">Place an Order{selectedPrice !== null ? ` · ${money(selectedPrice)}` : ''} <Icon.arrow /></OrderButton>
               <OrderButton title="Request a custom version" message={customMessage(`${d.name} (${d.code})`)} className="btn btn-outline mt-3 w-full">Request a custom version</OrderButton>
-              <p className="mt-3 text-[0.78rem] text-ink-soft">Prepares your order message with “{d.code} · {selected.label} · {colour.name}” to send us on {site.ordering.channelName}. Full payment is made after you message us, before design work begins — nothing is charged on this website. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
+              <p className="mt-3 text-[0.78rem] text-ink-soft">Opens our {site.ordering.channelName} and copies your order (“{d.code} · {selected.label} · {colour.name}”) — just tap Message and paste. Full payment is made after you message us, before design work begins — nothing is charged on this website. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
             </div>
 
             <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-[0.88rem]">

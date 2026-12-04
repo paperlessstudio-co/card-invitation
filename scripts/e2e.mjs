@@ -52,7 +52,10 @@ for (const [label, vp] of [['desktop', { width: 1440, height: 900 }], ['mobile',
 }
 
 console.log('\ninteractions');
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const ictx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+await ictx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
+await ictx.route(/threads\.(com|net)/, (r) => r.fulfill({ status: 200, body: 'threads' })); // don't hit the real site in tests
+const page = await ictx.newPage();
 // Search
 await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
 await page.fill('input[type=search]', 'E04');
@@ -83,13 +86,17 @@ if (JSON.stringify(names.slice(0, 10)) !== JSON.stringify(sorted.slice(0, 10))) 
 // Detail: colourway, WhatsApp link, video
 for (const d of designs) {
   await page.goto(`${BASE}/designs/${d.code.toLowerCase()}-${d.slug}`, { waitUntil: 'networkidle' });
-  await page.click('button:has-text("Place an Order")');
+  const [popup] = await Promise.all([page.waitForEvent('popup'), page.click('a:has-text("Place an Order")')]);
+  if (!popup.url().startsWith('https://www.threads.com/@')) fail(`${d.code}: Place an Order did not open Threads (${popup.url()})`);
+  await popup.close();
+  const copiedNow = await page.evaluate(() => navigator.clipboard.readText());
+  if (!copiedNow.includes(`Design code: ${d.code}`)) fail(`${d.code}: order message was not copied on tap`);
   const dlg = page.locator('[role=dialog]');
   await dlg.waitFor();
   const msg = await dlg.locator('textarea').inputValue();
   const threads = await dlg.locator('a:has-text("Message on")').getAttribute('href');
   if (!msg.includes(`Design code: ${d.code}`) || !msg.includes(`Design name: ${d.name}`)) fail(`${d.code}: order message missing design info`);
-  if (!threads?.startsWith('https://www.threads.net/')) fail(`${d.code}: order panel has no Threads link`);
+  if (!threads?.startsWith('https://www.threads.com/')) fail(`${d.code}: order panel has no Threads link`);
   await page.keyboard.press('Escape');
   await dlg.waitFor({ state: 'detached' });
   // video slide
@@ -101,14 +108,13 @@ for (const d of designs) {
   const src = await v.getAttribute('src');
   if (!src.includes(`/${d.code}/preview.mp4`)) fail(`${d.code}: wrong video ${src}`);
 }
-console.log(`  ✓ order panel message + Threads link + video playback checked for ${designs.length} designs`);
+console.log(`  ✓ Place an Order opens Threads + copies the order, panel + video checked for ${designs.length} designs`);
 await page.goto(`${BASE}/designs/w01-blush-rose-garden`, { waitUntil: 'networkidle' });
 await page.click('button[role=radio]:has-text("Video + Image + RSVP")');
-await page.click('button:has-text("Place an Order")');
+await Promise.all([page.waitForEvent('popup').then((p) => p.close()), page.click('a:has-text("Place an Order")')]);
 const msg2 = await page.locator('[role=dialog] textarea').inputValue();
 if (!msg2.includes('Preferred package: Video + Image + RSVP (RM30)') || !msg2.includes('Design code: W01')) fail('package not in order message'); else console.log('  ✓ package + price in order message');
-await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-await page.click('[role=dialog] button:has-text("Copy message")');
+await page.click('[role=dialog] button:has-text("Copy")');
 const clip = await page.evaluate(() => navigator.clipboard.readText());
 if (!clip.includes('W01')) fail('copy message'); else console.log('  ✓ copy message to clipboard');
 await page.keyboard.press('Escape');
