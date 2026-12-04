@@ -73,6 +73,16 @@ export const site = {
     custom: { label: 'Custom Design', text: 'A personalised invitation created from your theme, colour palette or a sample design you love. Quoted based on your request.' },
   },
 
+  /** Shown on every design page: what can be changed on request for any design. */
+  designOptions: {
+    title: 'Colour theme & song can be changed',
+    items: [
+      { label: 'Colour theme', text: 'Like the design but prefer other colours? We can recolour it to the theme you want.' },
+      { label: 'Song', text: 'For video invitations, the music can be changed to a song of your choice.' },
+    ],
+    note: 'Available on request — just mention it in your order message.',
+  },
+
   /** Ordering steps shown on the homepage and How to Order page. */
   orderSteps: [
     { title: 'Place your order', text: 'Browse our designs and select your preferred package.' },

@@ -96,6 +96,8 @@ for (const d of designs) {
   const msg = await dlg.locator('textarea').inputValue();
   const threads = await dlg.locator('a:has-text("Message on")').getAttribute('href');
   if (!msg.includes(`Design code: ${d.code}`) || !msg.includes(`Design name: ${d.name}`)) fail(`${d.code}: order message missing design info`);
+  if (!msg.includes('Colour theme:') || !msg.includes('Song (video):')) fail(`${d.code}: order message missing colour theme / song lines`);
+  if (!(await page.locator('text=Colour theme & song can be changed').count())) fail(`${d.code}: colour & song note missing`);
   if (!threads?.startsWith('https://www.threads.com/')) fail(`${d.code}: order panel has no Threads link`);
   await page.keyboard.press('Escape');
   await dlg.waitFor({ state: 'detached' });

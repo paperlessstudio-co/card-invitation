@@ -111,7 +111,7 @@ export default function DesignPage() {
             <p className="mt-6 text-[1.04rem] text-ink-soft">{d.description}</p>
 
             <div className="mt-8 border-t border-line pt-6">
-              <p className="eyebrow mb-3">Colour · <span className="normal-case tracking-normal text-ink text-[0.9rem]">{colour.name}</span></p>
+              <p className="eyebrow mb-3">Colour · <span className="normal-case tracking-normal text-ink text-[0.9rem]">{colour.name}{d.colourways.length === 1 ? ' (as shown)' : ''}</span></p>
               <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Colour variation">
                 {d.colourways.map((c, i) => (
                   <button key={c.name} type="button" role="radio" aria-checked={cw === i} title={c.name} onClick={() => { setCw(i); setSlide(1); }}
@@ -140,6 +140,14 @@ export default function DesignPage() {
               <p className="mt-3 text-[0.85rem] text-ink-soft">{selected.text} <span className="whitespace-nowrap">{site.pricing.note}.</span></p>
             </div>
 
+            <div className="mt-6 border border-rose/40 bg-blush/25 p-5">
+              <p className="flex items-center gap-2 font-serif text-[1.35rem] leading-tight"><span aria-hidden className="text-rose">✦</span>{site.designOptions.title}</p>
+              <ul className="mt-3 space-y-2 text-[0.88rem] text-ink-soft">
+                {site.designOptions.items.map((o) => <li key={o.label}><strong className="font-medium text-ink">{o.label}</strong> — {o.text}</li>)}
+              </ul>
+              <p className="mt-3 text-[0.72rem] uppercase tracking-[0.18em] text-mocha">{site.designOptions.note}</p>
+            </div>
+
             <div className="mt-7">
               <OrderButton title={`Order ${d.name}`} message={orderMessage(d, { pkg, colour: colour.name })} className="btn btn-solid w-full !py-4">Place an Order{selectedPrice !== null ? ` · ${money(selectedPrice)}` : ''} <Icon.arrow /></OrderButton>
               <OrderButton title="Request a custom version" message={customMessage(`${d.name} (${d.code})`)} className="btn btn-outline mt-3 w-full">Request a custom version</OrderButton>
@@ -155,7 +163,7 @@ export default function DesignPage() {
             </dl>
             <details className="mt-6 border-t border-line pt-5 group">
               <summary className="cursor-pointer list-none flex items-center justify-between eyebrow">What can be customised? <span className="text-lg transition group-open:rotate-45">+</span></summary>
-              <p className="mt-4 text-[0.9rem] text-ink-soft">Names, date, time, venue, full address, invitation wording, colour palette, typography and small decorative changes. Have a design reference? Feel free to share it with us — we also welcome personalised design requests.</p>
+              <p className="mt-4 text-[0.9rem] text-ink-soft">Names, date, time, venue, full address, invitation wording, colour theme, the song in the video, typography and small decorative changes. Have a design reference? Feel free to share it with us — we also welcome personalised design requests.</p>
             </details>
           </div>
         </div>
