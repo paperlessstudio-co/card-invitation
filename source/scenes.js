@@ -35,7 +35,7 @@ const SCENES = {
   T(986,'scr',96,'Mohd Norhisham',2.4,'wipe'),
   T(1106,'ital',25,'putera kepada',3.0),
   T(1140,'body',29,'Mohd Alaudin bin Suud &amp;',3.1,'fade','font-weight:600'),
-  T(1178,'body',29,'Sadarwati @ Andi Wati binti A Mohd Noor',3.2,'fade','font-weight:600'),
+  T(1178,'body',29,'Andi Wati @ Sadarwati binti A Mohd Noor',3.2,'fade','font-weight:600'),
   T(1248,'',22,DIV,3.4),
   T(1290,'cap',22,'Pada',3.5),
   T(1328,'capd',38,'SABTU <span style="color:var(--gold)">|</span> 12 DISEMBER 2026',3.6),
