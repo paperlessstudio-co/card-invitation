@@ -821,5 +821,95 @@
         }
       ]
     }
+  },
+  {
+    "code": "E05",
+    "catalogueCode": "E05",
+    "category": "E",
+    "kind": "portfolio",
+    "slug": "sage-garden-door",
+    "name": "Engagement Sage Garden Door",
+    "collection": "engagement",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Watercolour garden with trees, daisies and an arched garden door",
+    "description": "Soft watercolour trees and white daisies frame a cream meadow, with flowing brown script names and sage-green labels. The video opens through an arched garden door and adds a Bismillah doa page and a Save the Date calendar.",
+    "styles": [
+      "Illustrated",
+      "Floral",
+      "Romantic",
+      "Islamic"
+    ],
+    "palette": "Sage & Green",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-05",
+    "order": 112,
+    "colourways": [
+      {
+        "name": "Sage Meadow & Cream",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#fbf0e2",
+          "#c8be9a",
+          "#8c8055",
+          "#5b3a2e"
+        ],
+        "image": "portfolio/E05/invitation.webp",
+        "thumb": "portfolio/E05/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E05/page-2.webp",
+        "thumb": "portfolio/E05/page-2-sm.webp",
+        "alt": "Bismillah doa page"
+      },
+      {
+        "image": "portfolio/E05/page-3.webp",
+        "thumb": "portfolio/E05/page-3-sm.webp",
+        "alt": "Save the Date calendar page"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E05/preview.mp4",
+      "poster": "portfolio/E05/invitation.webp",
+      "aspect": "2/3",
+      "duration": 39,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1Mym6VV3uoy1FC8pLKsHuCQ5GDh7PdT4x",
+      "files": [
+        {
+          "name": "Aqeelah-Daniyal_1_Invitation_Video.mp4",
+          "driveId": "1oOiulWc1ufCOG_YKwo-EghWUQfguMYyC",
+          "sha256": "ee2b9b9435a80bfc8b27ebff63f4dfb659346614534bfdc39c9e2e469db39b9a",
+          "bytes": 12776640
+        },
+        {
+          "name": "Aqeelah-Daniyal_2_Invitation_Static.png",
+          "driveId": "1Ee4HNwzLQ9tlGdEtr1byHK_PAL-HLhQr",
+          "sha256": "4561e6ba433307879d30a0338cba0c6db6092025ae3ef8805280e78d8df24a03",
+          "bytes": 7721251
+        },
+        {
+          "name": "Aqeelah-Daniyal_3_Invitation_Static.pdf",
+          "driveId": "1AMcbZMigA1fHtnRfcWc6IpxrlzimdSS3",
+          "sha256": "6f69459c634f2deaf6ee08333969bd1f335ba4e46a9d21f32d71f687cbdfd7fe",
+          "bytes": 12248183
+        },
+        {
+          "name": "Aqeelah-Daniyal_4_Invitation_Video.pdf",
+          "driveId": "1WUJTJsrDfL-iTS28l6jo_2fS4x_RWNn5",
+          "sha256": "7ca21a5cf77814ce579cf1c2f2a9533081bc8b92c161fb15ef106d4c49a7a0ba",
+          "bytes": 8095180
+        }
+      ]
+    }
   }
 ]

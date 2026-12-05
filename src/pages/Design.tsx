@@ -77,7 +77,7 @@ export default function DesignPage() {
         <div className="lg:col-span-7">
           <div className="relative bg-cream">
             {current.kind === 'video' ? (
-              <VideoPreview src={current.src} poster={current.poster} title={d.name} contain={d.video?.aspect === '9/16'} sound={!!d.video?.audio} />
+              <VideoPreview src={current.src} poster={current.poster} title={d.name} contain={!!d.video?.aspect && d.video.aspect !== '4/5'} sound={!!d.video?.audio} />
             ) : (
               <button type="button" onClick={() => setZoom(true)} className="block w-full cursor-zoom-in" aria-label="View larger image">
                 <div className="aspect-[4/5] flex items-center justify-center overflow-hidden">
@@ -94,7 +94,7 @@ export default function DesignPage() {
               <li key={i}>
                 <button type="button" onClick={() => setSlide(i)} aria-label={s.kind === 'video' ? 'Video preview' : s.alt} aria-current={i === slide}
                   className={cx('relative block aspect-[4/5] w-full overflow-hidden bg-cream transition', i === slide ? 'ring-1 ring-ink ring-offset-2 ring-offset-paper' : 'opacity-70 hover:opacity-100')}>
-                  <img src={asset(s.kind === 'video' ? s.poster : s.thumb)} alt="" loading="lazy" className={cx('size-full', (s.kind === 'image' && !s.src.includes('mockup')) || (s.kind === 'video' && d.video?.aspect === '9/16') ? 'object-contain p-1' : 'object-cover')} />
+                  <img src={asset(s.kind === 'video' ? s.poster : s.thumb)} alt="" loading="lazy" className={cx('size-full', (s.kind === 'image' && !s.src.includes('mockup')) || (s.kind === 'video' && !!d.video?.aspect && d.video.aspect !== '4/5') ? 'object-contain p-1' : 'object-cover')} />
                   {s.kind === 'video' && <span className="absolute inset-0 grid place-items-center bg-ink/25 text-paper"><Icon.play className="size-5" /></span>}
                 </button>
               </li>
