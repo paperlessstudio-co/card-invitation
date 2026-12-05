@@ -21,10 +21,10 @@ SHOTS = [
     (13.0, "2 · Cover complete", "Date, day, masa, venue"),
     (15.3, "3 · Cloud transition", "Watercolour clouds roll in"),
     (17.0, "3 · Mist clears", "Misty veil, trees faint"),
-    (21.0, "4 · Bismillah & doa", "Lines wipe in one by one"),
-    (24.6, "4 · Save the date", "Full names, script title"),
-    (28.6, "4 · Calendar", "Ring draws round 12"),
-    (36.5, "5 · Finale", "Cover returns, golden glow"),
+    (20.0, "4 · Bismillah & doa", "Lines wipe in one by one"),
+    (24.0, "4 · Doa page", "Doa + full names"),
+    (31.4, "5 · Calendar & venue", "Ring round 12, masa, venue"),
+    (36.5, "6 · Finale", "Cover returns, golden glow"),
 ]
 cols, tw = 6, 300
 th = int(tw * 1.5)
@@ -34,7 +34,7 @@ rows = (len(SHOTS) + cols - 1) // cols
 H = 170 + rows * (th + lab + pad) + pad
 sheet = Image.new("RGB", (W, H), (244, 236, 220))
 d = ImageDraw.Draw(sheet)
-d.text((W // 2, 80), "Aqeelah & Daniyal · Storyboard (Draft v1)", font=f_title, fill=(91, 60, 39), anchor="mm")
+d.text((W // 2, 80), "Aqeelah & Daniyal · Storyboard (Draft v2)", font=f_title, fill=(91, 60, 39), anchor="mm")
 d.text((W // 2, 140), "Majlis Pertunangan · 39 s · music: Masih Cinta (instrumental)", font=f_txt, fill=(122, 90, 64), anchor="mm")
 for i, (t, cap, sub) in enumerate(SHOTS):
     n = int(round(t * fps))

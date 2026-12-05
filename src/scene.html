@@ -33,10 +33,10 @@ img.layer { display: block; }
 
 /* ---------- page 2 ---------- */
 #p2 .t { color: #4f3424; }
-.cal { position: absolute; left: 255px; top: 0; width: 570px; }
+.cal { position: absolute; left: 180px; top: 0; width: 720px; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; text-align: center; font-family: "Cormorant"; color: #4f3424; }
-.cal-grid .h { font-weight: 600; font-size: 21px; letter-spacing: .12em; color: #7c6a4f; padding-bottom: 8px; }
-.cal-grid .d { font-weight: 500; font-size: 33px; height: 52px; line-height: 52px; position: relative; }
+.cal-grid .h { font-weight: 600; font-size: 25px; letter-spacing: .12em; color: #7c6a4f; padding-bottom: 8px; }
+.cal-grid .d { font-weight: 500; font-size: 40px; height: 66px; line-height: 66px; position: relative; }
 .cal-grid .d.mute { color: rgba(79,52,36,.0); }
 </style>
 </head>
@@ -113,20 +113,32 @@ img.layer { display: block; }
   <!-- ================= PAGE 2 (doa + save the date) ================= -->
   <div id="veil" class="layer"></div>
   <div id="p2" class="layer">
-    <div class="t" id="d_bism" style="top:150px;font-family:Amiri;font-size:66px;line-height:1.4;color:#4f3424" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
-    <div id="d_doa"></div>
-    <svg class="sprig" id="d_s1" style="top:500px" viewBox="0 0 110 44"></svg>
-    <div class="t caps" id="d_n1" style="top:560px;font-size:42px;letter-spacing:.14em;">Aqeelah Natasha</div>
-    <div class="t script" id="d_amp" style="top:610px;font-size:62px;line-height:1;">&amp;</div>
-    <div class="t caps" id="d_n2" style="top:672px;font-size:42px;letter-spacing:.14em;">Amirul Daniyal</div>
-    <div class="t script" id="d_std" style="top:752px;font-size:84px;line-height:1.1;">Save the Date</div>
-    <div class="t caps" id="d_month" style="top:862px;font-size:30px;letter-spacing:.3em;">Disember 2026</div>
-    <div class="cal" id="d_cal" style="top:918px"><div class="cal-grid" id="d_grid"></div>
-      <svg id="d_ring" style="position:absolute;overflow:visible" width="10" height="10"></svg></div>
-    <div class="t caps" id="d_day" style="top:1258px;font-size:25px;letter-spacing:.22em;color:#7a5a40">Sabtu &nbsp;·&nbsp; 3 Rejab 1448H</div>
-    <div class="t serif" id="d_time" style="top:1296px;font-size:40px;">10 Pagi – 2 Petang</div>
-    <div class="t serif" id="d_ven" style="top:1350px;font-size:40px;">
-      <svg width="26" height="34" viewBox="0 0 26 34" style="vertical-align:-4px;margin-right:10px"><path d="M13 1C6.4 1 1.5 6 1.5 12.4 1.5 21 13 33 13 33s11.5-12 11.5-20.6C24.5 6 19.6 1 13 1z" fill="#8c9a72"/><circle cx="13" cy="12.4" r="4.3" fill="#f4ecdc"/></svg>Kediaman Pihak Perempuan</div>
+    <!-- page 2a: Bismillah + doa + full names -->
+    <div id="p2a" class="layer" style="top:56px">
+      <div class="t" id="d_bism" style="top:318px;font-family:Amiri;font-size:86px;line-height:1.4;color:#4f3424" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+      <div id="d_doa"></div>
+      <svg class="sprig" id="d_s1" style="top:850px" viewBox="0 0 110 44"></svg>
+      <div class="t caps" id="d_n1" style="top:912px;font-size:46px;letter-spacing:.14em;">Aqeelah Natasha</div>
+      <div class="t script" id="d_amp" style="top:966px;font-size:72px;line-height:1;">&amp;</div>
+      <div class="t caps" id="d_n2" style="top:1036px;font-size:46px;letter-spacing:.14em;">Amirul Daniyal</div>
+    </div>
+    <!-- page 2b: save the date calendar + venue -->
+    <div id="p2b" class="layer">
+      <div class="t script" id="d_std" style="top:252px;font-size:112px;line-height:1.1;">Save the Date</div>
+      <div class="t caps" id="d_month" style="top:410px;font-size:34px;letter-spacing:.3em;">Disember 2026</div>
+      <div class="cal" id="d_cal" style="top:474px"><div class="cal-grid" id="d_grid"></div>
+        <svg id="d_ring" style="position:absolute;overflow:visible" width="10" height="10"></svg></div>
+      <div class="t caps" id="d_day" style="top:942px;font-size:27px;letter-spacing:.22em;color:#7a5a40">Sabtu &nbsp;·&nbsp; 3 Rejab 1448H</div>
+      <div class="rule" id="e_r3a" style="top:1030px;left:296px;width:150px"></div>
+      <div class="rule" id="e_r3b" style="top:1030px;left:634px;width:150px"></div>
+      <div class="pill" id="e_masa" style="top:1005px;width:178px">MASA</div>
+      <div class="t serif" id="d_time" style="top:1062px;font-size:46px;">10 Pagi – 2 Petang</div>
+      <div class="rule" id="e_r4a" style="top:1160px;left:296px;width:150px"></div>
+      <div class="rule" id="e_r4b" style="top:1160px;left:634px;width:150px"></div>
+      <div class="pill" id="e_venue" style="top:1135px;width:190px">VENUE</div>
+      <div class="t serif" id="d_ven" style="top:1192px;font-size:46px;">
+        <svg width="28" height="37" viewBox="0 0 26 34" style="vertical-align:-4px;margin-right:12px"><path d="M13 1C6.4 1 1.5 6 1.5 12.4 1.5 21 13 33 13 33s11.5-12 11.5-20.6C24.5 6 19.6 1 13 1z" fill="#8c9a72"/><circle cx="13" cy="12.4" r="4.3" fill="#f4ecdc"/></svg>Kediaman Pihak Perempuan</div>
+    </div>
   </div>
 
   <!-- clouds for the mist transition -->
@@ -270,12 +282,16 @@ function buildGate() {
 }
 
 // ---------------------------------------------------------------- particles
-const LEAVES = [];
+const LEAVES = [], GUST = [];
 function buildFX() {
   const R = rng(5), fx = $("fx"); let s = "";
   for (let i = 0; i < 16; i++) {
     LEAVES.push({ x0: R() * 1180 - 50, start: 3 + i * 2.15 + R() * 1.2, dur: 9 + R() * 5, len: 20 + R() * 16, col: GREENS[Math.floor(R() * 7)], amp: 40 + R() * 70, ph: R() * 6.28, spin: (R() - .5) * 260 });
     s += `<g id="lf${i}" filter="url(#wc)">${leafSVG(0, 0, LEAVES[i].len, 0, LEAVES[i].col, .9)}</g>`;
+  }
+  for (let i = 0; i < 16; i++) {
+    GUST.push({ y0: 250 + R() * 1150, start: 24.3 + i * .06 + R() * .2, dur: 1.5 + R() * .6, len: 34 + R() * 26, amp: 30 + R() * 60, ph: R() * 6.28, spin: 300 + R() * 400 });
+    s += `<g id="gs${i}" filter="url(#wc)">${leafSVG(0, 0, GUST[i].len, 0, GREENS[Math.floor(R() * 7)], .92)}</g>`;
   }
   for (let i = 0; i < 40; i++) s += `<circle id="sp${i}" r="${2 + R() * 3.5}" fill="#fffbe8" opacity="0"/>`;
   fx.innerHTML = s;
@@ -305,7 +321,7 @@ const DOA = [
   "Amin Ya Rabbal ‘Alamin."
 ];
 function buildP2() {
-  $("d_doa").innerHTML = DOA.map((l, i) => `<div class="t it" id="d_l${i}" style="top:${262 + i * 40}px;font-size:31px;">${l}</div>`).join("");
+  $("d_doa").innerHTML = DOA.map((l, i) => `<div class="t it" id="d_l${i}" style="top:${486 + i * 54}px;font-size:39px;">${l}</div>`).join("");
   const g = $("d_grid"); let s = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"].map(h => `<div class="h">${h}</div>`).join("");
   // December 2026 starts on a Tuesday
   const cells = [null, null]; for (let d = 1; d <= 31; d++) cells.push(d); while (cells.length % 7) cells.push(null);
@@ -317,8 +333,8 @@ function placeRing() {
   const cell = $("cd12"), cal = $("d_cal"), r = $("d_ring");
   const cx = cell.offsetLeft + cell.offsetWidth / 2, cy = cell.offsetTop + cell.offsetHeight / 2 + $("d_grid").offsetTop;
   r.style.left = (cx - 5) + "px"; r.style.top = (cy - 5) + "px";
-  r.innerHTML = `<g transform="translate(5,5)" filter="url(#wc)"><path id="ringPath" d="M-2,-31 C24,-33 40,-14 37,4 C34,24 14,34 -4,33 C-26,32 -40,14 -38,-4 C-36,-22 -18,-31 4,-30" fill="none" stroke="#9aa77d" stroke-width="5" stroke-linecap="round"/></g>` +
-    `<g id="ringHeart" transform="translate(37,-26) scale(.9)"><path d="M0,6 C-8,-2 -14,-8 -8,-14 C-4,-18 0,-14 0,-11 C0,-14 4,-18 8,-14 C14,-8 8,-2 0,6Z" fill="#b98a6a"/></g>`;
+  r.innerHTML = `<g transform="translate(5,5) scale(1.22)" filter="url(#wc)"><path id="ringPath" d="M-2,-31 C24,-33 40,-14 37,4 C34,24 14,34 -4,33 C-26,32 -40,14 -38,-4 C-36,-22 -18,-31 4,-30" fill="none" stroke="#9aa77d" stroke-width="5" stroke-linecap="round"/></g>` +
+    `<g id="ringHeart" transform="translate(45,40) scale(1.1)"><path d="M0,6 C-8,-2 -14,-8 -8,-14 C-4,-18 0,-14 0,-11 C0,-14 4,-18 8,-14 C14,-8 8,-2 0,6Z" fill="#b98a6a"/></g>`;
   const p = $("ringPath"); const L = p.getTotalLength(); p.style.strokeDasharray = L; p.dataset.len = L;
 }
 
@@ -415,24 +431,34 @@ function render(t, opts = {}) {
   $("p2").style.opacity = opts.static ? 0 : (1 - ease(p2out));
   $("p2").style.display = (t > 16.5 && t < 34 && !opts.static) ? "block" : "none";
   if (t > 16.5 && t < 34) {
-    fadeUp("d_bism", prog(t, 17.4, 1.4), 10, 6);
-    DOA.forEach((_, i) => wipe("d_l" + i, prog(t, 18.5 + i * .6, 1.1), 22, 4, 6));
-    sprigIn("d_s1", prog(t, 22.2, .8));
-    wipe("d_n1", prog(t, 22.6, 1.0), 20);
-    fadeUp("d_amp", prog(t, 23.2, .7));
-    wipe("d_n2", prog(t, 23.5, 1.0), 20);
-    wipe("d_std", prog(t, 24.3, 1.4), 14, 4, 0);
-    fadeUp("d_month", prog(t, 25.2, .8));
+    // page 2a (doa) 17.2 -> out 24.4
+    const aOut = prog(t, 24.4, 1.0);
+    $("p2a").style.opacity = 1 - ease(aOut);
+    $("p2a").style.filter = aOut > 0 ? `blur(${(6 * ease(aOut)).toFixed(2)}px)` : "none";
+    $("p2a").style.transform = `translateY(${(-30 * ease(aOut)).toFixed(1)}px)`;
+    fadeUp("d_bism", prog(t, 17.3, 1.4), 10, 6);
+    DOA.forEach((_, i) => wipe("d_l" + i, prog(t, 18.3 + i * .55, 1.1), 22, 4, 6));
+    sprigIn("d_s1", prog(t, 21.9, .8));
+    wipe("d_n1", prog(t, 22.2, 1.0), 20);
+    fadeUp("d_amp", prog(t, 22.8, .7));
+    wipe("d_n2", prog(t, 23.1, 1.0), 20);
+    // page 2b (calendar + venue) 25.4 -> 32
+    $("p2b").style.display = t > 25.3 ? "block" : "none";
+    wipe("d_std", prog(t, 25.4, 1.4), 14, 4, 0);
+    fadeUp("d_month", prog(t, 26.0, .8));
     const g = $("d_grid");
-    g.querySelectorAll(".h").forEach(h => fadeUp(h, prog(t, 25.4, .7), 6, 3));
-    g.querySelectorAll(".d").forEach(d => fadeUp(d, prog(t, 25.7 + (+d.dataset.row) * .22, .7), 8, 3));
-    const rp = $("ringPath"), L = +rp.dataset.len, rk = ease(prog(t, 27.0, 1.1));
+    g.querySelectorAll(".h").forEach(h => fadeUp(h, prog(t, 26.2, .7), 6, 3));
+    g.querySelectorAll(".d").forEach(d => fadeUp(d, prog(t, 26.4 + (+d.dataset.row) * .2, .7), 8, 3));
+    const rp = $("ringPath"), L = +rp.dataset.len, rk = ease(prog(t, 27.6, 1.1));
     rp.style.strokeDashoffset = (L * (1 - rk)).toFixed(1); rp.style.opacity = rk > 0 ? 1 : 0;
-    const hk = easeOut(prog(t, 27.9, .6)); $("ringHeart").style.opacity = hk;
+    const hk = easeOut(prog(t, 28.5, .6)); $("ringHeart").style.opacity = hk;
+    $("ringHeart").setAttribute("transform", `translate(45,40) scale(${(1.1 * (0.4 + 0.6 * hk)).toFixed(3)})`);
     $("cd12").style.fontWeight = rk > .5 ? 600 : 500;
-    fadeUp("d_day", prog(t, 28.3, .9));
-    wipe("d_time", prog(t, 28.8, 1.0), 20);
-    wipe("d_ven", prog(t, 29.4, 1.1), 20);
+    fadeUp("d_day", prog(t, 28.8, .9));
+    ruleGrow("e_r3a", "e_r3b", prog(t, 29.3, .9)); fadeUp("e_masa", prog(t, 29.3, .8), 8);
+    wipe("d_time", prog(t, 29.6, 1.0), 20);
+    ruleGrow("e_r4a", "e_r4b", prog(t, 30.1, .9)); fadeUp("e_venue", prog(t, 30.1, .8), 8);
+    wipe("d_ven", prog(t, 30.4, 1.1), 20);
   }
 
   // --- falling leaves ---
@@ -442,6 +468,14 @@ function render(t, opts = {}) {
     e.style.display = "block";
     const y = lerp(-60, 1700, k), x = L.x0 + L.amp * Math.sin(k * 6 + L.ph) + k * 120;
     e.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(L.spin * k + 40 * Math.sin(k * 7 + L.ph)).toFixed(1)}) scale(1,${(0.55 + .45 * Math.cos(k * 9 + L.ph)).toFixed(3)})`);
+  });
+  // leaf gust carrying us from the doa page to the calendar page
+  GUST.forEach((G, i) => {
+    const k = (t - G.start) / G.dur, e = $("gs" + i);
+    if (opts.static || k < 0 || k > 1) { e.style.display = "none"; return; }
+    e.style.display = "block";
+    const x = lerp(-80, 1180, easeOut(k) * .7 + k * .3), y = G.y0 + G.amp * Math.sin(k * 5 + G.ph) - 120 * k;
+    e.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(G.spin * k).toFixed(1)}) scale(1,${(0.5 + .5 * Math.cos(k * 10 + G.ph)).toFixed(3)})`);
   });
   // sparkles in the finale
   const sp = JSON.parse($("fx").dataset.sp), spk = opts.static ? 0 : prog(t, 33.5, 2);
