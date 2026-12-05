@@ -39,7 +39,7 @@ SCENES = [
     ("t_0.3.png", "1", "The Garden Door"),
     ("t_2.png", "2", "The Doors Open"),
     ("t_13.png", "3", "Majlis Pertunangan"),
-    ("t_15.4.png", "4", "Into the Clouds"),
+    ("t_14.9.png", "4", "Into the Clouds"),
     ("t_24.png", "5", "Doa"),
     ("t_31.5.png", "6", "Save the Date"),
     ("t_37.png", "7", "Finale"),
@@ -82,7 +82,9 @@ c.drawCentredString(PW / 2, PH - 102, "MAJLIS PERTUNANGAN  ·  12 . 12 . 26  · 
 cols, gap = 4, 12
 tw = (PW - 2 * 36 - (cols - 1) * gap) / cols
 th = tw * 1.5
-y0 = PH - 130 - th
+rows_n = (len(SCENES) + cols - 1) // cols
+block = rows_n * th + (rows_n - 1) * 48
+y0 = (PH - 120 + 60) / 2 + block / 2 - th   # centre the grid between header and footer
 for i, (im, num, title) in enumerate(thumbs):
     r, k = divmod(i, cols)
     x = 36 + k * (tw + gap)

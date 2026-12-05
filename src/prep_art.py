@@ -32,6 +32,8 @@ for (a, b, c, d) in [(405, 990, 625, 1045), (400, 1135, 625, 1190)]:
     cv2.rectangle(mask, (a, b), (c, d), 255, -1)
 for (a, b, c, d) in [(240, 372, 790, 388), (240, 852, 790, 866), (276, 1010, 750, 1024), (276, 1155, 750, 1169)]:
     cv2.rectangle(mask, (a, b), (c, d), 255, -1)
+# remnant of the "l" of Daniyal just outside the text box
+cv2.circle(mask, (798, 653), 13, 255, -1)
 mask = cv2.dilate(mask, np.ones((7, 7), np.uint8), iterations=2)
 
 clean = cv2.inpaint(src, mask, 9, cv2.INPAINT_TELEA)
@@ -94,9 +96,9 @@ cv2.imwrite(str(ART / "layer_front.png"), rgba(clean, front))
 # ---------- 3. background plate: fill the trees with sky-coloured paint ----------
 hole = (np.maximum(tree, front) > 0.05).astype(np.uint8) * 255
 hole = cv2.dilate(hole, np.ones((5, 5), np.uint8), iterations=3)
-paper_bgr = np.median(clean[350:900, 380:650].reshape(-1, 3), axis=0)
-fill = cv2.GaussianBlur(clean.astype(np.float32), (0, 0), 30)
-fill = fill * 0.45 + paper_bgr * 0.55
+# a softly blurred copy of the art itself: layer edges vanish, and the small sway
+# of the trees only ever reveals a soft echo of the same foliage
+fill = cv2.GaussianBlur(clean.astype(np.float32), (0, 0), 6)
 hm = cv2.GaussianBlur(hole, (0, 0), 4).astype(np.float32)[..., None] / 255.0
 bgp = (clean * (1 - hm) + fill * hm)
 bgp = np.clip(bgp + grain * hm, 0, 255).astype(np.uint8)
