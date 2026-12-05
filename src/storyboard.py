@@ -9,21 +9,21 @@ ROOT = Path(__file__).resolve().parent.parent
 frames, fps, out = Path(sys.argv[1]), float(sys.argv[2]), sys.argv[3]
 F = ROOT / "assets" / "fonts"
 f_title = ImageFont.truetype(str(F / "GreatVibes-400-normal.ttf"), 92)
-f_cap = ImageFont.truetype(str(F / "CormorantGaramond-600-normal.ttf"), 30)
+f_cap = ImageFont.truetype(str(F / "CormorantGaramond-600-normal.ttf"), 27)
 f_txt = ImageFont.truetype(str(F / "CormorantGaramond-500-normal.ttf"), 26)
 
 SHOTS = [
-    (0.3, "1 · Garden door", "Closed ivy door, light flash in"),
-    (1.9, "1 · Doors swing open", "3D swing on the hinges"),
-    (2.6, "1 · Through the doorway", "Camera pushes into the meadow"),
-    (5.9, "2 · Title & names", "Soft L→R wipe, sprig grows"),
+    (0.3, "1 · Garden door", "Ivy door, light flash"),
+    (1.9, "1 · Doors swing open", "3D swing on hinges"),
+    (2.6, "1 · Into the meadow", "Camera pushes through"),
+    (5.9, "2 · Names write in", "Soft L→R wipe"),
     (8.3, "2 · Names complete", "Trees sway, leaves drift"),
     (13.0, "2 · Cover complete", "Date, day, masa, venue"),
     (15.3, "3 · Cloud transition", "Watercolour clouds roll in"),
     (17.0, "3 · Mist clears", "Misty veil, trees faint"),
     (21.0, "4 · Bismillah & doa", "Lines wipe in one by one"),
-    (24.6, "4 · Names & save the date", "Full names, script title"),
-    (28.6, "4 · Calendar", "Ring draws around 12 + heart"),
+    (24.6, "4 · Save the date", "Full names, script title"),
+    (28.6, "4 · Calendar", "Ring draws round 12"),
     (36.5, "5 · Finale", "Cover returns, golden glow"),
 ]
 cols, tw = 6, 300
