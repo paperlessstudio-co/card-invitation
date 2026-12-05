@@ -23,7 +23,7 @@ const fs = require("fs");
   };
   if (mode === "stills") {
     fs.mkdirSync(out, { recursive: true });
-    for (const t of rest) await shot(parseFloat(t), path.join(out, `t_${String(t).padStart(5, "0")}.png`));
+    for (const t of rest) await shot(parseFloat(t), path.join(out, `t_${parseFloat(t)}.png`));
   } else if (mode === "video") {
     fs.mkdirSync(out, { recursive: true });
     const fps = parseFloat(rest[0] || "30"), from = parseFloat(rest[1] || "0"), to = parseFloat(rest[2] || "39");

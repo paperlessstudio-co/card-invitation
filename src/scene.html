@@ -58,7 +58,7 @@ img.layer { display: block; }
       </filter>
       <filter id="wood" x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="0.16 0.004" numOctaves="4" seed="5" result="t"/>
-        <feColorMatrix in="t" type="matrix" values="0 0 0 0 0.27  0 0 0 0 0.18  0 0 0 0 0.10  2.6 0 0 0 -1.05" result="streaks"/>
+        <feColorMatrix in="t" type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.17  0 0 0 0 0.09  3.2 0 0 0 -1.25" result="streaks"/>
         <feComposite in="streaks" in2="SourceGraphic" operator="atop" result="w"/>
         <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="11" result="n2"/>
         <feDisplacementMap in="w" in2="n2" scale="4" xChannelSelector="R" yChannelSelector="G"/>
@@ -146,6 +146,7 @@ img.layer { display: block; }
 
   <!-- ================= GATE ================= -->
   <div id="gate" class="layer" style="perspective:2400px;perspective-origin:540px 800px;transform-origin:540px 860px">
+    <div id="view" class="layer" style="background:#c9cfa6;overflow:hidden"><img src="../assets/art/plate_clean.png" style="position:absolute;left:-108px;top:-833px;width:1296px;height:1944px;filter:blur(1.4px) saturate(.95)"></div>
     <div id="leafL" class="layer" style="transform-origin:70px 50%"><svg class="layer" viewBox="0 0 1080 1620" id="svgL"></svg></div>
     <div id="leafR" class="layer" style="transform-origin:1010px 50%"><svg class="layer" viewBox="0 0 1080 1620" id="svgR"></svg></div>
     <svg class="layer" viewBox="0 0 1080 1620" id="svgFrame"></svg>
@@ -238,7 +239,10 @@ function buildGate() {
     s += `<path d="${outer} ${win}" fill-rule="evenodd" fill="url(#doorWash)" opacity=".7"/>`;
     s += `<path d="${outer} ${win}" fill-rule="evenodd" fill="url(#doorSide)" opacity=".55"/>`;
     // a few climbing vines that ride on the door edge
-    s += `<g filter="url(#wc)">${vineAlong("M80,1610 C120,1450 90,1300 112,1160", 14, 41, { flowers: .25 })}</g>`;
+    s += `<path d="M76,1620 L76,300 Q76,101 540,101" fill="none" stroke="#c8ab7c" stroke-width="3" opacity=".55"/>`;
+    s += `<ellipse cx="160" cy="1340" rx="9" ry="16" fill="#5d4630" opacity=".35"/><ellipse cx="455" cy="1220" rx="7" ry="12" fill="#5d4630" opacity=".3"/>`;
+    s += `<g filter="url(#wc)">${vineAlong("M80,1610 C130,1450 85,1300 118,1120 C140,1000 95,900 110,780", 30, 41, { flowers: .3, min: 20, max: 38, stem: 3 })}</g>`;
+    s += `<g filter="url(#wc)">${vineAlong("M120,250 C200,190 300,170 380,140 C430,125 480,118 530,112", 18, 43, { flowers: .3, min: 18, max: 32, stem: 2.5 })}</g>`;
     return `<defs><linearGradient id="doorWash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ead4" stop-opacity=".5"/><stop offset=".55" stop-color="#f3ead4" stop-opacity="0"/><stop offset="1" stop-color="#4c5a36" stop-opacity=".45"/></linearGradient><linearGradient id="doorSide" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" x1="70" x2="540"><stop offset="0" stop-color="#3e2f1e" stop-opacity=".55"/><stop offset=".25" stop-color="#3e2f1e" stop-opacity="0"/><stop offset=".8" stop-color="#fff6dc" stop-opacity=".18"/><stop offset="1" stop-color="#3e2f1e" stop-opacity=".35"/></linearGradient></defs>` + s;
   }
   $("svgL").innerHTML = leaf();
@@ -258,8 +262,8 @@ function buildGate() {
   v += vineAlong("M120,60 Q330,150 540,110 Q750,150 960,60", 50, 29, { min: 16, max: 30, flowers: .25, stem: 3 });
   const RC = rng(55);
   const cluster = (cx, cy, n, spread, big) => { let o = ""; for (let i = 0; i < n; i++) { const a = RC() * 6.283, r = Math.sqrt(RC()) * spread; o += leafSVG(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .8, lerp(big * .55, big, RC()), RC() * 360, GREENS[Math.floor(RC() * 7)], lerp(.7, .95, RC())); } if (RC() < .6) o += flowerSVG(cx + (RC() - .5) * spread, cy + (RC() - .5) * spread, 10 + RC() * 6, RC() * 60); return o; };
-  for (let i = 0; i <= 26; i++) { const k = i / 26, x = lerp(-20, 1100, k), y = 300 - 260 * Math.sin(Math.PI * k) * .95 + (RC() - .5) * 40; v += cluster(x, y, 22, 70, 46); }
-  for (let i = 0; i < 18; i++) { const y = 300 + i * 75 + RC() * 30; v = cluster(20 + RC() * 40, y, 12, 55, 42) + v; v = cluster(1060 - RC() * 40, y, 12, 55, 42) + v; }
+  for (let i = 0; i <= 34; i++) { const k = i / 34, x = lerp(-20, 1100, k), y = 300 - 260 * Math.sin(Math.PI * k) * .95 + (RC() - .5) * 40; v += cluster(x, y, 28, 78, 50); }
+  for (let i = 0; i < 22; i++) { const y = 260 + i * 62 + RC() * 30; v = cluster(22 + RC() * 40, y, 16, 60, 46) + v; v = cluster(1058 - RC() * 40, y, 16, 60, 46) + v; }
   f += `<g filter="url(#wc)">${v}</g>`;
   // hanging tendrils (animated sway) - each in its own svg so it can be baked separately
   let tdr = "";
@@ -373,6 +377,7 @@ function render(t, opts = {}) {
   $("leafL").style.opacity = $("leafR").style.opacity = 1 - clamp((open - .86) / .14);
   $("gate").style.transform = `scale(${lerp(1, 1.85, through) + 0.02 * Math.sin(t * .8)})`;
   $("gate").style.opacity = 1 - prog(t, 3.0, 1.2);
+  $("view").style.opacity = 1 - ease(prog(t, 1.2, 1.1));
   $("gate").style.display = t > 4.3 ? "none" : "block";
   document.querySelectorAll(".tendril").forEach((g, i) => g.style.transform = `rotate(${(2.2 * Math.sin(t * 1.3 + i)).toFixed(2)}deg)`);
 
