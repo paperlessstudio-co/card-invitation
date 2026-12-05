@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Majlis Pertunangan · Aqeelah & Daniyal</title>
+<style>
+@font-face { font-family: "Cormorant"; src: url(../assets/fonts/CormorantGaramond-400-normal.ttf); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Cormorant"; src: url(../assets/fonts/CormorantGaramond-500-normal.ttf); font-weight: 500; font-style: normal; }
+@font-face { font-family: "Cormorant"; src: url(../assets/fonts/CormorantGaramond-600-normal.ttf); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Cormorant"; src: url(../assets/fonts/CormorantGaramond-400-italic.ttf); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Cormorant"; src: url(../assets/fonts/CormorantGaramond-500-italic.ttf); font-weight: 500; font-style: italic; }
+@font-face { font-family: "Script"; src: url(../assets/fonts/GreatVibes-400-normal.ttf); }
+@font-face { font-family: "Amiri"; src: url(../assets/fonts/Amiri-700-normal.ttf); }
+
+:root { --ink: #5b3c27; --ink-soft: #7a5a40; --sage: #d8d3b4; --sage-deep: #8c9a72; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1620px; overflow: hidden; background: #f4ecdc; }
+#stage { position: absolute; inset: 0; width: 1080px; height: 1620px; overflow: hidden; background: #f4ecdc; }
+.layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1620px; }
+img.layer { display: block; }
+#world { transform-origin: 540px 760px; }
+.half { position: absolute; inset: 0; }
+
+/* ---------- typography ---------- */
+.t { position: absolute; left: 0; width: 1080px; text-align: center; color: var(--ink); white-space: nowrap; will-change: transform, opacity, filter; }
+.caps { font-family: "Cormorant"; font-weight: 600; text-transform: uppercase; }
+.serif { font-family: "Cormorant"; font-weight: 500; }
+.script { font-family: "Script"; font-weight: 400; color: #5a3824; }
+.it { font-family: "Cormorant"; font-style: italic; font-weight: 500; }
+.rule { position: absolute; height: 2px; background: linear-gradient(90deg, rgba(91,60,39,0), rgba(91,60,39,.55) 12%, rgba(91,60,39,.55) 88%, rgba(91,60,39,0)); }
+.pill { position: absolute; left: 50%; transform: translateX(-50%); height: 50px; border-radius: 25px; background: #dcd7bb; color: var(--ink); font-family: "Cormorant"; font-weight: 600; letter-spacing: .16em; font-size: 31px; line-height: 50px; text-align: center; box-shadow: inset 0 0 12px rgba(140,130,90,.25); }
+.sprig { position: absolute; width: 110px; height: 44px; left: 485px; }
+
+/* ---------- page 2 ---------- */
+#p2 .t { color: #4f3424; }
+.cal { position: absolute; left: 255px; top: 0; width: 570px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; text-align: center; font-family: "Cormorant"; color: #4f3424; }
+.cal-grid .h { font-weight: 600; font-size: 21px; letter-spacing: .12em; color: #7c6a4f; padding-bottom: 8px; }
+.cal-grid .d { font-weight: 500; font-size: 33px; height: 52px; line-height: 52px; position: relative; }
+.cal-grid .d.mute { color: rgba(79,52,36,.0); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- hidden SVG defs: watercolour filters, leaf symbols -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <filter id="wc" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="3" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="9" result="g"/>
+        <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.25" result="ga"/>
+        <feComposite in="d" in2="ga" operator="in" result="dg"/>
+        <feMorphology in="dg" operator="erode" radius="1.6" result="er"/>
+        <feComposite in="dg" in2="er" operator="out" result="edge"/>
+        <feColorMatrix in="edge" type="matrix" values="0.7 0 0 0 0  0 0.7 0 0 0  0 0 0.7 0 0  0 0 0 0.55 0" result="edgeD"/>
+        <feMerge><feMergeNode in="dg"/><feMergeNode in="edgeD"/></feMerge>
+      </filter>
+      <filter id="wood" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.16 0.004" numOctaves="4" seed="5" result="t"/>
+        <feColorMatrix in="t" type="matrix" values="0 0 0 0 0.27  0 0 0 0 0.18  0 0 0 0 0.10  2.6 0 0 0 -1.05" result="streaks"/>
+        <feComposite in="streaks" in2="SourceGraphic" operator="atop" result="w"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="11" result="n2"/>
+        <feDisplacementMap in="w" in2="n2" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="cloudy" x="-30%" y="-30%" width="160%" height="160%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="21" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="soft"><feGaussianBlur stdDeviation="0.6"/></filter>
+      <symbol id="leaf" viewBox="-2 -12 52 24" overflow="visible">
+        <path d="M0,0 C10,-11 32,-12 48,0 C32,11 10,10 0,0 Z"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ================= WORLD (illustrated scene) ================= -->
+  <div id="world" class="layer">
+    <img id="bg" class="layer" src="../assets/art/plate_bg.png">
+    <div id="treeL" class="layer" style="clip-path: inset(0 540px 0 0)"><img class="layer" src="../assets/art/layer_trees.png"></div>
+    <div id="treeR" class="layer" style="clip-path: inset(0 0 0 540px)"><img class="layer" src="../assets/art/layer_trees.png"></div>
+
+    <!-- cover text -->
+    <div id="p1" class="layer">
+      <div class="t caps" id="c_title" style="top:318px;font-size:38px;letter-spacing:.14em;">Majlis Pertunangan</div>
+      <div class="rule" id="c_r1a" style="top:400px;left:262px;width:230px"></div>
+      <div class="rule" id="c_r1b" style="top:400px;left:588px;width:230px"></div>
+      <svg class="sprig" id="c_s1" style="top:378px" viewBox="0 0 110 44"></svg>
+      <div class="t script" id="c_n1" style="top:418px;font-size:206px;line-height:1.1;">Aqeelah</div>
+      <div class="t script" id="c_amp" style="top:628px;font-size:96px;line-height:1;">&amp;</div>
+      <div class="t script" id="c_n2" style="top:668px;font-size:206px;line-height:1.1;">Daniyal</div>
+      <div class="rule" id="c_r2a" style="top:912px;left:262px;width:230px"></div>
+      <div class="rule" id="c_r2b" style="top:912px;left:588px;width:230px"></div>
+      <svg class="sprig" id="c_s2" style="top:890px" viewBox="0 0 110 44"></svg>
+      <div class="t serif" id="c_date" style="top:944px;font-size:76px;letter-spacing:.12em;">12 . 12 . 26</div>
+      <div class="t caps" id="c_day" style="top:1040px;font-size:25px;letter-spacing:.22em;color:var(--ink-soft)">Sabtu &nbsp;·&nbsp; 3 Rejab 1448H</div>
+      <div class="rule" id="c_r3a" style="top:1112px;left:296px;width:150px"></div>
+      <div class="rule" id="c_r3b" style="top:1112px;left:634px;width:150px"></div>
+      <div class="pill" id="c_masa" style="top:1087px;width:178px">MASA</div>
+      <div class="t serif" id="c_time" style="top:1144px;font-size:44px;">10 Pagi – 2 Petang</div>
+      <div class="rule" id="c_r4a" style="top:1235px;left:296px;width:150px"></div>
+      <div class="rule" id="c_r4b" style="top:1235px;left:634px;width:150px"></div>
+      <div class="pill" id="c_venue" style="top:1210px;width:190px">VENUE</div>
+      <div class="t serif" id="c_ven" style="top:1266px;font-size:44px;">Kediaman Pihak Perempuan</div>
+    </div>
+
+    <img id="front" class="layer" src="../assets/art/layer_front.png">
+  </div>
+
+  <!-- falling leaves / sparkles -->
+  <svg id="fx" class="layer" viewBox="0 0 1080 1620"></svg>
+
+  <!-- ================= PAGE 2 (doa + save the date) ================= -->
+  <div id="veil" class="layer"></div>
+  <div id="p2" class="layer">
+    <div class="t" id="d_bism" style="top:150px;font-family:Amiri;font-size:66px;line-height:1.4;color:#4f3424" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+    <div id="d_doa"></div>
+    <svg class="sprig" id="d_s1" style="top:500px" viewBox="0 0 110 44"></svg>
+    <div class="t caps" id="d_n1" style="top:560px;font-size:42px;letter-spacing:.14em;">Aqeelah Natasha</div>
+    <div class="t script" id="d_amp" style="top:610px;font-size:62px;line-height:1;">&amp;</div>
+    <div class="t caps" id="d_n2" style="top:672px;font-size:42px;letter-spacing:.14em;">Amirul Daniyal</div>
+    <div class="t script" id="d_std" style="top:752px;font-size:84px;line-height:1.1;">Save the Date</div>
+    <div class="t caps" id="d_month" style="top:862px;font-size:30px;letter-spacing:.3em;">Disember 2026</div>
+    <div class="cal" id="d_cal" style="top:918px"><div class="cal-grid" id="d_grid"></div>
+      <svg id="d_ring" style="position:absolute;overflow:visible" width="10" height="10"></svg></div>
+    <div class="t caps" id="d_day" style="top:1258px;font-size:25px;letter-spacing:.22em;color:#7a5a40">Sabtu &nbsp;·&nbsp; 3 Rejab 1448H</div>
+    <div class="t serif" id="d_time" style="top:1296px;font-size:40px;">10 Pagi – 2 Petang</div>
+    <div class="t serif" id="d_ven" style="top:1350px;font-size:40px;">
+      <svg width="26" height="34" viewBox="0 0 26 34" style="vertical-align:-4px;margin-right:10px"><path d="M13 1C6.4 1 1.5 6 1.5 12.4 1.5 21 13 33 13 33s11.5-12 11.5-20.6C24.5 6 19.6 1 13 1z" fill="#8c9a72"/><circle cx="13" cy="12.4" r="4.3" fill="#f4ecdc"/></svg>Kediaman Pihak Perempuan</div>
+  </div>
+
+  <!-- clouds for the mist transition -->
+  <div id="clouds" class="layer" style="filter:url(#cloudy)"></div>
+
+  <!-- ================= GATE ================= -->
+  <div id="gate" class="layer" style="perspective:2400px;perspective-origin:540px 800px;transform-origin:540px 860px">
+    <div id="leafL" class="layer" style="transform-origin:70px 50%"><svg class="layer" viewBox="0 0 1080 1620" id="svgL"></svg></div>
+    <div id="leafR" class="layer" style="transform-origin:1010px 50%"><svg class="layer" viewBox="0 0 1080 1620" id="svgR"></svg></div>
+    <svg class="layer" viewBox="0 0 1080 1620" id="svgFrame"></svg>
+  </div>
+
+  <div id="glow" class="layer" style="pointer-events:none"></div>
+  <div id="vignette" class="layer" style="background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 62%, rgba(70,55,30,.16) 100%);"></div>
+  <div id="fade" class="layer" style="background:#f4ecdc;opacity:0"></div>
+</div>
+
+<script>
+// ---------------------------------------------------------------- utilities
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;       // easeInOutCubic
+const easeOut = k => 1 - Math.pow(1 - k, 3);
+const prog = (t, start, dur) => clamp((t - start) / dur);
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const GREENS = ["#7f9668", "#93a97b", "#6f8858", "#a7b88d", "#87a070", "#b3c29a", "#5f7a4c"];
+
+function leafSVG(x, y, len, ang, col, op = .9, vein = true) {
+  const w = len / 48;
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${w.toFixed(3)})">` +
+    `<path d="M0,0 C10,-11 32,-12 48,0 C32,11 10,10 0,0 Z" fill="${col}" opacity="${op}"/>` +
+    (vein ? `<path d="M2,0 C18,-1 32,-1 45,0" stroke="rgba(60,75,40,.35)" stroke-width="1.4" fill="none"/>` : "") + `</g>`;
+}
+function flowerSVG(x, y, r, rot = 0) {
+  let s = `<g transform="translate(${x},${y}) rotate(${rot})">`;
+  for (let i = 0; i < 6; i++) s += `<ellipse cx="0" cy="${-r * .62}" rx="${r * .36}" ry="${r * .62}" fill="#fbf8ee" stroke="rgba(150,140,110,.45)" stroke-width="1" transform="rotate(${i * 60})"/>`;
+  return s + `<circle r="${r * .3}" fill="#e3b54f"/><circle r="${r * .14}" cx="${-r * .06}" cy="${-r * .06}" fill="#f1d27f"/></g>`;
+}
+// leaves strewn along an svg path
+function vineAlong(d, n, seed, opts = {}) {
+  const R = rng(seed), p = document.createElementNS(NS, "path"); p.setAttribute("d", d);
+  const tmp = document.createElementNS(NS, "svg"); tmp.appendChild(p); document.body.appendChild(tmp);
+  const L = p.getTotalLength(); let s = `<path d="${d}" stroke="#7a6243" stroke-width="${opts.stem || 3}" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  for (let i = 0; i < n; i++) {
+    const at = (i + R() * .8) / n * L, pt = p.getPointAtLength(at), pt2 = p.getPointAtLength(Math.min(L, at + 2));
+    const tang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180 / Math.PI;
+    const side = i % 2 ? 1 : -1, len = lerp(opts.min || 18, opts.max || 34, R());
+    s += leafSVG(pt.x, pt.y, len, tang + side * lerp(35, 70, R()), GREENS[Math.floor(R() * GREENS.length)], lerp(.75, .95, R()));
+    if (opts.flowers && R() < opts.flowers) s += flowerSVG(pt.x + side * 10, pt.y, lerp(7, 11, R()), R() * 60);
+  }
+  document.body.removeChild(tmp); return s;
+}
+function sprig(svg, seed) {
+  const R = rng(seed); let s = `<path d="M12,30 C35,24 70,18 98,10" stroke="#7a6a48" stroke-width="2" fill="none"/>`;
+  const pts = [[28, 26, -60], [40, 24, 30], [52, 21, -58], [64, 19, 28], [76, 16, -55], [86, 14, 25], [96, 10, -10]];
+  pts.forEach(([x, y, a], i) => s += leafSVG(x, y, 16 + R() * 4, a - 20, i % 2 ? "#7f9668" : "#93a97b", .95, false));
+  svg.innerHTML = s;
+}
+
+// ---------------------------------------------------------------- gate
+function buildGate() {
+  const woodBase = "#8f7048", woodLight = "#a88a60", woodDark = "#6b5134";
+  // arch opening (the doorway)
+  const opening = "M70,1620 L70,300 Q70,95 540,95 Q1010,95 1010,300 L1010,1620 Z";
+  // ---- a single (left) door leaf, mirrored for the right ----
+  function leaf() {
+    const outer = "M70,1620 L70,300 Q70,95 540,95 L540,1620 Z";
+    const win = "M112,1050 L112,370 Q112,178 309,178 Q506,178 506,370 L506,1050 Z";
+    let s = `<path d="${outer} ${win}" fill-rule="evenodd" fill="${woodBase}" filter="url(#wood)"/>`;
+    s += `<path d="${win}" fill="rgba(252,248,234,.16)"/>`;
+    // window frame bevel
+    s += `<path d="${win}" fill="none" stroke="${woodDark}" stroke-width="10" opacity=".65"/>`;
+    s += `<path d="${win}" fill="none" stroke="${woodLight}" stroke-width="3" opacity=".8" transform="translate(4,3)"/>`;
+    // iron scrollwork
+    const iron = `stroke="#4b3a2b" stroke-width="5" fill="none" stroke-linecap="round" opacity=".88"`;
+    s += `<path d="M309,178 L309,1050 M112,712 L506,712" ${iron}/>`;
+    const scroll = (cx, cy, r, flip) => `<path d="M${cx},${cy} m0,${-r} a${r},${r} 0 1,${flip} 0,${2 * r} a${r * .6},${r * .6} 0 1,${flip} 0,${-1.2 * r} a${r * .3},${r * .3} 0 1,${flip} 0,${.6 * r}" ${iron}/>`;
+    [[200, 470], [418, 470], [200, 900], [418, 900]].forEach(([x, y], i) => {
+      s += scroll(x, y - 70, 46, i % 2) + scroll(x, y + 70, 46, (i + 1) % 2);
+      s += `<path d="M${x},${y - 116} C${x + (i % 2 ? -60 : 60)},${y - 40} ${x + (i % 2 ? 60 : -60)},${y + 40} ${x},${y + 116}" ${iron}/>`;
+    });
+    s += `<path d="M150,330 C200,250 260,230 309,232 C358,230 418,250 468,330" ${iron}/>`;
+    s += `<circle cx="309" cy="712" r="26" ${iron}/><circle cx="309" cy="712" r="9" fill="#4b3a2b"/>`;
+    // lower panel with raised moulding
+    s += `<rect x="120" y="1118" width="380" height="440" rx="6" fill="${woodDark}" opacity=".35"/>`;
+    s += `<rect x="146" y="1144" width="328" height="388" rx="4" fill="${woodLight}" opacity=".55" filter="url(#wood)"/>`;
+    s += `<rect x="146" y="1144" width="328" height="388" rx="4" fill="none" stroke="${woodDark}" stroke-width="4" opacity=".6"/>`;
+    s += `<rect x="176" y="1176" width="268" height="324" rx="3" fill="none" stroke="${woodLight}" stroke-width="3" opacity=".8"/>`;
+    // meeting stile shadow + handle
+    s += `<rect x="528" y="95" width="12" height="1525" fill="${woodDark}" opacity=".6"/>`;
+    s += `<g transform="translate(500,1075)"><rect x="-14" y="-46" width="28" height="120" rx="13" fill="#5a4630"/>` +
+      `<path d="M0,-30 C-24,-10 -24,20 0,40" stroke="#c9b27a" stroke-width="6" fill="none" stroke-linecap="round"/>` +
+      `<circle cx="0" cy="54" r="5" fill="#2e241a"/></g>`;
+    // weathered wash + side shading
+    s += `<path d="${outer} ${win}" fill-rule="evenodd" fill="url(#doorWash)" opacity=".7"/>`;
+    s += `<path d="${outer} ${win}" fill-rule="evenodd" fill="url(#doorSide)" opacity=".55"/>`;
+    // a few climbing vines that ride on the door edge
+    s += `<g filter="url(#wc)">${vineAlong("M80,1610 C120,1450 90,1300 112,1160", 14, 41, { flowers: .25 })}</g>`;
+    return `<defs><linearGradient id="doorWash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ead4" stop-opacity=".5"/><stop offset=".55" stop-color="#f3ead4" stop-opacity="0"/><stop offset="1" stop-color="#4c5a36" stop-opacity=".45"/></linearGradient><linearGradient id="doorSide" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" x1="70" x2="540"><stop offset="0" stop-color="#3e2f1e" stop-opacity=".55"/><stop offset=".25" stop-color="#3e2f1e" stop-opacity="0"/><stop offset=".8" stop-color="#fff6dc" stop-opacity=".18"/><stop offset="1" stop-color="#3e2f1e" stop-opacity=".35"/></linearGradient></defs>` + s;
+  }
+  $("svgL").innerHTML = leaf();
+  $("svgR").innerHTML = `<g transform="translate(1080,0) scale(-1,1)">${leaf().replace(/doorWash/g, "doorWashR").replace(/doorSide/g, "doorSideR")}</g>`;
+
+  // ---- frame: posts, arch header, heavy vines and flowers ----
+  let f = `<defs><linearGradient id="stone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9aa86"/><stop offset=".5" stop-color="#d6cbae"/><stop offset="1" stop-color="#a99a78"/></linearGradient></defs>`;
+  f += `<path d="M0,0 H1080 V1620 H0 Z ${opening}" fill-rule="evenodd" fill="#c6b897" filter="url(#wood)"/>`;
+  f += `<path d="${opening}" fill="none" stroke="#7d6646" stroke-width="12" opacity=".55"/>`;
+  f += `<path d="${opening}" fill="none" stroke="#e1d6ba" stroke-width="4" transform="translate(-6,-4)" opacity=".7"/>`;
+  // vines: garland along the arch + down both posts
+  let v = "";
+  v += vineAlong("M-10,330 Q40,60 540,40 Q1040,60 1090,330", 90, 7, { min: 22, max: 44, flowers: .18, stem: 5 });
+  v += vineAlong("M30,1640 C10,1300 60,1000 25,700 C0,500 40,360 60,250", 60, 13, { min: 22, max: 42, flowers: .2, stem: 5 });
+  v += vineAlong("M1050,1640 C1070,1300 1020,1000 1055,700 C1080,500 1040,360 1020,250", 60, 17, { min: 22, max: 42, flowers: .2, stem: 5 });
+  v += vineAlong("M60,120 Q300,10 540,70 Q780,10 1020,120", 60, 23, { min: 18, max: 34, stem: 3 });
+  v += vineAlong("M120,60 Q330,150 540,110 Q750,150 960,60", 50, 29, { min: 16, max: 30, flowers: .25, stem: 3 });
+  const RC = rng(55);
+  const cluster = (cx, cy, n, spread, big) => { let o = ""; for (let i = 0; i < n; i++) { const a = RC() * 6.283, r = Math.sqrt(RC()) * spread; o += leafSVG(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .8, lerp(big * .55, big, RC()), RC() * 360, GREENS[Math.floor(RC() * 7)], lerp(.7, .95, RC())); } if (RC() < .6) o += flowerSVG(cx + (RC() - .5) * spread, cy + (RC() - .5) * spread, 10 + RC() * 6, RC() * 60); return o; };
+  for (let i = 0; i <= 26; i++) { const k = i / 26, x = lerp(-20, 1100, k), y = 300 - 260 * Math.sin(Math.PI * k) * .95 + (RC() - .5) * 40; v += cluster(x, y, 22, 70, 46); }
+  for (let i = 0; i < 18; i++) { const y = 300 + i * 75 + RC() * 30; v = cluster(20 + RC() * 40, y, 12, 55, 42) + v; v = cluster(1060 - RC() * 40, y, 12, 55, 42) + v; }
+  f += `<g filter="url(#wc)">${v}</g>`;
+  // hanging tendrils (animated sway) - each in its own svg so it can be baked separately
+  let tdr = "";
+  for (let i = 0; i < 7; i++) {
+    const x = 180 + i * 120 + (i % 2) * 30, len = 120 + (i * 53 % 140);
+    tdr += `<svg class="layer tendril" id="tdr${i}" data-x="${x}" data-y="90" viewBox="0 0 1080 1620" style="transform-origin:${x}px 90px"><g filter="url(#wc)">${vineAlong(`M${x},90 C${x + 18},${90 + len * .4} ${x - 16},${90 + len * .7} ${x + 6},${90 + len}`, 9, 100 + i, { min: 14, max: 24, stem: 2, flowers: .15 })}</g></svg>`;
+  }
+  $("gate").insertAdjacentHTML("beforeend", tdr);
+  // flower beds at the bottom of the gate
+  let fl = "";
+  const R = rng(77);
+  for (let i = 0; i < 70; i++) {
+    const x = R() < .5 ? R() * 260 : 820 + R() * 260, y = 1460 + R() * 170;
+    fl += leafSVG(x, y, 26 + R() * 26, -90 + (R() - .5) * 120, GREENS[Math.floor(R() * 7)], .9);
+  }
+  for (let i = 0; i < 24; i++) { const x = R() < .5 ? 20 + R() * 220 : 840 + R() * 220; fl += flowerSVG(x, 1450 + R() * 150, 10 + R() * 8, R() * 60); }
+  for (let i = 0; i < 40; i++) fl += leafSVG(R() * 1080, 1560 + R() * 70, 24 + R() * 20, -90 + (R() - .5) * 100, GREENS[Math.floor(R() * 7)], .9);
+  f += `<g filter="url(#wc)">${fl}</g>`;
+  $("svgFrame").innerHTML = f;
+}
+
+// ---------------------------------------------------------------- particles
+const LEAVES = [];
+function buildFX() {
+  const R = rng(5), fx = $("fx"); let s = "";
+  for (let i = 0; i < 16; i++) {
+    LEAVES.push({ x0: R() * 1180 - 50, start: 3 + i * 2.15 + R() * 1.2, dur: 9 + R() * 5, len: 20 + R() * 16, col: GREENS[Math.floor(R() * 7)], amp: 40 + R() * 70, ph: R() * 6.28, spin: (R() - .5) * 260 });
+    s += `<g id="lf${i}" filter="url(#wc)">${leafSVG(0, 0, LEAVES[i].len, 0, LEAVES[i].col, .9)}</g>`;
+  }
+  for (let i = 0; i < 40; i++) s += `<circle id="sp${i}" r="${2 + R() * 3.5}" fill="#fffbe8" opacity="0"/>`;
+  fx.innerHTML = s;
+  fx.dataset.sp = JSON.stringify(Array.from({ length: 40 }, () => [R() * 1080, 300 + R() * 1250, R() * 6.28, .5 + R()]));
+}
+
+// ---------------------------------------------------------------- clouds
+const CLOUDS = [];
+function buildClouds() {
+  const R = rng(31), c = $("clouds"); let s = "";
+  for (let i = 0; i < 34; i++) {
+    const fromLeft = i % 3 === 0;
+    const tx = fromLeft ? R() * 600 - 100 : 300 + R() * 900, ty = R() * 1800 - 100;
+    CLOUDS.push({ tx, ty, r: 200 + R() * 220, delay: R() * .9 + (1 - ty / 1700) * .5, sx: fromLeft ? -400 : 1300, sy: 1750 });
+    s += `<div id="cl${i}" style="position:absolute;left:0;top:0;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle at 46% 42%, rgba(255,255,253,1) 0%, rgba(253,252,247,.98) 38%, rgba(240,237,226,.85) 56%, rgba(226,222,206,.35) 66%, rgba(226,222,206,0) 71%);"></div>`;
+  }
+  c.innerHTML = s;
+}
+
+// ---------------------------------------------------------------- page 2
+const DOA = [
+  "Ya Allah, berkatilah majlis pertunangan ini.",
+  "Satukanlah hati kedua-dua mempelai dengan",
+  "kasih sayang dan rahmat-Mu, permudahkanlah",
+  "urusan mereka hingga ke hari pernikahan,",
+  "dan kekalkanlah ikatan ini dalam redha-Mu.",
+  "Amin Ya Rabbal ‘Alamin."
+];
+function buildP2() {
+  $("d_doa").innerHTML = DOA.map((l, i) => `<div class="t it" id="d_l${i}" style="top:${262 + i * 40}px;font-size:31px;">${l}</div>`).join("");
+  const g = $("d_grid"); let s = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"].map(h => `<div class="h">${h}</div>`).join("");
+  // December 2026 starts on a Tuesday
+  const cells = [null, null]; for (let d = 1; d <= 31; d++) cells.push(d); while (cells.length % 7) cells.push(null);
+  cells.forEach((d, i) => s += `<div class="d ${d ? "" : "mute"}" data-row="${Math.floor(i / 7)}" id="${d ? "cd" + d : ""}">${d || ""}</div>`);
+  g.innerHTML = s;
+  sprig($("d_s1"), 3);
+}
+function placeRing() {
+  const cell = $("cd12"), cal = $("d_cal"), r = $("d_ring");
+  const cx = cell.offsetLeft + cell.offsetWidth / 2, cy = cell.offsetTop + cell.offsetHeight / 2 + $("d_grid").offsetTop;
+  r.style.left = (cx - 5) + "px"; r.style.top = (cy - 5) + "px";
+  r.innerHTML = `<g transform="translate(5,5)" filter="url(#wc)"><path id="ringPath" d="M-2,-31 C24,-33 40,-14 37,4 C34,24 14,34 -4,33 C-26,32 -40,14 -38,-4 C-36,-22 -18,-31 4,-30" fill="none" stroke="#9aa77d" stroke-width="5" stroke-linecap="round"/></g>` +
+    `<g id="ringHeart" transform="translate(37,-26) scale(.9)"><path d="M0,6 C-8,-2 -14,-8 -8,-14 C-4,-18 0,-14 0,-11 C0,-14 4,-18 8,-14 C14,-8 8,-2 0,6Z" fill="#b98a6a"/></g>`;
+  const p = $("ringPath"); const L = p.getTotalLength(); p.style.strokeDasharray = L; p.dataset.len = L;
+}
+
+// ---------------------------------------------------------------- reveal helpers
+function wipe(el, k, soft = 18, blur = 6, rise = 10) {
+  const e = typeof el === "string" ? $(el) : el;
+  if (k <= 0) { e.style.opacity = 0; return; }
+  e.style.opacity = clamp(k * 3);
+  const pos = lerp(-soft, 100, easeOut(k));
+  const m = k >= 1 ? "none" : `linear-gradient(90deg, #000 ${pos}%, transparent ${pos + soft}%)`;
+  e.style.webkitMaskImage = m; e.style.maskImage = m;
+  e.style.filter = k >= 1 ? "none" : `blur(${(blur * (1 - easeOut(k))).toFixed(2)}px)`;
+  e.style.transform = `translateY(${(rise * (1 - easeOut(k))).toFixed(2)}px)`;
+}
+function fadeUp(el, k, rise = 14, blur = 5) {
+  const e = typeof el === "string" ? $(el) : el, q = easeOut(k);
+  e.style.opacity = q; e.style.filter = q >= 1 ? "none" : `blur(${(blur * (1 - q)).toFixed(2)}px)`;
+  e.style.transform = (e.classList.contains("pill") ? "translateX(-50%) " : "") + `translateY(${(rise * (1 - q)).toFixed(2)}px)`;
+}
+function ruleGrow(a, b, k) {
+  const q = ease(k);
+  $(a).style.transformOrigin = "100% 50%"; $(b).style.transformOrigin = "0% 50%";
+  $(a).style.transform = $(b).style.transform = `scaleX(${q})`;
+  $(a).style.opacity = $(b).style.opacity = q > 0 ? 1 : 0;
+}
+function sprigIn(id, k) { const q = easeOut(k); const e = $(id); e.style.opacity = q; e.style.transform = `scale(${lerp(.4, 1, q)}) rotate(${lerp(-25, 0, q)}deg)`; }
+
+// ---------------------------------------------------------------- timeline
+const T = { end: 39 };
+function render(t, opts = {}) {
+  // --- gate ---
+  const open = ease(prog(t, 0.9, 2.6));
+  const through = ease(prog(t, 1.7, 2.8));
+  $("leafL").style.transform = `rotateY(${open * 96}deg)`;
+  $("leafR").style.transform = `rotateY(${-open * 96}deg)`;
+  $("leafL").style.opacity = $("leafR").style.opacity = 1 - clamp((open - .86) / .14);
+  $("gate").style.transform = `scale(${lerp(1, 1.85, through) + 0.02 * Math.sin(t * .8)})`;
+  $("gate").style.opacity = 1 - prog(t, 3.0, 1.2);
+  $("gate").style.display = t > 4.3 ? "none" : "block";
+  document.querySelectorAll(".tendril").forEach((g, i) => g.style.transform = `rotate(${(2.2 * Math.sin(t * 1.3 + i)).toFixed(2)}deg)`);
+
+  // --- camera on the world ---
+  let ws = lerp(1.2, 1.0, ease(prog(t, 1.4, 3.6)));
+  ws += 0.035 * ease(prog(t, 5, 10));                                  // slow push on cover
+  ws += 0.04 * ease(prog(t, 15, 4)) - 0.075 * ease(prog(t, 32.5, 3)); // page2 / finale
+  $("world").style.transform = `scale(${ws.toFixed(4)})`;
+  // tree sway + front grass
+  $("treeL").style.transformOrigin = "60px 1450px"; $("treeR").style.transformOrigin = "1020px 1450px";
+  $("treeL").style.transform = `rotate(${(0.45 * Math.sin(t * 2 * Math.PI / 5.6)).toFixed(3)}deg)`;
+  $("treeR").style.transform = `rotate(${(-0.4 * Math.sin(t * 2 * Math.PI / 6.3 + 1)).toFixed(3)}deg)`;
+  $("front").style.transformOrigin = "540px 1620px";
+  $("front").style.transform = `skewX(${(0.5 * Math.sin(t * 1.1)).toFixed(3)}deg)`;
+
+  // --- cover text ---
+  const c = t;
+  const out1 = prog(t, 14.8, 1.4), back = prog(t, 34.0, 1.8);   // fade under clouds; return at finale
+  const coverVis = opts.static ? 1 : (back > 0 ? easeOut(back) : 1 - out1);
+  $("p1").style.opacity = coverVis;
+  const st = opts.static ? 99 : (back > 0 ? 99 : c);
+  wipe("c_title", prog(st, 4.2, 1.1), 22);
+  ruleGrow("c_r1a", "c_r1b", prog(st, 4.7, 1.0)); sprigIn("c_s1", prog(st, 5.0, .8));
+  wipe("c_n1", prog(st, 5.4, 1.8), 14, 4, 0);
+  fadeUp("c_amp", prog(st, 6.8, .8));
+  wipe("c_n2", prog(st, 7.2, 1.8), 14, 4, 0);
+  ruleGrow("c_r2a", "c_r2b", prog(st, 8.6, 1.0)); sprigIn("c_s2", prog(st, 8.9, .8));
+  wipe("c_date", prog(st, 9.1, 1.1), 20);
+  fadeUp("c_day", prog(st, 9.8, .9));
+  ruleGrow("c_r3a", "c_r3b", prog(st, 10.3, .9)); fadeUp("c_masa", prog(st, 10.3, .8), 8);
+  wipe("c_time", prog(st, 10.7, 1.0), 20);
+  ruleGrow("c_r4a", "c_r4b", prog(st, 11.3, .9)); fadeUp("c_venue", prog(st, 11.3, .8), 8);
+  wipe("c_ven", prog(st, 11.7, 1.1), 20);
+
+  // --- clouds transition (14.6 -> 18) ---
+  const cin = prog(t, 14.4, 1.7), cout = prog(t, 16.0, 1.5);
+  const cin2 = prog(t, 31.8, 1.6), cout2 = prog(t, 33.4, 1.8);  // second puff into the finale
+  const showClouds = !opts.static && ((t > 14.3 && t < 17.6) || (t > 31.7 && t < 35.4));
+  $("clouds").style.display = showClouds ? "block" : "none";
+  if (showClouds) {
+    const a = t < 25 ? cin : cin2, b = t < 25 ? cout : cout2;
+    CLOUDS.forEach((cl, i) => {
+      const k = easeOut(clamp((a * 1.5) - cl.delay * .5));
+      const x = lerp(cl.sx, cl.tx, k), y = lerp(cl.sy, cl.ty, k), s = (cl.r / 100) * lerp(.3, 1.25, k) * (1 + .5 * ease(b));
+      const e = $("cl" + i);
+      e.style.transform = `translate(${(x - 100).toFixed(1)}px,${(y - 100).toFixed(1)}px) scale(${s.toFixed(3)})`;
+      e.style.opacity = (k * (1 - ease(b))).toFixed(3);
+    });
+  }
+
+  // --- veil + page 2 ---
+  const p2in = prog(t, 15.9, 1.4), p2out = prog(t, 32.0, 1.6);
+  const veil = opts.static ? 0 : easeOut(p2in) * (1 - ease(p2out));
+  $("veil").style.opacity = veil;
+  $("veil").style.background = "radial-gradient(ellipse 62% 56% at 50% 47%, rgba(253,251,245,.95) 0%, rgba(252,249,240,.9) 55%, rgba(250,246,235,.55) 82%, rgba(250,246,235,.25) 100%)";
+  $("p2").style.opacity = opts.static ? 0 : (1 - ease(p2out));
+  $("p2").style.display = (t > 16.5 && t < 34 && !opts.static) ? "block" : "none";
+  if (t > 16.5 && t < 34) {
+    fadeUp("d_bism", prog(t, 17.4, 1.4), 10, 6);
+    DOA.forEach((_, i) => wipe("d_l" + i, prog(t, 18.5 + i * .6, 1.1), 22, 4, 6));
+    sprigIn("d_s1", prog(t, 22.2, .8));
+    wipe("d_n1", prog(t, 22.6, 1.0), 20);
+    fadeUp("d_amp", prog(t, 23.2, .7));
+    wipe("d_n2", prog(t, 23.5, 1.0), 20);
+    wipe("d_std", prog(t, 24.3, 1.4), 14, 4, 0);
+    fadeUp("d_month", prog(t, 25.2, .8));
+    const g = $("d_grid");
+    g.querySelectorAll(".h").forEach(h => fadeUp(h, prog(t, 25.4, .7), 6, 3));
+    g.querySelectorAll(".d").forEach(d => fadeUp(d, prog(t, 25.7 + (+d.dataset.row) * .22, .7), 8, 3));
+    const rp = $("ringPath"), L = +rp.dataset.len, rk = ease(prog(t, 27.0, 1.1));
+    rp.style.strokeDashoffset = (L * (1 - rk)).toFixed(1); rp.style.opacity = rk > 0 ? 1 : 0;
+    const hk = easeOut(prog(t, 27.9, .6)); $("ringHeart").style.opacity = hk;
+    $("cd12").style.fontWeight = rk > .5 ? 600 : 500;
+    fadeUp("d_day", prog(t, 28.3, .9));
+    wipe("d_time", prog(t, 28.8, 1.0), 20);
+    wipe("d_ven", prog(t, 29.4, 1.1), 20);
+  }
+
+  // --- falling leaves ---
+  LEAVES.forEach((L, i) => {
+    const k = (t - L.start) / L.dur, e = $("lf" + i);
+    if (opts.static || k < 0 || k > 1) { e.style.display = "none"; return; }
+    e.style.display = "block";
+    const y = lerp(-60, 1700, k), x = L.x0 + L.amp * Math.sin(k * 6 + L.ph) + k * 120;
+    e.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(L.spin * k + 40 * Math.sin(k * 7 + L.ph)).toFixed(1)}) scale(1,${(0.55 + .45 * Math.cos(k * 9 + L.ph)).toFixed(3)})`);
+  });
+  // sparkles in the finale
+  const sp = JSON.parse($("fx").dataset.sp), spk = opts.static ? 0 : prog(t, 33.5, 2);
+  sp.forEach(([x, y, ph, sp2], i) => {
+    const e = $("sp" + i);
+    e.setAttribute("cx", (x + 20 * Math.sin(t * .6 * sp2 + ph)).toFixed(1)); e.setAttribute("cy", (y - 18 * t * sp2 % 400).toFixed(1));
+    e.setAttribute("opacity", (spk * (.35 + .45 * Math.sin(t * 2.4 * sp2 + ph))).toFixed(3));
+  });
+  // golden glow in the finale
+  const gk = opts.static ? 0 : ease(prog(t, 33.5, 3));
+  $("glow").style.background = `radial-gradient(ellipse 70% 45% at 50% 18%, rgba(255,226,160,${(.22 * gk).toFixed(3)}), rgba(255,226,160,0) 70%)`;
+  // opening light flash and closing
+  $("fade").style.opacity = opts.static ? 0 : (1 - easeOut(prog(t, 0, .6))) * .55;
+}
+
+// replace the filtered gate SVGs with pre-rendered PNGs (much faster to animate)
+async function bakeGate() {
+  const ids = ["svgL", "svgR", "svgFrame", ...[...document.querySelectorAll(".tendril")].map(e => e.id)];
+  await Promise.all(ids.map(id => new Promise(res => {
+    const img = new Image(); img.className = "layer";
+    img.onload = () => {
+      const el = $(id);
+      if (el.classList.contains("tendril")) { img.classList.add("tendril"); img.id = id; img.dataset.x = el.dataset.x; img.style.transformOrigin = el.style.transformOrigin; }
+      el.replaceWith(img); res();
+    };
+    img.onerror = () => res();
+    img.src = `../assets/art/gate_${id}.png`;
+  })));
+}
+
+// ---------------------------------------------------------------- boot
+async function boot() {
+  buildGate(); buildFX(); buildClouds(); buildP2();
+  sprig($("c_s1"), 1); sprig($("c_s2"), 2);
+  const qs0 = new URLSearchParams(location.search);
+  if (qs0.has("prep")) {           // isolate one gate piece on a transparent page for baking
+    const id = qs0.get("prep");
+    document.documentElement.style.background = document.body.style.background = $("stage").style.background = "transparent";
+    [...$("stage").children].forEach(e => { if (e.id !== "gate" && e.tagName !== "svg") e.style.display = "none"; });
+    [...$("gate").querySelectorAll(":scope > *")].forEach(e => { e.style.display = (e.id === id || e.contains($(id))) ? "block" : "none"; });
+    window.__ready = true; window.__prep = true; return;
+  }
+  await bakeGate();
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(i => i.decode()));
+  placeRing();
+  render(0);
+  window.__ready = true;
+}
+window.render = render;
+boot();
+const qs = new URLSearchParams(location.search);
+if (qs.has("t")) { const go = () => window.__ready ? render(+qs.get("t"), { static: qs.has("static") }) : setTimeout(go, 50); go(); }
+</script>
+</body>
+</html>
