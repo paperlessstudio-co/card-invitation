@@ -43,6 +43,19 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 * Labels: optional `"labels": ["new" | "bestseller"]` per design, set by hand only. Currently only **E05 = NEW**.
   No BESTSELLER until the owner names designs (no sales data).
 
+## Colour themes & song (owner's rules, 2026-12-07)
+
+* Every catalogue design offers its colours **as shown** plus **1–2 alternative colour themes** (`"colourThemes"` in
+  `designs.json`: name, palette, swatches). Shown as swatches only (no recoloured images exist; never fake them).
+  Customers pick one in the modal / design page (`ColourThemePicker`); it goes into the enquiry as
+  `Colour Theme: …`. All colour themes are the same price.
+* **No other colour requests on catalogue designs.** Any other colour = Custom Design (from RM25). Never write
+  "we can recolour it to any theme" again.
+* **Song/music can be changed on every design** (video invitations).
+* If the owner later supplies real recoloured artwork, add it as an extra entry in `colourways` (with image/thumb):
+  `colourOptions()` lists colourways first, and the design page gallery switches to that artwork.
+* When adding a new design, also add 1–2 `colourThemes` that suit the artwork (and show them to the owner).
+
 ## Design Details Modal & ordering (added 2026-12-07)
 
 * `src/components/DesignModal.tsx`: catalogue cards ("View Details") open a modal on top of the page. The open design is
@@ -57,6 +70,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   so the Threads panel can open above the modal. Full-screen on mobile, centred on ≥640px.
 * Enquiry templates (`src/lib/util.ts`): `orderMessage()` = owner's "Hi Paperless Studio! I'm interested in this
   design. / Design / Design Code / Package / Price / I'd like to enquire about the customisation process. Thank you!";
+  (plus a `Colour Theme:` line, added when colour themes were introduced);
   `customMessage()` = owner's custom template (Occasion / Preferred theme/colour / Reference / Additional details).
   Threads can't prefill DMs: buttons open the profile, copy the message and show the copy-and-paste panel; the site
   never says a message was sent.

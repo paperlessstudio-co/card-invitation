@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { site } from '../config/site';
-import { addonPrice, byCode, designPath, formatNames, labelText, money, packagePrice, packages, priceFrom, rsvpAddon, selectionLabel, similarDesigns, totalPrice, type Design } from '../data/catalogue';
+import { addonPrice, byCode, colourOptions, designPath, formatNames, labelText, money, packagePrice, packages, priceFrom, rsvpAddon, selectionLabel, similarDesigns, totalPrice, type Design } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, copyText, customMessage, cx, lockScroll, orderMessage } from '../lib/util';
 import { OrderButton } from './Order';
@@ -248,11 +248,40 @@ function Preview({ d }: { d: Design }) {
   );
 }
 
+/**
+ * Colour theme choice: the colours as shown plus the design's 1–2 alternative themes (swatches only).
+ * No other colours on catalogue designs: those are a Custom Design.
+ */
+export function ColourThemePicker({ d, value, onChange }: { d: Design; value: string; onChange: (name: string) => void }) {
+  const opts = colourOptions(d);
+  const id = useId();
+  return (
+    <fieldset>
+      <legend className="eyebrow float-left mb-3 w-full">Choose your colour theme</legend>
+      <div className={cx('clear-both grid gap-2', opts.length === 2 ? 'grid-cols-2' : 'grid-cols-3')}>
+        {opts.map((o) => (
+          <label key={o.name}
+            className={cx('flex cursor-pointer flex-col gap-2 border p-2.5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-mocha',
+              value === o.name ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink/50')}>
+            <input type="radio" name={`colour-${id}`} value={o.name} checked={value === o.name} onChange={() => onChange(o.name)} className="sr-only" />
+            <span className="flex h-6 w-full overflow-hidden border border-line/80" aria-hidden>{o.swatches.map((c, i) => <span key={i} className="block h-full flex-1" style={{ background: c }} />)}</span>
+            <span className="text-[0.78rem] leading-snug">{o.name}<span className="block text-[0.6rem] uppercase tracking-[0.16em] text-ink-soft">{o.asShown ? 'As shown' : 'Colour option'}</span></span>
+          </label>
+        ))}
+      </div>
+      <p className="mt-2.5 text-[0.78rem] text-ink-soft">
+        All colour themes are the same price. You’ll see your chosen colour theme in your first draft. Want different colours? Choose a <Link to="/custom-design" className="underline underline-offset-2">Custom Design</Link> (from {money(site.pricing.custom.from)}).
+      </p>
+    </fieldset>
+  );
+}
+
 /** Everything inside the modal for one design. */
 function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => void }) {
   const coll = collectionBySlug(d.collection);
   const [pkg, setPkg] = useState<string>(packages[0].id);
   const [rsvp, setRsvp] = useState(false);
+  const [colour, setColour] = useState(() => colourOptions(d)[0].name);
   const [text, setText] = useState(() => orderMessage(d, { pkg: packages[0].id }));
   const [copied, setCopied] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
@@ -261,7 +290,11 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
   const rsvpPrice = addonPrice(d, rsvpAddon.id);
   const similar = similarDesigns(d, 4);
   const cw = d.colourways[0];
-  const choose = (id: string, withRsvp = rsvp) => { setPkg(id); setRsvp(withRsvp); setText(orderMessage(d, { pkg: id, rsvp: withRsvp })); setCopied(false); };
+  const choose = (id: string, withRsvp = rsvp, withColour = colour) => {
+    setPkg(id); setRsvp(withRsvp); setColour(withColour);
+    setText(orderMessage(d, { pkg: id, rsvp: withRsvp, colour: withColour }));
+    setCopied(false);
+  };
   useEffect(() => { if (!copied) return; const t = setTimeout(() => setCopied(false), 2200); return () => clearTimeout(t); }, [copied]);
 
   return (
@@ -298,6 +331,10 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
             {d.theme && <div className="col-span-2"><dt className="eyebrow !text-[0.6rem]">Theme</dt><dd className="mt-1">{d.theme}</dd></div>}
           </dl>
 
+          <div className="mt-6 border-t border-line pt-5">
+            <ColourThemePicker d={d} value={colour} onChange={(c) => choose(pkg, rsvp, c)} />
+          </div>
+
           <fieldset className="mt-6 border-t border-line pt-5">
             <legend className="eyebrow float-left mb-3 w-full">Choose your package</legend>
             <div className="clear-both grid gap-2">
@@ -331,7 +368,7 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
           </fieldset>
 
           <div className="mt-5 flex items-baseline justify-between gap-4 bg-ivory px-4 py-3.5" aria-live="polite">
-            <p className="text-[0.82rem] text-ink-soft">Selected: <strong className="font-medium text-ink">{selectionLabel(selected.id, rsvp)}</strong></p>
+            <p className="text-[0.82rem] text-ink-soft">Selected: <strong className="font-medium text-ink">{selectionLabel(selected.id, rsvp)}</strong><span className="block">Colour theme: <strong className="font-medium text-ink">{colour}</strong></span></p>
             {price !== null && <p className="font-serif text-[1.6rem] leading-none">{money(price)}</p>}
           </div>
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { site } from '../config/site';
-import { addonPrice, coverImage, designPath, designs, findDesign, isPortfolio, labelText, money, packagePrice, packages, rsvpAddon, selectionLabel, similarDesigns, totalPrice } from '../data/catalogue';
+import { addonPrice, colourOptions, coverImage, designPath, designs, findDesign, isPortfolio, labelText, money, packagePrice, packages, rsvpAddon, selectionLabel, similarDesigns, totalPrice } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, customMessage, cx, orderMessage } from '../lib/util';
 import { OrderButton } from '../components/Order';
@@ -9,7 +9,7 @@ import { useSeo } from '../lib/seo';
 import { ProductCard } from '../components/Cards';
 import { VideoPreview } from '../components/Media';
 import { PriceList } from '../components/Sections';
-import { CopyCodeButton, ShareButton } from '../components/DesignModal';
+import { ColourThemePicker, CopyCodeButton, ShareButton } from '../components/DesignModal';
 import { Icon, Reveal } from '../components/ui';
 import NotFound from './NotFound';
 
@@ -22,9 +22,10 @@ export default function DesignPage() {
   const [slide, setSlide] = useState(0);
   const [pkg, setPkg] = useState<string>(packages[0].id);
   const [rsvp, setRsvp] = useState(false);
+  const [colourName, setColourName] = useState(() => (d ? colourOptions(d)[0].name : ''));
   const [zoom, setZoom] = useState(false);
 
-  useEffect(() => { setCw(0); setSlide(0); setPkg(packages[0].id); setRsvp(false); }, [param]);
+  useEffect(() => { setCw(0); setSlide(0); setPkg(packages[0].id); setRsvp(false); setColourName(d ? colourOptions(d)[0].name : ''); }, [param]);
   useSeo({
     title: d ? `${d.name} (${d.code}) — ${d.occasion}` : 'Design not found',
     description: d ? `${d.description} Digital ${d.occasion.toLowerCase()} invitation, available as a static card or animated video. Design code ${d.code}.` : 'Design not found',
@@ -66,7 +67,12 @@ export default function DesignPage() {
   const selected = packages.find((p) => p.id === pkg) ?? packages[0];
   const selectedPrice = totalPrice(d, selected.id, rsvp);
   const rsvpPrice = addonPrice(d, rsvpAddon.id);
-  const colour = d.colourways[cw];
+  // A colour theme with real artwork (a colourway) switches the gallery; the others are swatches only.
+  const pickColour = (name: string) => {
+    setColourName(name);
+    const o = colourOptions(d).find((x) => x.name === name);
+    if (o?.colourway !== undefined && o.colourway !== cw) { setCw(o.colourway); setSlide(d.mockups.length ? 1 : 0); }
+  };
 
   return (
     <>
@@ -107,7 +113,7 @@ export default function DesignPage() {
 
         {/* Info */}
         <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-24">
+          <div>
             <p className="eyebrow">{coll.name} · {d.occasion}</p>
             {!!d.labels?.length && <p className="mt-3 flex gap-1.5">{d.labels.map((l) => <span key={l} className="tag tag-label">{labelText[l]}</span>)}</p>}
             <h1 className="mt-4 text-h1">{d.name}</h1>
@@ -119,16 +125,7 @@ export default function DesignPage() {
             <p className="mt-6 text-[1.04rem] text-ink-soft">{d.description}</p>
 
             <div className="mt-8 border-t border-line pt-6">
-              <p className="eyebrow mb-3">Colour · <span className="normal-case tracking-normal text-ink text-[0.9rem]">{colour.name}{d.colourways.length === 1 ? ' (as shown)' : ''}</span></p>
-              <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Colour variation">
-                {d.colourways.map((c, i) => (
-                  <button key={c.name} type="button" role="radio" aria-checked={cw === i} title={c.name} onClick={() => { setCw(i); setSlide(1); }}
-                    className={cx('flex h-10 overflow-hidden border transition', cw === i ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink/50')}>
-                    {c.swatches.map((s) => <span key={s} className="block h-full w-5" style={{ background: s }} />)}
-                    <span className="sr-only">{c.name}</span>
-                  </button>
-                ))}
-              </div>
+              <ColourThemePicker d={d} value={colourName} onChange={pickColour} />
             </div>
 
             <div className="mt-6 border-t border-line pt-6">
@@ -164,10 +161,10 @@ export default function DesignPage() {
             </div>
 
             <div className="mt-7">
-              <p className="mb-3 flex items-baseline justify-between gap-4 bg-ivory px-4 py-3 text-[0.82rem] text-ink-soft" aria-live="polite">Selected: <strong className="font-medium text-ink">{selectionLabel(selected.id, rsvp)}</strong>{selectedPrice !== null && <span className="ml-auto font-serif text-[1.4rem] leading-none text-ink">{money(selectedPrice)}</span>}</p>
-              <OrderButton title={`Enquire about ${d.code}`} message={orderMessage(d, { pkg, rsvp })} className="btn btn-solid w-full !py-4"><Icon.threads />Enquire via Threads{selectedPrice !== null ? ` · ${money(selectedPrice)}` : ''}</OrderButton>
+              <p className="mb-3 flex items-baseline justify-between gap-4 bg-ivory px-4 py-3 text-[0.82rem] text-ink-soft" aria-live="polite">Selected: <span><strong className="font-medium text-ink">{selectionLabel(selected.id, rsvp)}</strong><span className="block">Colour theme: <strong className="font-medium text-ink">{colourName}</strong></span></span>{selectedPrice !== null && <span className="ml-auto font-serif text-[1.4rem] leading-none text-ink">{money(selectedPrice)}</span>}</p>
+              <OrderButton title={`Enquire about ${d.code}`} message={orderMessage(d, { pkg, rsvp, colour: colourName })} className="btn btn-solid w-full !py-4"><Icon.threads />Enquire via Threads{selectedPrice !== null ? ` · ${money(selectedPrice)}` : ''}</OrderButton>
               <OrderButton title="Request a custom design" message={customMessage(`${d.name} (${d.code})`)} className="btn btn-outline mt-3 w-full">Request Custom Design</OrderButton>
-              <p className="mt-3 text-[0.78rem] text-ink-soft">Opens our {site.ordering.channelName} profile {site.ordering.handle} and copies your enquiry (“{d.code} · {selectionLabel(selected.id, rsvp)}”). Nothing is sent automatically — tap Message, paste and send. Full payment is made after you message us, before design work begins — nothing is charged on this website. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
+              <p className="mt-3 text-[0.78rem] text-ink-soft">Opens our {site.ordering.channelName} profile {site.ordering.handle} and copies your enquiry (“{d.code} · {selectionLabel(selected.id, rsvp)} · {colourName}”). Nothing is sent automatically — tap Message, paste and send. Full payment is made after you message us, before design work begins — nothing is charged on this website. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
             </div>
 
             <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-[0.88rem]">

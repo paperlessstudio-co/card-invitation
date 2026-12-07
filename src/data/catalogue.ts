@@ -37,7 +37,16 @@ export interface Design {
   price?: Record<string, number>;
   /** Optional badges shown on the card and in the design details: set by hand, never automatically. */
   labels?: Label[];
+  /**
+   * Alternative colour themes the customer can choose (1–2 per design), shown as swatches only.
+   * Catalogue designs can only be ordered in "as shown" or one of these; any other colour is a Custom Design.
+   */
+  colourThemes?: ColourTheme[];
 }
+
+export interface ColourTheme { name: string; palette: string; swatches: string[] }
+/** A colour choice offered for a design. `colourway` is set only when real artwork exists for it. */
+export interface ColourOption { name: string; swatches: string[]; asShown: boolean; colourway?: number }
 
 export type Label = 'new' | 'bestseller';
 export const labelText: Record<Label, string> = { new: 'New', bestseller: 'Bestseller' };
@@ -104,6 +113,12 @@ export const hasOwnPrices = (d: Design) => !!d.price && Object.keys(d.price).len
 /** "Combo Package (Video + Static Image) + RSVP add-on" */
 export const selectionLabel = (pkg: string, rsvp = false) =>
   `${packages.find((p) => p.id === pkg)?.label ?? pkg}${rsvp ? ` + ${rsvpAddon.label} add-on` : ''}`;
+
+/** Colour themes a customer can choose for a design: the colours as shown first, then the alternatives. */
+export const colourOptions = (d: Design): ColourOption[] => [
+  ...d.colourways.map((c, i) => ({ name: c.name, swatches: c.swatches, asShown: i === 0, colourway: i })),
+  ...(d.colourThemes ?? []).map((t) => ({ name: t.name, swatches: t.swatches, asShown: false })),
+];
 
 /** Formats offered, as words. */
 export const formatNames = (d: Design) => d.formats.map((f) => (f === 'video' ? 'Video invitation' : 'Static image')).join(' · ');

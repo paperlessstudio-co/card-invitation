@@ -33,6 +33,11 @@ templates, Similar Designs, NEW/BESTSELLER labels, copy code, share. Approved an
 - `catalogue.ts` `addonPrice`, `totalPrice`, `selectionLabel`; message "Package: … + RSVP add-on (+RM15)" and total price.
 - Modal + design page: "Add RSVP +RM15" checkbox; price lists show an "RSVP add-on +RM15" row.
 
+## Colour themes (owner, later the same day)
+- `colourThemes` (1–2 per design, approved list) in `designs.json`; `colourOptions()`; `ColourThemePicker` in the modal
+  and design page; `Colour Theme:` line in the enquiry; wording: no free colour requests, song changeable on every design.
+- Design page info column is no longer sticky (it is ~1,800px tall, so the bottom part was hard to reach).
+
 ## Tests (2026-12-07)
 `npm run check`, `npx tsc --noEmit`, `npm run build`, `npm run test:e2e`: all pass (24 pages × desktop/mobile, plus
 pricing for all 13 designs, modal, previews, packages, RSVP add-on, copy/share, Threads, similar designs, custom,

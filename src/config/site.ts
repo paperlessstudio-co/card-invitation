@@ -103,16 +103,16 @@ export const site = {
   revisions,
 
   /** What can be personalised on any catalogue design. */
-  customisable: 'Names, date, time, venue, full address, invitation wording, colour theme, the song in the video, typography and small decorative changes. Have a design reference? Feel free to share it with us — we also welcome personalised design requests.',
+  customisable: 'Names, date, time, venue, full address and invitation wording, the colour theme (from the options shown for the design) and the song in the video. Want other colours or your own reference? Choose a Custom Design.',
 
   /** Shown on every design page: what can be changed on request for any design. */
   designOptions: {
-    title: 'Colour theme & song can be changed',
+    title: 'Choose a colour theme · song can be changed',
     items: [
-      { label: 'Colour theme', text: 'Like the design but prefer other colours? We can recolour it to the theme you want.' },
-      { label: 'Song', text: 'For video invitations, the music can be changed to a song of your choice.' },
+      { label: 'Colour theme', text: 'Choose one of the colour themes shown for this design. Other colours are only available as a Custom Design.' },
+      { label: 'Song', text: 'For video invitations, the music can be changed to a song of your choice, on every design.' },
     ],
-    note: 'Available on request — just mention it in your enquiry message.',
+    note: 'Your chosen colour theme appears in your first draft · mention your song in the enquiry message.',
   },
 
   /** Ordering steps shown on the homepage and How to Order page. */
@@ -130,7 +130,7 @@ export const site = {
   whatToPrepare: [
     { title: 'Event details', items: ['Type of event (wedding / engagement / birthday etc.)', 'Full names', 'Date & day of event', 'Time', 'Venue & full address'] },
     { title: 'Additional information', items: ['RSVP contact number (if any)', 'RSVP deadline (if any)', 'Event itinerary (if any)', 'Special message or wording'] },
-    { title: 'Design preference', items: ['Preferred theme or colour palette', 'Reference design (if any)', 'Preferred font / style', 'Photos (if any)', 'Music choice (if any) — for video invitations'] },
+    { title: 'Design preference', items: ['Colour theme (from the design’s options; any colour for a custom design)', 'Reference design (if any)', 'Preferred font / style', 'Photos (if any)', 'Music choice (if any) — for video invitations'] },
     { title: 'Other requests', items: ['Any special requests or additional details you’d like to include'] },
   ],
 

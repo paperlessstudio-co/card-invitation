@@ -1,4 +1,4 @@
-import { addonPrice, money, packages, rsvpAddon, selectionLabel, totalPrice, type Design } from '../data/catalogue';
+import { addonPrice, colourOptions, money, packages, rsvpAddon, selectionLabel, totalPrice, type Design } from '../data/catalogue';
 
 /** Prefix a public asset path with the deploy base (works on root and sub-path hosting). */
 export const asset = (p: string) => `${import.meta.env.BASE_URL}${p.replace(/^\//, '')}`;
@@ -7,7 +7,8 @@ export const asset = (p: string) => `${import.meta.env.BASE_URL}${p.replace(/^\/
  * Enquiry message for a catalogue design (the studio's enquiry template).
  * Threads cannot pre-fill a message, so the site shows this text for the customer to copy and paste.
  */
-export function orderMessage(d: Design, opts: { pkg?: string; rsvp?: boolean } = {}) {
+export function orderMessage(d: Design, opts: { pkg?: string; rsvp?: boolean; colour?: string } = {}) {
+  const colour = colourOptions(d).find((c) => c.name === opts.colour) ?? colourOptions(d)[0];
   const pkg = packages.find((p) => p.id === opts.pkg) ?? packages[0];
   const price = totalPrice(d, pkg.id, opts.rsvp);
   const add = opts.rsvp ? addonPrice(d, rsvpAddon.id) : null;
@@ -17,6 +18,7 @@ export function orderMessage(d: Design, opts: { pkg?: string; rsvp?: boolean } =
     `Design: ${d.name}`,
     `Design Code: ${d.code}`,
     `Package: ${selectionLabel(pkg.id, opts.rsvp)}${add !== null ? ` (+${money(add)})` : ''}`,
+    `Colour Theme: ${colour.name}${colour.asShown ? ' (as shown)' : ''}`,
     `Price: ${price != null ? money(price) : 'please advise'}`,
     '',
     "I'd like to enquire about the customisation process. Thank you!",

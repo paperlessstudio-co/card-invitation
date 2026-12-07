@@ -94,6 +94,10 @@ Field notes:
 * **price** *(optional)* — `"price": { "image": 10, "video": 15, "video-image": 20 }` overrides the standard price list for
   this design (keys are the package ids in `site.ts`: `image`, `video`, `video-image`; add `"rsvp"` only to change the
   RSVP add-on for this design). Today only W02, W03 and E05 have their own prices.
+* **colourThemes** — 1–2 alternative colour themes customers can choose (swatches only), e.g.
+  `"colourThemes": [{ "name": "Sage & Ivory", "palette": "Sage & Green", "swatches": ["#fbf6ec", "#e3e6d6", "#a9b393", "#5f6b4a"] }]`.
+  The colours as shown (the first `colourways` entry) are always offered first. No other colours on catalogue designs:
+  those are a Custom Design.
 * **labels** *(optional)* — `"labels": ["new"]` or `["bestseller"]` shows a badge on the card and in the design details.
   Set by hand only (today: E05 = NEW).
 

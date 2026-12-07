@@ -98,7 +98,8 @@ for (const d of designs) {
   const threads = await dlg.locator('a:has-text("Message on")').getAttribute('href');
   if (!msg.includes(`Design Code: ${d.code}`) || !msg.includes(`Design: ${d.name}`)) fail(`${d.code}: enquiry message missing design info`);
   if (!msg.includes('Package: ') || !msg.includes('Price: RM')) fail(`${d.code}: enquiry message missing package / price lines`);
-  if (!(await page.locator('text=Colour theme & song can be changed').count())) fail(`${d.code}: colour & song note missing`);
+  if (!(await page.locator('text=Choose a colour theme · song can be changed').count())) fail(`${d.code}: colour & song note missing`);
+  if (!msg.includes(`Colour Theme: ${d.colourways[0].name} (as shown)`)) fail(`${d.code}: enquiry message missing colour theme line`);
   if (!threads?.startsWith('https://www.threads.com/')) fail(`${d.code}: order panel has no Threads link`);
   await page.keyboard.press('Escape');
   await dlg.waitFor({ state: 'detached' });
@@ -114,6 +115,7 @@ for (const d of designs) {
 console.log(`  ✓ Enquire via Threads opens Threads + copies the enquiry, panel + video checked for ${designs.length} designs`);
 await page.goto(`${BASE}/designs/w01-blush-rose-garden`, { waitUntil: 'networkidle' });
 await page.click('button[role=radio]:has-text("Combo")');
+await page.locator('main input[type=checkbox]').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
 await page.check('main input[type=checkbox]');
 await Promise.all([page.waitForEvent('popup').then((p) => p.close()), page.click('main a:has-text("Enquire via Threads")')]);
 const msg2 = await page.locator('[role=dialog] textarea').inputValue();
@@ -160,6 +162,43 @@ for (const d of designs) {
 }
 console.log(`  ✓ card + modal prices for ${designs.length} designs (W02/W03/E05: RM10/15/20, others RM8/12/15, RSVP +RM15)`);
 
+// ---------- Colour themes: as shown + 1–2 options per design, nothing else ----------
+console.log('\ncolour themes');
+await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
+for (const d of designs) {
+  const n = (d.colourThemes ?? []).length;
+  if (n < 1 || n > 2) fail(`${d.code}: ${n} alternative colour themes (expected 1–2)`);
+  await page.locator(`main a[href$="/designs/${d.code.toLowerCase()}-${d.slug}"]`).first().click();
+  const dlg = page.locator('[role=dialog][aria-labelledby="dm-title"]');
+  await dlg.waitFor();
+  const fs = dlg.locator('fieldset', { hasText: 'Choose your colour theme' });
+  const names = await fs.locator('label').allInnerTexts();
+  if (names.length !== n + 1 || !names[0].includes(d.colourways[0].name) || !/as shown/i.test(names[0])) fail(`${d.code}: colour options ${JSON.stringify(names)}`);
+  const alt = d.colourThemes[0].name;
+  await fs.locator('label', { hasText: alt }).click();
+  await page.waitForFunction((a) => document.querySelector('[role=dialog] textarea')?.value.includes(`Colour Theme: ${a}`), alt, { timeout: 5000 }).catch(() => {});
+  const m = await dlg.locator('textarea').inputValue();
+  if (!m.includes(`Colour Theme: ${alt}\n`)) fail(`${d.code}: chosen colour theme not in message`);
+  const sel = await dlg.getByText('Selected:').locator('..').innerText();
+  if (!sel.includes(alt)) fail(`${d.code}: selected summary missing colour theme`);
+  // price is the same for every colour theme
+  if (!sel.includes(`RM${expected(d.code).image}`)) fail(`${d.code}: colour theme changed the price (${sel})`);
+  await page.keyboard.press('Escape');
+  await dlg.waitFor({ state: 'detached' });
+}
+console.log(`  ✓ every design offers as shown + 1–2 colour themes; choice goes into the message; price unchanged`);
+for (const route of ['/', '/how-to-order', '/designs/w01-blush-rose-garden', '/terms']) {
+  await page.goto(BASE + route, { waitUntil: 'networkidle' });
+  if (/recolou?r it to the theme you want|any colou?r you (want|like)/i.test(await page.locator('body').innerText())) fail(`${route}: offers free colour requests`);
+}
+await page.goto(BASE + '/designs/b02-little-adventurer', { waitUntil: 'networkidle' });
+await page.locator('main fieldset label', { hasText: 'Sunny Yellow & Cream' }).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+await page.locator('main fieldset label', { hasText: 'Sunny Yellow & Cream' }).click();
+await Promise.all([page.waitForEvent('popup').then((p) => p.close()), page.click('main a:has-text("Enquire via Threads")')]);
+if (!(await page.evaluate(() => navigator.clipboard.readText())).includes('Colour Theme: Sunny Yellow & Cream')) fail('design page colour theme not in message'); else console.log('  ✓ design page colour theme → enquiry message');
+await page.keyboard.press('Escape');
+if (!(await page.getByText('the music can be changed to a song of your choice, on every design', { exact: false }).count())) fail('song note missing'); else console.log('  ✓ song can be changed on every design; no free colour requests');
+
 // ---------- Design Details Modal ----------
 console.log('\ndesign details modal');
 await page.goto(BASE + '/collections?q=garden&style=Floral', { waitUntil: 'networkidle' });
@@ -196,8 +235,10 @@ if (!sel.includes('Combo Package (Video + Static Image)') || !sel.includes('RM20
 await modal.locator('label', { hasText: 'Add RSVP' }).click();
 sel = (await modal.getByText('Selected:').locator('..').innerText()).replace(/\s+/g, ' ');
 if (!sel.includes('+ RSVP add-on') || !sel.includes('RM35')) fail(`selected summary with RSVP: ${sel}`); else console.log('  ✓ package selection highlighted, E05 Combo RM20, + RSVP = RM35');
+await modal.locator('fieldset label', { hasText: 'Autumn Gold & Cream' }).click();
+await page.waitForFunction(() => document.querySelector('[role=dialog] textarea')?.value.includes('Colour Theme: Autumn Gold & Cream'), null, { timeout: 5000 }).catch(() => {});
+const wantMsg = "Hi Paperless Studio! I'm interested in this design.\n\nDesign: Engagement Sage Garden Door\nDesign Code: E05\nPackage: Combo Package (Video + Static Image) + RSVP add-on (+RM15)\nColour Theme: Autumn Gold & Cream\nPrice: RM35\n\nI'd like to enquire about the customisation process. Thank you!";
 const msgE05 = await modal.locator('textarea').inputValue();
-const wantMsg = "Hi Paperless Studio! I'm interested in this design.\n\nDesign: Engagement Sage Garden Door\nDesign Code: E05\nPackage: Combo Package (Video + Static Image) + RSVP add-on (+RM15)\nPrice: RM35\n\nI'd like to enquire about the customisation process. Thank you!";
 if (msgE05 !== wantMsg) fail(`enquiry template mismatch:\n${msgE05}`); else console.log('  ✓ enquiry message uses the studio template with design, code, package, price');
 await modal.getByRole('button', { name: /Copy message/ }).click();
 if ((await page.evaluate(() => navigator.clipboard.readText())) !== wantMsg) fail('copy enquiry message'); else console.log('  ✓ copy enquiry message');
