@@ -453,44 +453,6 @@ function buildGrain() {
   L.grain = c2;
 }
 
-// doors (screen space, prerendered per panel)
-function buildDoors() {
-  const A = window.ASSETS;
-  const mkPanel = (side) => {
-    const c = mk(560, H), g = c.getContext('2d');
-    const x0 = side < 0 ? 0 : 20;
-    let gr = g.createLinearGradient(0, 0, 560, H); gr.addColorStop(0, '#A9B893'); gr.addColorStop(1, '#8E9E78');
-    g.fillStyle = gr; g.fillRect(x0, 0, 540, H);
-    // watercolour mottling
-    const R = rng(side < 0 ? 71 : 72); g.save(); g.filter = 'blur(18px)';
-    for (let i = 0; i < 40; i++) { g.globalAlpha = .08 + R() * .1; g.fillStyle = R() < .5 ? '#C6D1B2' : '#7F8F6A'; g.beginPath(); g.arc(x0 + R() * 540, R() * H, 40 + R() * 120, 0, 7); g.fill(); }
-    g.restore();
-    // glass inset
-    const ix = x0 + 70, iy = 120, iw = 400, ih = 1380;
-    gr = g.createLinearGradient(ix, iy, ix + iw, iy + ih); gr.addColorStop(0, 'rgba(236,240,226,.55)'); gr.addColorStop(1, 'rgba(200,212,182,.45)');
-    g.fillStyle = gr; g.beginPath(); g.roundRect(ix, iy, iw, ih, [200, 200, 6, 6]); g.fill();
-    g.strokeStyle = 'rgba(90,105,70,.55)'; g.lineWidth = 6; g.stroke();
-    g.strokeStyle = 'rgba(255,255,240,.45)'; g.lineWidth = 2; g.beginPath(); g.roundRect(ix + 12, iy + 12, iw - 24, ih - 24, [188, 188, 4, 4]); g.stroke();
-    // reflections
-    g.save(); g.beginPath(); g.roundRect(ix, iy, iw, ih, [200, 200, 6, 6]); g.clip();
-    g.fillStyle = 'rgba(255,255,250,.18)'; g.beginPath(); g.moveTo(ix + 60, iy + ih); g.lineTo(ix + 160, iy + ih); g.lineTo(ix + iw, iy + 380); g.lineTo(ix + iw, iy + 230); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(255,255,250,.1)'; g.beginPath(); g.moveTo(ix + 200, iy + ih); g.lineTo(ix + 230, iy + ih); g.lineTo(ix + iw, iy + 820); g.lineTo(ix + iw, iy + 780); g.closePath(); g.fill();
-    g.restore();
-    // edge bevel
-    g.fillStyle = 'rgba(70,80,55,.35)'; g.fillRect(side < 0 ? 534 : 20, 0, 6, H);
-    // long gold handle near the seam
-    const hx = side < 0 ? 500 : 60;
-    gr = g.createLinearGradient(hx - 6, 0, hx + 6, 0); gr.addColorStop(0, PAL.goldD); gr.addColorStop(.45, PAL.goldL); gr.addColorStop(1, PAL.goldD);
-    g.fillStyle = gr; g.beginPath(); g.roundRect(hx - 7, 560, 14, 520, 7); g.fill();
-    g.fillStyle = PAL.goldD; g.fillRect(hx - (side < 0 ? 7 : -7) - 3, 600, 22 * (side < 0 ? 1 : -1), 10); g.fillRect(hx - (side < 0 ? 7 : -7) - 3, 1030, 22 * (side < 0 ? 1 : -1), 10);
-    // card florals ride with the panels
-    if (side < 0) g.drawImage(A.flor_tl, -10, -10, A.flor_tl.width * 1.25, A.flor_tl.height * 1.25), g.drawImage(A.flor_bl, -6, H - A.flor_bl.height * 1.25 + 10, A.flor_bl.width * 1.25, A.flor_bl.height * 1.25);
-    else g.drawImage(A.flor_br, 560 - A.flor_br.width * 1.3 + 14, H - A.flor_br.height * 1.3 + 14, A.flor_br.width * 1.3, A.flor_br.height * 1.3);
-    return c;
-  };
-  L.doorL = mkPanel(-1); L.doorR = mkPanel(1);
-}
-
 // ---------- text rendering ----------
 const FONT = {
   script: s => `${s}px Allura`,
@@ -511,7 +473,9 @@ function textSprite(text, font, color, opt = {}) {
   g.font = font; if (opt.ls) g.letterSpacing = opt.ls + 'px';
   g.fillStyle = color; g.textBaseline = 'alphabetic';
   if (opt.dir) g.direction = opt.dir;
-  g.fillText(text, pad, pad + asc);
+  g.shadowColor = 'rgba(255,251,243,0.95)'; g.shadowBlur = Math.max(10, parseInt(font.match(/(\d+)px/)[1]) * .22);
+  g.fillText(text, pad, pad + asc); g.fillText(text, pad, pad + asc);
+  g.shadowColor = 'transparent'; g.fillText(text, pad, pad + asc);
   const sp = { c, w, h, ax: pad + tm.width / 2, ay: pad + asc, tw: tm.width };
   textCache.set(key, sp); return sp;
 }
@@ -555,15 +519,15 @@ const SHOT = {
   A0: [750, 1235, 0.72], A1: [750, 1225, 0.745],
   B0: [750, 1680, 0.94], B1: [750, 1672, 0.965],
   C0: [750, 860, 1.05], C1: [750, 850, 1.08],
-  D0: [542, 1968, 1.35], D1: [536, 1964, 1.40],
-  E0: [988, 1927, 1.35], E1: [994, 1923, 1.40],
+  D0: [600, 2010, 1.32], D1: [596, 2006, 1.37],
+  E0: [905, 1960, 1.32], E1: [909, 1956, 1.37],
   F0: [750, 1520, 0.86], F1: [750, 1512, 0.89],
 };
 // [t, shot, easing into this key]
 const CAMKEYS = [
-  [0, 'A0'], [9.4, 'A1', 's'], [11.4, 'B0', 'io'], [16.0, 'B1', 's'], [17.6, 'C0', 'io'], [23.0, 'C1', 's'],
-  [24.8, 'D0', 'io'], [30.6, 'D1', 's'], [32.2, 'E0', 'io'], [37.6, 'E1', 's'], [39.4, 'C0', 'io'], [53.0, 'C1', 's'],
-  [55.0, 'F0', 'io'], [60, 'F1', 's'],
+  [0, 'A0'], [6.8, 'A1', 's'], [9.0, 'B0', 'io'], [14.6, 'B1', 's'], [16.2, 'C0', 'io'], [23.0, 'C1', 's'],
+  [24.8, 'D0', 'io'], [31.0, 'D1', 's'], [32.6, 'E0', 'io'], [38.4, 'E1', 's'], [40.2, 'C0', 'io'], [53.8, 'C1', 's'],
+  [55.6, 'F0', 'io'], [60, 'F1', 's'],
 ];
 function camAt(t) {
   for (let i = 1; i < CAMKEYS.length; i++) {
@@ -597,14 +561,14 @@ function drawBulbs(cam, t) {
     const tw = .55 + .45 * Math.pow((Math.sin(t * b.sp + b.ph) + 1) / 2, 2);
     const r = b.r * cam.z * 5;
     const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, `rgba(255,236,190,${.55 * tw})`); gr.addColorStop(.25, `rgba(255,222,160,${.22 * tw})`); gr.addColorStop(1, 'rgba(255,220,160,0)');
+    gr.addColorStop(0, `rgba(255,236,190,${.42 * tw})`); gr.addColorStop(.25, `rgba(255,222,160,${.15 * tw})`); gr.addColorStop(1, 'rgba(255,220,160,0)');
     ctx.fillStyle = gr; ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
   for (const b of PENDANTS) {
     const [x, y] = toScreen(cam, b.x, b.y); if (y < -80 || y > H + 80) continue;
-    const tw = .8 + .2 * Math.sin(t * 1.3 + b.ph), r = 70 * cam.z;
+    const tw = .8 + .2 * Math.sin(t * 1.3 + b.ph), r = 46 * cam.z;
     const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, `rgba(255,230,170,${.5 * tw})`); gr.addColorStop(1, 'rgba(255,220,160,0)');
+    gr.addColorStop(0, `rgba(255,230,170,${.3 * tw})`); gr.addColorStop(1, 'rgba(255,220,160,0)');
     ctx.fillStyle = gr; ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
   ctx.restore();
@@ -740,18 +704,70 @@ function drawPetals(t, a, t0) {
   ctx.restore();
 }
 
+// ---------- text panels (card-style arch, frosted cream) ----------
+const frost = mk(W, H), frostG = frost.getContext('2d');
+function panelPath(g, x, y, w, h, archH) {
+  const r = 26;
+  g.beginPath();
+  g.moveTo(x, y + archH);
+  if (archH > 0) g.ellipse(x + w / 2, y + archH, w / 2, archH, 0, Math.PI, Math.PI * 2);
+  else { g.arcTo(x, y, x + w, y, r); g.arcTo(x + w, y, x + w, y + h, r); }
+  g.lineTo(x + w, y + h - r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r);
+  g.closePath();
+}
+function panel(x, y, w, h, a, opt = {}) {
+  if (a <= 0) return;
+  const { archH = 150, bow = true, florals = true, fill = .8 } = opt;
+  const e = E.o(clamp(a)), s = .965 + .035 * e;
+  // copy what is underneath for the frosted-glass blur
+  frostG.clearRect(0, 0, W, H); frostG.drawImage(cv, 0, 0);
+  ctx.save();
+  ctx.globalAlpha = e;
+  ctx.translate(x + w / 2, y + h / 2); ctx.scale(s, s); ctx.translate(-(x + w / 2), -(y + h / 2));
+  // soft drop shadow
+  ctx.save(); ctx.filter = 'blur(22px)'; ctx.globalAlpha = e * .22; ctx.fillStyle = '#6E5640';
+  ctx.translate(0, 14); panelPath(ctx, x + 8, y + 8, w - 16, h - 10, archH); ctx.fill(); ctx.restore();
+  ctx.save(); panelPath(ctx, x, y, w, h, archH); ctx.clip();
+  ctx.filter = 'blur(12px)'; ctx.drawImage(frost, 0, 0); ctx.filter = 'none';
+  ctx.fillStyle = `rgba(251,247,239,${fill})`; ctx.fillRect(x, y, w, h);
+  // faint paper tooth
+  ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = e * .05; ctx.drawImage(L.grain, x, y, w, h);
+  ctx.restore();
+  ctx.lineWidth = 2.4; ctx.strokeStyle = rgba(PAL.sageD, .75); panelPath(ctx, x, y, w, h, archH); ctx.stroke();
+  ctx.lineWidth = 1.2; ctx.strokeStyle = rgba(PAL.sageD, .4);
+  panelPath(ctx, x + 14, y + 14, w - 28, h - 28, archH > 0 ? archH - 10 : 0); ctx.stroke();
+  const A = window.ASSETS;
+  if (florals) {
+    const k1 = .5, k2 = .46;
+    ctx.drawImage(A.flor_tl, x - 46, y + (archH > 0 ? archH * .55 : 0) - 70, A.flor_tl.width * k1, A.flor_tl.height * k1);
+    ctx.drawImage(A.flor_br, x + w - A.flor_br.width * k2 + 40, y + h - A.flor_br.height * k2 + 34, A.flor_br.width * k2, A.flor_br.height * k2);
+  }
+  if (bow) { const k = .95; ctx.drawImage(A.bow, x + w / 2 - A.bow.width * k / 2, y - A.bow.height * k * .52, A.bow.width * k, A.bow.height * k); }
+  ctx.restore();
+}
+function inOut(t, a0, a1, b0, b1) { return prog(t, a0, a1) * (1 - prog(t, b0, b1)); }
+
+// ---------- timeline (seconds) ----------
+const T = {
+  title: [1.2, 6.3], curtains: [6.8, 8.6], couple: [7.4, 9.0],
+  names: [9.0, 14.0], salam: [16.3, 22.6], bride: [24.9, 30.6], groom: [32.7, 38.3],
+  details: [40.4, 47.0], doa: [47.6, 53.6], closing: [55.6, 60],
+};
+const INK = '#583A26';
+
 // ---------- text scenes ----------
 function sceneTitle(t) {
-  const a = prog(t, 4.6, 5.6) * (1 - prog(t, 9.0, 9.7));
-  if (a <= 0) return;
-  glow(W / 2, 600, 420, 140, a * .7);
-  fadeLine(C.titleArabic, FONT.arabic(58), W / 2, 590, prog(t, 4.6, 5.6), PAL.brown, { alpha: 1 - prog(t, 9.0, 9.7) });
-  fadeLine(C.titleLatin, FONT.serifB(34), W / 2, 660, prog(t, 5.0, 6.0), PAL.brownD, { ls: 9, alpha: 1 - prog(t, 9.0, 9.7) });
+  const [a, b] = T.title, al = inOut(t, a, a + .8, b, b + .6);
+  if (al <= 0) return;
+  panel(W / 2 - 300, 470, 600, 230, al, { archH: 0, florals: false });
+  const k = 1 - prog(t, b, b + .6);
+  fadeLine(C.titleArabic, FONT.arabic(60), W / 2, 590, prog(t, a + .3, a + 1.1), PAL.brown, { alpha: k });
+  fadeLine(C.titleLatin, FONT.serifB(34), W / 2, 652, prog(t, a + .6, a + 1.4), INK, { ls: 9, alpha: k });
 }
-function namesBlock(t, t0, out, yTop = 330) {
+function namesBlock(t, t0, out, yTop) {
   const a = 1 - prog(t, out, out + .6);
   if (a <= 0 || t < t0) return;
-  glow(W / 2, yTop + 140, 470, 260, Math.min(prog(t, t0 - .3, t0 + .5), a) * .75);
+  glow(W / 2, yTop + 150, 500, 270, Math.min(prog(t, t0 - .3, t0 + .5), a) * .9);
   writeOn(C.short1, 170, W / 2 - 90, yTop + 60, E.s(prog(t, t0, t0 + 1.1)), PAL.brown, a);
   fadeLine('&', FONT.script(96), W / 2 + 10, yTop + 150, prog(t, t0 + 1.0, t0 + 1.5), PAL.brown, { alpha: a });
   writeOn(C.short2, 170, W / 2 + 70, yTop + 270, E.s(prog(t, t0 + 1.3, t0 + 2.3)), PAL.brown, a);
@@ -759,73 +775,70 @@ function namesBlock(t, t0, out, yTop = 330) {
 function plaque(t, t0, out, y) {
   const p = prog(t, t0, t0 + .9), a = (1 - prog(t, out, out + .6));
   if (p <= 0 || a <= 0) return;
-  const img = window.ASSETS.plaque, s = 1.12, e = E.o(p);
+  const img = window.ASSETS.plaque, s = 1.1, e = E.o(p);
   ctx.save(); ctx.globalAlpha = e * a;
+  ctx.shadowColor = 'rgba(110,86,64,.25)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
   ctx.drawImage(img, W / 2 - img.width * s / 2, y + (1 - e) * 40, img.width * s, img.height * s);
   ctx.restore();
 }
-function linesBlock(lines, t, t0, stagger, y0, lh, font, color, fadeOut, opt = {}) {
-  const a = 1 - prog(t, fadeOut, fadeOut + .6);
-  if (a <= 0) return;
-  lines.forEach((ln, i) => { if (ln) fadeLine(ln, font, W / 2, y0 + i * lh, prog(t, t0 + i * stagger, t0 + i * stagger + .8), color, { ...opt, alpha: a }); });
+function linesBlock(lines, t, t0, stagger, y0, lh, font, color, k, opt = {}) {
+  if (k <= 0) return;
+  lines.forEach((ln, i) => { if (ln) fadeLine(ln, font, W / 2, y0 + i * lh, prog(t, t0 + i * stagger, t0 + i * stagger + .8), color, { ...opt, alpha: k }); });
 }
 function sceneSalam(t) {
-  if (t < 17.4 || t > 23.6) return;
-  const out = 22.5, a = 1 - prog(t, out, out + .6);
-  glow(W / 2, 830, 520, 330, prog(t, 17.4, 18.2) * a * .85);
-  fadeLine(C.salamArabic, FONT.arabic(74), W / 2, 640, prog(t, 17.7, 18.6), PAL.brown, { alpha: a });
-  linesBlock(C.salam, t, 18.5, .38, 760, 58, FONT.serif(40), PAL.brownD, out);
+  const [a, b] = T.salam; if (t < a - .2 || t > b + 1) return;
+  const k = 1 - prog(t, b, b + .6);
+  panel(110, 400, 860, 665, inOut(t, a, a + .7, b + .1, b + .7));
+  fadeLine(C.salamArabic, FONT.arabic(76), W / 2, 618, prog(t, a + .5, a + 1.3), PAL.brown, { alpha: k });
+  linesBlock(C.salam, t, a + 1.2, .4, 735, 62, FONT.serif(40), INK, k);
 }
-function personScene(t, t0, out, n1, n2, of, parents, nameX, textX) {
+function personScene(t, [t0, out], n1, n2, of, parents) {
   if (t < t0 - .2 || t > out + 1) return;
-  const a = 1 - prog(t, out, out + .7);
-  // name in the upper area
-  glow(nameX, 300, 380, 190, prog(t, t0, t0 + .6) * a * .8);
-  writeOn(n1, 128, nameX, 300, E.s(prog(t, t0 + .2, t0 + 1.4)), PAL.brown, a);
-  writeOn(n2, 92, nameX, 410, E.s(prog(t, t0 + 1.2, t0 + 2.2)), PAL.brown, a);
-  // mist bank with parents
-  fadeLine(of, FONT.italic(44), textX, 1040, prog(t, t0 + 2.0, t0 + 2.8), PAL.brown, { alpha: a });
-  parents.forEach((p, i) => fadeLine(p, p === '&' ? FONT.script(60) : FONT.serifB(44), textX, 1122 + i * 62, prog(t, t0 + 2.4 + i * .3, t0 + 3.2 + i * .3), PAL.brownD, { alpha: a }));
+  const k = 1 - prog(t, out, out + .6);
+  const px = 100, py = 975, pw = 880, ph = 575;
+  panel(px, py, pw, ph, inOut(t, t0, t0 + .7, out + .1, out + .7), { archH: 110 });
+  writeOn(n1, 108, W / 2, py + 150, E.s(prog(t, t0 + .4, t0 + 1.5)), PAL.brown, k);
+  writeOn(n2, 80, W / 2, py + 240, E.s(prog(t, t0 + 1.3, t0 + 2.2)), PAL.brown, k);
+  fadeLine(of, FONT.italic(40), W / 2, py + 318, prog(t, t0 + 2.0, t0 + 2.8), PAL.brown, { alpha: k });
+  parents.forEach((p, i) => fadeLine(p, p === '&' ? FONT.script(58) : FONT.serifB(42), W / 2, py + 390 + i * 58,
+    prog(t, t0 + 2.4 + i * .3, t0 + 3.2 + i * .3), INK, { alpha: k }));
 }
 function sceneDetails(t) {
-  if (t < 39.0 || t > 47.6) return;
-  const out = 46.6, a = 1 - prog(t, out, out + .6);
-  glow(W / 2, 850, 520, 380, prog(t, 39.0, 39.8) * a * .9);
-  fadeLine(C.titleLatin, FONT.serifB(40), W / 2, 560, prog(t, 39.4, 40.2), PAL.brown, { ls: 10, alpha: a });
-  // ornament
-  ctx.save(); ctx.globalAlpha = prog(t, 39.6, 40.4) * a; ctx.strokeStyle = PAL.sageD; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(W / 2 - 170, 600); ctx.lineTo(W / 2 - 20, 600); ctx.moveTo(W / 2 + 20, 600); ctx.lineTo(W / 2 + 170, 600); ctx.stroke();
-  ctx.fillStyle = PAL.blushD; ctx.beginPath(); ctx.arc(W / 2, 600, 6, 0, 7); ctx.fill(); ctx.restore();
-  let y = 690, i = 0;
+  const [a, b] = T.details; if (t < a - .2 || t > b + 1) return;
+  const k = 1 - prog(t, b, b + .6);
+  panel(110, 400, 860, 775, inOut(t, a, a + .7, b + .1, b + .7));
+  fadeLine(C.titleLatin, FONT.serifB(40), W / 2, 590, prog(t, a + .4, a + 1.2), PAL.brown, { ls: 10, alpha: k });
+  ctx.save(); ctx.globalAlpha = prog(t, a + .6, a + 1.4) * k; ctx.strokeStyle = PAL.sageD; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(W / 2 - 170, 628); ctx.lineTo(W / 2 - 20, 628); ctx.moveTo(W / 2 + 20, 628); ctx.lineTo(W / 2 + 170, 628); ctx.stroke();
+  ctx.fillStyle = PAL.blushD; ctx.beginPath(); ctx.arc(W / 2, 628, 6, 0, 7); ctx.fill(); ctx.restore();
+  let y = 712, i = 0;
   for (const d of C.details) {
-    if (d.k === 'gap') { y += 40; continue; }
-    const font = d.k === 'caps' ? FONT.serifB(50) : d.k === 'italic' ? FONT.italic(44) : FONT.serif(42);
-    const p = prog(t, 40.0 + i * .42, 40.8 + i * .42);
-    fadeLine(d.t, font, W / 2, y, p, d.k === 'italic' ? PAL.brown : PAL.brownD, { alpha: a, ls: d.k === 'caps' ? 6 : 0 });
-    y += d.k === 'caps' ? 84 : 64; i++;
+    if (d.k === 'gap') { y += 44; continue; }
+    const font = d.k === 'caps' ? FONT.serifB(52) : d.k === 'italic' ? FONT.italic(44) : FONT.serif(42);
+    fadeLine(d.t, font, W / 2, y, prog(t, a + 1.0 + i * .42, a + 1.8 + i * .42), d.k === 'italic' ? PAL.brown : INK, { alpha: k, ls: d.k === 'caps' ? 6 : 0 });
+    y += d.k === 'caps' ? 86 : 64; i++;
   }
 }
 function sceneDoa(t) {
-  if (t < 47.0 || t > 54.4) return;
-  const out = 53.2, a = 1 - prog(t, out, out + .6);
-  glow(W / 2, 900, 540, 520, prog(t, 47.0, 47.8) * a * .9);
-  fadeLine(C.bismillah, FONT.arabic(56), W / 2, 470, prog(t, 47.2, 48.0), PAL.brown, { alpha: a });
-  linesBlock(C.doaA, t, 47.8, .35, 560, 50, FONT.serif(36), PAL.brownD, out);
-  writeOn(C.doaNames, 96, W / 2, 700, E.s(prog(t, 48.5, 49.6)), PAL.brown, a);
-  linesBlock(C.doaB, t, 49.4, .28, 800, 50, FONT.serif(36), PAL.brownD, out);
+  const [a, b] = T.doa; if (t < a - .2 || t > b + 1) return;
+  const k = 1 - prog(t, b, b + .6);
+  panel(90, 330, 900, 1010, inOut(t, a, a + .7, b + .1, b + .7));
+  fadeLine(C.bismillah, FONT.arabic(56), W / 2, 500, prog(t, a + .3, a + 1.1), PAL.brown, { alpha: k });
+  linesBlock(C.doaA, t, a + .8, .35, 585, 50, FONT.serif(36), INK, k);
+  writeOn(C.doaNames, 92, W / 2, 712, E.s(prog(t, a + 1.5, a + 2.6)), PAL.brown, k);
+  linesBlock(C.doaB, t, a + 2.3, .28, 800, 50, FONT.serif(36), INK, k);
 }
 function sceneClosing(t) {
-  if (t < 54.8) return;
-  const a = 1;
-  namesBlock(t, 55.0, 999, 150);
-  glow(W / 2, 600, 430, 70, prog(t, 57.0, 57.8) * .8);
-  linesBlock(C.closing, t, 57.2, .4, 590, 46, FONT.italic(36), PAL.brownD, 999);
+  const [a] = T.closing; if (t < a - .2) return;
+  namesBlock(t, a, 999, 140);
+  panel(W / 2 - 400, 548, 800, 150, prog(t, a + 1.9, a + 2.6), { archH: 0, florals: false, bow: false });
+  linesBlock(C.closing, t, a + 2.2, .4, 612, 48, FONT.italic(38), INK, 1);
 }
 
 // ---------- frame ----------
 function vignette() {
   const gr = ctx.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .75);
-  gr.addColorStop(0, 'rgba(120,90,60,0)'); gr.addColorStop(1, 'rgba(120,90,60,.16)');
+  gr.addColorStop(0, 'rgba(120,90,60,0)'); gr.addColorStop(1, 'rgba(120,90,60,.14)');
   ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
 }
 window.renderFrame = function (t) {
@@ -836,56 +849,31 @@ window.renderFrame = function (t) {
   drawBulbs(cam, t);
   drawChandelier(cam, t);
   drawLayer(cam, L.stage);
-  // couple appears with the curtain reveal and stays
-  drawCouple(cam, t, E.s(prog(t, 10.0, 11.6)));
+  drawCouple(cam, t, E.s(prog(t, T.couple[0], T.couple[1])));
   drawLayer(cam, L.fg);
 
-  // mist banks for close-ups
-  const mB = prog(t, 24.0, 25.6) * (1 - prog(t, 30.4, 31.6));
-  drawMist(lerp(-500, 470, E.o(prog(t, 24.0, 25.8))), 1160, 1.05, mB);
-  const mG = prog(t, 31.6, 33.2) * (1 - prog(t, 37.4, 38.6));
-  drawMist(lerp(W + 500, 610, E.o(prog(t, 31.6, 33.4))), 1160, 1.05, mG, true);
+  // mist banks sweep in as the camera arrives on each close-up
+  const [b0, b1] = T.bride, [g0, g1] = T.groom;
+  drawMist(lerp(-500, 470, E.o(prog(t, b0 - 1, b0 + .8))), 1250, 1.05, inOut(t, b0 - 1, b0 + .6, b1, b1 + 1.2) * .85);
+  drawMist(lerp(W + 500, 610, E.o(prog(t, g0 - 1, g0 + .8))), 1250, 1.05, inOut(t, g0 - 1, g0 + .6, g1, g1 + 1.2) * .85, true);
 
-  // curtains: hang 0-9.4, draw open 9.4-11.2
-  drawCurtains(t, E.io(prog(t, 9.4, 11.2)), 1);
+  drawCurtains(t, E.io(prog(t, T.curtains[0], T.curtains[1])), 1);
+  drawSparkles(t, .6);
+  drawPetals(t, prog(t, T.doa[0], T.doa[0] + 1.5), T.doa[0]);
 
-  drawSparkles(t, .75);
-  drawPetals(t, prog(t, 47.0, 48.5), 47);
-
-  // text
   sceneTitle(t);
-  namesBlock(t, 11.4, 15.6);
-  plaque(t, 13.6, 15.6, 1400);
+  namesBlock(t, T.names[0], T.names[1], 330);
+  plaque(t, T.names[0] + 2.2, T.names[1], 1400);
   sceneSalam(t);
-  personScene(t, 25.0, 30.2, C.bride1, C.bride2, C.brideOf, C.brideParents, 430, 470);
-  personScene(t, 32.6, 37.3, C.groom1, C.groom2, C.groomOf, C.groomParents, 640, 610);
+  personScene(t, T.bride, C.bride1, C.bride2, C.brideOf, C.brideParents);
+  personScene(t, T.groom, C.groom1, C.groom2, C.groomOf, C.groomParents);
   sceneDetails(t);
   sceneDoa(t);
   sceneClosing(t);
-  plaque(t, 57.8, 999, 1425);
+  plaque(t, T.closing[0] + 2.6, 999, 1425);
 
-  // doors
-  if (t < 4.4) {
-    const p = E.io(prog(t, 2.5, 4.2)), push = 1 + 0.035 * E.s(prog(t, 0, 2.5)) + p * .08;
-    ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(push, push); ctx.translate(-W / 2, -H / 2);
-    ctx.drawImage(L.doorL, -p * 640 - 20, 0);
-    ctx.drawImage(L.doorR, W / 2 - 20 + p * 640, 0);
-    // bow over the seam
-    const bow = window.ASSETS.bow, bs = 1.5;
-    ctx.globalAlpha = 1 - prog(t, 2.3, 2.9);
-    ctx.drawImage(bow, W / 2 - bow.width * bs / 2, 40, bow.width * bs, bow.height * bs);
-    ctx.restore();
-    // light bloom through the gap
-    const bl = Math.sin(Math.PI * prog(t, 2.5, 4.4));
-    if (bl > 0) {
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = bl * .32;
-      const gr = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, 800);
-      gr.addColorStop(0, 'rgba(255,245,220,1)'); gr.addColorStop(1, 'rgba(255,245,220,0)');
-      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); ctx.restore();
-    }
-  }
   // overall fade in / out
-  const fin = 1 - prog(t, 0, .6), fout = prog(t, 59.0, 60);
+  const fin = 1 - prog(t, 0, 1.2), fout = prog(t, 59.0, 60);
   if (fin > 0 || fout > 0) { ctx.fillStyle = rgba(PAL.paper, Math.max(fin, fout)); ctx.fillRect(0, 0, W, H); }
   vignette();
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .07; ctx.drawImage(L.grain, 0, 0, W, H); ctx.restore();
@@ -901,7 +889,7 @@ window.INIT = (async () => {
   window.ASSETS = {};
   for (const n of names) window.ASSETS[n] = await loadImg(`assets/${n}.png`);
   await Promise.all([FONT.script(40), FONT.serif(40), FONT.serifB(40), FONT.italic(40), FONT.arabic(40)].map(f => document.fonts.load(f, 'Aa اونداڠن')));
-  buildBank(); buildBackground(); buildChandelier(); buildStage(); buildForeground(); buildMist(); buildGrain(); buildDoors();
+  buildBank(); buildBackground(); buildChandelier(); buildStage(); buildForeground(); buildMist(); buildGrain();
   window.READY = true;
 })();
 })();

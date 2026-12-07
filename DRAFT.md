@@ -1,4 +1,9 @@
-# Digital invitation: Amirah & Halim (DRAFT v2, awaiting approval)
+# Digital invitation: Amirah & Halim (DRAFT v3, awaiting approval)
+
+**v3 changes (client feedback):**
+- Removed the door intro; the video now opens on the hall with the curtains.
+- All text sits on cream panels shaped like the card's arch (frosted, with the card's ribbon bow and florals), and all text has a soft cream halo, so it stays readable.
+- Lights and sparkles toned down; spacing and timing tidied.
 
 Status: **draft only.** No final files will be made until the draft is approved.
 
@@ -8,7 +13,7 @@ Review files, which are watermarked and not final:
 
 ## Visual direction (recommended, as you asked me to suggest)
 The video borrows the reference's **movement and staging**:
-- glass doors sliding open, then sheer curtains in a glasshouse hall;
+- sheer curtains in a glasshouse hall;
 - chandelier, fairy lights, floral arch and pelamin;
 - camera tilts up to the roof for the text, and zooms in on the bride and groom with mist banks;
 - handwritten name reveals, and a pull-back for the closing.
@@ -22,9 +27,8 @@ Wording is marked **[client]** (from you or the card), **[proposed]** (suggested
 
 | # | Time | Scene | Text |
 |---|---|---|---|
-| 1 | 0–4 s | Pintu: sage glass doors with the card's florals and bow; the doors slide open as warm light spills through | none |
-| 2 | 4–10 s | Dewan: hall with swaying curtains, chandelier, twinkling lights | وليمة العرس / WALIMATUL URUS **[proposed]** |
-| 3 | 10–16 s | Pasangan: the curtains part and the couple fades in; names written on; date plaque rises | Amirah & Halim · 12/12/2026 · SABTU **[client]** |
+| 1–2 | 0–9 s | Dewan: fades in from cream to the hall with swaying curtains, chandelier, twinkling lights; the curtains part at 7 s and the couple fades in | وليمة العرس / WALIMATUL URUS **[proposed]** |
+| 3 | 9–16 s | Pasangan: the curtains part and the couple fades in; names written on; date plaque rises | Amirah & Halim · 12/12/2026 · SABTU **[client]** |
 | 4 | 16–23 s | Salam: tilt up to the roof | see below **[proposed]** |
 | 5 | 23–31 s | Pengantin perempuan: zoom in on the bride, mist wipe | Amirah Aqilah binti Hj Ibrahim / Puteri kepada / Hj Ibrahim bin Abdullah & Hjh Ani Mat Ali **[client]** |
 | 6 | 31–38 s | Pengantin lelaki: pan to the groom, mist wipe | Mohd Halim bin Ariffudin / Putera kepada / Ariffudin bin Ahmad Anip & Hjh Arani binti Hamid **[client]** |
