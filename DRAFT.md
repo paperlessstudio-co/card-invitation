@@ -1,11 +1,11 @@
-# Digital invitation: Amirah & Halim (DRAFT v3, awaiting approval)
+# Digital invitation: Amirah & Halim (APPROVED; final files in `output/`)
 
 **v3 changes (client feedback):**
 - Removed the door intro; the video now opens on the hall with the curtains.
 - All text sits on cream panels shaped like the card's arch (frosted, with the card's ribbon bow and florals), and all text has a soft cream halo, so it stays readable.
 - Lights and sparkles toned down; spacing and timing tidied.
 
-Status: **draft only.** No final files will be made until the draft is approved.
+Status: **approved by the client.** Final deliverables are in `output/`. The MP4 is kept out of git because it contains the licensed song.
 
 Review files, which are watermarked and not final:
 - `draft/DRAFT_Preview_Amirah-Halim.mp4`: the full 60 s motion preview with the chosen sound, at 720×1080.

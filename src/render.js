@@ -16,7 +16,12 @@ const path = require('path');
     await p.evaluate(t => window.renderFrame(t), t);
     return p.screenshot({ clip: { x: 0, y: 0, width: 1080, height: 1620 }, type: 'png' });
   };
-  if (mode === 'frames') {
+  if (mode === 'static') {
+    await p.setViewportSize({ width: 2160, height: 3240 });
+    await p.evaluate(() => { window.setDPR(2); window.renderStatic(); });
+    require('fs').writeFileSync(out, await p.screenshot({ clip: { x: 0, y: 0, width: 2160, height: 3240 }, type: 'png' }));
+    console.log('static', out);
+  } else if (mode === 'frames') {
     const fs = require('fs'); fs.mkdirSync(out, { recursive: true });
     for (const t of rest.map(Number)) { fs.writeFileSync(path.join(out, `t${t.toFixed(2)}.png`), await grab(t)); console.log('frame', t); }
   } else {

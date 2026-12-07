@@ -462,39 +462,41 @@ const FONT = {
   arabic: s => `${s}px Amiri`,
 };
 const textCache = new Map();
+let DPR = 1;
 function textSprite(text, font, color, opt = {}) {
-  const key = text + '|' + font + '|' + color + '|' + (opt.ls || 0);
+  const key = DPR + '|' + text + '|' + font + '|' + color + '|' + (opt.ls || 0);
   if (textCache.has(key)) return textCache.get(key);
   const m = mk(10, 10).getContext('2d'); m.font = font; if (opt.ls) m.letterSpacing = opt.ls + 'px';
   const tm = m.measureText(text);
   const pad = 60, w = tm.width + pad * 2, asc = tm.actualBoundingBoxAscent, desc = tm.actualBoundingBoxDescent;
   const h = asc + desc + pad * 2;
-  const c = mk(w * 1, h * 1), g = c.getContext('2d');
+  const c = mk(w * DPR, h * DPR), g = c.getContext('2d');
+  g.scale(DPR, DPR);
   g.font = font; if (opt.ls) g.letterSpacing = opt.ls + 'px';
   g.fillStyle = color; g.textBaseline = 'alphabetic';
   if (opt.dir) g.direction = opt.dir;
-  g.shadowColor = 'rgba(255,251,243,0.95)'; g.shadowBlur = Math.max(10, parseInt(font.match(/(\d+)px/)[1]) * .22);
+  g.shadowColor = 'rgba(255,251,243,0.95)'; g.shadowBlur = Math.max(10, parseInt(font.match(/(\d+)px/)[1]) * .22) * DPR;
   g.fillText(text, pad, pad + asc); g.fillText(text, pad, pad + asc);
   g.shadowColor = 'transparent'; g.fillText(text, pad, pad + asc);
   const sp = { c, w, h, ax: pad + tm.width / 2, ay: pad + asc, tw: tm.width };
   textCache.set(key, sp); return sp;
 }
-const scratch = mk(W, 700), sg = scratch.getContext('2d');
+let scratch = mk(W, 700), sg = scratch.getContext('2d');
 // write-on (handwriting reveal), centred at (x, baseline y)
 function writeOn(text, size, x, y, p, color = PAL.brown, alpha = 1) {
   if (p <= 0) return;
   const sp = textSprite(text.replace(/ /g, ' \u2009'), FONT.script(size), color);
   const left = clamp(x - sp.ax, 46 - 60, W - 46 - sp.tw - 60), top = y - sp.ay;
-  if (p >= 1) { ctx.globalAlpha = alpha; ctx.drawImage(sp.c, left, top); ctx.globalAlpha = 1; return; }
+  if (p >= 1) { ctx.globalAlpha = alpha; ctx.drawImage(sp.c, left, top, sp.w, sp.h); ctx.globalAlpha = 1; return; }
   sg.clearRect(0, 0, scratch.width, scratch.height);
   sg.globalCompositeOperation = 'source-over'; sg.drawImage(sp.c, 0, 0);
   sg.globalCompositeOperation = 'destination-in';
   const feather = 70, edge = 60 + p * (sp.tw + feather);
-  const gr = sg.createLinearGradient(edge - feather, 0, edge, 0);
+  const gr = sg.createLinearGradient((edge - feather) * DPR, 0, edge * DPR, 0);
   gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-  sg.fillStyle = gr; sg.fillRect(0, 0, sp.w, sp.h);
+  sg.fillStyle = gr; sg.fillRect(0, 0, sp.w * DPR, sp.h * DPR);
   sg.globalCompositeOperation = 'source-over';
-  ctx.globalAlpha = alpha; ctx.drawImage(scratch, 0, 0, sp.w, sp.h, left, top, sp.w, sp.h); ctx.globalAlpha = 1;
+  ctx.globalAlpha = alpha; ctx.drawImage(scratch, 0, 0, sp.w * DPR, sp.h * DPR, left, top, sp.w, sp.h); ctx.globalAlpha = 1;
 }
 // fade-rise line
 function fadeLine(text, font, x, y, p, color = PAL.brownD, opt = {}) {
@@ -503,7 +505,7 @@ function fadeLine(text, font, x, y, p, color = PAL.brownD, opt = {}) {
   const e = E.o(p);
   ctx.save(); ctx.globalAlpha = e * (opt.alpha ?? 1);
   if (e < 1) ctx.filter = `blur(${(1 - e) * 5}px)`;
-  ctx.drawImage(sp.c, clamp(x - sp.ax, 46 - 60, W - 46 - sp.tw - 60), y - sp.ay + (1 - e) * 18);
+  ctx.drawImage(sp.c, clamp(x - sp.ax, 46 - 60, W - 46 - sp.tw - 60), y - sp.ay + (1 - e) * 18, sp.w, sp.h);
   ctx.restore();
 }
 function glow(x, y, rx, ry, a) { // soft cream halo behind text
@@ -705,7 +707,7 @@ function drawPetals(t, a, t0) {
 }
 
 // ---------- text panels (card-style arch, frosted cream) ----------
-const frost = mk(W, H), frostG = frost.getContext('2d');
+let frost = mk(W, H), frostG = frost.getContext('2d');
 function panelPath(g, x, y, w, h, archH) {
   const r = 26;
   g.beginPath();
@@ -728,7 +730,7 @@ function panel(x, y, w, h, a, opt = {}) {
   ctx.save(); ctx.filter = 'blur(22px)'; ctx.globalAlpha = e * .22; ctx.fillStyle = '#6E5640';
   ctx.translate(0, 14); panelPath(ctx, x + 8, y + 8, w - 16, h - 10, archH); ctx.fill(); ctx.restore();
   ctx.save(); panelPath(ctx, x, y, w, h, archH); ctx.clip();
-  ctx.filter = 'blur(12px)'; ctx.drawImage(frost, 0, 0); ctx.filter = 'none';
+  ctx.filter = `blur(${12 * DPR}px)`; ctx.drawImage(frost, 0, 0, W, H); ctx.filter = 'none';
   ctx.fillStyle = `rgba(251,247,239,${fill})`; ctx.fillRect(x, y, w, h);
   // faint paper tooth
   ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = e * .05; ctx.drawImage(L.grain, x, y, w, h);
@@ -831,8 +833,8 @@ function sceneDoa(t) {
 function sceneClosing(t) {
   const [a] = T.closing; if (t < a - .2) return;
   namesBlock(t, a, 999, 140);
-  panel(W / 2 - 400, 548, 800, 150, prog(t, a + 1.9, a + 2.6), { archH: 0, florals: false, bow: false });
-  linesBlock(C.closing, t, a + 2.2, .4, 612, 48, FONT.italic(38), INK, 1);
+  panel(W / 2 - 400, 548, 800, 150, prog(t, a + 1.4, a + 2.1), { archH: 0, florals: false, bow: false });
+  linesBlock(C.closing, t, a + 1.6, .4, 612, 48, FONT.italic(38), INK, 1);
 }
 
 // ---------- frame ----------
@@ -843,7 +845,7 @@ function vignette() {
 }
 window.renderFrame = function (t) {
   const cam = camAt(t);
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.globalCompositeOperation = 'source-over';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = PAL.paper; ctx.fillRect(0, 0, W, H);
   drawLayer(cam, L.bg);
   drawBulbs(cam, t);
@@ -870,10 +872,10 @@ window.renderFrame = function (t) {
   sceneDetails(t);
   sceneDoa(t);
   sceneClosing(t);
-  plaque(t, T.closing[0] + 2.6, 999, 1425);
+  plaque(t, T.closing[0] + 2.0, 999, 1425);
 
   // overall fade in / out
-  const fin = 1 - prog(t, 0, 1.2), fout = prog(t, 59.0, 60);
+  const fin = 1 - prog(t, 0, 1.2), fout = prog(t, 59.3, 60);
   if (fin > 0 || fout > 0) { ctx.fillStyle = rgba(PAL.paper, Math.max(fin, fout)); ctx.fillRect(0, 0, W, H); }
   vignette();
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .07; ctx.drawImage(L.grain, 0, 0, W, H); ctx.restore();
@@ -883,6 +885,47 @@ window.renderFrame = function (t) {
   }
 };
 window.DURATION = DUR;
+
+// ---------- static invitation (single page, all details) ----------
+window.setDPR = function (d) {
+  DPR = d; cv.width = W * d; cv.height = H * d;
+  frost = mk(W * d, H * d); frostG = frost.getContext('2d');
+  scratch = mk(W * d, 700 * d); sg = scratch.getContext('2d');
+};
+window.renderStatic = function () {
+  const t = 58.0, cam = { x: 750, y: 1417, z: 0.95 };
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.imageSmoothingQuality = 'high';
+  ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = PAL.paper; ctx.fillRect(0, 0, W, H);
+  drawLayer(cam, L.bg); drawBulbs(cam, t); drawChandelier(cam, t); drawLayer(cam, L.stage);
+  drawSparkles(t, .45);
+  // main arch panel: title, invitation, couple and parents
+  panel(70, 64, 940, 966, 1, { archH: 170 });
+  const ln = (txt, font, y, col = INK, opt = {}) => fadeLine(txt, font, W / 2, y, 1, col, opt);
+  ln(C.titleArabic, FONT.arabic(50), 214, PAL.brown);
+  ln(C.titleLatin, FONT.serifB(30), 266, INK, { ls: 8 });
+  ctx.save(); ctx.strokeStyle = PAL.sageD; ctx.lineWidth = 1.6; ctx.beginPath();
+  ctx.moveTo(W / 2 - 150, 296); ctx.lineTo(W / 2 - 16, 296); ctx.moveTo(W / 2 + 16, 296); ctx.lineTo(W / 2 + 150, 296); ctx.stroke();
+  ctx.fillStyle = PAL.blushD; ctx.beginPath(); ctx.arc(W / 2, 296, 5, 0, 7); ctx.fill(); ctx.restore();
+  ln(C.salamArabic, FONT.arabic(40), 352, PAL.brown);
+  C.salam.forEach((s, i) => ln(s, FONT.serif(28), 398 + i * 34));
+  writeOn(C.bride1, 76, W / 2, 618, 1); writeOn(C.bride2, 52, W / 2, 672, 1);
+  ln(C.brideOf + ' ' + C.brideParents.join(' '), FONT.italic(25), 716, PAL.brown);
+  ln('&', FONT.script(62), 790, PAL.brown);
+  writeOn(C.groom1, 76, W / 2, 866, 1); writeOn(C.groom2, 52, W / 2, 920, 1);
+  ln(C.groomOf + ' ' + C.groomParents.join(' '), FONT.italic(25), 964, PAL.brown);
+  // the couple stands in front of the panel's lower edge
+  drawCouple(cam, t, 1);
+  drawLayer(cam, L.fg);
+  // details plaque
+  panel(150, 1372, 780, 222, 1, { archH: 46, florals: true, bow: false });
+  ln(C.details[0].t, FONT.serifB(32), 1442, PAL.brown);
+  ln(C.details[1].t, FONT.serif(27), 1480);
+  ln(C.details[2].t + ' ' + C.details[3].t, FONT.serifB(28), 1520);
+  ln(C.details[5].t + '  ·  ' + C.details[6].t, FONT.italic(27), 1560, PAL.brown);
+  vignette();
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .06; ctx.drawImage(L.grain, 0, 0, W, H); ctx.restore();
+};
 
 window.INIT = (async () => {
   const names = ['couple', 'flor_tl', 'flor_bl', 'flor_br', 'bow', 'plaque'];
