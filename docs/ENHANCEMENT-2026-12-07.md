@@ -46,6 +46,7 @@ templates, Similar Designs, NEW/BESTSELLER labels, copy code, share. Approved an
   Champagne + Brown, Champagne & White; E02 Sage → Soft Purple, Champagne & Lilac; E04 → Soft Pink, Sage & Champagne +
   Olive, Red & Champagne; the rest approved. recolour.py gained `connected`, `lightnessMap`, `except`/`only` regions,
   `outsideBackground` (E04's satin shine and ribbons are the same colour, so their areas are marked by hand).
+- Then: E04 option 3 → Olive, Red Wine & Champagne (wine red); E02 lilac option removed (Dusty Rose & Ivory only).
 - Design page info column is no longer sticky (it is ~1,800px tall, so the bottom part was hard to reach).
 
 ## Tests (2026-12-07)

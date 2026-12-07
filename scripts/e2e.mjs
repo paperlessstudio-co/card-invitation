@@ -216,12 +216,12 @@ for (const route of ['/', '/how-to-order', '/designs/w01-blush-rose-garden', '/t
   if (/recolou?r it to the theme you want|any colou?r you (want|like)/i.test(await page.locator('body').innerText())) fail(`${route}: offers free colour requests`);
 }
 await page.goto(BASE + '/designs/e04-satin-bow-romance', { waitUntil: 'networkidle' });
-await page.locator('main fieldset label', { hasText: 'Olive, Red & Champagne' }).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-await page.locator('main fieldset label', { hasText: 'Olive, Red & Champagne' }).click();
-await page.waitForFunction(() => document.querySelector('main button[aria-label="View larger image"] img')?.getAttribute('src')?.includes('/themes/olive-red-and-champagne/'), null, { timeout: 5000 })
+await page.locator('main fieldset label', { hasText: 'Olive, Red Wine & Champagne' }).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+await page.locator('main fieldset label', { hasText: 'Olive, Red Wine & Champagne' }).click();
+await page.waitForFunction(() => document.querySelector('main button[aria-label="View larger image"] img')?.getAttribute('src')?.includes('/themes/olive-red-wine-and-champagne/'), null, { timeout: 5000 })
   .then(() => console.log('  ✓ design page gallery shows the colour preview')).catch(() => fail('design page gallery did not switch to the colour preview'));
 await Promise.all([page.waitForEvent('popup').then((p) => p.close()), page.click('main a:has-text("Enquire via Threads")')]);
-if (!(await page.evaluate(() => navigator.clipboard.readText())).includes('Colour Theme: Olive, Red & Champagne')) fail('design page colour theme not in message'); else console.log('  ✓ design page colour theme → enquiry message');
+if (!(await page.evaluate(() => navigator.clipboard.readText())).includes('Colour Theme: Olive, Red Wine & Champagne')) fail('design page colour theme not in message'); else console.log('  ✓ design page colour theme → enquiry message');
 await page.keyboard.press('Escape');
 if (!(await page.getByText('the music can be changed to a song of your choice, on every design', { exact: false }).count())) fail('song note missing'); else console.log('  ✓ song can be changed on every design; no free colour requests');
 

@@ -63,9 +63,9 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   inside the card keep their colour), `lightnessMap` [from lo, from hi, to lo, to hi] (dark → soft backgrounds keep
   their texture), `except` / `only` (hand-marked polygons in % of width/height, for objects that share the exact
   colour of the background, e.g. E04's satin shine vs its pink ribbons; E01 card + roses), `outsideBackground`.
-* Approved themes (owner, 2026-12-07): E01 Soft Yellow, Pink & Champagne / Brown, Champagne & White; E02 Soft Purple,
-  Champagne & Lilac / Dusty Rose & Ivory; E04 Soft Pink, Sage & Champagne / Olive, Red & Champagne; the others as
-  first proposed (W01–W03, E03, E05, A01–A03).
+* Approved themes (owner, 2026-12-07): E01 Soft Yellow, Pink & Champagne / Brown, Champagne & White; E02 Dusty Rose &
+  Ivory only (the lilac option was removed by the owner); E04 Soft Pink, Sage & Champagne / Olive, Red Wine &
+  Champagne (wine red, not bright red); the others as first proposed (W01–W03, E03, E05, A01–A03).
 * **No other colour requests on catalogue designs.** Any other colour = Custom Design (from RM25). Never write
   "we can recolour it to any theme" again.
 * **Song/music can be changed on every design** (video invitations).

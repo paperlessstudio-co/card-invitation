@@ -1648,35 +1648,6 @@
     ]
   },
   "E02": {
-    "Soft Purple, Champagne & Lilac": [
-      {
-        "from": "#45220b",
-        "to": "#8f8299",
-        "width": 32,
-        "lightness": [
-          0,
-          0.45
-        ],
-        "connected": true,
-        "lightnessMap": [
-          0.15,
-          0.45,
-          0.46,
-          0.64
-        ],
-        "chroma": 0.55
-      },
-      {
-        "from": "#a48b72",
-        "to": "#c3b0dc",
-        "width": 28,
-        "lightness": [
-          0.45,
-          0.8
-        ],
-        "chroma": 0.9
-      }
-    ],
     "Dusty Rose & Ivory": [
       {
         "from": "#45220b",
@@ -2284,7 +2255,7 @@
         ]
       }
     ],
-    "Olive, Red & Champagne": [
+    "Olive, Red Wine & Champagne": [
       {
         "from": "#653722",
         "to": "#55522a",
@@ -2833,7 +2804,7 @@
       },
       {
         "from": "#d39a89",
-        "to": "#b02a30",
+        "to": "#7b1e2c",
         "width": 17,
         "lightness": [
           0.53,
@@ -2843,8 +2814,8 @@
         "lightnessMap": [
           0.53,
           0.93,
-          0.36,
-          0.66
+          0.27,
+          0.54
         ],
         "hue": 33,
         "minChroma": 0.03

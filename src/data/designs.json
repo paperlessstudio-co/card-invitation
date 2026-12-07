@@ -287,18 +287,6 @@
     "code": "E02",
     "colourThemes": [
       {
-        "name": "Soft Purple, Champagne & Lilac",
-        "palette": "Lilac & Lavender",
-        "swatches": [
-          "#7f7188",
-          "#c3b2d6",
-          "#ecdec9",
-          "#f6edde"
-        ],
-        "image": "portfolio/E02/themes/soft-purple-champagne-and-lilac/invitation.webp",
-        "thumb": "portfolio/E02/themes/soft-purple-champagne-and-lilac/invitation-sm.webp"
-      },
-      {
         "name": "Dusty Rose & Ivory",
         "palette": "Blush & Rose",
         "swatches": [
@@ -497,25 +485,25 @@
         ]
       },
       {
-        "name": "Olive, Red & Champagne",
-        "palette": "Mocha & Earth",
+        "name": "Olive, Red Wine & Champagne",
+        "palette": "Burgundy & Plum",
         "swatches": [
           "#4f4a21",
           "#7a7444",
-          "#b02a30",
+          "#7b1e2c",
           "#edd7c2"
         ],
-        "image": "portfolio/E04/themes/olive-red-and-champagne/invitation.webp",
-        "thumb": "portfolio/E04/themes/olive-red-and-champagne/invitation-sm.webp",
+        "image": "portfolio/E04/themes/olive-red-wine-and-champagne/invitation.webp",
+        "thumb": "portfolio/E04/themes/olive-red-wine-and-champagne/invitation-sm.webp",
         "pages": [
           {
-            "image": "portfolio/E04/themes/olive-red-and-champagne/page-2.webp",
-            "thumb": "portfolio/E04/themes/olive-red-and-champagne/page-2-sm.webp",
+            "image": "portfolio/E04/themes/olive-red-wine-and-champagne/page-2.webp",
+            "thumb": "portfolio/E04/themes/olive-red-wine-and-champagne/page-2-sm.webp",
             "alt": "Simpan Tarikh (save the date) page"
           },
           {
-            "image": "portfolio/E04/themes/olive-red-and-champagne/page-3.webp",
-            "thumb": "portfolio/E04/themes/olive-red-and-champagne/page-3-sm.webp",
+            "image": "portfolio/E04/themes/olive-red-wine-and-champagne/page-3.webp",
+            "thumb": "portfolio/E04/themes/olive-red-wine-and-champagne/page-3-sm.webp",
             "alt": "Terima Kasih (thank you) page"
           }
         ]
