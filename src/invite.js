@@ -908,12 +908,10 @@ window.renderStatic = function () {
   ctx.moveTo(W / 2 - 150, 296); ctx.lineTo(W / 2 - 16, 296); ctx.moveTo(W / 2 + 16, 296); ctx.lineTo(W / 2 + 150, 296); ctx.stroke();
   ctx.fillStyle = PAL.blushD; ctx.beginPath(); ctx.arc(W / 2, 296, 5, 0, 7); ctx.fill(); ctx.restore();
   ln(C.salamArabic, FONT.arabic(40), 352, PAL.brown);
-  C.salam.forEach((s, i) => ln(s, FONT.serif(28), 398 + i * 34));
-  writeOn(C.bride1, 76, W / 2, 618, 1); writeOn(C.bride2, 52, W / 2, 672, 1);
-  ln(C.brideOf + ' ' + C.brideParents.join(' '), FONT.italic(25), 716, PAL.brown);
-  ln('&', FONT.script(62), 790, PAL.brown);
-  writeOn(C.groom1, 76, W / 2, 866, 1); writeOn(C.groom2, 52, W / 2, 920, 1);
-  ln(C.groomOf + ' ' + C.groomParents.join(' '), FONT.italic(25), 964, PAL.brown);
+  C.salam.forEach((s, i) => ln(s, FONT.serif(30), 404 + i * 40));
+  writeOn(C.bride1, 86, W / 2, 682, 1); writeOn(C.bride2, 58, W / 2, 744, 1);
+  ln('&', FONT.script(66), 818, PAL.brown);
+  writeOn(C.groom1, 86, W / 2, 900, 1); writeOn(C.groom2, 58, W / 2, 962, 1);
   // the couple stands in front of the panel's lower edge
   drawCouple(cam, t, 1);
   drawLayer(cam, L.fg);
