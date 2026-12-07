@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { site } from '../config/site';
-import { coverImage, designPath, designs, findDesign, isPortfolio, labelText, money, packagePrice, packages, similarDesigns } from '../data/catalogue';
+import { addonPrice, coverImage, designPath, designs, findDesign, isPortfolio, labelText, money, packagePrice, packages, rsvpAddon, selectionLabel, similarDesigns, totalPrice } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, customMessage, cx, orderMessage } from '../lib/util';
 import { OrderButton } from '../components/Order';
@@ -21,9 +21,10 @@ export default function DesignPage() {
   const [cw, setCw] = useState(0);
   const [slide, setSlide] = useState(0);
   const [pkg, setPkg] = useState<string>(packages[0].id);
+  const [rsvp, setRsvp] = useState(false);
   const [zoom, setZoom] = useState(false);
 
-  useEffect(() => { setCw(0); setSlide(0); setPkg(packages[0].id); }, [param]);
+  useEffect(() => { setCw(0); setSlide(0); setPkg(packages[0].id); setRsvp(false); }, [param]);
   useSeo({
     title: d ? `${d.name} (${d.code}) — ${d.occasion}` : 'Design not found',
     description: d ? `${d.description} Digital ${d.occasion.toLowerCase()} invitation, available as a static card or animated video. Design code ${d.code}.` : 'Design not found',
@@ -63,7 +64,8 @@ export default function DesignPage() {
   const related = similarDesigns(d, 4);
   const current = slides[slide];
   const selected = packages.find((p) => p.id === pkg) ?? packages[0];
-  const selectedPrice = packagePrice(d, selected.id);
+  const selectedPrice = totalPrice(d, selected.id, rsvp);
+  const rsvpPrice = addonPrice(d, rsvpAddon.id);
   const colour = d.colourways[cw];
 
   return (
@@ -136,13 +138,20 @@ export default function DesignPage() {
                   const pr = packagePrice(d, p.id);
                   return (
                     <button key={p.id} type="button" role="radio" aria-checked={pkg === p.id} onClick={() => setPkg(p.id)}
-                      className={cx('flex items-center justify-between gap-2 border px-3.5 py-3 text-left transition', pkg === p.id ? 'border-ink bg-ink text-paper' : 'border-line hover:border-ink/50')}>
+                      className={cx('flex items-center justify-between gap-2 border px-3.5 py-3 text-left transition last:odd:col-span-2', pkg === p.id ? 'border-ink bg-ink text-paper' : 'border-line hover:border-ink/50')}>
                       <span className="text-[0.72rem] uppercase leading-snug tracking-[0.12em]">{p.short}</span>
                       {pr !== null && <span className="font-serif text-[1.25rem] leading-none">{money(pr)}</span>}
                     </button>
                   );
                 })}
               </div>
+              <label className="mt-2 flex cursor-pointer items-center justify-between gap-3 border border-dashed border-ink/30 px-3.5 py-3 transition-colors hover:border-ink/60 has-[:checked]:border-solid has-[:checked]:border-ink has-[:checked]:bg-ivory has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-mocha">
+                <span className="flex items-center gap-3">
+                  <input type="checkbox" checked={rsvp} onChange={(e) => setRsvp(e.target.checked)} className="size-4 shrink-0 accent-[var(--color-ink)]" />
+                  <span className="text-[0.72rem] uppercase leading-snug tracking-[0.12em]">Add {rsvpAddon.label}<span className="block normal-case tracking-normal text-[0.78rem] text-ink-soft">{rsvpAddon.text}</span></span>
+                </span>
+                {rsvpPrice !== null && <span className="font-serif text-[1.2rem] leading-none">+{money(rsvpPrice)}</span>}
+              </label>
               <p className="mt-3 text-[0.85rem] text-ink-soft">{selected.text} <span className="whitespace-nowrap">{site.pricing.note}.</span></p>
             </div>
 
@@ -155,10 +164,10 @@ export default function DesignPage() {
             </div>
 
             <div className="mt-7">
-              <p className="mb-3 flex items-baseline justify-between gap-4 bg-ivory px-4 py-3 text-[0.82rem] text-ink-soft" aria-live="polite">Selected: <strong className="font-medium text-ink">{selected.label}</strong>{selectedPrice !== null && <span className="ml-auto font-serif text-[1.4rem] leading-none text-ink">{money(selectedPrice)}</span>}</p>
-              <OrderButton title={`Enquire about ${d.code}`} message={orderMessage(d, { pkg })} className="btn btn-solid w-full !py-4"><Icon.threads />Enquire via Threads{selectedPrice !== null ? ` · ${money(selectedPrice)}` : ''}</OrderButton>
+              <p className="mb-3 flex items-baseline justify-between gap-4 bg-ivory px-4 py-3 text-[0.82rem] text-ink-soft" aria-live="polite">Selected: <strong className="font-medium text-ink">{selectionLabel(selected.id, rsvp)}</strong>{selectedPrice !== null && <span className="ml-auto font-serif text-[1.4rem] leading-none text-ink">{money(selectedPrice)}</span>}</p>
+              <OrderButton title={`Enquire about ${d.code}`} message={orderMessage(d, { pkg, rsvp })} className="btn btn-solid w-full !py-4"><Icon.threads />Enquire via Threads{selectedPrice !== null ? ` · ${money(selectedPrice)}` : ''}</OrderButton>
               <OrderButton title="Request a custom design" message={customMessage(`${d.name} (${d.code})`)} className="btn btn-outline mt-3 w-full">Request Custom Design</OrderButton>
-              <p className="mt-3 text-[0.78rem] text-ink-soft">Opens our {site.ordering.channelName} profile {site.ordering.handle} and copies your enquiry (“{d.code} · {selected.label}”). Nothing is sent automatically — tap Message, paste and send. Full payment is made after you message us, before design work begins — nothing is charged on this website. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
+              <p className="mt-3 text-[0.78rem] text-ink-soft">Opens our {site.ordering.channelName} profile {site.ordering.handle} and copies your enquiry (“{d.code} · {selectionLabel(selected.id, rsvp)}”). Nothing is sent automatically — tap Message, paste and send. Full payment is made after you message us, before design work begins — nothing is charged on this website. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
             </div>
 
             <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-[0.88rem]">

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
-import { designs, hasOwnPrices, money, packagePrice, pick, type Design } from '../data/catalogue';
+import { addonPrice, designs, hasOwnPrices, money, packagePrice, pick, type Design } from '../data/catalogue';
 import { asset, customMessage } from '../lib/util';
 import { OrderButton } from './Order';
 import { Icon, Reveal, SectionHeading } from './ui';
@@ -68,7 +68,7 @@ export function PriceList({ withCustom = true, design }: { withCustom?: boolean;
           const pr = priceOf(pk.id, pk.price);
           return (
             <Reveal as="li" key={pk.id} delay={i * 80} className="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-5 border-b border-line py-6 sm:gap-x-8">
-              <span className="text-[0.7rem] tracking-[0.2em] text-taupe">{String(i + 1).padStart(2, '0')}</span>
+              <span className="min-w-[1.6rem] text-[0.7rem] tracking-[0.2em] text-taupe">{String(i + 1).padStart(2, '0')}</span>
               <span>
                 <span className="block font-serif text-[1.55rem] leading-tight sm:text-[1.9rem]">{pk.label}</span>
                 <span className="mt-1 block text-[0.9rem] text-ink-soft">{pk.text}</span>
@@ -77,9 +77,22 @@ export function PriceList({ withCustom = true, design }: { withCustom?: boolean;
             </Reveal>
           );
         })}
+        {p.addons.map((a) => {
+          const pr = design ? addonPrice(design, a.id) : p.showPrices ? a.price : null;
+          return (
+            <Reveal as="li" key={a.id} className="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-5 border-b border-line py-6 sm:gap-x-8">
+              <span className="min-w-[1.6rem] text-[0.7rem] tracking-[0.2em] text-taupe">+</span>
+              <span>
+                <span className="block font-serif text-[1.55rem] leading-tight sm:text-[1.9rem]">{a.label} add-on</span>
+                <span className="mt-1 block text-[0.9rem] text-ink-soft">{a.text}</span>
+              </span>
+              <span className="font-serif text-[1.9rem] leading-none sm:text-[2.4rem]">{pr !== null ? `+${money(pr)}` : '—'}</span>
+            </Reveal>
+          );
+        })}
         {withCustom && (
           <Reveal as="li" className="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-5 border-b border-line py-6 sm:gap-x-8">
-            <span className="text-[0.7rem] tracking-[0.2em] text-taupe">{String(p.packages.length + 1).padStart(2, '0')}</span>
+            <span className="min-w-[1.6rem] text-[0.7rem] tracking-[0.2em] text-taupe">{String(p.packages.length + 1).padStart(2, '0')}</span>
             <span>
               <span className="block font-serif text-[1.55rem] leading-tight sm:text-[1.9rem]">{p.custom.label}</span>
               <span className="mt-1 block text-[0.9rem] text-ink-soft">{p.custom.text}</span>

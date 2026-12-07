@@ -5,7 +5,7 @@ You never need to touch the page code to add, remove or edit a design.
 
 | What | Where |
 |---|---|
-| Studio name, WhatsApp, Instagram, Threads, email, prices, ordering steps | `src/config/site.ts` |
+| Studio name, Threads (the only ordering channel), prices, RSVP add-on, custom design price, ordering steps | `src/config/site.ts` |
 | Every design (name, code, description, colours, image paths) | `src/data/designs.json` |
 | Collections / occasions (titles, intros, cover design) | `src/data/collections.ts` |
 | Images & videos | `public/assets/<collection>/<CODE>/` |
@@ -91,7 +91,11 @@ Field notes:
 * **formats** — `["static"]` for image-only designs (then remove the `"video"` line), or `["static", "video"]`.
 * **featured** — `true` shows it in *Featured designs* on the homepage.
 * **colourways** — add more blocks for extra colour versions (each with its own image). `swatches` are the colour chips shown on the page.
-* **price** *(optional)* — `"price": { "video": 15, "image": 10 }` overrides the price list for this design (keys are the package ids in `site.ts`).
+* **price** *(optional)* — `"price": { "image": 10, "video": 15, "video-image": 20 }` overrides the standard price list for
+  this design (keys are the package ids in `site.ts`: `image`, `video`, `video-image`; add `"rsvp"` only to change the
+  RSVP add-on for this design). Today only W02, W03 and E05 have their own prices.
+* **labels** *(optional)* — `"labels": ["new"]` or `["bestseller"]` shows a badge on the card and in the design details.
+  Set by hand only (today: E05 = NEW).
 
 Commit the change. The new design appears in its collection, in search and in the filters automatically.
 
@@ -125,13 +129,18 @@ props (`mockup`), and the video style (`video.style`: `envelope`, `reveal`, `cin
 
 Open `src/config/site.ts`:
 
-* `pricing.packages` — the price list (Video RM12, Image RM8, Video + Image RM15, Video + Image + RSVP RM30).
+* `pricing.packages` — the standard price list (Static Image RM8, Video RM12, Combo Package RM15).
   Change a `price`, rename a `label`, or add a package. `showPrices: false` hides all prices.
+* `pricing.addons` — RSVP add-on (+RM15), can be added to any package (the constant `rsvpPrice` at the top of the file).
+* `pricing.custom` — Custom Design "Starting from RM25", RSVP not included (RSVP add-on +RM15).
+* Per-design prices live in `designs.json` (`"price"`), see above. Every price on the site is read through
+  `packagePrice()` / `addonPrice()` / `totalPrice()` in `src/data/catalogue.ts`.
 * `orderSteps` — the 4 *How to order* steps.
 * `whatToPrepare` — the *What to prepare?* checklist.
 * `terms` and `termsImportant` — the *Terms & conditions* page.
 * `processingTime` — shown on design pages and the price list.
-* `ordering` — your Threads handle and link used by every *Place an Order* / *Enquire* button.
+* `ordering` — your Threads handle and link used by every *Enquire via Threads* / *Request Custom Design* button.
+  Threads is the only ordering channel: no WhatsApp.
 
 The *Price* filter appears on collection pages automatically once designs have different prices.
 

@@ -3,7 +3,8 @@
 Owner request: improve (not rebuild) the catalogue: new prices for W02/W03/E05, custom design from RM25 with RSVP
 excluded, Design Details Modal with static/video preview, package selection, Threads-only enquiries with copyable
 templates, Similar Designs, NEW/BESTSELLER labels, copy code, share. Approved answers: rename packages globally
-(prices unchanged for other designs), RSVP package for W02/W03/E05 = RM35, NEW on E05 only, no BESTSELLER, deploy
+(prices unchanged for other designs), NEW on E05 only, no BESTSELLER. Later change from the owner: RSVP is a
++RM15 add-on on ANY package for every design, and for custom designs (replaces the RSVP package). Deploy
 `catalogue/` to the Pages branch after tests pass (only `catalogue/`; never touch the Arien & Amir e-card at the root).
 
 ## Done
@@ -27,16 +28,16 @@ templates, Similar Designs, NEW/BESTSELLER labels, copy code, share. Approved an
 - `npx tsc --noEmit` clean; `npm run check` passes; Pages build OK; screenshots on desktop 1440 and mobile 390 look right,
   no console errors.
 
-## Pending
-1. Update `scripts/e2e.mjs`: existing detail checks ("Place an Order" → "Enquire via Threads", message now
-   `Design Code:` / `Design:` / `Package:` / `Price:`; RSVP check → `Package: Video + Image + RSVP` + `Price: RM30` on W01)
-   and add tests: prices for all 13 designs (cards + modal), modal open/close (Escape, button, outside click, Back,
-   deep link), filters preserved, scroll restored, static image + video src per code, no autoplay, package selection,
-   copy message/code, share link, Threads popup, order panel above modal, similar designs, custom RM25 + RSVP notice,
-   no WhatsApp links, NEW only on E05, mobile full-screen modal.
-2. Run `npm run build && npm run test:e2e` (base `/`), fix failures.
-3. Update `docs/ADDING-DESIGNS.md` (prices/labels/WhatsApp lines) and `docs/CATALOGUE.md` if needed.
-4. Commit + push `claude/modest-hamilton-k4ckes`.
-5. Deploy: build with `BASE_PATH=/card-invitation/catalogue/ VITE_SITE_URL=https://paperlessstudio-co.github.io/card-invitation/catalogue npm run build`,
-   replace only `catalogue/` on `claude/trusting-maxwell-etfksw`, push, check the live URL returns 200.
-6. Final report to the owner.
+## RSVP add-on (owner, later the same day)
+- `site.ts` `pricing.addons` (RSVP +RM15, constant `rsvpPrice`); RSVP package removed; custom rsvpHelp "RSVP can be added for +RM15."
+- `catalogue.ts` `addonPrice`, `totalPrice`, `selectionLabel`; message "Package: … + RSVP add-on (+RM15)" and total price.
+- Modal + design page: "Add RSVP +RM15" checkbox; price lists show an "RSVP add-on +RM15" row.
+
+## Tests (2026-12-07)
+`npm run check`, `npx tsc --noEmit`, `npm run build`, `npm run test:e2e`: all pass (24 pages × desktop/mobile, plus
+pricing for all 13 designs, modal, previews, packages, RSVP add-on, copy/share, Threads, similar designs, custom,
+labels, mobile modal). Fixed during testing: modal setup re-ran on every design switch; closing now restores the
+catalogue scroll position.
+
+## Remaining
+- Deploy `catalogue/` to `claude/trusting-maxwell-etfksw` (approved by the owner), then verify the live URL.

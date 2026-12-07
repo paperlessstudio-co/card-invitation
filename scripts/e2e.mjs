@@ -41,6 +41,7 @@ async function checkPage(page, route, label) {
   if (r.hscroll) fail(`${label} ${route}: horizontal scroll`);
   if (r.broken.length) fail(`${label} ${route}: broken images ${r.broken.slice(0, 2).join(', ')}`);
   if (r.h1 !== 1) fail(`${label} ${route}: expected 1 <h1>, found ${r.h1}`);
+  if (await page.locator('a[href*="wa.me"], a[href*="whatsapp" i], a[href*="api.whatsapp"]').count()) fail(`${label} ${route}: WhatsApp link found`);
 }
 
 for (const [label, vp] of [['desktop', { width: 1440, height: 900 }], ['mobile', { width: 390, height: 844, isMobile: true, hasTouch: true }]]) {
@@ -86,17 +87,17 @@ if (JSON.stringify(names.slice(0, 10)) !== JSON.stringify(sorted.slice(0, 10))) 
 // Detail: colourway, WhatsApp link, video
 for (const d of designs) {
   await page.goto(`${BASE}/designs/${d.code.toLowerCase()}-${d.slug}`, { waitUntil: 'networkidle' });
-  const [popup] = await Promise.all([page.waitForEvent('popup'), page.click('a:has-text("Place an Order")')]);
-  if (!popup.url().startsWith('https://www.threads.com/@')) fail(`${d.code}: Place an Order did not open Threads (${popup.url()})`);
+  const [popup] = await Promise.all([page.waitForEvent('popup'), page.click('main a:has-text("Enquire via Threads")')]);
+  if (!popup.url().startsWith('https://www.threads.com/@')) fail(`${d.code}: Enquire via Threads did not open Threads (${popup.url()})`);
   await popup.close();
   const copiedNow = await page.evaluate(() => navigator.clipboard.readText());
-  if (!copiedNow.includes(`Design code: ${d.code}`)) fail(`${d.code}: order message was not copied on tap`);
+  if (!copiedNow.includes(`Design Code: ${d.code}`)) fail(`${d.code}: enquiry message was not copied on tap`);
   const dlg = page.locator('[role=dialog]');
   await dlg.waitFor();
   const msg = await dlg.locator('textarea').inputValue();
   const threads = await dlg.locator('a:has-text("Message on")').getAttribute('href');
-  if (!msg.includes(`Design code: ${d.code}`) || !msg.includes(`Design name: ${d.name}`)) fail(`${d.code}: order message missing design info`);
-  if (!msg.includes('Colour theme:') || !msg.includes('Song (video):')) fail(`${d.code}: order message missing colour theme / song lines`);
+  if (!msg.includes(`Design Code: ${d.code}`) || !msg.includes(`Design: ${d.name}`)) fail(`${d.code}: enquiry message missing design info`);
+  if (!msg.includes('Package: ') || !msg.includes('Price: RM')) fail(`${d.code}: enquiry message missing package / price lines`);
   if (!(await page.locator('text=Colour theme & song can be changed').count())) fail(`${d.code}: colour & song note missing`);
   if (!threads?.startsWith('https://www.threads.com/')) fail(`${d.code}: order panel has no Threads link`);
   await page.keyboard.press('Escape');
@@ -110,17 +111,203 @@ for (const d of designs) {
   const src = await v.getAttribute('src');
   if (!src.includes(`/${d.code}/preview.mp4`)) fail(`${d.code}: wrong video ${src}`);
 }
-console.log(`  ✓ Place an Order opens Threads + copies the order, panel + video checked for ${designs.length} designs`);
+console.log(`  ✓ Enquire via Threads opens Threads + copies the enquiry, panel + video checked for ${designs.length} designs`);
 await page.goto(`${BASE}/designs/w01-blush-rose-garden`, { waitUntil: 'networkidle' });
-await page.click('button[role=radio]:has-text("Video + Image + RSVP")');
-await Promise.all([page.waitForEvent('popup').then((p) => p.close()), page.click('a:has-text("Place an Order")')]);
+await page.click('button[role=radio]:has-text("Combo")');
+await page.check('main input[type=checkbox]');
+await Promise.all([page.waitForEvent('popup').then((p) => p.close()), page.click('main a:has-text("Enquire via Threads")')]);
 const msg2 = await page.locator('[role=dialog] textarea').inputValue();
-if (!msg2.includes('Preferred package: Video + Image + RSVP (RM30)') || !msg2.includes('Design code: W01')) fail('package not in order message'); else console.log('  ✓ package + price in order message');
+if (!msg2.includes('Package: Combo Package (Video + Static Image) + RSVP add-on (+RM15)') || !msg2.includes('Price: RM30') || !msg2.includes('Design Code: W01')) fail(`package + RSVP add-on not in enquiry message: ${msg2}`); else console.log('  ✓ package + RSVP add-on + total in enquiry message (W01 Combo + RSVP = RM30)');
 await page.click('[role=dialog] button:has-text("Copy")');
 const clip = await page.evaluate(() => navigator.clipboard.readText());
 if (!clip.includes('W01')) fail('copy message'); else console.log('  ✓ copy message to clipboard');
 await page.keyboard.press('Escape');
 if (await page.locator('a[href*="wa.me"]').count()) fail('WhatsApp link still on page'); else console.log('  ✓ no WhatsApp links');
+
+// ---------- Pricing (owner's rules) ----------
+console.log('\npricing');
+const STD = { image: 8, video: 12, 'video-image': 15 };
+const OWN = { W02: 1, W03: 1, E05: 1 };
+const NEWP = { image: 10, video: 15, 'video-image': 20 };
+const LABELS = { image: 'Static Image Invitation', video: 'Video Invitation', 'video-image': 'Combo Package (Video + Static Image)' };
+const expected = (code) => (OWN[code] ? NEWP : STD);
+for (const d of designs) {
+  const want = expected(d.code);
+  const own = d.price ?? {};
+  for (const k of Object.keys(own)) if (!OWN[d.code]) fail(`${d.code}: has its own price "${k}" but should use standard prices`);
+  if (OWN[d.code] && JSON.stringify(own) !== JSON.stringify(NEWP)) fail(`${d.code}: own prices ${JSON.stringify(own)} != ${JSON.stringify(NEWP)}`);
+}
+// cards ("from" price) and modal prices for every design
+await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
+for (const d of designs) {
+  const card = page.locator(`main a[href$="/designs/${d.code.toLowerCase()}-${d.slug}"]`).first();
+  const cardText = await card.innerText();
+  const from = Math.min(...Object.values(expected(d.code)));
+  if (!cardText.includes(`from RM${from}`)) fail(`${d.code}: card should say "from RM${from}"`);
+  await card.click();
+  const dlg = page.locator('[role=dialog][aria-labelledby="dm-title"]');
+  await dlg.waitFor();
+  for (const [id, label] of Object.entries(LABELS)) {
+    const row = dlg.locator('label', { hasText: label }).first();
+    const t = (await row.innerText()).replace(/\s+/g, ' ');
+    if (!t.includes(`RM${expected(d.code)[id]}`)) fail(`${d.code}: modal ${label} shows "${t}", expected RM${expected(d.code)[id]}`);
+  }
+  if (await dlg.locator('label', { hasText: 'Video + Image + RSVP' }).count()) fail(`${d.code}: old RSVP package still shown`);
+  const rsvpRow = (await dlg.locator('label', { hasText: 'Add RSVP' }).innerText()).replace(/\s+/g, ' ');
+  if (!rsvpRow.includes('+RM15')) fail(`${d.code}: RSVP add-on should be +RM15 (${rsvpRow})`);
+  await page.keyboard.press('Escape');
+  await dlg.waitFor({ state: 'detached' });
+}
+console.log(`  ✓ card + modal prices for ${designs.length} designs (W02/W03/E05: RM10/15/20, others RM8/12/15, RSVP +RM15)`);
+
+// ---------- Design Details Modal ----------
+console.log('\ndesign details modal');
+await page.goto(BASE + '/collections?q=garden&style=Floral', { waitUntil: 'networkidle' });
+await page.evaluate(() => window.scrollTo(0, 400));
+const y0 = await page.evaluate(() => window.scrollY);
+await page.locator('main a[href*="/designs/e05"]').first().click();
+const modal = page.locator('[role=dialog][aria-labelledby="dm-title"]');
+await modal.waitFor();
+if (!page.url().includes('design=e05') || !page.url().includes('q=garden') || !page.url().includes('style=Floral')) fail(`modal URL lost filters: ${page.url()}`); else console.log('  ✓ opens without leaving the catalogue (?design=e05, filters kept in URL)');
+if (await page.evaluate(() => getComputedStyle(document.body).overflow) !== 'hidden') fail('background scroll not locked'); else console.log('  ✓ background scroll locked');
+const title = await modal.locator('#dm-title').innerText();
+if (title !== 'Engagement Sage Garden Door') fail(`modal title ${title}`);
+for (const t of ['Design style', 'Colour palette', 'Available formats', 'Choose your package', 'Customisation', 'Revisions', 'Similar designs', 'DESIGN CODE']) if (!(await modal.getByText(t, { exact: false }).count())) fail(`modal missing "${t}"`);
+if (!(await modal.locator('.tag-label', { hasText: 'New' }).count())) fail('E05 NEW label missing in modal');
+console.log('  ✓ name, code, occasion, description, style, palette, formats, packages, customisation, revisions, similar');
+// static preview
+const img = modal.locator('[role=tabpanel] img').first();
+await page.waitForFunction(() => { const i = document.querySelector('[role=dialog] [role=tabpanel] img'); return i && i.complete && i.naturalWidth > 0; });
+if (!(await img.getAttribute('src')).endsWith('/portfolio/E05/invitation.webp')) fail('static preview is not E05 artwork'); else console.log('  ✓ static preview = E05 invitation.webp');
+// video preview: no autoplay, correct file, plays
+await modal.locator('[role=tab]', { hasText: 'Video Preview' }).click();
+const vid = modal.locator('video');
+await vid.waitFor();
+if (!(await vid.getAttribute('src')).endsWith('/portfolio/E05/preview.mp4')) fail('video preview is not E05 preview.mp4');
+if (await vid.getAttribute('autoplay') !== null || !(await vid.evaluate((v) => v.paused))) fail('video autoplays');
+if (await vid.getAttribute('controls') === null || await vid.getAttribute('playsinline') === null) fail('video needs controls + playsinline');
+await vid.evaluate((v) => { v.muted = true; return v.play(); });
+await page.waitForFunction(() => document.querySelector('[role=dialog] video')?.currentTime > 0.3, null, { timeout: 10000 }).then(() => console.log('  ✓ video preview = E05 preview.mp4, controls, no autoplay, plays'), () => fail('modal video did not play'));
+await modal.locator('[role=tab]', { hasText: 'Static Preview' }).click();
+// package selection + RSVP add-on + message
+await modal.locator('label', { hasText: 'Combo Package' }).click();
+let sel = (await modal.getByText('Selected:').locator('..').innerText()).replace(/\s+/g, ' ');
+if (!sel.includes('Combo Package (Video + Static Image)') || !sel.includes('RM20')) fail(`selected summary: ${sel}`);
+await modal.locator('label', { hasText: 'Add RSVP' }).click();
+sel = (await modal.getByText('Selected:').locator('..').innerText()).replace(/\s+/g, ' ');
+if (!sel.includes('+ RSVP add-on') || !sel.includes('RM35')) fail(`selected summary with RSVP: ${sel}`); else console.log('  ✓ package selection highlighted, E05 Combo RM20, + RSVP = RM35');
+const msgE05 = await modal.locator('textarea').inputValue();
+const wantMsg = "Hi Paperless Studio! I'm interested in this design.\n\nDesign: Engagement Sage Garden Door\nDesign Code: E05\nPackage: Combo Package (Video + Static Image) + RSVP add-on (+RM15)\nPrice: RM35\n\nI'd like to enquire about the customisation process. Thank you!";
+if (msgE05 !== wantMsg) fail(`enquiry template mismatch:\n${msgE05}`); else console.log('  ✓ enquiry message uses the studio template with design, code, package, price');
+await modal.getByRole('button', { name: /Copy message/ }).click();
+if ((await page.evaluate(() => navigator.clipboard.readText())) !== wantMsg) fail('copy enquiry message'); else console.log('  ✓ copy enquiry message');
+const ctaText = await modal.locator('a', { hasText: 'Enquire via Threads' }).innerText();
+if (!ctaText.includes('RM35')) fail(`CTA should show RM35: ${ctaText}`);
+// copy code
+await modal.getByRole('button', { name: 'Copy design code E05' }).click();
+if ((await page.evaluate(() => navigator.clipboard.readText())) !== 'E05') fail('copy design code'); else console.log('  ✓ copy design code');
+// share (no share sheet in headless Chromium → copies the design link)
+await page.evaluate(() => { delete Navigator.prototype.share; });
+await modal.getByRole('button', { name: /^Share / }).click();
+await page.waitForTimeout(200);
+const shared = await page.evaluate(() => navigator.clipboard.readText());
+if (shared !== `${BASE}/designs/e05-sage-garden-door`) fail(`share link ${shared}`); else console.log('  ✓ share copies the design link (share sheet used where supported)');
+// Threads CTA: opens profile, copies message, panel opens above the modal
+const [tp] = await Promise.all([page.waitForEvent('popup'), modal.locator('a', { hasText: 'Enquire via Threads' }).click()]);
+if (tp.url() !== 'https://www.threads.com/@paperlessstudio.co') fail(`Threads CTA went to ${tp.url()}`);
+await tp.close();
+if ((await page.evaluate(() => navigator.clipboard.readText())) !== wantMsg) fail('Threads CTA did not copy the enquiry');
+const op = page.locator('[data-order-dialog]');
+await op.waitFor();
+if ((await op.innerText()).match(/has been sent|message sent/i)) fail('panel claims the message was sent');
+await page.keyboard.press('Escape');
+await op.waitFor({ state: 'detached' });
+if (!(await modal.isVisible())) fail('Escape on the Threads panel also closed the modal'); else console.log('  ✓ Enquire via Threads → threads.com/@paperlessstudio.co, message copied, panel above modal');
+// custom CTA in modal
+await Promise.all([page.waitForEvent('popup').then((p) => p.close()), modal.locator('a', { hasText: 'Request Custom Design' }).click()]);
+const cm = await page.evaluate(() => navigator.clipboard.readText());
+if (!cm.startsWith("Hi Paperless Studio! I'd like to enquire about a custom invitation design.") || !cm.includes('Reference: Engagement Sage Garden Door (E05)')) fail(`custom message: ${cm}`); else console.log('  ✓ Request Custom Design → Threads + custom template');
+await page.keyboard.press('Escape');
+await op.waitFor({ state: 'detached' });
+// keyboard: focus stays inside
+for (let i = 0; i < 40; i++) await page.keyboard.press('Tab');
+if (!(await page.evaluate(() => document.querySelector('[role=dialog]').contains(document.activeElement)))) fail('focus escaped the modal'); else console.log('  ✓ focus trapped inside modal');
+// similar designs
+const sim = modal.locator('section[aria-labelledby^="similar-"] a');
+const simHrefs = await sim.evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+const validPaths = designs.map((d) => `/designs/${d.code.toLowerCase()}-${d.slug}`);
+if (simHrefs.length < 1 || simHrefs.some((h) => h.includes('/designs/e05')) || simHrefs.some((h) => !validPaths.some((v) => h.endsWith(v)))) fail(`similar designs: ${simHrefs}`);
+await sim.first().click();
+await page.waitForFunction((t) => document.querySelector('#dm-title')?.textContent !== t, title).catch(() => {});
+const newTitle = await modal.locator('#dm-title').innerText();
+if (!(await page.evaluate(() => document.querySelector('[role=dialog]').contains(document.activeElement) || document.activeElement === document.body))) fail('focus left the modal after switching design');
+if (newTitle === title) fail('similar design click did not switch the modal'); else console.log(`  ✓ similar designs (${simHrefs.length}, never E05, real pages) switch the modal → ${newTitle}`);
+// close keeps filters + scroll restored
+await page.keyboard.press('Escape');
+await modal.waitFor({ state: 'detached' });
+if (page.url().includes('design=') || !page.url().includes('q=garden') || await page.inputValue('input[type=search]') !== 'garden') fail(`filters lost after close: ${page.url()}`); else console.log('  ✓ Escape closes; search + filters preserved');
+if (await page.evaluate(() => getComputedStyle(document.body).overflow) === 'hidden') fail('scroll not restored'); else console.log('  ✓ scrolling restored');
+if (Math.abs((await page.evaluate(() => window.scrollY)) - y0) > 12) fail(`catalogue scroll position changed (${y0} → ${await page.evaluate(() => window.scrollY)})`); else console.log('  ✓ catalogue scroll position kept after closing');
+// close button, outside click, Back, deep link
+await page.locator('main a[href*="/designs/e05"]').first().click(); await modal.waitFor();
+await modal.getByRole('button', { name: 'Close design details' }).click(); await modal.waitFor({ state: 'detached' });
+await page.locator('main a[href*="/designs/e05"]').first().click(); await modal.waitFor();
+await page.mouse.click(10, 450); await modal.waitFor({ state: 'detached' });
+await page.locator('main a[href*="/designs/e05"]').first().click(); await modal.waitFor();
+await page.goBack(); await modal.waitFor({ state: 'detached' });
+console.log('  ✓ close button, outside click (desktop) and Back close the modal');
+await page.goto(BASE + '/collections?design=w02', { waitUntil: 'networkidle' });
+await modal.waitFor();
+if ((await modal.locator('#dm-title').innerText()) !== 'Wedding Fairytale Castle') fail('deep link'); else console.log('  ✓ deep link ?design=w02 opens the modal');
+await page.keyboard.press('Escape');
+// labels: NEW only on E05, no BESTSELLER
+await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
+const newCards = await page.locator('main a[href*="/designs/"]:has(.tag-label)').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+if (newCards.length !== 1 || !newCards[0].includes('/designs/e05')) fail(`NEW label on ${newCards}`);
+if (await page.getByText('Bestseller', { exact: false }).count()) fail('unexpected BESTSELLER label'); else console.log('  ✓ NEW label only on E05, no BESTSELLER');
+// price filter stays hidden (all designs under the smallest threshold)
+await page.click('button:has-text("Filters")');
+if (await page.locator('legend', { hasText: 'Price' }).count()) fail('useless price filter shown'); else console.log('  ✓ price filter hidden as before');
+// custom design pricing
+for (const route of ['/custom-design', '/how-to-order', '/collections/wedding']) {
+  await page.goto(BASE + route, { waitUntil: 'networkidle' });
+  const body = await page.locator('main').innerText();
+  if (!/Starting from\s*RM25/i.test(body)) fail(`${route}: "Starting from RM25" missing`);
+  if (!body.includes('RSVP is not included in the starting price.')) fail(`${route}: RSVP notice missing`);
+}
+await page.goto(BASE + '/custom-design', { waitUntil: 'networkidle' });
+const [cp] = await Promise.all([page.waitForEvent('popup'), page.locator('main a', { hasText: 'Request Custom Design' }).first().click()]);
+if (cp.url() !== 'https://www.threads.com/@paperlessstudio.co') fail('custom CTA destination'); await cp.close();
+const cmsg = await page.evaluate(() => navigator.clipboard.readText());
+if (cmsg !== "Hi Paperless Studio! I'd like to enquire about a custom invitation design.\n\nOccasion: \nPreferred theme/colour: \nReference: \nAdditional details: \n\nPlease share more information about the custom design process. Thank you!") fail(`custom template: ${cmsg}`);
+else console.log('  ✓ Custom Design: Starting from RM25, RSVP notice, Threads + custom template');
+// design page uses the same per-design prices
+await page.goto(BASE + '/designs/w03-enchanted-hydrangea', { waitUntil: 'networkidle' });
+const plist = (await page.locator('main ul.border-t').last().innerText()).replace(/\s+/g, ' ');
+if (!plist.includes('RM10') || !plist.includes('RM15') || !plist.includes('RM20') || plist.includes('RM8') || !plist.includes('+RM15')) fail(`W03 page price list: ${plist}`); else console.log('  ✓ W03 design page price list RM10/15/20 + RSVP +RM15');
+await page.goto(BASE + '/how-to-order', { waitUntil: 'networkidle' });
+const std = (await page.locator('main ul.border-t').first().innerText()).replace(/\s+/g, ' ');
+if (!std.includes('RM8') || !std.includes('RM12') || !std.includes('RM15')) fail(`standard price list: ${std}`); else console.log('  ✓ standard price list unchanged RM8/12/15');
+
+// ---------- mobile modal ----------
+const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const mp = await mctx.newPage();
+const merrs = []; mp.on('pageerror', (e) => merrs.push(String(e))); mp.on('console', (m) => m.type() === 'error' && merrs.push(m.text()));
+await mp.goto(BASE + '/collections', { waitUntil: 'networkidle' });
+await mp.locator('main a[href*="/designs/w02"]').first().tap();
+const mm = mp.locator('[role=dialog][aria-labelledby="dm-title"]');
+await mm.waitFor(); await mp.waitForTimeout(600);
+const box = await mm.boundingBox();
+if (Math.round(box.width) !== 390 || Math.round(box.height) !== 844) fail(`mobile modal not full-screen: ${JSON.stringify(box)}`);
+const hs = await mp.evaluate(() => document.querySelector('[role=dialog] .overflow-y-auto').scrollWidth > 391);
+if (hs) fail('mobile modal scrolls sideways');
+await mm.locator('[role=tab]', { hasText: 'Video Preview' }).tap();
+if (!(await mm.locator('video').getAttribute('src')).endsWith('/portfolio/W02/preview.mp4')) fail('mobile video src');
+await mm.getByRole('button', { name: 'Close design details' }).tap();
+await mm.waitFor({ state: 'detached' });
+if (merrs.length) fail(`mobile modal console errors: ${merrs[0]}`); else console.log('  ✓ mobile: full-screen modal, video tab, close');
+await mctx.close();
+
 // 404
 const resp = await page.goto(BASE + '/designs/not-a-design', { waitUntil: 'networkidle' });
 if (!(await page.locator('text=This page has wandered off').count())) fail('404 page'); else console.log('  ✓ not-found page');

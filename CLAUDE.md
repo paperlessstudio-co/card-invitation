@@ -29,13 +29,17 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 ## Pricing (owner's rules, 2026-12-07)
 
 * **Standard prices** (`site.ts` → `pricing.packages`, used by every design without its own prices):
-  Static Image Invitation RM8 · Video Invitation RM12 · Combo Package (Video + Static Image) RM15 · Video + Image + RSVP RM30.
+  Static Image Invitation RM8 · Video Invitation RM12 · Combo Package (Video + Static Image) RM15.
 * **W02, W03, E05 only** have their own prices in `designs.json` (`"price"`):
-  Static Image RM10 · Video RM15 · Combo RM20 · Video + Image + RSVP RM35. Do not apply these to any other design.
-* **Custom Design: Starting from RM25** (`pricing.custom.from`). "RSVP is not included in the starting price." No RSVP
-  price for custom work — customers ask on Threads for a separate quotation. Never invent an RSVP price for custom.
+  Static Image RM10 · Video RM15 · Combo RM20. Do not apply these to any other design.
+* **RSVP is an add-on: +RM15 on ANY package, for every design** (`pricing.addons`, constant `rsvpPrice`). The old
+  "Video + Image + RSVP" package was replaced by the add-on (owner, 2026-12-07); totals stay the same as before for
+  Combo + RSVP (RM30 standard, RM35 for W02/W03/E05).
+* **Custom Design: Starting from RM25** (`pricing.custom.from`). "RSVP is not included in the starting price." RSVP
+  for custom work is the same +RM15 add-on (owner, 2026-12-07).
 * Every price on the site is read through `packagePrice()` in `src/data/catalogue.ts` (cards "from", modal, design page,
-  price lists, enquiry messages). Package ids: `image`, `video`, `video-image`, `video-image-rsvp`.
+  price lists, enquiry messages); totals with RSVP via `totalPrice()`. Package ids: `image`, `video`, `video-image`;
+  add-on id: `rsvp`.
 * Labels: optional `"labels": ["new" | "bestseller"]` per design, set by hand only. Currently only **E05 = NEW**.
   No BESTSELLER until the owner names designs (no sales data).
 
@@ -45,8 +49,8 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   in the URL (`?design=e05`) next to search/filter params → closing keeps filters, Back closes it, links can deep-link.
   Modal: Static Preview / Video Preview tabs (real `portfolio/<CODE>/invitation.webp`, pages, `preview.mp4`; no autoplay;
   fallback if missing), name, code + Copy code + Share (share sheet or copies the design-page link), occasion,
-  description, style, palette swatches, formats, theme, package radios with that design's prices, selected
-  package + price, editable enquiry message + Copy message, "Enquire via Threads" (primary) and "Request Custom Design"
+  description, style, palette swatches, formats, theme, package radios with that design's prices, "Add RSVP +RM15"
+  checkbox, selected package + total, editable enquiry message + Copy message, "Enquire via Threads" (primary) and "Request Custom Design"
   (secondary), customisation, revisions, ready-in, link to full page, Similar Designs (`similarDesigns()` scoring:
   occasion, palette, styles, theme words; never the current design; links to real design pages).
   Escape / close button / outside click (desktop only) close it; scroll lock is counted (`lockScroll()` in util.ts)

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { site } from '../config/site';
-import { byCode, designPath, formatNames, labelText, money, packagePrice, packages, priceFrom, similarDesigns, type Design } from '../data/catalogue';
+import { addonPrice, byCode, designPath, formatNames, labelText, money, packagePrice, packages, priceFrom, rsvpAddon, selectionLabel, similarDesigns, totalPrice, type Design } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, copyText, customMessage, cx, lockScroll, orderMessage } from '../lib/util';
 import { OrderButton } from './Order';
@@ -65,15 +65,22 @@ function DesignModal({ d, onClose }: { d: Design; onClose: () => void }) {
   const scroller = useRef<HTMLDivElement>(null);
   const downOnOverlay = useRef(false);
   const openDesign = useDesignModal();
+  // onClose changes whenever the URL does (e.g. switching to a similar design); keep the latest in a ref
+  // so the setup below (scroll lock, focus, keyboard) runs once per opening, not on every switch.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
+    // Remember where the catalogue was, so closing always returns to the same spot
+    // (focusing elements inside the modal can nudge the page behind it).
+    const scrollY = window.scrollY;
     panel.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
     const unlock = lockScroll();
     const onKey = (e: KeyboardEvent) => {
       // The Threads panel can open on top of this modal; let it handle the keyboard first.
       if (document.querySelector('[data-order-dialog]')) return;
-      if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); return; }
       if (e.key === 'Tab' && panel.current) {
         const f = [...panel.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),textarea,input,video[controls],[tabindex="0"]')].filter((el) => el.offsetParent !== null);
         if (!f.length) return;
@@ -84,8 +91,13 @@ function DesignModal({ d, onClose }: { d: Design; onClose: () => void }) {
       }
     };
     document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('keydown', onKey); unlock(); prev?.focus?.({ preventScroll: true }); };
-  }, [onClose]);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      unlock();
+      window.scrollTo({ top: scrollY, behavior: 'instant' as ScrollBehavior });
+      prev?.focus?.({ preventScroll: true });
+    };
+  }, []);
 
   // A similar design was chosen: show it in place and start from the top.
   useEffect(() => { scroller.current?.scrollTo({ top: 0 }); }, [d.code]);
@@ -240,14 +252,16 @@ function Preview({ d }: { d: Design }) {
 function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => void }) {
   const coll = collectionBySlug(d.collection);
   const [pkg, setPkg] = useState<string>(packages[0].id);
+  const [rsvp, setRsvp] = useState(false);
   const [text, setText] = useState(() => orderMessage(d, { pkg: packages[0].id }));
   const [copied, setCopied] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const selected = packages.find((p) => p.id === pkg) ?? packages[0];
-  const price = packagePrice(d, selected.id);
+  const price = totalPrice(d, selected.id, rsvp);
+  const rsvpPrice = addonPrice(d, rsvpAddon.id);
   const similar = similarDesigns(d, 4);
   const cw = d.colourways[0];
-  const choose = (id: string) => { setPkg(id); setText(orderMessage(d, { pkg: id })); setCopied(false); };
+  const choose = (id: string, withRsvp = rsvp) => { setPkg(id); setRsvp(withRsvp); setText(orderMessage(d, { pkg: id, rsvp: withRsvp })); setCopied(false); };
   useEffect(() => { if (!copied) return; const t = setTimeout(() => setCopied(false), 2200); return () => clearTimeout(t); }, [copied]);
 
   return (
@@ -304,10 +318,20 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
               })}
             </div>
             <p className="mt-2.5 text-[0.82rem] text-ink-soft">{selected.text}</p>
+            <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 border border-dashed border-ink/30 px-4 py-3 transition-colors hover:border-ink/60 has-[:checked]:border-solid has-[:checked]:border-ink has-[:checked]:bg-ivory has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-mocha">
+              <span className="flex items-center gap-3">
+                <input type="checkbox" checked={rsvp} onChange={(e) => choose(pkg, e.target.checked)} className="size-4 shrink-0 accent-[var(--color-ink)]" />
+                <span>
+                  <span className="block text-[0.74rem] uppercase tracking-[0.12em]">Add {rsvpAddon.label}</span>
+                  <span className="block text-[0.78rem] text-ink-soft">{rsvpAddon.text}</span>
+                </span>
+              </span>
+              {rsvpPrice !== null && <span className="font-serif text-[1.2rem] leading-none">+{money(rsvpPrice)}</span>}
+            </label>
           </fieldset>
 
           <div className="mt-5 flex items-baseline justify-between gap-4 bg-ivory px-4 py-3.5" aria-live="polite">
-            <p className="text-[0.82rem] text-ink-soft">Selected: <strong className="font-medium text-ink">{selected.label}</strong></p>
+            <p className="text-[0.82rem] text-ink-soft">Selected: <strong className="font-medium text-ink">{selectionLabel(selected.id, rsvp)}</strong></p>
             {price !== null && <p className="font-serif text-[1.6rem] leading-none">{money(price)}</p>}
           </div>
 
@@ -329,7 +353,7 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
             <OrderButton title="Request a custom design" message={customMessage(`${d.name} (${d.code})`)} className="btn btn-outline w-full">Request Custom Design</OrderButton>
           </div>
           <p className="mt-3 text-[0.76rem] text-ink-soft">
-            Opens our {site.ordering.channelName} profile and copies your message. Nothing is sent automatically. Tap <strong className="font-medium text-ink">Message</strong>, paste and send. Payment is arranged after you message us. Custom designs start from {money(site.pricing.custom.from)} (RSVP not included).
+            Opens our {site.ordering.channelName} profile and copies your message. Nothing is sent automatically. Tap <strong className="font-medium text-ink">Message</strong>, paste and send. Payment is arranged after you message us. Custom designs start from {money(site.pricing.custom.from)} (RSVP not included; add RSVP for +{money(rsvpAddon.price)}).
           </p>
 
           <div className="mt-7 grid gap-5 border-t border-line pt-6 text-[0.86rem]">

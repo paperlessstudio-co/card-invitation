@@ -66,6 +66,8 @@ export const allPalettes = [...new Set(designs.flatMap((d) => [d.palette, ...d.c
 
 export type PackageId = (typeof site.pricing.packages)[number]['id'];
 export const packages = site.pricing.packages;
+export const addons = site.pricing.addons;
+export const rsvpAddon = addons.find((a) => a.id === 'rsvp')!;
 
 /**
  * Price of one package for a design (per-design override, else the standard price list).
@@ -73,6 +75,19 @@ export const packages = site.pricing.packages;
  */
 export const packagePrice = (d: Design, id: string): number | null =>
   site.pricing.showPrices ? (d.price?.[id] ?? packages.find((p) => p.id === id)?.price ?? null) : null;
+
+/** Price of an add-on (e.g. RSVP) for a design: per-design override, else the standard add-on price. */
+export const addonPrice = (d: Design, id: string): number | null =>
+  site.pricing.showPrices ? (d.price?.[id] ?? addons.find((a) => a.id === id)?.price ?? null) : null;
+
+/** Total for a package plus optional RSVP add-on. */
+export function totalPrice(d: Design, pkg: string, rsvp = false): number | null {
+  const base = packagePrice(d, pkg);
+  if (base === null) return null;
+  if (!rsvp) return base;
+  const add = addonPrice(d, rsvpAddon.id);
+  return add === null ? null : base + add;
+}
 
 /** Lowest price for a design if pricing is switched on. */
 export function priceFrom(d: Design): number | null {
@@ -86,12 +101,9 @@ export const money = (n: number) => `${site.pricing.currency}${n}`;
 /** True when a design has prices of its own (different from the standard list). */
 export const hasOwnPrices = (d: Design) => !!d.price && Object.keys(d.price).length > 0;
 
-/** Package label with this design's price, e.g. "Video Invitation (RM15)". */
-export function packageLabel(d: Design, id: string) {
-  const p = packages.find((x) => x.id === id);
-  const price = packagePrice(d, id);
-  return p ? `${p.label}${price != null ? ` (${money(price)})` : ''}` : id;
-}
+/** "Combo Package (Video + Static Image) + RSVP add-on" */
+export const selectionLabel = (pkg: string, rsvp = false) =>
+  `${packages.find((p) => p.id === pkg)?.label ?? pkg}${rsvp ? ` + ${rsvpAddon.label} add-on` : ''}`;
 
 /** Formats offered, as words. */
 export const formatNames = (d: Design) => d.formats.map((f) => (f === 'video' ? 'Video invitation' : 'Static image')).join(' · ');

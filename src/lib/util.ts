@@ -1,4 +1,4 @@
-import { money, packagePrice, packages, type Design } from '../data/catalogue';
+import { addonPrice, money, packages, rsvpAddon, selectionLabel, totalPrice, type Design } from '../data/catalogue';
 
 /** Prefix a public asset path with the deploy base (works on root and sub-path hosting). */
 export const asset = (p: string) => `${import.meta.env.BASE_URL}${p.replace(/^\//, '')}`;
@@ -7,15 +7,16 @@ export const asset = (p: string) => `${import.meta.env.BASE_URL}${p.replace(/^\/
  * Enquiry message for a catalogue design (the studio's enquiry template).
  * Threads cannot pre-fill a message, so the site shows this text for the customer to copy and paste.
  */
-export function orderMessage(d: Design, opts: { pkg?: string } = {}) {
+export function orderMessage(d: Design, opts: { pkg?: string; rsvp?: boolean } = {}) {
   const pkg = packages.find((p) => p.id === opts.pkg) ?? packages[0];
-  const price = packagePrice(d, pkg.id);
+  const price = totalPrice(d, pkg.id, opts.rsvp);
+  const add = opts.rsvp ? addonPrice(d, rsvpAddon.id) : null;
   return [
     "Hi Paperless Studio! I'm interested in this design.",
     '',
     `Design: ${d.name}`,
     `Design Code: ${d.code}`,
-    `Package: ${pkg.label}`,
+    `Package: ${selectionLabel(pkg.id, opts.rsvp)}${add !== null ? ` (+${money(add)})` : ''}`,
     `Price: ${price != null ? money(price) : 'please advise'}`,
     '',
     "I'd like to enquire about the customisation process. Thank you!",

@@ -10,6 +10,9 @@
 /** Revision policy — shown in the design details and in the terms. */
 const revisions = 'Up to 2 minor revisions are included. Additional revisions may incur extra charges.';
 
+/** RSVP add-on price (RM), for any package and for custom designs. */
+const rsvpPrice = 15;
+
 export const site = {
   /** Studio name shown in the header, footer, page titles and order messages. */
   name: 'paperless.co',
@@ -71,15 +74,21 @@ export const site = {
       { id: 'image', label: 'Static Image Invitation', short: 'Static Image', price: 8, text: 'A personalised digital invitation card delivered as an image file.' },
       { id: 'video', label: 'Video Invitation', short: 'Video', price: 12, text: 'An animated invitation video with motion graphics and transitions.' },
       { id: 'video-image', label: 'Combo Package (Video + Static Image)', short: 'Combo · Video + Image', price: 15, text: 'The animated video plus the static image card — share both with your guests.' },
-      { id: 'video-image-rsvp', label: 'Video + Image + RSVP', short: 'Video + Image + RSVP', price: 30, text: 'The video and image card, plus RSVP for your guests.' },
+    ],
+    /**
+     * Add-ons a customer can put on ANY package (the price is added to the package price).
+     * A design can override an add-on price in designs.json with the same id, e.g. "price": { "rsvp": 15 }.
+     */
+    addons: [
+      { id: 'rsvp', label: 'RSVP', price: rsvpPrice, text: 'Add RSVP for your guests to any package.' },
     ],
     custom: {
       label: 'Custom Design',
-      /** Starting price. RSVP is NOT included and has no fixed price — it is quoted on Threads. */
+      /** Starting price. RSVP is NOT included in it; RSVP is the same +RM15 add-on as for catalogue designs. */
       from: 25,
       text: 'A personalised invitation created from your theme, colour palette or a sample design you love.',
       rsvpNote: 'RSVP is not included in the starting price.',
-      rsvpHelp: 'Need RSVP? Enquire with us on Threads for a separate quotation.',
+      rsvpHelp: `RSVP can be added for +RM${rsvpPrice}.`,
       features: [
         'Personalised design',
         'Custom colour palette',
