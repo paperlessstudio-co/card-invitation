@@ -2,8 +2,30 @@
   {
     "code": "W01",
     "colourThemes": [
-      {"name": "Sage & Ivory", "palette": "Sage & Green", "swatches": ["#fbf6ec", "#e3e6d6", "#a9b393", "#5f6b4a"]},
-      {"name": "Dusty Blue & Ivory", "palette": "Powder Blue", "swatches": ["#fbf6ee", "#e1e7ee", "#9fb2c6", "#4f6378"]}
+      {
+        "name": "Sage & Ivory",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#fbf6ec",
+          "#e3e6d6",
+          "#a9b393",
+          "#5f6b4a"
+        ],
+        "image": "portfolio/W01/themes/sage-and-ivory/invitation.webp",
+        "thumb": "portfolio/W01/themes/sage-and-ivory/invitation-sm.webp"
+      },
+      {
+        "name": "Dusty Blue & Ivory",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#fbf6ee",
+          "#e1e7ee",
+          "#9fb2c6",
+          "#4f6378"
+        ],
+        "image": "portfolio/W01/themes/dusty-blue-and-ivory/invitation.webp",
+        "thumb": "portfolio/W01/themes/dusty-blue-and-ivory/invitation-sm.webp"
+      }
     ],
     "catalogueCode": "W01",
     "category": "W",
@@ -73,10 +95,36 @@
   {
     "code": "W02",
     "colourThemes": [
-      {"name": "Lilac & Gold", "palette": "Lilac & Lavender", "swatches": ["#f4eef6", "#ddd0e8", "#b9a6cf", "#b9a084"]},
-      {"name": "Blush Pink & Gold", "palette": "Blush & Rose", "swatches": ["#fbecee", "#f3cfd4", "#e2a8b2", "#b9a084"]}
+      {
+        "name": "Lilac & Gold",
+        "palette": "Lilac & Lavender",
+        "swatches": [
+          "#f4eef6",
+          "#ddd0e8",
+          "#b9a6cf",
+          "#b9a084"
+        ],
+        "image": "portfolio/W02/themes/lilac-and-gold/invitation.webp",
+        "thumb": "portfolio/W02/themes/lilac-and-gold/invitation-sm.webp"
+      },
+      {
+        "name": "Blush Pink & Gold",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#fbecee",
+          "#f3cfd4",
+          "#e2a8b2",
+          "#b9a084"
+        ],
+        "image": "portfolio/W02/themes/blush-pink-and-gold/invitation.webp",
+        "thumb": "portfolio/W02/themes/blush-pink-and-gold/invitation-sm.webp"
+      }
     ],
-    "price": { "image": 10, "video": 15, "video-image": 20 },
+    "price": {
+      "image": 10,
+      "video": 15,
+      "video-image": 20
+    },
     "catalogueCode": "W02",
     "category": "W",
     "kind": "portfolio",
@@ -145,8 +193,30 @@
   {
     "code": "E01",
     "colourThemes": [
-      {"name": "Emerald & Cream", "palette": "Emerald & Forest", "swatches": ["#123a2c", "#4b6e5c", "#f2e7d1", "#dbc8ae"]},
-      {"name": "Navy & Cream", "palette": "Navy & Midnight", "swatches": ["#14223f", "#4a5a78", "#f2e7d1", "#dbc8ae"]}
+      {
+        "name": "Emerald & Cream",
+        "palette": "Emerald & Forest",
+        "swatches": [
+          "#123a2c",
+          "#4b6e5c",
+          "#f2e7d1",
+          "#dbc8ae"
+        ],
+        "image": "portfolio/E01/themes/emerald-and-cream/invitation.webp",
+        "thumb": "portfolio/E01/themes/emerald-and-cream/invitation-sm.webp"
+      },
+      {
+        "name": "Navy & Cream",
+        "palette": "Navy & Midnight",
+        "swatches": [
+          "#14223f",
+          "#4a5a78",
+          "#f2e7d1",
+          "#dbc8ae"
+        ],
+        "image": "portfolio/E01/themes/navy-and-cream/invitation.webp",
+        "thumb": "portfolio/E01/themes/navy-and-cream/invitation-sm.webp"
+      }
     ],
     "catalogueCode": "E01",
     "category": "E",
@@ -216,8 +286,30 @@
   {
     "code": "E02",
     "colourThemes": [
-      {"name": "Sage & Ivory", "palette": "Sage & Green", "swatches": ["#3f4a33", "#9aa585", "#e6e6d3", "#f6f2e4"]},
-      {"name": "Dusty Rose & Ivory", "palette": "Blush & Rose", "swatches": ["#6b3a3e", "#c39a9a", "#efdcd6", "#f8eee9"]}
+      {
+        "name": "Sage & Ivory",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#3f4a33",
+          "#9aa585",
+          "#e6e6d3",
+          "#f6f2e4"
+        ],
+        "image": "portfolio/E02/themes/sage-and-ivory/invitation.webp",
+        "thumb": "portfolio/E02/themes/sage-and-ivory/invitation-sm.webp"
+      },
+      {
+        "name": "Dusty Rose & Ivory",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#6b3a3e",
+          "#c39a9a",
+          "#efdcd6",
+          "#f8eee9"
+        ],
+        "image": "portfolio/E02/themes/dusty-rose-and-ivory/invitation.webp",
+        "thumb": "portfolio/E02/themes/dusty-rose-and-ivory/invitation-sm.webp"
+      }
     ],
     "catalogueCode": "E02",
     "category": "E",
@@ -287,8 +379,30 @@
   {
     "code": "E03",
     "colourThemes": [
-      {"name": "Emerald Satin & Cream", "palette": "Emerald & Forest", "swatches": ["#123a2c", "#2c5443", "#e3d6bf", "#a88c71"]},
-      {"name": "Navy Satin & Cream", "palette": "Navy & Midnight", "swatches": ["#141f3a", "#2c3a5a", "#e3d6bf", "#a88c71"]}
+      {
+        "name": "Emerald Satin & Cream",
+        "palette": "Emerald & Forest",
+        "swatches": [
+          "#123a2c",
+          "#2c5443",
+          "#e3d6bf",
+          "#a88c71"
+        ],
+        "image": "portfolio/E03/themes/emerald-satin-and-cream/invitation.webp",
+        "thumb": "portfolio/E03/themes/emerald-satin-and-cream/invitation-sm.webp"
+      },
+      {
+        "name": "Navy Satin & Cream",
+        "palette": "Navy & Midnight",
+        "swatches": [
+          "#141f3a",
+          "#2c3a5a",
+          "#e3d6bf",
+          "#a88c71"
+        ],
+        "image": "portfolio/E03/themes/navy-satin-and-cream/invitation.webp",
+        "thumb": "portfolio/E03/themes/navy-satin-and-cream/invitation-sm.webp"
+      }
     ],
     "catalogueCode": "E03",
     "category": "E",
@@ -358,8 +472,54 @@
   {
     "code": "E04",
     "colourThemes": [
-      {"name": "Sage & Champagne Satin", "palette": "Sage & Green", "swatches": ["#5a5a3c", "#a3a782", "#d8cfae", "#efe6d0"]},
-      {"name": "Lilac & Mocha Satin", "palette": "Lilac & Lavender", "swatches": ["#653824", "#a08aa8", "#cdbcd8", "#ede2ef"]}
+      {
+        "name": "Sage & Champagne Satin",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#5a5a3c",
+          "#a3a782",
+          "#d8cfae",
+          "#efe6d0"
+        ],
+        "image": "portfolio/E04/themes/sage-and-champagne-satin/invitation.webp",
+        "thumb": "portfolio/E04/themes/sage-and-champagne-satin/invitation-sm.webp",
+        "pages": [
+          {
+            "image": "portfolio/E04/themes/sage-and-champagne-satin/page-2.webp",
+            "thumb": "portfolio/E04/themes/sage-and-champagne-satin/page-2-sm.webp",
+            "alt": "Simpan Tarikh (save the date) page"
+          },
+          {
+            "image": "portfolio/E04/themes/sage-and-champagne-satin/page-3.webp",
+            "thumb": "portfolio/E04/themes/sage-and-champagne-satin/page-3-sm.webp",
+            "alt": "Terima Kasih (thank you) page"
+          }
+        ]
+      },
+      {
+        "name": "Lilac & Mocha Satin",
+        "palette": "Lilac & Lavender",
+        "swatches": [
+          "#653824",
+          "#a08aa8",
+          "#cdbcd8",
+          "#ede2ef"
+        ],
+        "image": "portfolio/E04/themes/lilac-and-mocha-satin/invitation.webp",
+        "thumb": "portfolio/E04/themes/lilac-and-mocha-satin/invitation-sm.webp",
+        "pages": [
+          {
+            "image": "portfolio/E04/themes/lilac-and-mocha-satin/page-2.webp",
+            "thumb": "portfolio/E04/themes/lilac-and-mocha-satin/page-2-sm.webp",
+            "alt": "Simpan Tarikh (save the date) page"
+          },
+          {
+            "image": "portfolio/E04/themes/lilac-and-mocha-satin/page-3.webp",
+            "thumb": "portfolio/E04/themes/lilac-and-mocha-satin/page-3-sm.webp",
+            "alt": "Terima Kasih (thank you) page"
+          }
+        ]
+      }
     ],
     "catalogueCode": "E04",
     "category": "E",
@@ -451,9 +611,24 @@
   {
     "code": "W03",
     "colourThemes": [
-      {"name": "Lilac Wisteria & Blush", "palette": "Lilac & Lavender", "swatches": ["#f9f6fb", "#e1d6ee", "#eedfe3", "#6a4f93"]}
+      {
+        "name": "Lilac Wisteria & Blush",
+        "palette": "Lilac & Lavender",
+        "swatches": [
+          "#f9f6fb",
+          "#e1d6ee",
+          "#eedfe3",
+          "#6a4f93"
+        ],
+        "image": "portfolio/W03/themes/lilac-wisteria-and-blush/invitation.webp",
+        "thumb": "portfolio/W03/themes/lilac-wisteria-and-blush/invitation-sm.webp"
+      }
     ],
-    "price": { "image": 10, "video": 15, "video-image": 20 },
+    "price": {
+      "image": 10,
+      "video": 15,
+      "video-image": 20
+    },
     "catalogueCode": "W03",
     "category": "W",
     "kind": "portfolio",
@@ -522,8 +697,30 @@
   {
     "code": "B01",
     "colourThemes": [
-      {"name": "Lilac & Cream", "palette": "Lilac & Lavender", "swatches": ["#fbf5fb", "#e2d3ec", "#9f7fc0", "#5e4a6e"]},
-      {"name": "Mint & Cream", "palette": "Sage & Green", "swatches": ["#f6fbf6", "#cfe8dc", "#6fae94", "#3f5e52"]}
+      {
+        "name": "Lilac & Cream",
+        "palette": "Lilac & Lavender",
+        "swatches": [
+          "#fbf5fb",
+          "#e2d3ec",
+          "#9f7fc0",
+          "#5e4a6e"
+        ],
+        "image": "portfolio/B01/themes/lilac-and-cream/invitation.webp",
+        "thumb": "portfolio/B01/themes/lilac-and-cream/invitation-sm.webp"
+      },
+      {
+        "name": "Mint & Cream",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#f6fbf6",
+          "#cfe8dc",
+          "#6fae94",
+          "#3f5e52"
+        ],
+        "image": "portfolio/B01/themes/mint-and-cream/invitation.webp",
+        "thumb": "portfolio/B01/themes/mint-and-cream/invitation-sm.webp"
+      }
     ],
     "catalogueCode": "B01",
     "category": "B",
@@ -592,8 +789,30 @@
   {
     "code": "B02",
     "colourThemes": [
-      {"name": "Mint Green & Cream", "palette": "Sage & Green", "swatches": ["#fbf8ef", "#d3eadf", "#4f8f78", "#e2b84f"]},
-      {"name": "Sunny Yellow & Cream", "palette": "Ivory & Champagne", "swatches": ["#fdf8ec", "#f6e6b4", "#d9a43a", "#4d6aa8"]}
+      {
+        "name": "Mint Green & Cream",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#fbf8ef",
+          "#d3eadf",
+          "#4f8f78",
+          "#e2b84f"
+        ],
+        "image": "portfolio/B02/themes/mint-green-and-cream/invitation.webp",
+        "thumb": "portfolio/B02/themes/mint-green-and-cream/invitation-sm.webp"
+      },
+      {
+        "name": "Sunny Yellow & Cream",
+        "palette": "Ivory & Champagne",
+        "swatches": [
+          "#fdf8ec",
+          "#f6e6b4",
+          "#d9a43a",
+          "#a8772e"
+        ],
+        "image": "portfolio/B02/themes/sunny-yellow-and-cream/invitation.webp",
+        "thumb": "portfolio/B02/themes/sunny-yellow-and-cream/invitation-sm.webp"
+      }
     ],
     "catalogueCode": "B02",
     "category": "B",
@@ -662,8 +881,30 @@
   {
     "code": "A01",
     "colourThemes": [
-      {"name": "Powder Blue & Cream", "palette": "Powder Blue", "swatches": ["#fbf6ee", "#cddbe8", "#5d7799", "#c9a35a"]},
-      {"name": "Blush Pink & Cream", "palette": "Blush & Rose", "swatches": ["#fdf4ee", "#efd0cc", "#b97a7a", "#c9a35a"]}
+      {
+        "name": "Powder Blue & Cream",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#fbf6ee",
+          "#cddbe8",
+          "#5d7799",
+          "#c9a35a"
+        ],
+        "image": "portfolio/A01/themes/powder-blue-and-cream/invitation.webp",
+        "thumb": "portfolio/A01/themes/powder-blue-and-cream/invitation-sm.webp"
+      },
+      {
+        "name": "Blush Pink & Cream",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#fdf4ee",
+          "#efd0cc",
+          "#b97a7a",
+          "#c9a35a"
+        ],
+        "image": "portfolio/A01/themes/blush-pink-and-cream/invitation.webp",
+        "thumb": "portfolio/A01/themes/blush-pink-and-cream/invitation-sm.webp"
+      }
     ],
     "catalogueCode": "A01",
     "category": "A",
@@ -733,7 +974,18 @@
   {
     "code": "A02",
     "colourThemes": [
-      {"name": "Lilac & Mint", "palette": "Soft Pastel", "swatches": ["#e6d9f0", "#d3ecdf", "#3e4a6b", "#c9a35f"]}
+      {
+        "name": "Lilac & Mint",
+        "palette": "Soft Pastel",
+        "swatches": [
+          "#e6d9f0",
+          "#d3ecdf",
+          "#3e4a6b",
+          "#c9a35f"
+        ],
+        "image": "portfolio/A02/themes/lilac-and-mint/invitation.webp",
+        "thumb": "portfolio/A02/themes/lilac-and-mint/invitation-sm.webp"
+      }
     ],
     "catalogueCode": "A02",
     "category": "A",
@@ -803,8 +1055,30 @@
   {
     "code": "A03",
     "colourThemes": [
-      {"name": "Blush Pink & Gold", "palette": "Blush & Rose", "swatches": ["#f6dfe2", "#fbf6f4", "#7a4a55", "#e2b864"]},
-      {"name": "Sage & Gold", "palette": "Sage & Green", "swatches": ["#dfe6d6", "#faf8f2", "#4f5e42", "#e2b864"]}
+      {
+        "name": "Blush Pink & Gold",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#f6dfe2",
+          "#fbf6f4",
+          "#7a4a55",
+          "#e2b864"
+        ],
+        "image": "portfolio/A03/themes/blush-pink-and-gold/invitation.webp",
+        "thumb": "portfolio/A03/themes/blush-pink-and-gold/invitation-sm.webp"
+      },
+      {
+        "name": "Sage & Gold",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#dfe6d6",
+          "#faf8f2",
+          "#4f5e42",
+          "#e2b864"
+        ],
+        "image": "portfolio/A03/themes/sage-and-gold/invitation.webp",
+        "thumb": "portfolio/A03/themes/sage-and-gold/invitation-sm.webp"
+      }
     ],
     "catalogueCode": "A03",
     "category": "A",
@@ -873,11 +1147,63 @@
   {
     "code": "E05",
     "colourThemes": [
-      {"name": "Blush Meadow & Cream", "palette": "Blush & Rose", "swatches": ["#fbf0e8", "#e8c7c0", "#c48e88", "#5b3a2e"]},
-      {"name": "Autumn Gold & Cream", "palette": "Mocha & Earth", "swatches": ["#fbf0e2", "#e3c78f", "#b0843f", "#5b3a2e"]}
+      {
+        "name": "Blush Meadow & Cream",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#fbf0e8",
+          "#e8c7c0",
+          "#c48e88",
+          "#5b3a2e"
+        ],
+        "image": "portfolio/E05/themes/blush-meadow-and-cream/invitation.webp",
+        "thumb": "portfolio/E05/themes/blush-meadow-and-cream/invitation-sm.webp",
+        "pages": [
+          {
+            "image": "portfolio/E05/themes/blush-meadow-and-cream/page-2.webp",
+            "thumb": "portfolio/E05/themes/blush-meadow-and-cream/page-2-sm.webp",
+            "alt": "Bismillah doa page"
+          },
+          {
+            "image": "portfolio/E05/themes/blush-meadow-and-cream/page-3.webp",
+            "thumb": "portfolio/E05/themes/blush-meadow-and-cream/page-3-sm.webp",
+            "alt": "Save the Date calendar page"
+          }
+        ]
+      },
+      {
+        "name": "Autumn Gold & Cream",
+        "palette": "Mocha & Earth",
+        "swatches": [
+          "#fbf0e2",
+          "#e3c78f",
+          "#b0843f",
+          "#5b3a2e"
+        ],
+        "image": "portfolio/E05/themes/autumn-gold-and-cream/invitation.webp",
+        "thumb": "portfolio/E05/themes/autumn-gold-and-cream/invitation-sm.webp",
+        "pages": [
+          {
+            "image": "portfolio/E05/themes/autumn-gold-and-cream/page-2.webp",
+            "thumb": "portfolio/E05/themes/autumn-gold-and-cream/page-2-sm.webp",
+            "alt": "Bismillah doa page"
+          },
+          {
+            "image": "portfolio/E05/themes/autumn-gold-and-cream/page-3.webp",
+            "thumb": "portfolio/E05/themes/autumn-gold-and-cream/page-3-sm.webp",
+            "alt": "Save the Date calendar page"
+          }
+        ]
+      }
     ],
-    "price": { "image": 10, "video": 15, "video-image": 20 },
-    "labels": ["new"],
+    "price": {
+      "image": 10,
+      "video": 15,
+      "video-image": 20
+    },
+    "labels": [
+      "new"
+    ],
     "catalogueCode": "E05",
     "category": "E",
     "kind": "portfolio",

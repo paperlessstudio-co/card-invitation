@@ -16,6 +16,12 @@ try { execFileSync('ffprobe', ['-version'], { stdio: 'ignore' }); } catch { hasF
 for (const d of designs) {
   const files = [...d.colourways.flatMap((c) => [c.image, c.thumb]), ...d.mockups.flatMap((m) => [m.image, m.thumb]), ...(d.pages ?? []).flatMap((m) => [m.image, m.thumb])];
   if (d.video) files.push(d.video.src, d.video.poster);
+  // Colour themes: every theme needs a colour preview of the same artwork, page for page (scripts/recolour.py).
+  for (const t of d.colourThemes ?? []) {
+    if (!t.image || !t.thumb) { problems.push(`${d.code}: colour theme "${t.name}" has no preview (run scripts/recolour.py)`); continue; }
+    files.push(t.image, t.thumb, ...(t.pages ?? []).flatMap((m) => [m.image, m.thumb]));
+    if ((t.pages ?? []).length !== (d.pages ?? []).length) problems.push(`${d.code}: colour theme "${t.name}" needs ${(d.pages ?? []).length} page preview(s)`);
+  }
   for (const f of files) if (!fs.existsSync(pub(f))) problems.push(`${d.code}: missing ${f}`);
   if (d.kind !== 'portfolio' && d.mockups.length < 2) problems.push(`${d.code}: needs at least 2 mockups`);
   if (d.video && fs.existsSync(pub(d.video.src))) {
@@ -48,4 +54,4 @@ const dupes = codes.filter((c, i) => codes.indexOf(c) !== i);
 if (dupes.length) problems.push(`duplicate design codes: ${dupes.join(', ')}`);
 
 if (problems.length) { console.error(problems.join('\n')); console.error(`\n✗ ${problems.length} problem(s)`); process.exit(1); }
-console.log(`✓ ${designs.length} designs, all images present, ${hashes.size} unique videos${hasFfprobe ? ' (H.264, ≥4 s, ≥100 frames)' : ''}`);
+console.log(`✓ ${designs.length} designs, all images and ${designs.reduce((n, d) => n + (d.colourThemes?.length ?? 0), 0)} colour previews present, ${hashes.size} unique videos${hasFfprobe ? ' (H.264, ≥4 s, ≥100 frames)' : ''}`);

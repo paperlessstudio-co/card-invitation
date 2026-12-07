@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { site } from '../config/site';
-import { addonPrice, byCode, colourOptions, designPath, formatNames, labelText, money, packagePrice, packages, priceFrom, rsvpAddon, selectionLabel, similarDesigns, totalPrice, type Design } from '../data/catalogue';
+import { addonPrice, byCode, colourOptions, colourPages, designPath, formatNames, labelText, money, packagePrice, packages, priceFrom, rsvpAddon, selectionLabel, similarDesigns, totalPrice, type ColourOption, type Design } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, copyText, customMessage, cx, lockScroll, orderMessage } from '../lib/util';
 import { OrderButton } from './Order';
@@ -176,15 +176,16 @@ function Fallback({ what }: { what: string }) {
   );
 }
 
-function Preview({ d }: { d: Design }) {
+function Preview({ d, colour }: { d: Design; colour?: ColourOption }) {
   const [tab, setTab] = useState<'static' | 'video'>('static');
   const [page, setPage] = useState(0);
   const [imgError, setImgError] = useState<Record<string, boolean>>({});
   const [videoError, setVideoError] = useState(false);
   const id = useId();
-  const cw = d.colourways[0];
-  const pages = [{ image: cw.image, thumb: cw.thumb, alt: `${d.name} invitation` }, ...(d.pages ?? [])];
+  // The chosen colour theme's preview (same artwork, only the colours changed); the same page stays open.
+  const pages = colourPages(d, colour);
   const current = pages[page] ?? pages[0];
+  const recoloured = !!colour && !colour.asShown && !!colour.image;
   const tabs = [{ key: 'static' as const, label: 'Static Preview' }, { key: 'video' as const, label: 'Video Preview' }];
   const onTabKey = (e: ReactKeyboardEvent) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -214,6 +215,7 @@ function Preview({ d }: { d: Design }) {
               <img key={current.image} src={asset(current.image)} alt={current.alt} decoding="async" onError={() => setImgError((m) => ({ ...m, [current.image]: true }))}
                 className="fade-in absolute inset-0 m-auto max-h-[92%] max-w-[90%] object-contain drop-shadow-[0_18px_28px_rgba(40,25,15,.25)]" />
             )}
+            <span className="absolute left-3 top-3 tag" data-colour-preview>{recoloured ? `Colour preview · ${colour.name}` : 'As shown'}</span>
           </div>
           {pages.length > 1 && (
             <ul className="flex justify-center gap-2 px-4 pb-4" aria-label="Pages of this design">
@@ -240,6 +242,7 @@ function Preview({ d }: { d: Design }) {
           {d.video && !videoError && (
             <p className="px-4 py-3 text-center text-[0.76rem] text-ink-soft">
               Tap play to watch{d.video.duration ? ` · ${Math.round(d.video.duration)} sec` : ''}{d.video.audio ? ' · this preview has music' : ''}
+              {recoloured && <span className="block">This video preview is in the original colours. See {colour.name} in the Static Preview.</span>}
             </p>
           )}
         </div>
@@ -249,8 +252,8 @@ function Preview({ d }: { d: Design }) {
 }
 
 /**
- * Colour theme choice: the colours as shown plus the design's 1–2 alternative themes (swatches only).
- * No other colours on catalogue designs: those are a Custom Design.
+ * Colour theme choice: the colours as shown plus the design's 1–2 alternative themes, each with a small preview of
+ * the same artwork in those colours. No other colours on catalogue designs: those are a Custom Design.
  */
 export function ColourThemePicker({ d, value, onChange }: { d: Design; value: string; onChange: (name: string) => void }) {
   const opts = colourOptions(d);
@@ -264,13 +267,18 @@ export function ColourThemePicker({ d, value, onChange }: { d: Design; value: st
             className={cx('flex cursor-pointer flex-col gap-2 border p-2.5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-mocha',
               value === o.name ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink/50')}>
             <input type="radio" name={`colour-${id}`} value={o.name} checked={value === o.name} onChange={() => onChange(o.name)} className="sr-only" />
+            {o.thumb && (
+              <span className="block h-28 bg-cream sm:h-32" aria-hidden>
+                <img src={asset(o.thumb)} alt="" loading="lazy" className="mx-auto h-full w-auto object-contain p-1.5" />
+              </span>
+            )}
             <span className="flex h-6 w-full overflow-hidden border border-line/80" aria-hidden>{o.swatches.map((c, i) => <span key={i} className="block h-full flex-1" style={{ background: c }} />)}</span>
             <span className="text-[0.78rem] leading-snug">{o.name}<span className="block text-[0.6rem] uppercase tracking-[0.16em] text-ink-soft">{o.asShown ? 'As shown' : 'Colour option'}</span></span>
           </label>
         ))}
       </div>
       <p className="mt-2.5 text-[0.78rem] text-ink-soft">
-        All colour themes are the same price. You’ll see your chosen colour theme in your first draft. Want different colours? Choose a <Link to="/custom-design" className="underline underline-offset-2">Custom Design</Link> (from {money(site.pricing.custom.from)}).
+        The pictures are colour previews of this same design, only the colours change. All colour themes are the same price. Want different colours? Choose a <Link to="/custom-design" className="underline underline-offset-2">Custom Design</Link> (from {money(site.pricing.custom.from)}).
       </p>
     </fieldset>
   );
@@ -290,6 +298,7 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
   const rsvpPrice = addonPrice(d, rsvpAddon.id);
   const similar = similarDesigns(d, 4);
   const cw = d.colourways[0];
+  const chosen = colourOptions(d).find((o) => o.name === colour);
   const choose = (id: string, withRsvp = rsvp, withColour = colour) => {
     setPkg(id); setRsvp(withRsvp); setColour(withColour);
     setText(orderMessage(d, { pkg: id, rsvp: withRsvp, colour: withColour }));
@@ -301,7 +310,7 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
     <>
       <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="bg-cream md:sticky md:top-0 md:self-start">
-          <Preview d={d} />
+          <Preview d={d} colour={chosen} />
         </div>
 
         <div className="px-5 py-7 sm:px-8 lg:px-10 lg:py-9">
@@ -323,8 +332,8 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
             <div>
               <dt className="eyebrow !text-[0.6rem]">Colour palette</dt>
               <dd className="mt-1.5 flex items-center gap-2">
-                <span className="flex h-5 overflow-hidden border border-line" aria-hidden>{cw.swatches.map((s) => <span key={s} className="block h-full w-4" style={{ background: s }} />)}</span>
-                <span>{d.palette}</span>
+                <span className="flex h-5 overflow-hidden border border-line" aria-hidden>{(chosen?.swatches ?? cw.swatches).map((s, i) => <span key={i} className="block h-full w-4" style={{ background: s }} />)}</span>
+                <span>{chosen && !chosen.asShown ? chosen.palette : d.palette}</span>
               </dd>
             </div>
             <div><dt className="eyebrow !text-[0.6rem]">Available formats</dt><dd className="mt-1">{formatNames(d)}</dd></div>

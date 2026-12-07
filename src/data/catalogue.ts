@@ -38,15 +38,22 @@ export interface Design {
   /** Optional badges shown on the card and in the design details: set by hand, never automatically. */
   labels?: Label[];
   /**
-   * Alternative colour themes the customer can choose (1–2 per design), shown as swatches only.
+   * Alternative colour themes the customer can choose (1–2 per design), with a colour preview of the same artwork
+   * (`image`, `thumb`, `pages`: made by scripts/recolour.py, only the colours changed, never redesigned).
    * Catalogue designs can only be ordered in "as shown" or one of these; any other colour is a Custom Design.
    */
   colourThemes?: ColourTheme[];
 }
 
-export interface ColourTheme { name: string; palette: string; swatches: string[] }
-/** A colour choice offered for a design. `colourway` is set only when real artwork exists for it. */
-export interface ColourOption { name: string; swatches: string[]; asShown: boolean; colourway?: number }
+export interface ColourTheme { name: string; palette: string; swatches: string[]; image?: string; thumb?: string; pages?: Mockup[] }
+/**
+ * A colour choice offered for a design. `colourway` is set for the design's own colourways; `image`/`thumb`/`pages`
+ * hold the preview artwork for this colour (absent = swatches only).
+ */
+export interface ColourOption {
+  name: string; palette: string; swatches: string[]; asShown: boolean; colourway?: number;
+  image?: string; thumb?: string; pages?: Mockup[];
+}
 
 export type Label = 'new' | 'bestseller';
 export const labelText: Record<Label, string> = { new: 'New', bestseller: 'Bestseller' };
@@ -116,9 +123,16 @@ export const selectionLabel = (pkg: string, rsvp = false) =>
 
 /** Colour themes a customer can choose for a design: the colours as shown first, then the alternatives. */
 export const colourOptions = (d: Design): ColourOption[] => [
-  ...d.colourways.map((c, i) => ({ name: c.name, swatches: c.swatches, asShown: i === 0, colourway: i })),
-  ...(d.colourThemes ?? []).map((t) => ({ name: t.name, swatches: t.swatches, asShown: false })),
+  ...d.colourways.map((c, i) => ({ name: c.name, palette: c.palette, swatches: c.swatches, asShown: i === 0, colourway: i, image: c.image, thumb: c.thumb, pages: i === 0 ? d.pages : undefined })),
+  ...(d.colourThemes ?? []).map((t) => ({ name: t.name, palette: t.palette, swatches: t.swatches, asShown: false, image: t.image, thumb: t.thumb, pages: t.pages })),
 ];
+
+/** The pages to show for a colour option: its own artwork when it has some, otherwise the design's original. */
+export const colourPages = (d: Design, o?: ColourOption): Mockup[] => {
+  const cw = d.colourways[0];
+  if (o?.image) return [{ image: o.image, thumb: o.thumb ?? o.image, alt: `${d.name} invitation · ${o.name}` }, ...(o.pages ?? [])];
+  return [{ image: cw.image, thumb: cw.thumb, alt: `${d.name} invitation` }, ...(d.pages ?? [])];
+};
 
 /** Formats offered, as words. */
 export const formatNames = (d: Design) => d.formats.map((f) => (f === 'video' ? 'Video invitation' : 'Static image')).join(' · ');

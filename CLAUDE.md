@@ -46,15 +46,24 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 ## Colour themes & song (owner's rules, 2026-12-07)
 
 * Every catalogue design offers its colours **as shown** plus **1–2 alternative colour themes** (`"colourThemes"` in
-  `designs.json`: name, palette, swatches). Shown as swatches only (no recoloured images exist; never fake them).
-  Customers pick one in the modal / design page (`ColourThemePicker`); it goes into the enquiry as
-  `Colour Theme: …`. All colour themes are the same price.
+  `designs.json`: name, palette, swatches, `image`/`thumb`/`pages` = colour preview). Customers pick one in the modal /
+  design page (`ColourThemePicker`, with a small preview picture per option); the big preview / gallery switches to
+  that theme's colour preview (same page stays open; the video stays in the original colours and says so). It goes
+  into the enquiry as `Colour Theme: …`. All colour themes are the same price.
+* **Colour previews (owner, 2026-12-07): "not redesign it, only change the colour theme".** Made by
+  `python3 scripts/recolour.py [CODES]` from the rules in `scripts/colour-themes.json` (hue-selective recolour in
+  OKLab: only pixels of the chosen hues change, each keeps its own lightness/shading; text, skin, hair, gold, cream
+  untouched). Output `public/portfolio/<CODE>/themes/<slug>/invitation.webp` (+`-sm`, + every page). Never edit the
+  original files, never add/remove/crop anything. `python3 scripts/recolour.py --hues CODE` lists a design's hues to
+  write rules. Check every result by eye against the original (contact sheet) before publishing. `npm run check`
+  fails if a theme has no preview or is missing a page.
 * **No other colour requests on catalogue designs.** Any other colour = Custom Design (from RM25). Never write
   "we can recolour it to any theme" again.
 * **Song/music can be changed on every design** (video invitations).
 * If the owner later supplies real recoloured artwork, add it as an extra entry in `colourways` (with image/thumb):
   `colourOptions()` lists colourways first, and the design page gallery switches to that artwork.
-* When adding a new design, also add 1–2 `colourThemes` that suit the artwork (and show them to the owner).
+* When adding a new design, also add 1–2 `colourThemes` that suit the artwork (and show them to the owner), add their
+  rules to `scripts/colour-themes.json` and generate the colour previews.
 
 ## Design Details Modal & ordering (added 2026-12-07)
 

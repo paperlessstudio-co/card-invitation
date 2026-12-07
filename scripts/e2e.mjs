@@ -175,7 +175,21 @@ for (const d of designs) {
   const names = await fs.locator('label').allInnerTexts();
   if (names.length !== n + 1 || !names[0].includes(d.colourways[0].name) || !/as shown/i.test(names[0])) fail(`${d.code}: colour options ${JSON.stringify(names)}`);
   const alt = d.colourThemes[0].name;
+  const img = dlg.locator('[role=tabpanel] img').first();
+  if (!(await img.getAttribute('src')).endsWith(`/${d.colourways[0].image}`)) fail(`${d.code}: modal does not start on the original artwork`);
+  // each option shows a small preview picture, and choosing one switches the big preview to it
+  const thumbs = await fs.locator('label img').evaluateAll((els) => els.map((e) => e.getAttribute('src')));
+  if (thumbs.length !== n + 1) fail(`${d.code}: ${thumbs.length} colour preview thumbnails`);
   await fs.locator('label', { hasText: alt }).click();
+  const want = `/${d.colourThemes[0].image}`;
+  await page.waitForFunction((w) => document.querySelector('[role=dialog] [role=tabpanel] img')?.getAttribute('src')?.endsWith(w), want, { timeout: 5000 }).catch(() => {});
+  const shown = await img.evaluate((e) => new Promise((r) => (e.complete ? r([e.getAttribute('src'), e.naturalWidth]) : e.addEventListener('load', () => r([e.getAttribute('src'), e.naturalWidth]), { once: true }))));
+  if (!shown[0].endsWith(want) || !(shown[1] > 0)) fail(`${d.code}: colour preview not shown (${shown})`);
+  if (!(await dlg.locator('[data-colour-preview]').textContent()).includes(alt)) fail(`${d.code}: colour preview tag missing`);
+  if ((d.pages ?? []).length) {
+    const pg = await dlg.locator('[aria-label="Pages of this design"] img').evaluateAll((els) => els.map((e) => e.getAttribute('src')));
+    if (pg.length !== d.pages.length + 1 || !pg.slice(1).every((x) => x.includes('/themes/'))) fail(`${d.code}: pages not in the colour theme (${pg})`);
+  }
   await page.waitForFunction((a) => document.querySelector('[role=dialog] textarea')?.value.includes(`Colour Theme: ${a}`), alt, { timeout: 5000 }).catch(() => {});
   const m = await dlg.locator('textarea').inputValue();
   if (!m.includes(`Colour Theme: ${alt}\n`)) fail(`${d.code}: chosen colour theme not in message`);
@@ -186,7 +200,7 @@ for (const d of designs) {
   await page.keyboard.press('Escape');
   await dlg.waitFor({ state: 'detached' });
 }
-console.log(`  ✓ every design offers as shown + 1–2 colour themes; choice goes into the message; price unchanged`);
+console.log(`  ✓ every design offers as shown + 1–2 colour themes with colour previews; preview switches; choice goes into the message; price unchanged`);
 for (const route of ['/', '/how-to-order', '/designs/w01-blush-rose-garden', '/terms']) {
   await page.goto(BASE + route, { waitUntil: 'networkidle' });
   if (/recolou?r it to the theme you want|any colou?r you (want|like)/i.test(await page.locator('body').innerText())) fail(`${route}: offers free colour requests`);
@@ -194,6 +208,8 @@ for (const route of ['/', '/how-to-order', '/designs/w01-blush-rose-garden', '/t
 await page.goto(BASE + '/designs/b02-little-adventurer', { waitUntil: 'networkidle' });
 await page.locator('main fieldset label', { hasText: 'Sunny Yellow & Cream' }).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
 await page.locator('main fieldset label', { hasText: 'Sunny Yellow & Cream' }).click();
+await page.waitForFunction(() => document.querySelector('main button[aria-label="View larger image"] img')?.getAttribute('src')?.includes('/themes/sunny-yellow-and-cream/'), null, { timeout: 5000 })
+  .then(() => console.log('  ✓ design page gallery shows the colour preview')).catch(() => fail('design page gallery did not switch to the colour preview'));
 await Promise.all([page.waitForEvent('popup').then((p) => p.close()), page.click('main a:has-text("Enquire via Threads")')]);
 if (!(await page.evaluate(() => navigator.clipboard.readText())).includes('Colour Theme: Sunny Yellow & Cream')) fail('design page colour theme not in message'); else console.log('  ✓ design page colour theme → enquiry message');
 await page.keyboard.press('Escape');

@@ -1,0 +1,370 @@
+{
+  "W01": {
+    "Sage & Ivory": [
+      {
+        "from": "#e1c4b3",
+        "to": "#b5bf9e",
+        "width": 34,
+        "lightness": [
+          0.55,
+          1
+        ]
+      },
+      {
+        "from": "#8b5f4b",
+        "to": "#5f6b4a",
+        "width": 34,
+        "lightness": [
+          0,
+          0.55
+        ]
+      }
+    ],
+    "Dusty Blue & Ivory": [
+      {
+        "from": "#e1c4b3",
+        "to": "#b4c2d2",
+        "width": 34,
+        "lightness": [
+          0.55,
+          1
+        ]
+      },
+      {
+        "from": "#8b5f4b",
+        "to": "#4f6378",
+        "width": 34,
+        "lightness": [
+          0,
+          0.55
+        ]
+      }
+    ]
+  },
+  "W02": {
+    "Lilac & Gold": [
+      {
+        "from": "#f0b9b4",
+        "to": "#d6c3e6",
+        "width": 32
+      },
+      {
+        "from": "#abc1e3",
+        "to": "#cdbde6",
+        "width": 30
+      }
+    ],
+    "Blush Pink & Gold": [
+      {
+        "from": "#abc1e3",
+        "to": "#f0c4cb",
+        "width": 30
+      }
+    ]
+  },
+  "W03": {
+    "Lilac Wisteria & Blush": [
+      {
+        "from": "#afc4e8",
+        "to": "#cdbbe6",
+        "width": 42,
+        "lightness": [
+          0.55,
+          1
+        ]
+      },
+      {
+        "from": "#3e5a98",
+        "to": "#6a4f93",
+        "width": 42,
+        "lightness": [
+          0,
+          0.55
+        ]
+      }
+    ]
+  },
+  "E01": {
+    "Emerald & Cream": [
+      {
+        "from": "#4b0c17",
+        "to": "#123a2c",
+        "width": 30,
+        "lightness": [
+          0,
+          0.42
+        ],
+        "lightnessShift": 0.2
+      },
+      {
+        "from": "#9c434c",
+        "to": "#4b6e5c",
+        "width": 30,
+        "lightness": [
+          0.42,
+          0.85
+        ],
+        "lightnessShift": 0.2
+      }
+    ],
+    "Navy & Cream": [
+      {
+        "from": "#4b0c17",
+        "to": "#14223f",
+        "width": 30,
+        "lightness": [
+          0,
+          0.42
+        ],
+        "lightnessShift": 0.2
+      },
+      {
+        "from": "#9c434c",
+        "to": "#4a5a78",
+        "width": 30,
+        "lightness": [
+          0.42,
+          0.85
+        ],
+        "lightnessShift": 0.2
+      }
+    ]
+  },
+  "E02": {
+    "Sage & Ivory": [
+      {
+        "from": "#45220b",
+        "to": "#3f4a33",
+        "width": 32,
+        "lightness": [
+          0,
+          0.45
+        ],
+        "lightnessShift": 0.3
+      },
+      {
+        "from": "#a48b72",
+        "to": "#9aa585",
+        "width": 28,
+        "lightness": [
+          0.45,
+          0.8
+        ]
+      }
+    ],
+    "Dusty Rose & Ivory": [
+      {
+        "from": "#45220b",
+        "to": "#6b3a3e",
+        "width": 32,
+        "lightness": [
+          0,
+          0.45
+        ],
+        "lightnessShift": 0.3
+      },
+      {
+        "from": "#a48b72",
+        "to": "#c39a9a",
+        "width": 28,
+        "lightness": [
+          0.45,
+          0.8
+        ]
+      }
+    ]
+  },
+  "E03": {
+    "Emerald Satin & Cream": [
+      {
+        "from": "#601f23",
+        "to": "#1d4a39",
+        "width": 30,
+        "lightness": [
+          0,
+          0.7
+        ],
+        "lightnessShift": 0.2
+      }
+    ],
+    "Navy Satin & Cream": [
+      {
+        "from": "#601f23",
+        "to": "#22304f",
+        "width": 30,
+        "lightness": [
+          0,
+          0.7
+        ],
+        "lightnessShift": 0.2
+      }
+    ]
+  },
+  "E04": {
+    "Sage & Champagne Satin": [
+      {
+        "from": "#653722",
+        "to": "#5a5a3c",
+        "width": 30,
+        "lightness": [
+          0,
+          0.52
+        ]
+      },
+      {
+        "from": "#d39a89",
+        "to": "#a3a782",
+        "width": 26,
+        "lightness": [
+          0.52,
+          0.93
+        ]
+      }
+    ],
+    "Lilac & Mocha Satin": [
+      {
+        "from": "#d39a89",
+        "to": "#b9a2c4",
+        "width": 26,
+        "lightness": [
+          0.52,
+          0.93
+        ]
+      }
+    ]
+  },
+  "E05": {
+    "Blush Meadow & Cream": [
+      {
+        "from": "#a69a6d",
+        "to": "#c9958e",
+        "width": 26,
+        "lightness": [
+          0.4,
+          0.97
+        ]
+      }
+    ],
+    "Autumn Gold & Cream": [
+      {
+        "from": "#a69a6d",
+        "to": "#c09048",
+        "width": 26,
+        "lightness": [
+          0.4,
+          0.97
+        ]
+      }
+    ]
+  },
+  "B01": {
+    "Lilac & Cream": [
+      {
+        "from": "#f0c2bc",
+        "hue": 18,
+        "to": "#d8c6ea",
+        "width": 13,
+        "minChroma": 0.035,
+        "lightness": [
+          0.55,
+          1
+        ]
+      }
+    ],
+    "Mint & Cream": [
+      {
+        "from": "#f0c2bc",
+        "hue": 18,
+        "to": "#bfe3d3",
+        "width": 13,
+        "minChroma": 0.035,
+        "lightness": [
+          0.55,
+          1
+        ]
+      }
+    ]
+  },
+  "B02": {
+    "Mint Green & Cream": [
+      {
+        "from": "#9cacc5",
+        "to": "#8cc2ad",
+        "width": 34
+      }
+    ],
+    "Sunny Yellow & Cream": [
+      {
+        "from": "#c0c8d5",
+        "to": "#ecd08a",
+        "width": 40,
+        "lightness": [
+          0.62,
+          1
+        ]
+      },
+      {
+        "from": "#7689aa",
+        "to": "#a8772e",
+        "width": 40,
+        "lightness": [
+          0,
+          0.62
+        ],
+        "lightnessShift": 0.1
+      }
+    ]
+  },
+  "A01": {
+    "Powder Blue & Cream": [
+      {
+        "from": "#bcbb9c",
+        "to": "#b5c6da",
+        "width": 24
+      }
+    ],
+    "Blush Pink & Cream": [
+      {
+        "from": "#bcbb9c",
+        "to": "#e3c1bd",
+        "width": 24,
+        "chroma": 1.5,
+        "lightnessShift": 0.5
+      }
+    ]
+  },
+  "A02": {
+    "Lilac & Mint": [
+      {
+        "from": "#f9c9cc",
+        "to": "#e2d2f0",
+        "width": 30
+      },
+      {
+        "from": "#abbcca",
+        "to": "#b4dfc9",
+        "width": 30,
+        "lightness": [
+          0.55,
+          1
+        ]
+      }
+    ]
+  },
+  "A03": {
+    "Blush Pink & Gold": [
+      {
+        "from": "#9dafc0",
+        "to": "#d8a9b0",
+        "width": 30
+      }
+    ],
+    "Sage & Gold": [
+      {
+        "from": "#9dafc0",
+        "to": "#a9b596",
+        "width": 30
+      }
+    ]
+  }
+}

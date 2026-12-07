@@ -36,6 +36,12 @@ templates, Similar Designs, NEW/BESTSELLER labels, copy code, share. Approved an
 ## Colour themes (owner, later the same day)
 - `colourThemes` (1–2 per design, approved list) in `designs.json`; `colourOptions()`; `ColourThemePicker` in the modal
   and design page; `Colour Theme:` line in the enquiry; wording: no free colour requests, song changeable on every design.
+- Colour previews (owner: "only change the colour theme, not redesign"): `scripts/recolour.py` +
+  `scripts/colour-themes.json` made 24 previews (+ the pages of E04/E05) in `public/portfolio/<CODE>/themes/<slug>/`.
+  Modal preview, pages and design page gallery switch to the chosen theme; picker shows a small preview per option;
+  palette row follows the theme; video note "in the original colours". B02 Sunny Yellow swatch → golden brown to
+  match its preview. Tuned: B01 (only the pink frame, not skin/hair/teddy), B02 Sunny Yellow (no green patches),
+  A01 Blush (clearly pink).
 - Design page info column is no longer sticky (it is ~1,800px tall, so the bottom part was hard to reach).
 
 ## Tests (2026-12-07)

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { site } from '../config/site';
-import { addonPrice, colourOptions, coverImage, designPath, designs, findDesign, isPortfolio, labelText, money, packagePrice, packages, rsvpAddon, selectionLabel, similarDesigns, totalPrice } from '../data/catalogue';
+import { addonPrice, colourOptions, colourPages, coverImage, designPath, designs, findDesign, isPortfolio, labelText, money, packagePrice, packages, rsvpAddon, selectionLabel, similarDesigns, totalPrice } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, customMessage, cx, orderMessage } from '../lib/util';
 import { OrderButton } from '../components/Order';
@@ -36,13 +36,17 @@ export default function DesignPage() {
   const slides: Slide[] = useMemo(() => {
     if (!d) return [];
     const c = d.colourways[cw];
-    const art: Slide = { kind: 'image', src: c.image, thumb: c.thumb, alt: `${d.name} invitation artwork — ${c.name}` };
+    // A colour theme with a preview shows the same artwork (and pages) in its colours.
+    const theme = colourOptions(d).find((o) => o.name === colourName && !o.asShown && o.colourway === undefined && o.image);
+    const [first, ...rest] = theme ? colourPages(d, theme) : [];
+    const art: Slide = first ? { kind: 'image', src: first.image, thumb: first.thumb, alt: first.alt }
+      : { kind: 'image', src: c.image, thumb: c.thumb, alt: `${d.name} invitation artwork — ${c.name}` };
     const m = d.mockups.map((x): Slide => ({ kind: 'image', src: x.image, thumb: x.thumb, alt: x.alt }));
-    const pages = (d.pages ?? []).map((x): Slide => ({ kind: 'image', src: x.image, thumb: x.thumb, alt: x.alt }));
+    const pages = (theme ? rest : d.pages ?? []).map((x): Slide => ({ kind: 'image', src: x.image, thumb: x.thumb, alt: x.alt }));
     const vid: Slide[] = d.video ? [{ kind: 'video', src: d.video.src, poster: d.video.poster }] : [];
     // Samples: mockup, artwork, video, more mockups. Portfolio: the original design, its pages, then the video.
     return m.length ? [m[0], art, ...vid, ...m.slice(1), ...pages] : [art, ...vid, ...pages];
-  }, [d, cw]);
+  }, [d, cw, colourName]);
 
   const go = useCallback((n: number) => setSlide((i) => (i + n + slides.length) % slides.length), [slides.length]);
   useEffect(() => {
@@ -67,12 +71,18 @@ export default function DesignPage() {
   const selected = packages.find((p) => p.id === pkg) ?? packages[0];
   const selectedPrice = totalPrice(d, selected.id, rsvp);
   const rsvpPrice = addonPrice(d, rsvpAddon.id);
-  // A colour theme with real artwork (a colourway) switches the gallery; the others are swatches only.
+  // Every colour option with artwork switches the gallery: a colourway, or a colour theme's colour preview.
+  // The same page stays open; from the video or a mockup it jumps to the invitation in the new colours.
+  const artIndex = d.mockups.length ? 1 : 0;
   const pickColour = (name: string) => {
     setColourName(name);
     const o = colourOptions(d).find((x) => x.name === name);
-    if (o?.colourway !== undefined && o.colourway !== cw) { setCw(o.colourway); setSlide(d.mockups.length ? 1 : 0); }
+    const cwNext = o?.colourway ?? 0;
+    if (cwNext !== cw) setCw(cwNext);
+    const onArtwork = current.kind === 'image' && !current.src.includes('mockup');
+    if (o?.image && !onArtwork) setSlide(artIndex);
   };
+  const recoloured = !!colourOptions(d).find((o) => o.name === colourName && !o.asShown && o.colourway === undefined && o.image);
 
   return (
     <>
@@ -96,7 +106,7 @@ export default function DesignPage() {
             )}
             <button type="button" onClick={() => go(-1)} className="absolute left-3 top-1/2 -translate-y-1/2 grid size-11 place-items-center bg-paper/85 backdrop-blur hover:bg-paper" aria-label="Previous image"><Icon.back /></button>
             <button type="button" onClick={() => go(1)} className="absolute right-3 top-1/2 -translate-y-1/2 grid size-11 place-items-center bg-paper/85 backdrop-blur hover:bg-paper" aria-label="Next image"><Icon.arrow /></button>
-            <span className="absolute left-3 top-3 tag">{isPortfolio(d) ? 'Studio portfolio' : 'Sample design'} · {slide + 1} / {slides.length}</span>
+            <span className="absolute left-3 top-3 tag" data-colour-preview>{recoloured && current.kind === 'image' ? `Colour preview · ${colourName}` : isPortfolio(d) ? 'Studio portfolio' : 'Sample design'} · {slide + 1} / {slides.length}</span>
           </div>
           <ul className="mt-3 grid grid-cols-5 gap-2 sm:gap-3" aria-label="Gallery thumbnails">
             {slides.map((s, i) => (
@@ -109,6 +119,7 @@ export default function DesignPage() {
               </li>
             ))}
           </ul>
+          {recoloured && current.kind === 'video' && <p className="mt-3 text-[0.8rem] text-ink-soft">This video preview is in the original colours. The pictures show {colourName}.</p>}
         </div>
 
         {/* Info */}

@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""
+Colour-theme previews for catalogue designs: the SAME artwork with only its colours changed.
+
+For each design and colour theme in scripts/colour-themes.json, every pixel whose hue falls in a rule's band
+is moved to the theme's hue/chroma (OKLCH), keeping the pixel's own lightness and shading. Creams, whites and
+any colour outside the bands are untouched. Nothing is redrawn, moved or retyped.
+
+  python3 scripts/recolour.py                 # all designs
+  python3 scripts/recolour.py W01 E05         # only these
+  python3 scripts/recolour.py --hues W01      # print the colour families of a design (to write rules)
+
+Writes public/portfolio/<CODE>/themes/<slug>/invitation.webp (+ -sm, + page-N for multi-page designs).
+The original files are never changed.
+"""
+import json, re, sys
+from pathlib import Path
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+PUB = ROOT / 'public'
+
+# ---------- sRGB <-> OKLab ----------
+def srgb_to_lin(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+def lin_to_srgb(c):
+    c = np.clip(c, 0, 1)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - 0.055)
+def rgb_to_oklab(rgb):
+    r, g, b = np.moveaxis(srgb_to_lin(rgb), -1, 0)
+    l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b
+    m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b
+    s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b
+    l, m, s = np.cbrt(l), np.cbrt(m), np.cbrt(s)
+    return np.stack([0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+                     1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+                     0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s], -1)
+def oklab_to_rgb(lab):
+    L, a, b = np.moveaxis(lab, -1, 0)
+    l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    return lin_to_srgb(np.stack([4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+                                 -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+                                 -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s], -1))
+def hex_lch(h):
+    rgb = np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float) / 255
+    L, a, b = rgb_to_oklab(rgb)
+    return L, float(np.hypot(a, b)), float(np.degrees(np.arctan2(b, a)) % 360)
+
+def hue_diff(a, b):
+    return (a - b + 180) % 360 - 180
+
+def recolour(img, rules):
+    """Move each rule's colour family to its new hue/chroma; keep every pixel's own lightness and shading."""
+    rgb = np.asarray(img.convert('RGB'), float) / 255
+    lab = rgb_to_oklab(rgb)
+    L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
+    C = np.hypot(a, b); H = np.degrees(np.arctan2(b, a)) % 360
+    total = np.zeros_like(L); acc = np.zeros_like(lab)
+    for r in rules:
+        fL, fC, fH = hex_lch(r['from']); tL, tC, tH = hex_lch(r['to'])
+        fH = r.get('hue', fH)                                             # optional exact hue centre of the band
+        width = r.get('width', 35); cmin = r.get('minChroma', 0.02)
+        lo, hi = r.get('lightness', [0, 1])
+        d = np.abs(hue_diff(H, fH))
+        w = np.clip((width - d) / (width * 0.45), 0, 1)                   # hue band with soft edges
+        w *= np.clip((C - cmin) / (cmin * 1.5 + 1e-6), 0, 1)              # leave near-neutrals alone
+        w *= np.clip((L - lo) / 0.04 + 1, 0, 1) * np.clip((hi - L) / 0.04 + 1, 0, 1)
+        # The fully recoloured pixel: same lightness (plus a gentle nudge), new hue, scaled chroma.
+        H2 = np.radians(H + hue_diff(tH, fH))
+        C2 = C * r.get('chroma', tC / max(fC, 1e-3))
+        L2 = L + (tL - fL) * r.get('lightnessShift', 0.35)
+        acc += w[..., None] * np.stack([L2, C2 * np.cos(H2), C2 * np.sin(H2)], -1)
+        total += w
+    wsum = np.clip(total, 0, 1)[..., None]
+    target = np.where(total[..., None] > 1e-6, acc / np.maximum(total, 1e-6)[..., None], lab)
+    # Partly-affected pixels are blended toward the recoloured colour (never rotated through other hues).
+    out = lab * (1 - wsum) + target * wsum
+    return Image.fromarray((oklab_to_rgb(out) * 255 + 0.5).astype(np.uint8))
+
+def slug(name):
+    return re.sub(r'[^a-z0-9]+', '-', name.lower().replace('&', 'and')).strip('-')
+
+def hues(code):
+    rgb = np.asarray(Image.open(PUB / f'portfolio/{code}/invitation.webp').convert('RGB').resize((270, 480)), float) / 255
+    lab = rgb_to_oklab(rgb).reshape(-1, 3)
+    C = np.hypot(lab[:, 1], lab[:, 2]); H = np.degrees(np.arctan2(lab[:, 2], lab[:, 1])) % 360
+    m = C > 0.02
+    hist, edges = np.histogram(H[m], bins=24, range=(0, 360), weights=C[m])
+    tot = hist.sum()
+    print(code, 'colourful pixels', f'{m.mean() * 100:.0f}%')
+    for i in np.argsort(-hist)[:7]:
+        sel = m & (H >= edges[i]) & (H < edges[i + 1])
+        if not sel.any(): continue
+        Lm = lab[sel, 0]
+        print(f'  hue {edges[i]:3.0f}-{edges[i + 1]:3.0f}: {hist[i] / tot * 100:4.1f}%  L {Lm.min():.2f}-{Lm.max():.2f}  C max {C[sel].max():.3f}')
+
+def main():
+    args = sys.argv[1:]
+    if args and args[0] == '--hues':
+        for c in args[1:]: hues(c)
+        return
+    cfg = json.loads((ROOT / 'scripts/colour-themes.json').read_text())
+    designs = {d['code']: d for d in json.loads((ROOT / 'src/data/designs.json').read_text())}
+    for code, themes in cfg.items():
+        if args and code not in args: continue
+        d = designs[code]
+        sources = [('invitation', d['colourways'][0]['image'])] + [(Path(p['image']).stem, p['image']) for p in d.get('pages', [])]
+        for name, rules in themes.items():
+            out = PUB / f'portfolio/{code}/themes/{slug(name)}'
+            out.mkdir(parents=True, exist_ok=True)
+            for stem, src in sources:
+                im = recolour(Image.open(PUB / src), rules)
+                im.save(out / f'{stem}.webp', quality=88, method=6)
+                sm = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
+                sm.save(out / f'{stem}-sm.webp', quality=84, method=6)
+            print(f'{code} · {name} → {out.relative_to(ROOT)}')
+
+if __name__ == '__main__':
+    main()

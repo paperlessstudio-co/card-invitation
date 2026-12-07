@@ -7,3 +7,4 @@ dist/
 studio/node_modules/
 studio/out/
 .intake/
+__pycache__/
