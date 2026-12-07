@@ -39,5 +39,7 @@ pricing for all 13 designs, modal, previews, packages, RSVP add-on, copy/share, 
 labels, mobile modal). Fixed during testing: modal setup re-ran on every design switch; closing now restores the
 catalogue scroll position.
 
-## Remaining
-- Deploy `catalogue/` to `claude/trusting-maxwell-etfksw` (approved by the owner), then verify the live URL.
+## Deployed
+- 2026-12-07: `catalogue/` replaced on `claude/trusting-maxwell-etfksw` (commit 3bb4ddc, nothing outside `catalogue/`
+  changed). Live smoke test on desktop + mobile: prices, modal, E05 video, Threads destination, custom RM25 + RSVP
+  notice, no console errors or failed requests; root e-card still 200.
