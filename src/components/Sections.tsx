@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
-import { money, pick } from '../data/catalogue';
+import { designs, hasOwnPrices, money, packagePrice, pick, type Design } from '../data/catalogue';
 import { asset, customMessage } from '../lib/util';
 import { OrderButton } from './Order';
 import { Icon, Reveal, SectionHeading } from './ui';
@@ -23,15 +23,21 @@ export function Steps() {
 /** Custom design band. */
 export function CustomBand() {
   const pickd = pick('E03', 'W01', 'E02');
+  const c = site.pricing.custom;
   return (
-    <section className="relative overflow-hidden bg-cream paper-grain">
+    <section className="relative overflow-hidden bg-cream paper-grain" aria-labelledby="custom-band-title">
       <div className="container-x grid items-center gap-14 py-24 md:grid-cols-2 lg:py-32">
         <div>
-          <p className="eyebrow mb-5">Custom design</p>
-          <Reveal as="h2" className="text-h1">Something a little <em className="italic">more personal?</em></Reveal>
-          <Reveal as="p" delay={100} className="mt-6 max-w-md text-[1.05rem] text-ink-soft">Feel free to request a custom design! You can also share your reference — whether it’s a theme, colour palette, or sample design you love.</Reveal>
-          <Reveal delay={200} className="mt-9 flex flex-wrap gap-4">
-            <OrderButton title="Request a custom design" message={customMessage()} className="btn btn-solid">Request a Custom Design</OrderButton>
+          <p className="eyebrow mb-5">Custom invitations</p>
+          <Reveal as="h2" className="text-h1"><span id="custom-band-title">Something a little <em className="italic">more personal?</em></span></Reveal>
+          <Reveal as="p" delay={60} className="mt-5 font-serif text-[1.6rem] leading-tight text-mocha">Starting from {money(c.from)}</Reveal>
+          <Reveal as="p" delay={100} className="mt-4 max-w-md text-[1.05rem] text-ink-soft">Create something unique for your special occasion. Share your reference — a theme, colour palette, or sample design you love.</Reveal>
+          <Reveal as="ul" delay={140} className="mt-6 grid max-w-md gap-2 text-[0.95rem] sm:grid-cols-2">
+            {c.features.map((f) => <li key={f} className="flex gap-2.5"><span className="mt-[0.65em] size-1 shrink-0 rounded-full bg-rose" />{f}</li>)}
+          </Reveal>
+          <Reveal as="p" delay={170} className="mt-6 max-w-md border-l-2 border-rose pl-4 text-[0.9rem] text-ink-soft"><strong className="font-medium text-ink">{c.rsvpNote}</strong> {c.rsvpHelp}</Reveal>
+          <Reveal delay={200} className="mt-8 flex flex-wrap gap-4">
+            <OrderButton title="Request a custom design" message={customMessage()} className="btn btn-solid">Request Custom Design</OrderButton>
             <Link to="/custom-design" className="btn btn-ghost">How it works</Link>
           </Reveal>
         </div>
@@ -47,33 +53,44 @@ export function CustomBand() {
   );
 }
 
-/** Price list (packages from site.ts). */
-export function PriceList({ withCustom = true }: { withCustom?: boolean }) {
+/**
+ * Price list. Without `design` it shows the standard prices (site.ts); with `design` it shows that
+ * design's own prices. Every number comes from packagePrice(), the single price lookup.
+ */
+export function PriceList({ withCustom = true, design }: { withCustom?: boolean; design?: Design }) {
   const p = site.pricing;
+  const priceOf = (id: string, standard: number) => (design ? packagePrice(design, id) : p.showPrices ? standard : null);
+  const someOwn = !design && designs.some(hasOwnPrices);
   return (
     <div className="mx-auto max-w-3xl">
       <ul className="border-t border-line">
-        {p.packages.map((pk, i) => (
-          <Reveal as="li" key={pk.id} delay={i * 80} className="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-5 border-b border-line py-6 sm:gap-x-8">
-            <span className="text-[0.7rem] tracking-[0.2em] text-taupe">{String(i + 1).padStart(2, '0')}</span>
-            <span>
-              <span className="block font-serif text-[1.55rem] leading-tight sm:text-[1.9rem]">{pk.label}</span>
-              <span className="mt-1 block text-[0.9rem] text-ink-soft">{pk.text}</span>
-            </span>
-            <span className="font-serif text-[1.9rem] leading-none sm:text-[2.4rem]">{p.showPrices ? money(pk.price) : '—'}</span>
-          </Reveal>
-        ))}
+        {p.packages.map((pk, i) => {
+          const pr = priceOf(pk.id, pk.price);
+          return (
+            <Reveal as="li" key={pk.id} delay={i * 80} className="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-5 border-b border-line py-6 sm:gap-x-8">
+              <span className="text-[0.7rem] tracking-[0.2em] text-taupe">{String(i + 1).padStart(2, '0')}</span>
+              <span>
+                <span className="block font-serif text-[1.55rem] leading-tight sm:text-[1.9rem]">{pk.label}</span>
+                <span className="mt-1 block text-[0.9rem] text-ink-soft">{pk.text}</span>
+              </span>
+              <span className="font-serif text-[1.9rem] leading-none sm:text-[2.4rem]">{pr !== null ? money(pr) : '—'}</span>
+            </Reveal>
+          );
+        })}
         {withCustom && (
           <Reveal as="li" className="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-5 border-b border-line py-6 sm:gap-x-8">
             <span className="text-[0.7rem] tracking-[0.2em] text-taupe">{String(p.packages.length + 1).padStart(2, '0')}</span>
             <span>
               <span className="block font-serif text-[1.55rem] leading-tight sm:text-[1.9rem]">{p.custom.label}</span>
               <span className="mt-1 block text-[0.9rem] text-ink-soft">{p.custom.text}</span>
+              <span className="mt-1.5 block text-[0.84rem] text-ink"><strong className="font-medium">{p.custom.rsvpNote}</strong> <span className="text-ink-soft">{p.custom.rsvpHelp}</span></span>
             </span>
-            <span className="text-right text-[0.72rem] uppercase tracking-[0.18em] text-ink-soft">On<br />request</span>
+            <span className="text-right"><span className="block text-[0.62rem] uppercase tracking-[0.18em] text-ink-soft">Starting from</span><span className="font-serif text-[1.9rem] leading-none sm:text-[2.4rem]">{money(p.custom.from)}</span></span>
           </Reveal>
         )}
       </ul>
+      {design && hasOwnPrices(design) && <p className="mt-6 text-center text-[0.85rem] text-ink-soft">Prices shown are for {design.code}, {design.name}.</p>}
+      {someOwn && <p className="mt-6 text-center text-[0.85rem] text-ink-soft">{p.standardNote}</p>}
       <p className="mt-6 text-center text-[0.72rem] uppercase tracking-[0.32em] text-ink-soft">{p.note.split(' · ').join('  •  ')}</p>
       <p className="mt-2 text-center text-[0.85rem] text-ink-soft">Estimated completion: {site.processingTime} · Delivered through Google Drive</p>
     </div>

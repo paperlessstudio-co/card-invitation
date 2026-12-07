@@ -6,7 +6,10 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 ## Site
 
 * React + Vite + Tailwind static site. All content settings live in `src/config/site.ts` (Threads ordering link, price
-  list, steps, what-to-prepare, terms). **No WhatsApp or phone number, no Instagram** — the owner asked for Threads only.
+  list, custom design price, revisions, steps, what-to-prepare, terms). **No WhatsApp or phone number, no Instagram** —
+  the owner asked for Threads only. The old dormant WhatsApp code path was removed on 2026-12-07; never add it back.
+* Source branch history: the catalogue source was on `claude/friendly-einstein-d28r6u`; the 2026-12-07 enhancement
+  continues it on `claude/modest-hamilton-k4ckes`.
 * Ordering: Threads has no link that opens a DM with prefilled text (only post/follow web intents). So every order
   button is a real link to the Threads profile (opens the app on phones) that also copies the order message and
   shows a small panel with it — customer taps Message, pastes, sends. See `src/components/Order.tsx`.
@@ -22,6 +25,40 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   (`https://paperlessstudio-co.github.io/card-invitation/catalogue/`). The root of that branch is a client e-card —
   never change anything outside `catalogue/` there. Build for it with
   `BASE_PATH=/card-invitation/catalogue/ VITE_SITE_URL=https://paperlessstudio-co.github.io/card-invitation/catalogue npm run build`.
+
+## Pricing (owner's rules, 2026-12-07)
+
+* **Standard prices** (`site.ts` → `pricing.packages`, used by every design without its own prices):
+  Static Image Invitation RM8 · Video Invitation RM12 · Combo Package (Video + Static Image) RM15 · Video + Image + RSVP RM30.
+* **W02, W03, E05 only** have their own prices in `designs.json` (`"price"`):
+  Static Image RM10 · Video RM15 · Combo RM20 · Video + Image + RSVP RM35. Do not apply these to any other design.
+* **Custom Design: Starting from RM25** (`pricing.custom.from`). "RSVP is not included in the starting price." No RSVP
+  price for custom work — customers ask on Threads for a separate quotation. Never invent an RSVP price for custom.
+* Every price on the site is read through `packagePrice()` in `src/data/catalogue.ts` (cards "from", modal, design page,
+  price lists, enquiry messages). Package ids: `image`, `video`, `video-image`, `video-image-rsvp`.
+* Labels: optional `"labels": ["new" | "bestseller"]` per design, set by hand only. Currently only **E05 = NEW**.
+  No BESTSELLER until the owner names designs (no sales data).
+
+## Design Details Modal & ordering (added 2026-12-07)
+
+* `src/components/DesignModal.tsx`: catalogue cards ("View Details") open a modal on top of the page. The open design is
+  in the URL (`?design=e05`) next to search/filter params → closing keeps filters, Back closes it, links can deep-link.
+  Modal: Static Preview / Video Preview tabs (real `portfolio/<CODE>/invitation.webp`, pages, `preview.mp4`; no autoplay;
+  fallback if missing), name, code + Copy code + Share (share sheet or copies the design-page link), occasion,
+  description, style, palette swatches, formats, theme, package radios with that design's prices, selected
+  package + price, editable enquiry message + Copy message, "Enquire via Threads" (primary) and "Request Custom Design"
+  (secondary), customisation, revisions, ready-in, link to full page, Similar Designs (`similarDesigns()` scoring:
+  occasion, palette, styles, theme words; never the current design; links to real design pages).
+  Escape / close button / outside click (desktop only) close it; scroll lock is counted (`lockScroll()` in util.ts)
+  so the Threads panel can open above the modal. Full-screen on mobile, centred on ≥640px.
+* Enquiry templates (`src/lib/util.ts`): `orderMessage()` = owner's "Hi Paperless Studio! I'm interested in this
+  design. / Design / Design Code / Package / Price / I'd like to enquire about the customisation process. Thank you!";
+  `customMessage()` = owner's custom template (Occasion / Preferred theme/colour / Reference / Additional details).
+  Threads can't prefill DMs: buttons open the profile, copy the message and show the copy-and-paste panel; the site
+  never says a message was sent.
+* Design UI direction from the owner: classy, minimal, elegant, cute but not childish, clean; keep the existing
+  paperless.co tokens/fonts (suggested #F5EFE7 / #DED0BF / #604C3E / #FFFFFF are already matched by ivory/beige/mocha);
+  no extra animations, clutter or oversized buttons.
 
 ## Cataloguing uploaded designs (standing instruction from the owner)
 

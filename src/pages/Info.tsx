@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
-import { designs, pick } from '../data/catalogue';
+import { designs, money, pick } from '../data/catalogue';
 import { ArtFan } from '../components/Cards';
 import { asset, customMessage, helloMessage } from '../lib/util';
 import { OrderButton } from '../components/Order';
@@ -62,6 +62,7 @@ export function HowToOrder() {
   const faqs = [
     ['How do I pay?', 'Nothing is charged on this website. After you message us, we share the payment details. Full payment is required before the design process begins.'],
     ['What do I need to send?', 'The design code, your package, colour preference and your event details — see “What to prepare” above for the full list.'],
+    ['How much is a custom design?', `Custom designs start from ${money(site.pricing.custom.from)}. ${site.pricing.custom.rsvpNote} ${site.pricing.custom.rsvpHelp}`],
     ['How long does it take?', `Estimated completion is ${site.processingTime}.`],
     ['Can I change the wording or language?', 'Yes. Designs can be written in Bahasa Melayu, English or a mix of both, and the wording is fully customisable.'],
     ['How many revisions are included?', 'Up to 2 minor revisions are included. Additional revisions may incur extra charges.'],
@@ -111,9 +112,18 @@ export function CustomDesign() {
           <ul className="border-t border-line">
             {bring.map((b, i) => <Reveal as="li" key={b} delay={i * 60} className="flex gap-5 border-b border-line py-4"><span className="text-[0.7rem] tracking-[0.2em] text-taupe pt-1.5">{String(i + 1).padStart(2, '0')}</span><span className="font-serif text-[1.35rem]">{b}</span></Reveal>)}
           </ul>
+          <Reveal className="mt-10 border border-line bg-ivory p-6 sm:p-7">
+            <p className="eyebrow">Custom invitations</p>
+            <p className="mt-3 font-serif text-[2rem] leading-none">Starting from {money(site.pricing.custom.from)}</p>
+            <p className="mt-3 text-[0.95rem] text-ink-soft">Create something unique for your special occasion.</p>
+            <ul className="mt-4 space-y-1.5 text-[0.95rem]">
+              {site.pricing.custom.features.map((f) => <li key={f} className="flex gap-2.5"><span className="mt-[0.65em] size-1 shrink-0 rounded-full bg-rose" />{f}</li>)}
+            </ul>
+            <p className="mt-5 border-l-2 border-rose pl-4 text-[0.9rem] text-ink-soft"><strong className="font-medium text-ink">{site.pricing.custom.rsvpNote}</strong> {site.pricing.custom.rsvpHelp}</p>
+          </Reveal>
           <Reveal className="mt-8 border-l-2 border-rose pl-5 text-ink-soft">Have a design reference? Feel free to share it with us. We also welcome personalised design requests.</Reveal>
-          <Reveal className="mt-9"><OrderButton title="Request a custom design" message={customMessage()} className="btn btn-solid w-full sm:w-auto">Request a Custom Design</OrderButton></Reveal>
-          <p className="mt-4 text-[0.82rem] text-ink-soft">Estimated completion: {site.processingTime} after your details are confirmed. Custom work is quoted based on your request.</p>
+          <Reveal className="mt-9"><OrderButton title="Request a custom design" message={customMessage()} className="btn btn-solid w-full sm:w-auto"><Icon.threads />Request Custom Design</OrderButton></Reveal>
+          <p className="mt-4 text-[0.82rem] text-ink-soft">Opens our {site.ordering.channelName} {site.ordering.handle} and copies a message template for you to fill in and send. Estimated completion: {site.processingTime} after your details are confirmed.</p>
         </div>
       </section>
     </>
@@ -141,8 +151,8 @@ export function Contact() {
           {social.instagram && <a href={social.instagram} target="_blank" rel="noopener" className="group flex items-center justify-between bg-paper py-8 pr-2"><span><span className="eyebrow block">Instagram</span><span className="mt-2 block font-serif text-[1.6rem] sm:text-[2rem]">Follow our latest designs</span></span><Icon.instagram className="size-6" /></a>}
           <div className="bg-paper pt-10">
             <p className="eyebrow mb-4">Ordering a design?</p>
-            <p className="text-ink-soft">Open any design and tap <strong className="font-medium text-ink">Place an Order</strong> — your order message is prepared with the design name, code, format and colour, ready to send us on Threads.</p>
-            <div className="mt-6 flex flex-wrap gap-4"><Link to="/collections" className="btn btn-solid">Browse designs</Link><OrderButton title="Request a custom design" message={customMessage()} className="btn btn-outline">Custom request</OrderButton></div>
+            <p className="text-ink-soft">Open any design with <strong className="font-medium text-ink">View Details</strong>, choose your package and tap <strong className="font-medium text-ink">Enquire via Threads</strong>. Your message is prepared with the design name, code, package and price, ready to paste and send to us on Threads.</p>
+            <div className="mt-6 flex flex-wrap gap-4"><Link to="/collections" className="btn btn-solid">Browse designs</Link><OrderButton title="Request a custom design" message={customMessage()} className="btn btn-outline">Request Custom Design</OrderButton></div>
           </div>
         </div>
         <Reveal img className="md:col-span-5 md:col-start-8"><ArtFan items={art} className="aspect-[4/5]" /></Reveal>

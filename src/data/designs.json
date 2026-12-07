@@ -68,6 +68,7 @@
   },
   {
     "code": "W02",
+    "price": { "image": 10, "video": 15, "video-image": 20, "video-image-rsvp": 35 },
     "catalogueCode": "W02",
     "category": "W",
     "kind": "portfolio",
@@ -425,6 +426,7 @@
   },
   {
     "code": "W03",
+    "price": { "image": 10, "video": 15, "video-image": 20, "video-image-rsvp": 35 },
     "catalogueCode": "W03",
     "category": "W",
     "kind": "portfolio",
@@ -824,6 +826,8 @@
   },
   {
     "code": "E05",
+    "price": { "image": 10, "video": 15, "video-image": 20, "video-image-rsvp": 35 },
+    "labels": ["new"],
     "catalogueCode": "E05",
     "category": "E",
     "kind": "portfolio",

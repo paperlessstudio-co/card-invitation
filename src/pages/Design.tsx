@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { site } from '../config/site';
-import { coverImage, designPath, designs, findDesign, isPortfolio, money, packagePrice, packages } from '../data/catalogue';
+import { coverImage, designPath, designs, findDesign, isPortfolio, labelText, money, packagePrice, packages, similarDesigns } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, customMessage, cx, orderMessage } from '../lib/util';
 import { OrderButton } from '../components/Order';
@@ -9,6 +9,7 @@ import { useSeo } from '../lib/seo';
 import { ProductCard } from '../components/Cards';
 import { VideoPreview } from '../components/Media';
 import { PriceList } from '../components/Sections';
+import { CopyCodeButton, ShareButton } from '../components/DesignModal';
 import { Icon, Reveal } from '../components/ui';
 import NotFound from './NotFound';
 
@@ -59,7 +60,7 @@ export default function DesignPage() {
   const idx = designs.indexOf(d);
   const prev = designs[(idx - 1 + designs.length) % designs.length];
   const next = designs[(idx + 1) % designs.length];
-  const related = designs.filter((x) => x.code !== d.code && (x.collection === d.collection || x.styles.some((s) => d.styles.includes(s)))).sort((a, b) => Number(b.collection === d.collection) - Number(a.collection === d.collection)).slice(0, 4);
+  const related = similarDesigns(d, 4);
   const current = slides[slide];
   const selected = packages.find((p) => p.id === pkg) ?? packages[0];
   const selectedPrice = packagePrice(d, selected.id);
@@ -106,8 +107,13 @@ export default function DesignPage() {
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-24">
             <p className="eyebrow">{coll.name} · {d.occasion}</p>
+            {!!d.labels?.length && <p className="mt-3 flex gap-1.5">{d.labels.map((l) => <span key={l} className="tag tag-label">{labelText[l]}</span>)}</p>}
             <h1 className="mt-4 text-h1">{d.name}</h1>
-            <p className="mt-2 text-[0.8rem] tracking-[0.24em] text-ink-soft">DESIGN CODE · {d.code}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <p className="mr-1 text-[0.8rem] tracking-[0.24em] text-ink-soft">DESIGN CODE · {d.code}</p>
+              <CopyCodeButton code={d.code} />
+              <ShareButton d={d} />
+            </div>
             <p className="mt-6 text-[1.04rem] text-ink-soft">{d.description}</p>
 
             <div className="mt-8 border-t border-line pt-6">
@@ -131,7 +137,7 @@ export default function DesignPage() {
                   return (
                     <button key={p.id} type="button" role="radio" aria-checked={pkg === p.id} onClick={() => setPkg(p.id)}
                       className={cx('flex items-center justify-between gap-2 border px-3.5 py-3 text-left transition', pkg === p.id ? 'border-ink bg-ink text-paper' : 'border-line hover:border-ink/50')}>
-                      <span className="text-[0.72rem] uppercase leading-snug tracking-[0.12em]">{p.label.replace(' Invitation', '')}</span>
+                      <span className="text-[0.72rem] uppercase leading-snug tracking-[0.12em]">{p.short}</span>
                       {pr !== null && <span className="font-serif text-[1.25rem] leading-none">{money(pr)}</span>}
                     </button>
                   );
@@ -149,9 +155,10 @@ export default function DesignPage() {
             </div>
 
             <div className="mt-7">
-              <OrderButton title={`Order ${d.name}`} message={orderMessage(d, { pkg, colour: colour.name })} className="btn btn-solid w-full !py-4">Place an Order{selectedPrice !== null ? ` · ${money(selectedPrice)}` : ''} <Icon.arrow /></OrderButton>
-              <OrderButton title="Request a custom version" message={customMessage(`${d.name} (${d.code})`)} className="btn btn-outline mt-3 w-full">Request a custom version</OrderButton>
-              <p className="mt-3 text-[0.78rem] text-ink-soft">Opens our {site.ordering.channelName} and copies your order (“{d.code} · {selected.label} · {colour.name}”) — just tap Message and paste. Full payment is made after you message us, before design work begins — nothing is charged on this website. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
+              <p className="mb-3 flex items-baseline justify-between gap-4 bg-ivory px-4 py-3 text-[0.82rem] text-ink-soft" aria-live="polite">Selected: <strong className="font-medium text-ink">{selected.label}</strong>{selectedPrice !== null && <span className="ml-auto font-serif text-[1.4rem] leading-none text-ink">{money(selectedPrice)}</span>}</p>
+              <OrderButton title={`Enquire about ${d.code}`} message={orderMessage(d, { pkg })} className="btn btn-solid w-full !py-4"><Icon.threads />Enquire via Threads{selectedPrice !== null ? ` · ${money(selectedPrice)}` : ''}</OrderButton>
+              <OrderButton title="Request a custom design" message={customMessage(`${d.name} (${d.code})`)} className="btn btn-outline mt-3 w-full">Request Custom Design</OrderButton>
+              <p className="mt-3 text-[0.78rem] text-ink-soft">Opens our {site.ordering.channelName} profile {site.ordering.handle} and copies your enquiry (“{d.code} · {selected.label}”). Nothing is sent automatically — tap Message, paste and send. Full payment is made after you message us, before design work begins — nothing is charged on this website. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
             </div>
 
             <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-[0.88rem]">
@@ -160,10 +167,11 @@ export default function DesignPage() {
               <div><dt className="eyebrow !text-[0.62rem]">Wording</dt><dd className="mt-1">{d.language} (any language on request)</dd></div>
               <div><dt className="eyebrow !text-[0.62rem]">Style</dt><dd className="mt-1">{d.styles.join(', ')}</dd></div>
               <div><dt className="eyebrow !text-[0.62rem]">Deliverables</dt><dd className="mt-1">Image (JPG/PNG) · MP4 video, via Google Drive</dd></div>
+              <div><dt className="eyebrow !text-[0.62rem]">Revisions</dt><dd className="mt-1">{site.revisions}</dd></div>
             </dl>
             <details className="mt-6 border-t border-line pt-5 group">
               <summary className="cursor-pointer list-none flex items-center justify-between eyebrow">What can be customised? <span className="text-lg transition group-open:rotate-45">+</span></summary>
-              <p className="mt-4 text-[0.9rem] text-ink-soft">Names, date, time, venue, full address, invitation wording, colour theme, the song in the video, typography and small decorative changes. Have a design reference? Feel free to share it with us — we also welcome personalised design requests.</p>
+              <p className="mt-4 text-[0.9rem] text-ink-soft">{site.customisable}</p>
             </details>
           </div>
         </div>
@@ -172,7 +180,7 @@ export default function DesignPage() {
       <section className="container-x pb-20">
         <p className="eyebrow text-center">Price list</p>
         <h2 className="mt-3 mb-10 text-center text-h2">Choose your <em>package</em></h2>
-        <PriceList />
+        <PriceList design={d} />
       </section>
 
       <div className="container-x"><nav aria-label="More designs" className="grid grid-cols-2 gap-px border-y border-line bg-line">
@@ -187,7 +195,7 @@ export default function DesignPage() {
       </nav></div>
 
       <section className="container-x pt-20">
-        <Reveal className="flex items-end justify-between gap-6"><h2 className="text-h2">You may also <em>like</em></h2><Link to={`/collections/${coll.slug}`} className="btn btn-ghost hidden sm:inline-flex">All {coll.name} <Icon.arrow /></Link></Reveal>
+        <Reveal className="flex items-end justify-between gap-6"><h2 className="text-h2">Similar <em>designs</em></h2><Link to={`/collections/${coll.slug}`} className="btn btn-ghost hidden sm:inline-flex">All {coll.name} <Icon.arrow /></Link></Reveal>
         <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
           {related.map((x, i) => <ProductCard key={x.code} d={x} delay={i * 80} />)}
         </div>

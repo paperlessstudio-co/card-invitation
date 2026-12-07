@@ -4,6 +4,7 @@ import { site } from '../config/site';
 import { collections } from '../data/collections';
 import { cx, helloMessage } from '../lib/util';
 import { OrderButton, OrderProvider } from './Order';
+import { DesignModalHost } from './DesignModal';
 import { Icon, Wordmark } from './ui';
 
 const nav = [
@@ -117,6 +118,7 @@ export default function Layout() {
       <OrderProvider>
         <Header />
         <main id="main" key={loc.pathname} className="page-enter"><Outlet /></main>
+        <DesignModalHost />
         <Footer />
       </OrderProvider>
     </>

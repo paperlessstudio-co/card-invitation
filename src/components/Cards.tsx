@@ -1,17 +1,23 @@
 import { Link } from 'react-router-dom';
-import { site } from '../config/site';
-import { designPath, designsIn, priceFrom, type Design } from '../data/catalogue';
+import { designPath, designsIn, labelText, money, priceFrom, type Design } from '../data/catalogue';
 import { collectionBySlug, type Collection } from '../data/collections';
 import { asset, cx } from '../lib/util';
 import { Icon, Reveal } from './ui';
+import { plainClick, useDesignModal } from './DesignModal';
 
-/** Product card used in grids. */
+/**
+ * Product card used in grids. Tapping it opens the Design Details Modal on top of the catalogue
+ * (search and filters stay as they are). It is still a real link to the design's own page, so
+ * "open in new tab" and search engines keep working.
+ */
 export function ProductCard({ d, delay = 0, priority = false }: { d: Design; delay?: number; priority?: boolean }) {
   const coll = collectionBySlug(d.collection);
   const price = priceFrom(d);
+  const openDesign = useDesignModal();
   return (
     <Reveal delay={delay} className="group">
-      <Link to={designPath(d)} className="block" aria-label={`${d.name}, ${d.code} — view details`}>
+      <Link to={designPath(d)} className="block" aria-label={`${d.name}, ${d.code}: view details`} aria-haspopup="dialog"
+        onClick={(e) => { if (plainClick(e)) { e.preventDefault(); openDesign(d); } }}>
         <div className="relative aspect-[4/5] overflow-hidden bg-cream">
           {d.mockups.length ? (
             <>
@@ -25,17 +31,19 @@ export function ProductCard({ d, delay = 0, priority = false }: { d: Design; del
               className="absolute inset-x-0 bottom-0 top-8 m-auto h-[84%] w-auto object-contain drop-shadow-[0_14px_20px_rgba(40,25,15,.25)] transition-transform duration-[1100ms] ease-[var(--ease-soft)] group-hover:scale-[1.04]" />
           )}
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+            {d.labels?.map((l) => <span key={l} className="tag tag-label">{labelText[l]}</span>)}
             {d.formats.includes('video') && <span className="tag inline-flex items-center gap-1"><Icon.film />Video</span>}
           </div>
           {d.kind !== 'portfolio' && <span className="absolute right-3 top-3 tag">Sample</span>}
           <span className="absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:opacity-100">
-            <span className="btn btn-light w-full !py-3">Preview design <Icon.arrow /></span>
+            <span className="btn btn-light w-full !py-3">View Details <Icon.arrow /></span>
           </span>
         </div>
         <div className="mt-3.5 sm:mt-4">
-          <p className="flex justify-between gap-2 text-[0.64rem] tracking-[0.2em] text-ink-soft"><span>{d.code}</span>{price !== null && <span className="tracking-normal text-[0.78rem] text-ink">from {site.pricing.currency}{price}</span>}</p>
+          <p className="flex justify-between gap-2 text-[0.64rem] tracking-[0.2em] text-ink-soft"><span>{d.code}</span>{price !== null && <span className="tracking-normal text-[0.78rem] text-ink">from {money(price)}</span>}</p>
           <h3 className="mt-1 font-serif text-[1.25rem] leading-tight sm:text-[1.45rem]">{d.name}</h3>
           <p className="mt-0.5 text-[0.78rem] text-ink-soft leading-snug">{d.occasion}</p>
+          <span className="mt-2.5 inline-flex items-center gap-1.5 border-b border-ink/30 pb-0.5 text-[0.64rem] uppercase tracking-[0.2em] transition-colors group-hover:border-ink">View Details <Icon.arrow className="size-3" /></span>
         </div>
         <p className="sr-only">{coll?.name}. {d.description}</p>
       </Link>

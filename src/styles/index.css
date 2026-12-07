@@ -77,13 +77,13 @@
   .btn-outline { @apply border border-ink/70 text-ink hover:bg-ink hover:text-paper; }
   .btn-ghost { @apply text-ink px-0 py-1 border-b border-ink/40 hover:border-ink; }
   .btn-light { @apply bg-paper text-ink hover:bg-cream; }
-  .btn-wa { @apply bg-[#2f4a3a] text-paper hover:bg-[#233a2d]; }
   .link-u { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--duration-base) var(--ease-soft); }
   .link-u:hover, .link-u[aria-current='page'] { background-size: 100% 1px; }
 
   .chip { @apply inline-flex items-center gap-1.5 border border-line px-3 py-1.5 text-[0.72rem] uppercase tracking-[0.16em] text-ink-soft transition-colors; border-radius: 1px; }
   .chip[aria-pressed='true'] { @apply border-ink bg-ink text-paper; }
   .tag { @apply inline-block text-[0.62rem] uppercase tracking-[0.2em] text-ink-soft border border-line/90 px-2 py-0.5 bg-paper/80 backdrop-blur-sm; }
+  .tag-label { @apply border-mocha bg-mocha text-paper; }
 
   .field { @apply w-full border border-line bg-paper px-4 py-3 text-sm text-ink placeholder:text-taupe focus:border-mocha focus:outline-none; border-radius: 1px; }
 }
@@ -101,6 +101,11 @@
 @keyframes pageIn { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
 .fade-in { animation: fadeIn .5s var(--ease-soft) both; }
 @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+/* Design details modal: rises from the bottom on phones, settles in place on larger screens. */
+.modal-enter { animation: modalUp .45s var(--ease-soft) both; }
+@keyframes modalUp { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }
+@media (min-width: 40rem) { .modal-enter { animation-name: modalIn; } }
+@keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(.985) } to { opacity: 1; transform: none } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

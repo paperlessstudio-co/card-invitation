@@ -33,7 +33,13 @@ export default function Browser({ fixedCollection }: { fixedCollection?: string 
   // Only useful when designs are priced differently.
   // The type filter only matters while generated samples and portfolio designs are mixed.
   const hasSamples = base.some((d) => d.kind !== 'portfolio') && base.some((d) => d.kind === 'portfolio');
-  const pricesOn = site.pricing.showPrices && new Set(base.map((d) => priceFrom(d))).size > 1;
+  // Only offer price limits that actually split the designs (otherwise the filter stays hidden).
+  const priceSteps = useMemo(() => {
+    if (!site.pricing.showPrices) return [];
+    const froms = base.map((d) => priceFrom(d) ?? Infinity);
+    return [50, 100, 150, 250].filter((v) => froms.some((f) => f <= v) && froms.some((f) => f > v));
+  }, [base]);
+  const pricesOn = priceSteps.length > 0;
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -83,7 +89,7 @@ export default function Browser({ fixedCollection }: { fixedCollection?: string 
       </Group>
       {pricesOn && (
         <Group title="Price">
-          {[50, 100, 150, 250].map((v) => <button key={v} type="button" className="chip" aria-pressed={maxPrice === String(v)} onClick={() => setOne('max', maxPrice === String(v) ? '' : String(v))}>Under {site.pricing.currency}{v}</button>)}
+          {priceSteps.map((v) => <button key={v} type="button" className="chip" aria-pressed={maxPrice === String(v)} onClick={() => setOne('max', maxPrice === String(v) ? '' : String(v))}>Under {site.pricing.currency}{v}</button>)}
         </Group>
       )}
     </div>

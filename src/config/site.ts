@@ -7,6 +7,9 @@
  *  Nothing else in the code hard-codes these values.
  */
 
+/** Revision policy — shown in the design details and in the terms. */
+const revisions = 'Up to 2 minor revisions are included. Additional revisions may incur extra charges.';
+
 export const site = {
   /** Studio name shown in the header, footer, page titles and order messages. */
   name: 'paperless.co',
@@ -23,8 +26,8 @@ export const site = {
   location: 'Malaysia',
 
   /**
-   * How customers place orders. Tapping "Place an Order" opens this Threads profile and copies a
-   * ready-made order message; the customer taps Message, pastes and sends.
+   * How customers place orders — Threads only (no WhatsApp). Tapping "Enquire via Threads" opens this
+   * Threads profile and copies a ready-made enquiry message; the customer taps Message, pastes and sends.
    */
   ordering: {
     /** Where the "Message us" buttons go. */
@@ -36,12 +39,6 @@ export const site = {
   },
 
   contact: {
-    /**
-     * Optional WhatsApp number in international format, digits only (e.g. '60123456789').
-     * Leave '' to keep WhatsApp off the site. When filled in, order buttons open WhatsApp
-     * with the message pre-filled instead of the copy-and-send panel.
-     */
-    whatsapp: '',
     /** Contact email, e.g. 'hello@paperlessstudio.co'. Leave '' to hide it. */
     email: '',
     /** Typical reply time shown on the contact page. */
@@ -56,22 +53,48 @@ export const site = {
   },
 
   /**
-   * Price list. Packages are shown on every design page, the Pricing section and
-   * in the order message. Edit the numbers here; set showPrices: false to hide them.
+   * Price list. These are the STANDARD prices, used by every design that has no prices of its own.
+   * A design can have its own prices: add "price": { "image": 10, "video": 15, ... } to its entry in
+   * src/data/designs.json (keys are the package ids below). Every price on the site — cards, the design
+   * modal, design pages, price lists and enquiry messages — is read through packagePrice() in
+   * src/data/catalogue.ts, so a price only ever needs changing in one place.
+   * Set showPrices: false to hide all prices.
    */
   pricing: {
     showPrices: true,
     currency: 'RM',
     /** Small print under the price list. */
     note: 'One event · one video · one image',
+    /** Shown under the standard price list, because some designs have their own prices. */
+    standardNote: 'Standard prices. Some designs have their own prices, shown on each design.',
     packages: [
-      { id: 'video', label: 'Video Invitation', price: 12, text: 'An animated invitation video with motion graphics and transitions.' },
-      { id: 'image', label: 'Image Invitation', price: 8, text: 'A personalised digital invitation card delivered as an image file.' },
-      { id: 'video-image', label: 'Video + Image', price: 15, text: 'The animated video plus the image card — share both with your guests.' },
-      { id: 'video-image-rsvp', label: 'Video + Image + RSVP', price: 30, text: 'The video and image card, plus RSVP for your guests.' },
+      { id: 'image', label: 'Static Image Invitation', short: 'Static Image', price: 8, text: 'A personalised digital invitation card delivered as an image file.' },
+      { id: 'video', label: 'Video Invitation', short: 'Video', price: 12, text: 'An animated invitation video with motion graphics and transitions.' },
+      { id: 'video-image', label: 'Combo Package (Video + Static Image)', short: 'Combo · Video + Image', price: 15, text: 'The animated video plus the static image card — share both with your guests.' },
+      { id: 'video-image-rsvp', label: 'Video + Image + RSVP', short: 'Video + Image + RSVP', price: 30, text: 'The video and image card, plus RSVP for your guests.' },
     ],
-    custom: { label: 'Custom Design', text: 'A personalised invitation created from your theme, colour palette or a sample design you love. Quoted based on your request.' },
+    custom: {
+      label: 'Custom Design',
+      /** Starting price. RSVP is NOT included and has no fixed price — it is quoted on Threads. */
+      from: 25,
+      text: 'A personalised invitation created from your theme, colour palette or a sample design you love.',
+      rsvpNote: 'RSVP is not included in the starting price.',
+      rsvpHelp: 'Need RSVP? Enquire with us on Threads for a separate quotation.',
+      features: [
+        'Personalised design',
+        'Custom colour palette',
+        'Custom theme and illustration',
+        'Customer-provided references accepted',
+        'Personalised invitation details',
+      ],
+    },
   },
+
+  /** Revision policy (shown in the design details and the terms). */
+  revisions,
+
+  /** What can be personalised on any catalogue design. */
+  customisable: 'Names, date, time, venue, full address, invitation wording, colour theme, the song in the video, typography and small decorative changes. Have a design reference? Feel free to share it with us — we also welcome personalised design requests.',
 
   /** Shown on every design page: what can be changed on request for any design. */
   designOptions: {
@@ -80,7 +103,7 @@ export const site = {
       { label: 'Colour theme', text: 'Like the design but prefer other colours? We can recolour it to the theme you want.' },
       { label: 'Song', text: 'For video invitations, the music can be changed to a song of your choice.' },
     ],
-    note: 'Available on request — just mention it in your order message.',
+    note: 'Available on request — just mention it in your enquiry message.',
   },
 
   /** Ordering steps shown on the homepage and How to Order page. */
@@ -107,7 +130,7 @@ export const site = {
     { title: 'Payment', text: 'Full payment is required before the design process begins.' },
     { title: 'Processing time', text: 'Estimated completion: 2–4 working days.' },
     { title: 'File storage & download', text: 'All files will be available for 7 days from the delivery date. Please download and save your videos and images within this period.' },
-    { title: 'Design & revision', text: 'Up to 2 minor revisions are included. Additional revisions may incur extra charges.' },
+    { title: 'Design & revision', text: revisions },
     { title: 'Digital delivery', text: 'All invitations will be delivered through Google Drive.' },
     { title: 'Final approval', text: 'Please double-check all details before approval. One approval; further changes may incur charges.' },
   ],

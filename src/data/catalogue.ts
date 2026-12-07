@@ -33,9 +33,14 @@ export interface Design {
   pages?: Mockup[];
   /** Where the original files live, with fingerprints used to prevent duplicates. */
   source?: { folder: string; files: { name: string; driveId: string; sha256: string; bytes: number }[] };
-  /** Optional per-design prices by package id (override the price list in site.ts). */
+  /** Optional per-design prices by package id (override the standard price list in site.ts). */
   price?: Record<string, number>;
+  /** Optional badges shown on the card and in the design details: set by hand, never automatically. */
+  labels?: Label[];
 }
+
+export type Label = 'new' | 'bestseller';
+export const labelText: Record<Label, string> = { new: 'New', bestseller: 'Bestseller' };
 
 const collOrder = new Map(collections.map((c, i) => [c.slug, i]));
 
@@ -62,7 +67,10 @@ export const allPalettes = [...new Set(designs.flatMap((d) => [d.palette, ...d.c
 export type PackageId = (typeof site.pricing.packages)[number]['id'];
 export const packages = site.pricing.packages;
 
-/** Price of one package for a design (per-design override, else the price list). */
+/**
+ * Price of one package for a design (per-design override, else the standard price list).
+ * THE single source of every price shown on the site.
+ */
 export const packagePrice = (d: Design, id: string): number | null =>
   site.pricing.showPrices ? (d.price?.[id] ?? packages.find((p) => p.id === id)?.price ?? null) : null;
 
@@ -74,3 +82,41 @@ export function priceFrom(d: Design): number | null {
 
 /** Formats a price, e.g. RM12. */
 export const money = (n: number) => `${site.pricing.currency}${n}`;
+
+/** True when a design has prices of its own (different from the standard list). */
+export const hasOwnPrices = (d: Design) => !!d.price && Object.keys(d.price).length > 0;
+
+/** Package label with this design's price, e.g. "Video Invitation (RM15)". */
+export function packageLabel(d: Design, id: string) {
+  const p = packages.find((x) => x.id === id);
+  const price = packagePrice(d, id);
+  return p ? `${p.label}${price != null ? ` (${money(price)})` : ''}` : id;
+}
+
+/** Formats offered, as words. */
+export const formatNames = (d: Design) => d.formats.map((f) => (f === 'video' ? 'Video invitation' : 'Static image')).join(' · ');
+
+const STOP = new Set(['with', 'from', 'that', 'this', 'their', 'into', 'over', 'under', 'layout', 'invitation', 'design', 'name', 'names', 'details', 'soft', 'classic', 'delicate']);
+const words = (s = '') => new Set((s.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !STOP.has(w)));
+
+/**
+ * Designs most like this one (never the design itself): same occasion first, then the same colour
+ * palette, shared design styles (illustrated, floral…) and shared theme words.
+ */
+export function similarDesigns(d: Design, n = 4): Design[] {
+  const theme = words(`${d.theme} ${d.description}`);
+  const score = (x: Design) => {
+    let s = 0;
+    if (x.collection === d.collection) s += 6;
+    if (x.palette === d.palette) s += 3;
+    s += 1.5 * x.styles.filter((st) => d.styles.includes(st)).length;
+    for (const w of words(`${x.theme} ${x.description}`)) if (theme.has(w)) s += 0.25;
+    return s;
+  };
+  return designs
+    .filter((x) => x.code !== d.code)
+    .map((x) => ({ x, s: score(x) }))
+    .sort((a, b) => b.s - a.s || a.x.code.localeCompare(b.x.code))
+    .slice(0, n)
+    .map((e) => e.x);
+}

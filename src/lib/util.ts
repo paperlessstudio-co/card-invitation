@@ -1,55 +1,68 @@
-import { site } from '../config/site';
-import type { Design } from '../data/catalogue';
-import { collectionBySlug } from '../data/collections';
+import { money, packagePrice, packages, type Design } from '../data/catalogue';
 
 /** Prefix a public asset path with the deploy base (works on root and sub-path hosting). */
 export const asset = (p: string) => `${import.meta.env.BASE_URL}${p.replace(/^\//, '')}`;
 
-/** Package label with price, e.g. "Video + Image (RM15)". */
-export function packageLabel(d: Design, id: string) {
-  const p = site.pricing.packages.find((x) => x.id === id);
-  const price = site.pricing.showPrices ? (d.price?.[id] ?? p?.price) : null;
-  return p ? `${p.label}${price != null ? ` (${site.pricing.currency}${price})` : ''}` : id;
-}
-
-/** Order message for a catalogue design (the studio's order template). */
-export function orderMessage(d: Design, opts: { pkg?: string; colour?: string; date?: string } = {}) {
-  const occasion = collectionBySlug(d.collection)?.name ?? d.collection;
+/**
+ * Enquiry message for a catalogue design (the studio's enquiry template).
+ * Threads cannot pre-fill a message, so the site shows this text for the customer to copy and paste.
+ */
+export function orderMessage(d: Design, opts: { pkg?: string } = {}) {
+  const pkg = packages.find((p) => p.id === opts.pkg) ?? packages[0];
+  const price = packagePrice(d, pkg.id);
   return [
-    `Hello ${site.name}! I am interested in ordering a digital invitation.`,
+    "Hi Paperless Studio! I'm interested in this design.",
     '',
-    `Design name: ${d.name}`,
-    `Design code: ${d.code}`,
-    `Occasion: ${occasion} — ${d.occasion}`,
-    `Preferred package: ${packageLabel(d, opts.pkg ?? site.pricing.packages[0].id)}`,
-    `Colour theme: ${opts.colour ?? d.colourways[0].name} (as shown) — or change to: `,
-    `Song (video): as shown — or change to: `,
-    `Event date: ${opts.date ?? ''}`,
+    `Design: ${d.name}`,
+    `Design Code: ${d.code}`,
+    `Package: ${pkg.label}`,
+    `Price: ${price != null ? money(price) : 'please advise'}`,
     '',
-    'I would also like to request customisation.',
-    '',
-    'Please share the next steps.',
+    "I'd like to enquire about the customisation process. Thank you!",
   ].join('\n');
 }
 
-/** Message for a custom design request. */
-export function customMessage(extra = '') {
+/** Message for a custom design request. `reference` pre-fills the Reference line (e.g. a design code). */
+export function customMessage(reference = '') {
   return [
-    `Hello ${site.name}! I would like to request a custom invitation design.`,
+    "Hi Paperless Studio! I'd like to enquire about a custom invitation design.",
     '',
     'Occasion: ',
-    'Event date: ',
-    `Preferred package (${site.pricing.packages.map((p) => p.label.replace(' Invitation', '')).join(' / ')}): `,
-    'Colours & style I like: ',
-    extra ? `Reference: ${extra}` : 'I will share my reference images in this chat.',
+    'Preferred theme/colour: ',
+    `Reference: ${reference}`,
+    'Additional details: ',
     '',
-    'Please share the next steps.',
+    'Please share more information about the custom design process. Thank you!',
   ].join('\n');
 }
 
-export const helloMessage = () => `Hello ${site.name}! I have a question about your digital invitations.`;
+export const helloMessage = () => 'Hi Paperless Studio! I have a question about your digital invitations.';
 
-/** Direct WhatsApp link — only used if a WhatsApp number is set in site.ts. */
-export const waLink = (text: string) => (site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(text)}` : null);
+/** Copy text to the clipboard, with a fallback for older browsers. */
+export async function copyText(text: string, el?: HTMLTextAreaElement | null) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* fall back */ }
+  const area = el ?? Object.assign(document.createElement('textarea'), { value: text });
+  if (!el) { area.setAttribute('readonly', ''); area.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(area); }
+  area.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  if (!el) area.remove();
+  return ok;
+}
+
+/**
+ * Locks page scrolling while any modal is open. Counted, so a panel opened on top of another
+ * (e.g. the Threads panel over the design details) does not unlock the page when it closes.
+ */
+let locks = 0;
+export function lockScroll() {
+  if (locks++ === 0) { document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; }
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    if (--locks === 0) { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; }
+  };
+}
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
