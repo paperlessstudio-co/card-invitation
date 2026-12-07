@@ -99,7 +99,7 @@ Field notes:
   "portfolio/W01/themes/sage-and-ivory/invitation.webp", "thumb": ".../invitation-sm.webp" }` (+ `"pages"` when the
   design has pages). Make the previews with `python3 scripts/recolour.py W01` after adding the theme's rules (which
   hues → which colour) to `scripts/colour-themes.json`; only colours change, nothing is redesigned. Look at every
-  result next to the original before publishing.
+  result next to the original before publishing. Birthday designs have no `colourThemes` (original colours only).
   The colours as shown (the first `colourways` entry) are always offered first. No other colours on catalogue designs:
   those are a Custom Design.
 * **labels** *(optional)* — `"labels": ["new"]` or `["bestseller"]` shows a badge on the card and in the design details.

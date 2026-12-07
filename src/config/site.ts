@@ -109,7 +109,7 @@ export const site = {
   designOptions: {
     title: 'Choose a colour theme · song can be changed',
     items: [
-      { label: 'Colour theme', text: 'Choose one of the colour themes shown for this design. Other colours are only available as a Custom Design.' },
+      { label: 'Colour theme', text: 'Choose one of the colour themes shown for this design (birthday designs come in the colours shown). Other colours are only available as a Custom Design.' },
       { label: 'Song', text: 'For video invitations, the music can be changed to a song of your choice, on every design.' },
     ],
     note: 'Your chosen colour theme appears in your first draft · mention your song in the enquiry message.',

@@ -167,10 +167,20 @@ console.log('\ncolour themes');
 await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
 for (const d of designs) {
   const n = (d.colourThemes ?? []).length;
-  if (n < 1 || n > 2) fail(`${d.code}: ${n} alternative colour themes (expected 1–2)`);
+  // Owner: birthday designs come in their original colours only; every other design has 1–2 colour themes.
+  const birthday = d.collection === 'birthday';
+  if (birthday ? n !== 0 : n < 1 || n > 2) fail(`${d.code}: ${n} alternative colour themes (expected ${birthday ? 0 : '1–2'})`);
   await page.locator(`main a[href$="/designs/${d.code.toLowerCase()}-${d.slug}"]`).first().click();
   const dlg = page.locator('[role=dialog][aria-labelledby="dm-title"]');
   await dlg.waitFor();
+  if (birthday) {
+    const single = await dlg.locator('[data-colour-single]').innerText().catch(() => '');
+    if (!single.includes(d.colourways[0].name) || (await dlg.locator('fieldset', { hasText: 'Choose your colour theme' }).count())) fail(`${d.code}: birthday design should show its colours as shown only`);
+    if (!(await dlg.locator('textarea').inputValue()).includes(`Colour Theme: ${d.colourways[0].name} (as shown)`)) fail(`${d.code}: as-shown colour not in message`);
+    await page.keyboard.press('Escape');
+    await dlg.waitFor({ state: 'detached' });
+    continue;
+  }
   const fs = dlg.locator('fieldset', { hasText: 'Choose your colour theme' });
   const names = await fs.locator('label').allInnerTexts();
   if (names.length !== n + 1 || !names[0].includes(d.colourways[0].name) || !/as shown/i.test(names[0])) fail(`${d.code}: colour options ${JSON.stringify(names)}`);
@@ -200,18 +210,18 @@ for (const d of designs) {
   await page.keyboard.press('Escape');
   await dlg.waitFor({ state: 'detached' });
 }
-console.log(`  ✓ every design offers as shown + 1–2 colour themes with colour previews; preview switches; choice goes into the message; price unchanged`);
+console.log(`  ✓ birthday designs: colours as shown only; other designs: as shown + 1–2 colour themes with colour previews; preview switches; choice goes into the message; price unchanged`);
 for (const route of ['/', '/how-to-order', '/designs/w01-blush-rose-garden', '/terms']) {
   await page.goto(BASE + route, { waitUntil: 'networkidle' });
   if (/recolou?r it to the theme you want|any colou?r you (want|like)/i.test(await page.locator('body').innerText())) fail(`${route}: offers free colour requests`);
 }
-await page.goto(BASE + '/designs/b02-little-adventurer', { waitUntil: 'networkidle' });
-await page.locator('main fieldset label', { hasText: 'Sunny Yellow & Cream' }).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-await page.locator('main fieldset label', { hasText: 'Sunny Yellow & Cream' }).click();
-await page.waitForFunction(() => document.querySelector('main button[aria-label="View larger image"] img')?.getAttribute('src')?.includes('/themes/sunny-yellow-and-cream/'), null, { timeout: 5000 })
+await page.goto(BASE + '/designs/e04-satin-bow-romance', { waitUntil: 'networkidle' });
+await page.locator('main fieldset label', { hasText: 'Olive, Red & Champagne' }).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+await page.locator('main fieldset label', { hasText: 'Olive, Red & Champagne' }).click();
+await page.waitForFunction(() => document.querySelector('main button[aria-label="View larger image"] img')?.getAttribute('src')?.includes('/themes/olive-red-and-champagne/'), null, { timeout: 5000 })
   .then(() => console.log('  ✓ design page gallery shows the colour preview')).catch(() => fail('design page gallery did not switch to the colour preview'));
 await Promise.all([page.waitForEvent('popup').then((p) => p.close()), page.click('main a:has-text("Enquire via Threads")')]);
-if (!(await page.evaluate(() => navigator.clipboard.readText())).includes('Colour Theme: Sunny Yellow & Cream')) fail('design page colour theme not in message'); else console.log('  ✓ design page colour theme → enquiry message');
+if (!(await page.evaluate(() => navigator.clipboard.readText())).includes('Colour Theme: Olive, Red & Champagne')) fail('design page colour theme not in message'); else console.log('  ✓ design page colour theme → enquiry message');
 await page.keyboard.press('Escape');
 if (!(await page.getByText('the music can be changed to a song of your choice, on every design', { exact: false }).count())) fail('song note missing'); else console.log('  ✓ song can be changed on every design; no free colour requests');
 

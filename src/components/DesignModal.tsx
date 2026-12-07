@@ -258,6 +258,21 @@ function Preview({ d, colour }: { d: Design; colour?: ColourOption }) {
 export function ColourThemePicker({ d, value, onChange }: { d: Design; value: string; onChange: (name: string) => void }) {
   const opts = colourOptions(d);
   const id = useId();
+  // Some designs (the birthday collection) come only in their original colours: no choice to make.
+  if (opts.length === 1) {
+    return (
+      <div data-colour-single>
+        <p className="eyebrow mb-3">Colour theme</p>
+        <p className="flex items-center gap-3 text-[0.86rem]">
+          <span className="flex h-6 w-20 shrink-0 overflow-hidden border border-line/80" aria-hidden>{opts[0].swatches.map((c, i) => <span key={i} className="block h-full flex-1" style={{ background: c }} />)}</span>
+          <span>{opts[0].name} <span className="text-[0.6rem] uppercase tracking-[0.16em] text-ink-soft">· As shown</span></span>
+        </p>
+        <p className="mt-2.5 text-[0.78rem] text-ink-soft">
+          This design comes in the colours shown. Want different colours? Choose a <Link to="/custom-design" className="underline underline-offset-2">Custom Design</Link> (from {money(site.pricing.custom.from)}).
+        </p>
+      </div>
+    );
+  }
   return (
     <fieldset>
       <legend className="eyebrow float-left mb-3 w-full">Choose your colour theme</legend>

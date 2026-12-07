@@ -16,7 +16,7 @@ The original files are never changed.
 import json, re, sys
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / 'public'
@@ -52,6 +52,36 @@ def hex_lch(h):
 def hue_diff(a, b):
     return (a - b + 180) % 360 - 180
 
+def border_connected(mask):
+    """Part of `mask` joined to the image edge (the background), not shapes enclosed by something else (text)."""
+    h, w = mask.shape
+    small = Image.fromarray((mask * 255).astype(np.uint8)).resize((w // 2, h // 2), Image.NEAREST)
+    m = np.asarray(small) > 127
+    seed = np.zeros_like(m); seed[0, :] = m[0, :]; seed[-1, :] = m[-1, :]; seed[:, 0] = m[:, 0]; seed[:, -1] = m[:, -1]
+    img = Image.fromarray((seed * 255).astype(np.uint8))
+    allowed = Image.fromarray((m * 255).astype(np.uint8))
+    from PIL import ImageChops
+    prev = -1
+    while True:
+        for _ in range(20):
+            img = ImageChops.darker(img.filter(ImageFilter.MaxFilter(3)), allowed)
+        n = int(np.asarray(img).sum())
+        if n == prev: break
+        prev = n
+    # back to full size with soft edges (no blocky steps), limited to the original mask
+    big = np.asarray(img.filter(ImageFilter.MaxFilter(3)).resize((w, h), Image.BILINEAR).filter(ImageFilter.GaussianBlur(1.5)), float) / 255
+    return big * mask
+
+def polygon_mask(size, polys, soften=3):
+    """Hand-marked areas (polygons in % of width/height), softened at the edges. Used where an object and the
+    background share exactly the same colour (E04: satin shine and the pink ribbons), so colour alone can't tell them apart."""
+    from PIL import ImageDraw
+    w, h = size
+    m = Image.new('L', size, 0); d = ImageDraw.Draw(m)
+    for poly in polys:
+        d.polygon([(x * w / 100, y * h / 100) for x, y in poly], fill=255)
+    return np.asarray(m.filter(ImageFilter.GaussianBlur(soften)), float) / 255
+
 def recolour(img, rules):
     """Move each rule's colour family to its new hue/chroma; keep every pixel's own lightness and shading."""
     rgb = np.asarray(img.convert('RGB'), float) / 255
@@ -59,6 +89,7 @@ def recolour(img, rules):
     L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
     C = np.hypot(a, b); H = np.degrees(np.arctan2(b, a)) % 360
     total = np.zeros_like(L); acc = np.zeros_like(lab)
+    background = np.zeros_like(L, bool)
     for r in rules:
         fL, fC, fH = hex_lch(r['from']); tL, tC, tH = hex_lch(r['to'])
         fH = r.get('hue', fH)                                             # optional exact hue centre of the band
@@ -68,10 +99,28 @@ def recolour(img, rules):
         w = np.clip((width - d) / (width * 0.45), 0, 1)                   # hue band with soft edges
         w *= np.clip((C - cmin) / (cmin * 1.5 + 1e-6), 0, 1)              # leave near-neutrals alone
         w *= np.clip((L - lo) / 0.04 + 1, 0, 1) * np.clip((hi - L) / 0.04 + 1, 0, 1)
+        if 'only' in r: w *= polygon_mask(img.size, r['only'])           # only inside these marked areas
+        if 'except' in r: w *= 1 - polygon_mask(img.size, r['except'])   # never inside these marked areas
+        if r.get('connected'):                                            # background only: keep enclosed text as is
+            allowed = w > 0.05
+            if 'smooth' in r:                                             # grow only through smooth areas (satin),
+                Lb = np.asarray(Image.fromarray((L * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5)), float) / 255
+                gy, gx = np.gradient(Lb)                                  # not across the edges of ribbons/flowers
+                grown = border_connected(allowed & (np.hypot(gx, gy) < r['smooth']))
+                allowed = allowed * (np.asarray(Image.fromarray((np.clip(grown, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)), float) / 255)
+            else:
+                allowed = border_connected(allowed)
+            w *= allowed
+            background |= allowed > 0.5
+        if r.get('outsideBackground'):                                    # only objects, not the background above
+            w *= ~background
         # The fully recoloured pixel: same lightness (plus a gentle nudge), new hue, scaled chroma.
         H2 = np.radians(H + hue_diff(tH, fH))
         C2 = C * r.get('chroma', tC / max(fC, 1e-3))
-        L2 = L + (tL - fL) * r.get('lightnessShift', 0.35)
+        if 'lightnessMap' in r:                                           # [from lo, from hi, to lo, to hi]: keeps texture
+            a0, a1, b0, b1 = r['lightnessMap']; L2 = b0 + (L - a0) * (b1 - b0) / (a1 - a0)
+        else:
+            L2 = L + (tL - fL) * r.get('lightnessShift', 0.35)
         acc += w[..., None] * np.stack([L2, C2 * np.cos(H2), C2 * np.sin(H2)], -1)
         total += w
     wsum = np.clip(total, 0, 1)[..., None]

@@ -194,28 +194,28 @@
     "code": "E01",
     "colourThemes": [
       {
-        "name": "Emerald & Cream",
-        "palette": "Emerald & Forest",
+        "name": "Soft Yellow, Pink & Champagne",
+        "palette": "Soft Pastel",
         "swatches": [
-          "#123a2c",
-          "#4b6e5c",
+          "#ecdca8",
+          "#e2aab4",
           "#f2e7d1",
           "#dbc8ae"
         ],
-        "image": "portfolio/E01/themes/emerald-and-cream/invitation.webp",
-        "thumb": "portfolio/E01/themes/emerald-and-cream/invitation-sm.webp"
+        "image": "portfolio/E01/themes/soft-yellow-pink-and-champagne/invitation.webp",
+        "thumb": "portfolio/E01/themes/soft-yellow-pink-and-champagne/invitation-sm.webp"
       },
       {
-        "name": "Navy & Cream",
-        "palette": "Navy & Midnight",
+        "name": "Brown, Champagne & White",
+        "palette": "Mocha & Earth",
         "swatches": [
-          "#14223f",
-          "#4a5a78",
+          "#3d2417",
+          "#f6f1e7",
           "#f2e7d1",
           "#dbc8ae"
         ],
-        "image": "portfolio/E01/themes/navy-and-cream/invitation.webp",
-        "thumb": "portfolio/E01/themes/navy-and-cream/invitation-sm.webp"
+        "image": "portfolio/E01/themes/brown-champagne-and-white/invitation.webp",
+        "thumb": "portfolio/E01/themes/brown-champagne-and-white/invitation-sm.webp"
       }
     ],
     "catalogueCode": "E01",
@@ -287,16 +287,16 @@
     "code": "E02",
     "colourThemes": [
       {
-        "name": "Sage & Ivory",
-        "palette": "Sage & Green",
+        "name": "Soft Purple, Champagne & Lilac",
+        "palette": "Lilac & Lavender",
         "swatches": [
-          "#3f4a33",
-          "#9aa585",
-          "#e6e6d3",
-          "#f6f2e4"
+          "#7f7188",
+          "#c3b2d6",
+          "#ecdec9",
+          "#f6edde"
         ],
-        "image": "portfolio/E02/themes/sage-and-ivory/invitation.webp",
-        "thumb": "portfolio/E02/themes/sage-and-ivory/invitation-sm.webp"
+        "image": "portfolio/E02/themes/soft-purple-champagne-and-lilac/invitation.webp",
+        "thumb": "portfolio/E02/themes/soft-purple-champagne-and-lilac/invitation-sm.webp"
       },
       {
         "name": "Dusty Rose & Ivory",
@@ -473,49 +473,49 @@
     "code": "E04",
     "colourThemes": [
       {
-        "name": "Sage & Champagne Satin",
+        "name": "Soft Pink, Sage & Champagne",
         "palette": "Sage & Green",
         "swatches": [
-          "#5a5a3c",
-          "#a3a782",
-          "#d8cfae",
-          "#efe6d0"
+          "#7e8a6c",
+          "#a9b49a",
+          "#e7a59a",
+          "#edd7c2"
         ],
-        "image": "portfolio/E04/themes/sage-and-champagne-satin/invitation.webp",
-        "thumb": "portfolio/E04/themes/sage-and-champagne-satin/invitation-sm.webp",
+        "image": "portfolio/E04/themes/soft-pink-sage-and-champagne/invitation.webp",
+        "thumb": "portfolio/E04/themes/soft-pink-sage-and-champagne/invitation-sm.webp",
         "pages": [
           {
-            "image": "portfolio/E04/themes/sage-and-champagne-satin/page-2.webp",
-            "thumb": "portfolio/E04/themes/sage-and-champagne-satin/page-2-sm.webp",
+            "image": "portfolio/E04/themes/soft-pink-sage-and-champagne/page-2.webp",
+            "thumb": "portfolio/E04/themes/soft-pink-sage-and-champagne/page-2-sm.webp",
             "alt": "Simpan Tarikh (save the date) page"
           },
           {
-            "image": "portfolio/E04/themes/sage-and-champagne-satin/page-3.webp",
-            "thumb": "portfolio/E04/themes/sage-and-champagne-satin/page-3-sm.webp",
+            "image": "portfolio/E04/themes/soft-pink-sage-and-champagne/page-3.webp",
+            "thumb": "portfolio/E04/themes/soft-pink-sage-and-champagne/page-3-sm.webp",
             "alt": "Terima Kasih (thank you) page"
           }
         ]
       },
       {
-        "name": "Lilac & Mocha Satin",
-        "palette": "Lilac & Lavender",
+        "name": "Olive, Red & Champagne",
+        "palette": "Mocha & Earth",
         "swatches": [
-          "#653824",
-          "#a08aa8",
-          "#cdbcd8",
-          "#ede2ef"
+          "#4f4a21",
+          "#7a7444",
+          "#b02a30",
+          "#edd7c2"
         ],
-        "image": "portfolio/E04/themes/lilac-and-mocha-satin/invitation.webp",
-        "thumb": "portfolio/E04/themes/lilac-and-mocha-satin/invitation-sm.webp",
+        "image": "portfolio/E04/themes/olive-red-and-champagne/invitation.webp",
+        "thumb": "portfolio/E04/themes/olive-red-and-champagne/invitation-sm.webp",
         "pages": [
           {
-            "image": "portfolio/E04/themes/lilac-and-mocha-satin/page-2.webp",
-            "thumb": "portfolio/E04/themes/lilac-and-mocha-satin/page-2-sm.webp",
+            "image": "portfolio/E04/themes/olive-red-and-champagne/page-2.webp",
+            "thumb": "portfolio/E04/themes/olive-red-and-champagne/page-2-sm.webp",
             "alt": "Simpan Tarikh (save the date) page"
           },
           {
-            "image": "portfolio/E04/themes/lilac-and-mocha-satin/page-3.webp",
-            "thumb": "portfolio/E04/themes/lilac-and-mocha-satin/page-3-sm.webp",
+            "image": "portfolio/E04/themes/olive-red-and-champagne/page-3.webp",
+            "thumb": "portfolio/E04/themes/olive-red-and-champagne/page-3-sm.webp",
             "alt": "Terima Kasih (thank you) page"
           }
         ]
@@ -696,32 +696,6 @@
   },
   {
     "code": "B01",
-    "colourThemes": [
-      {
-        "name": "Lilac & Cream",
-        "palette": "Lilac & Lavender",
-        "swatches": [
-          "#fbf5fb",
-          "#e2d3ec",
-          "#9f7fc0",
-          "#5e4a6e"
-        ],
-        "image": "portfolio/B01/themes/lilac-and-cream/invitation.webp",
-        "thumb": "portfolio/B01/themes/lilac-and-cream/invitation-sm.webp"
-      },
-      {
-        "name": "Mint & Cream",
-        "palette": "Sage & Green",
-        "swatches": [
-          "#f6fbf6",
-          "#cfe8dc",
-          "#6fae94",
-          "#3f5e52"
-        ],
-        "image": "portfolio/B01/themes/mint-and-cream/invitation.webp",
-        "thumb": "portfolio/B01/themes/mint-and-cream/invitation-sm.webp"
-      }
-    ],
     "catalogueCode": "B01",
     "category": "B",
     "kind": "portfolio",
@@ -788,32 +762,6 @@
   },
   {
     "code": "B02",
-    "colourThemes": [
-      {
-        "name": "Mint Green & Cream",
-        "palette": "Sage & Green",
-        "swatches": [
-          "#fbf8ef",
-          "#d3eadf",
-          "#4f8f78",
-          "#e2b84f"
-        ],
-        "image": "portfolio/B02/themes/mint-green-and-cream/invitation.webp",
-        "thumb": "portfolio/B02/themes/mint-green-and-cream/invitation-sm.webp"
-      },
-      {
-        "name": "Sunny Yellow & Cream",
-        "palette": "Ivory & Champagne",
-        "swatches": [
-          "#fdf8ec",
-          "#f6e6b4",
-          "#d9a43a",
-          "#a8772e"
-        ],
-        "image": "portfolio/B02/themes/sunny-yellow-and-cream/invitation.webp",
-        "thumb": "portfolio/B02/themes/sunny-yellow-and-cream/invitation-sm.webp"
-      }
-    ],
     "catalogueCode": "B02",
     "category": "B",
     "kind": "portfolio",

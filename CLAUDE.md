@@ -45,7 +45,9 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 
 ## Colour themes & song (owner's rules, 2026-12-07)
 
-* Every catalogue design offers its colours **as shown** plus **1–2 alternative colour themes** (`"colourThemes"` in
+* **Birthday designs (B01, B02…) come in their original colours only** — no `colourThemes` (owner, 2026-12-07); the
+  modal/design page shows "Colour theme: <name> · As shown" and the Custom Design note instead of a picker.
+* Every other catalogue design offers its colours **as shown** plus **1–2 alternative colour themes** (`"colourThemes"` in
   `designs.json`: name, palette, swatches, `image`/`thumb`/`pages` = colour preview). Customers pick one in the modal /
   design page (`ColourThemePicker`, with a small preview picture per option); the big preview / gallery switches to
   that theme's colour preview (same page stays open; the video stays in the original colours and says so). It goes
@@ -57,6 +59,13 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   original files, never add/remove/crop anything. `python3 scripts/recolour.py --hues CODE` lists a design's hues to
   write rules. Check every result by eye against the original (contact sheet) before publishing. `npm run check`
   fails if a theme has no preview or is missing a page.
+  Rule options beyond hue/lightness: `connected` (background only: pixels joined to the image edge, so names/text
+  inside the card keep their colour), `lightnessMap` [from lo, from hi, to lo, to hi] (dark → soft backgrounds keep
+  their texture), `except` / `only` (hand-marked polygons in % of width/height, for objects that share the exact
+  colour of the background, e.g. E04's satin shine vs its pink ribbons; E01 card + roses), `outsideBackground`.
+* Approved themes (owner, 2026-12-07): E01 Soft Yellow, Pink & Champagne / Brown, Champagne & White; E02 Soft Purple,
+  Champagne & Lilac / Dusty Rose & Ivory; E04 Soft Pink, Sage & Champagne / Olive, Red & Champagne; the others as
+  first proposed (W01–W03, E03, E05, A01–A03).
 * **No other colour requests on catalogue designs.** Any other colour = Custom Design (from RM25). Never write
   "we can recolour it to any theme" again.
 * **Song/music can be changed on every design** (video invitations).

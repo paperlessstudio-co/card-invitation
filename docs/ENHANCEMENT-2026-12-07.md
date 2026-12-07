@@ -42,6 +42,10 @@ templates, Similar Designs, NEW/BESTSELLER labels, copy code, share. Approved an
   palette row follows the theme; video note "in the original colours". B02 Sunny Yellow swatch → golden brown to
   match its preview. Tuned: B01 (only the pink frame, not skin/hair/teddy), B02 Sunny Yellow (no green patches),
   A01 Blush (clearly pink).
+- Owner's changes after review: birthday (B01, B02) original colours only (themes removed); E01 → Soft Yellow, Pink &
+  Champagne + Brown, Champagne & White; E02 Sage → Soft Purple, Champagne & Lilac; E04 → Soft Pink, Sage & Champagne +
+  Olive, Red & Champagne; the rest approved. recolour.py gained `connected`, `lightnessMap`, `except`/`only` regions,
+  `outsideBackground` (E04's satin shine and ribbons are the same colour, so their areas are marked by hand).
 - Design page info column is no longer sticky (it is ~1,800px tall, so the bottom part was hard to reach).
 
 ## Tests (2026-12-07)
