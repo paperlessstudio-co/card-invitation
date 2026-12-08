@@ -2,7 +2,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
 (async () => {
   fs.mkdirSync(path.join(__dirname, 'a'), { recursive: true });
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 600, height: 1000 }, deviceScaleFactor: 2 });
+  const p = await b.newPage({ viewport: { width: 1100, height: 1900 }, deviceScaleFactor: 2 });
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8">${fs.readFileSync(path.join(__dirname, 'fonts.html'))}
     <style>html,body{margin:0;background:transparent}svg{display:block}</style>
     <script src="info.js"></script><script src="el.js"></script><script src="assets-def.js"></script></head><body><div id="r"></div></body></html>`;

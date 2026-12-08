@@ -61,7 +61,7 @@ function archOpen(cx, by, w, h) {
 const arch = (cx, by, w, h) => archOpen(cx, by, w, h) + ' Z';
 
 // One arch layer (full sheet with arch cut out), as standalone SVG.
-function archLayerSVG({ w, h, fill, perf, foil, depth = 1, motif }) {
+function archLayerSVG({ w, h, fill, perf, foil, depth = 1, motif, gild }) {
   const by = H + 40, hole = arch(W / 2, by, w, h);
   const d = `M-60 -60 H${W + 60} V${H + 60} H-60 Z ${hole}`;
   let inner = '';
@@ -77,6 +77,7 @@ function archLayerSVG({ w, h, fill, perf, foil, depth = 1, motif }) {
   let s = `<defs>${LIGHTDEF}${goldDefs('g1')}</defs>`;
   s += paperShape(d, fill, { shadow: [0, 6 + depth * 3, 9 + depth * 4, .34], edge: archOpen(W / 2, by, w, h), inner, tx: -60, ty: -60, tw: W + 120, th: H + 120 });
   if (foil) s += `<path d="${archOpen(W / 2, by, w - 7, h - 5)}" fill="none" stroke="url(#g1)" stroke-width="1.5"/>`;
+  if (gild) s += `<path d="${archOpen(W / 2, by, w, h)}" fill="none" stroke="url(#g1)" stroke-width="1.6"/>`;
   return svg(s);
 }
 function svg(inner, w = W, h = H, extra = '') {
@@ -267,3 +268,31 @@ const ORGDEFS = `<defs>
   <radialGradient id="pearlg" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#F4EFE6"/><stop offset=".8" stop-color="#D9D0C0"/><stop offset="1" stop-color="#B9AE9B"/></radialGradient>
   <radialGradient id="pearlIri" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F3D9E0"/><stop offset="1" stop-color="#D8E8E2" stop-opacity="0"/></radialGradient>
 </defs>`;
+
+// ---------- calla lily ----------
+function calla(x, y, size, rot, stemLen = 160, o = {}) {
+  const g = uid('cl'), s = size / 100;
+  const spathe = `M0 0 C-9 -22 -30 -52 -27 -80 C-25 -96 -9 -104 6 -106 C20 -109 36 -121 44 -138 C39 -116 33 -99 26 -88 C21 -60 11 -24 0 0Z`;
+  const throat = `M-22 -82 C-18 -94 -4 -101 8 -102 C18 -103 27 -96 25 -88 C16 -84 -6 -80 -22 -82Z`;
+  return `<defs>
+    <linearGradient id="${g}" x1="0" y1="1" x2=".4" y2="0"><stop offset="0" stop-color="#C9CFA8"/><stop offset=".22" stop-color="#F3F1E6"/><stop offset=".6" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F6F2E6"/></linearGradient>
+    <linearGradient id="${g}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5E6B45"/><stop offset=".45" stop-color="#9AA77A"/><stop offset="1" stop-color="#56623F"/></linearGradient>
+    <radialGradient id="${g}t" cx=".45" cy=".6" r=".7"><stop offset="0" stop-color="#E4DCC2"/><stop offset="1" stop-color="#FBF8EF"/></radialGradient></defs>
+  <g transform="translate(${x} ${y}) rotate(${rot})" filter="url(#softsh)">
+    <path d="M-3 0 C-2 ${stemLen * .5} -4 ${stemLen * .8} -2 ${stemLen} L3 ${stemLen} C4 ${stemLen * .8} 3 ${stemLen * .5} 3 0Z" fill="url(#${g}s)" transform="scale(${s * 1.3} 1)"/>
+    <g transform="scale(${s})">
+      <path d="${spathe}" fill="url(#${g})" stroke="rgba(150,140,110,.45)" stroke-width=".7"/>
+      <path d="${throat}" fill="url(#${g}t)" opacity=".95"/>
+      <path d="M-1 -62 C0 -72 3 -82 6 -92" stroke="#E2B94A" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <path d="M-1 -62 C0 -72 3 -82 6 -92" stroke="#F3D57E" stroke-width="2" stroke-linecap="round" fill="none" transform="translate(-1 0)"/>
+      <path d="M-10 -40 C-12 -60 -18 -72 -20 -80" stroke="rgba(170,160,130,.35)" stroke-width=".8" fill="none"/>
+      <path d="M10 -40 C16 -62 24 -80 32 -110" stroke="rgba(170,160,130,.3)" stroke-width=".7" fill="none"/>
+    </g></g>`;
+}
+// pearl strand along quadratic curve
+function pearlStrand(x1, y1, cx, cy, x2, y2, r = 4) {
+  let s = '', t = 0; const pt = t => [(1 - t) ** 2 * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) ** 2 * y1 + 2 * (1 - t) * t * cy + t * t * y2];
+  let [px, py] = pt(0); s += pearl(px, py, r);
+  while (t < 1) { let t2 = t; let q; do { t2 += .002; q = pt(t2); } while (Math.hypot(q[0] - px, q[1] - py) < r * 2.05 && t2 < 1); if (t2 >= 1) break; [px, py] = q; s += pearl(px, py, r); t = t2; }
+  return s;
+}

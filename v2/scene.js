@@ -8,8 +8,9 @@ const prog = (t, a, b) => clamp((t - a) / (b - a));
 const lerp = (a, b, k) => a + (b - a) * k;
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-const DUR = window.DUR || 52;
-const S = { bis: [12.6, 19.0], names: [19.8, 26.6], parents: [27.4, 34.6], details: [35.4, 42.6], close: [43.4, 999] };
+const DUR = window.DUR || 44;
+const S = { bis: [11.8, 15.6], names: [16.2, 22.4], parents: [23.0, 29.2], details: [29.8, 35.6], close: [36.2, 999] };
+const BUMPS = [15.9, 22.7, 29.5, 35.9];
 
 // ---------- content ----------
 const G = 'gold';
@@ -23,7 +24,7 @@ const LINES = [
   // Couple
   { s: 'names', d: 0, top: 390, html: I.title, css: 'font-size:10.5px;letter-spacing:.5em;color:#6B5547;padding-left:.5em', cls: 'caps lp' },
   { s: 'names', d: .35, top: 428, html: I.bride, css: 'font-size:52px;font-weight:300', cls: 'serif it lp' },
-  { s: 'names', d: .8, top: 500, html: '&amp;', css: 'font-size:48px;font-weight:300', cls: 'serif it ' + G },
+  { s: 'names', d: .8, top: 500, html: '&amp;', css: 'font-size:50px;font-weight:400', cls: 'serif it ' + G },
   { s: 'names', d: 1.1, top: 556, html: I.groom, css: 'font-size:52px;font-weight:300', cls: 'serif it lp' },
   { s: 'names', d: 1.6, top: 650, html: rule(140) },
   // Parents (on vellum)
@@ -63,13 +64,13 @@ vel.innerHTML = `<div class="sheet"></div><svg width="350" height="560" viewBox=
   <path d="M12 560 L12 242 C12 124 160 70 175 22 C190 70 338 124 338 242 L338 560" fill="none" stroke="url(#vg)" stroke-width=".8" opacity=".9"/></svg>`;
 content.insertBefore(vel, content.firstChild);
 
-// particles
-const parts = $('parts'), P = [];
+// particles: florets inside the card (couple scene) + petals over the whole stage (closing)
+const parts = $('parts'), petals = $('petals'), P = [];
 { const R = rng(77);
-  for (let i = 0; i < 34; i++) { const e = document.createElement('div'); e.className = R() < .55 ? 'fl' : 'pt'; parts.appendChild(e);
-    P.push({ e, x: 30 + R() * 480, t0: 43.0 + R() * 6.5, v: 50 + R() * 45, a: 10 + R() * 26, f: .6 + R() * 1.2, ph: R() * 6, s: .55 + R() * .7, r: R() * 360, vr: (R() - .5) * 160 }); }
+  for (let i = 0; i < 40; i++) { const e = document.createElement('div'); e.className = R() < .5 ? 'fl' : 'pt'; petals.appendChild(e);
+    P.push({ e, x: 20 + R() * 500, t0: 36.0 + R() * 7.5, v: 45 + R() * 45, a: 10 + R() * 26, f: .6 + R() * 1.2, ph: R() * 6, s: .55 + R() * .75, r: R() * 360, vr: (R() - .5) * 160 }); }
   for (let i = 0; i < 9; i++) { const e = document.createElement('div'); e.className = 'fl'; parts.appendChild(e);
-    P.push({ e, x: 60 + R() * 420, t0: 19.6 + R() * 5, v: 30 + R() * 20, a: 14 + R() * 18, f: .5 + R() * .6, ph: R() * 6, s: .45 + R() * .4, r: 0, vr: 0 }); }
+    P.push({ e, x: 60 + R() * 420, t0: 16.0 + R() * 5, v: 30 + R() * 20, a: 14 + R() * 18, f: .5 + R() * .6, ph: R() * 6, s: .45 + R() * .4, r: 0, vr: 0 }); }
 }
 const dust = $('dust'), D = [];
 { const R = rng(5); for (let i = 0; i < 40; i++) { const b = document.createElement('b'); dust.appendChild(b); D.push({ b, x: R() * 540, y: R() * 960, v: 5 + R() * 10, a: 6 + R() * 10, ph: R() * 6, s: .6 + R() * 1.4 }); } }
@@ -77,34 +78,41 @@ const dust = $('dust'), D = [];
 // ---------- camera / envelope ----------
 const K = 0.837, CARD_Y0 = 110, CARD_Y1 = -420;
 const CAM_END = { cx: 44 + 270 * K, cy: CARD_Y1 + 480 * K, z: 1 / K };
+const FLAT = { cx: 292, cy: 40, z: .62, r: -5 };
 function camera(t) {
-  let c = { cx: 270, cy: 480, z: 1 + .035 * ease(t / 6) };
-  if (t > 6) { const k = ease(prog(t, 6.2, 8.9)); c = { cx: 270, cy: lerp(480, 395, k), z: Math.exp(lerp(Math.log(1.035), Math.log(.74), k)) }; }
-  if (t > 9.3) { const k = ease(prog(t, 9.3, 12.2)); c = { cx: lerp(270, CAM_END.cx, k), cy: lerp(395, CAM_END.cy, k), z: Math.exp(lerp(Math.log(.74), Math.log(CAM_END.z), k)) }; }
+  let c = { cx: 270, cy: 480, z: 1 + .04 * ease(t / 5.8), r: 0 };
+  if (t > 5.9) { const k = ease(prog(t, 5.9, 8.4)); c = { cx: 270, cy: lerp(480, 395, k), z: Math.exp(lerp(Math.log(1.04), Math.log(.74), k)), r: 0 }; }
+  if (t > 8.7) { const k = ease(prog(t, 8.7, 11.4)); c = { cx: lerp(270, CAM_END.cx, k), cy: lerp(395, CAM_END.cy, k), z: Math.exp(lerp(Math.log(.74), Math.log(CAM_END.z), k)), r: 0 }; }
+  if (t > 38.6) { const k = ease(prog(t, 38.6, 42.0)); c = { cx: lerp(CAM_END.cx, FLAT.cx, k), cy: lerp(CAM_END.cy, FLAT.cy, k), z: Math.exp(lerp(Math.log(CAM_END.z), Math.log(FLAT.z), k)), r: FLAT.r * k };
+    const k2 = prog(t, 42.0, 44); c.z *= 1 + .02 * k2; }
   return c;
+}
+function glint(el, x, y, t, t0, size = 1) {
+  const k = prog(t, t0, t0 + .9), o = Math.sin(Math.PI * k);
+  set(el, { opacity: o, transform: `translate(${x - 45}px,${y - 45}px) rotate(${k * 90}deg) scale(${(.4 + .9 * o) * size})`, display: o <= .001 ? 'none' : 'block' });
 }
 const set = (el, css) => { for (const k in css) el.style[k] = css[k]; };
 
 window.seek = function (t) {
   const c = camera(t);
-  $('world').style.transform = `translate(${270 - c.cx * c.z}px,${480 - c.cy * c.z}px) scale(${c.z})`;
+  $('world').style.transform = `translate(270px,480px) rotate(${c.r}deg) scale(${c.z}) translate(${-c.cx}px,${-c.cy}px)`;
   // seal + corsage lift away
-  const lift = ease(prog(t, 5.9, 7.0));
+  const lift = ease(prog(t, 5.6, 6.6));
   set($('seal'), { transform: `translate(${270 - 75}px,${615 - 75 - 60 * lift}px) scale(${1 + .25 * lift})`, opacity: 1 - lift, display: lift >= 1 ? 'none' : 'block' });
   set($('corsage'), { transform: `translateY(${-40 * lift}px) scale(${1 + .06 * lift})`, transformOrigin: '270px 615px', opacity: 1 - lift, display: lift >= 1 ? 'none' : 'block' });
   // flap
-  const th = 180 * ease(prog(t, 6.6, 8.4));
+  const th = 180 * ease(prog(t, 6.2, 7.9));
   set($('flapClosed'), { transform: `rotateX(${th}deg)`, display: th < 90 ? 'block' : 'none' });
   set($('flapOpen'), { transform: `rotateX(${th - 180}deg)`, display: th >= 90 ? 'block' : 'none' });
   // card rise
-  const r = ease(prog(t, 8.3, 10.9));
+  const r = ease(prog(t, 7.8, 10.2));
   $('card').style.transform = `translateY(${lerp(0, CARD_Y1 - CARD_Y0, r)}px) scale(${K})`;
   // envelope away
-  const ea = ease(prog(t, 10.8, 11.8));
-  for (const id of ['envBack', 'pocket', 'flapOpen']) { const e = $(id); e.style.opacity = 1 - ea; if (ea >= 1) e.style.display = 'none'; }
+  const ea = ease(prog(t, 10.2, 11.0));
+  for (const id of ['envBack', 'pocket', 'flapOpen']) { const e = $(id); e.style.opacity = 1 - ea; e.style.display = ea >= 1 ? 'none' : (id === 'flapOpen' ? (th >= 90 ? 'block' : 'none') : 'block'); }
   if (ea >= 1) $('flapClosed').style.display = 'none';
   // layered dolly + scene-change breaths
-  const td = Math.max(0, t - 11), bumps = [19.4, 27.0, 35.0, 43.0].reduce((s, b) => s + Math.exp(-Math.pow((t - b) / .9, 2)), 0);
+  const td = Math.max(0, t - 11), bumps = BUMPS.reduce((s, b) => s + Math.exp(-Math.pow((t - b) / .9, 2)), 0);
   const L = { L1: [.0024, .03], floraFront: [.0026, .034], L2: [.0018, .022], L3: [.0013, .015], floraMid: [.0011, .012], L4: [.0008, .009] };
   for (const id in L) $(id).style.transform = `scale(${1 + L[id][0] * td + L[id][1] * bumps})`;
   $('content').style.transform = `scale(${1 + .0004 * td})`;
@@ -123,6 +131,10 @@ window.seek = function (t) {
   // card seal stamp
   { const a = S.close[0], k = prog(t, a, a + .75), o = clamp(k * 3), sc = k < 1 ? 1.45 - .45 * easeOut(k) : 1;
     set($('cardSeal'), { opacity: o, transform: `scale(${sc}) rotate(${(1 - easeOut(k)) * -8}deg)`, display: o <= 0 ? 'none' : 'block', filter: `drop-shadow(0 ${(sc - 1) * 40}px ${6 + (sc - 1) * 30}px rgba(40,25,10,${.15 + (sc - 1) * .2}))` }); }
+  // flat-lay props appear once the opening envelope is gone (off-camera)
+  for (const id of ['flatUnder', 'flatOver']) $(id).style.display = t > 11.2 ? 'block' : 'none';
+  glint($('glint1'), 270 + 20, 600, t, 2.0, 1.1);
+  glint($('glint2'), 300, 400, t, S.close[0] + .9, 1.2);
   // particles
   for (const p of P) {
     const dt = t - p.t0;
@@ -138,7 +150,7 @@ window.seek = function (t) {
   // leaf shadow drift
   $('shadow').style.transform = `translate(${22 * Math.sin(t * .21)}px,${14 * Math.sin(t * .16 + 1)}px) rotate(${1.2 * Math.sin(t * .13)}deg)`;
   // fade from / to soft white at very start and end
-  $('stage').style.filter = t < .8 ? `brightness(${t / .8})` : 'none';
+  { const k = ease(prog(t, 0, 1.6)); $('stage').style.filter = k < 1 ? `blur(${(1 - k) * 7}px) brightness(${.35 + .65 * k})` : 'none'; }
 };
 window.DURATION = DUR;
 window.whenReady = async () => {

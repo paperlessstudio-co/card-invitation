@@ -33,6 +33,12 @@ html,body{margin:0;background:#000}
 #light{position:absolute;inset:0;background:radial-gradient(120% 80% at 15% 5%,rgba(255,243,214,.45),rgba(255,243,214,0) 60%);mix-blend-mode:soft-light}
 #vig{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 48%,rgba(0,0,0,0) 60%,rgba(40,25,12,.28) 100%)}
 #dust{position:absolute;inset:0}
+#petals{position:absolute;inset:0;pointer-events:none}
+.flat{position:absolute;left:-240px;top:-920px;width:1020px;height:1820px;display:none}
+.glint{position:absolute;width:90px;height:90px;left:0;top:0;mix-blend-mode:screen;pointer-events:none;
+ background:radial-gradient(circle,rgba(255,250,232,1) 0,rgba(255,240,200,.65) 6%,rgba(255,236,190,0) 22%),
+ linear-gradient(90deg,rgba(255,246,220,0) 0,rgba(255,246,220,.95) 50%,rgba(255,246,220,0) 100%) center/100% 2px no-repeat,
+ linear-gradient(0deg,rgba(255,246,220,0) 0,rgba(255,246,220,.95) 50%,rgba(255,246,220,0) 100%) center/2px 100% no-repeat;opacity:0}
 #dust b{position:absolute;width:2px;height:2px;border-radius:50%;background:#FFF6DE;box-shadow:0 0 3px #FFF1CC}
 #env #cardSeal{position:absolute;left:190px;top:375px;width:160px;height:160px;transform-origin:80px 80px}
 </style></head>
@@ -40,6 +46,7 @@ html,body{margin:0;background:#000}
 <div id="stage">
   <div id="world">
     <div id="linen"><i></i></div>
+    <img id="flatUnder" class="flat" src="a/flatUnder.png">
     <div id="env">
       <img id="envBack" src="a/envBack.png">
       <img id="flapOpen" src="a/flapOpen.png">
@@ -51,18 +58,23 @@ html,body{margin:0;background:#000}
         <img class="L" id="L3" src="a/L3.png">
         <img class="L" id="L2" src="a/L2.png">
         <img class="L" id="L1" src="a/L1.png">
+        <img class="L" id="frame" src="a/frame.png" style="transform:none">
         <img class="L" id="floraFront" src="a/floraFront.png">
         <img id="cardSeal" src="a/seal.png">
+        <div id="glint2" class="glint"></div>
         <div id="parts"></div>
       </div>
       <img id="pocket" src="a/pocket.png">
       <img id="flapClosed" src="a/flapClosed.png">
       <img id="corsage" src="a/corsage.png">
       <img id="seal" src="a/seal.png">
+      <div id="glint1" class="glint"></div>
     </div>
+    <img id="flatOver" class="flat" src="a/flatOver.png">
   </div>
   <img id="shadow" src="tex/shadow.png">
   <div id="dust"></div>
+  <div id="petals"></div>
   <div id="light"></div>
   <div id="vig"></div>
 </div>

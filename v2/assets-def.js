@@ -15,18 +15,26 @@ const ASSETS = {
       <filter id="bgt" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feImage href="${TEX}paper.png" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="t"/><feBlend in="SourceGraphic" in2="t" mode="multiply"/></filter>
       <rect width="${W}" height="${H}" fill="url(#gl)" filter="url(#bgt)"/>`),
   L4: () => archLayerSVG({ w: 360, h: 720, fill: '#E7DCC8', foil: true, depth: 1, motif: `<defs>${goldDefs('g2')}</defs>` + cengkih(W / 2, H + 40 - 720 - 17, 7, 'url(#g2)') }),
-  L3: () => archLayerSVG({ w: 392, h: 752, fill: PAL.cocoa, depth: 2 }),
-  L2: () => archLayerSVG({ w: 424, h: 786, fill: PAL.sage, depth: 3, perf: { off: 9, color: '#4A3228', size: 2.6, gap: 9 } }),
-  L1: () => archLayerSVG({ w: 476, h: 846, fill: '#F2EBDD', depth: 4, perf: { off: 13, color: '#6C765A', size: 3.1, gap: 11, second: true } }),
+  L3: () => archLayerSVG({ w: 392, h: 752, fill: PAL.cocoa, depth: 2, gild: true }),
+  L2: () => archLayerSVG({ w: 424, h: 786, fill: PAL.sage, depth: 3, gild: true, perf: { off: 9, color: '#4A3228', size: 2.6, gap: 9 } }),
+  L1: () => archLayerSVG({ w: 476, h: 846, fill: '#F2EBDD', depth: 4, gild: true, perf: { off: 13, color: '#6C765A', size: 3.1, gap: 11, second: true } }),
   floraMid: () => svg(ORGDEFS + gyps(41, 95, 985, 230, -1.3, { scale: 1.05 }) + gyps(47, 80, 990, 160, -1.0, { scale: .9 }) +
       gyps(43, 445, 985, 240, -1.86, { scale: 1.05 }) + gyps(49, 462, 995, 170, -2.15, { scale: .9 })),
   floraFront: () => {
     let s = ORGDEFS;
+    s += calla(46, 990, 62, 12, 200) + calla(500, 995, 66, -14, 200) + calla(22, 1000, 50, 28, 200);
     s += leafSprig(5, 20, 990, 170, -1.05, { scale: 1.1 }) + leafSprig(6, 520, 995, 175, -2.1, { scale: 1.1 });
     s += gyps(51, 40, 990, 150, -.75, { scale: .95 }) + gyps(53, 500, 990, 150, -2.4, { scale: .95 });
     s += melatiBud(70, 905, 6, -30) + melatiBud(470, 900, 6, 35) + melatiBud(48, 880, 5.5, -55);
     s += melati(36, 935, 20, 10) + melati(88, 952, 17, 40) + melati(500, 930, 21, -15) + melati(452, 955, 16, 20);
-    s += pearl(130, 948, 5) + pearl(118, 935, 3.5) + pearl(410, 950, 4.5) + pearl(425, 940, 3);
+    s += pearlStrand(60, 968, 270, 905, 480, 968, 3.6);
+    return svg(s);
+  },
+  frame: () => {
+    const g = `<defs>${goldDefs('gf')}</defs>`;
+    let s = g + `<rect x="13" y="13" width="514" height="934" fill="none" stroke="url(#gf)" stroke-width="1.1"/><rect x="18.5" y="18.5" width="503" height="923" fill="none" stroke="url(#gf)" stroke-width=".5"/>`;
+    for (const [x, y] of [[13, 13], [527, 13], [13, 947], [527, 947]]) s += cengkih(x, y, 6, 'url(#gf)');
+    s += `<line x1="196" y1="44" x2="252" y2="44" stroke="url(#gf)" stroke-width=".8"/><line x1="288" y1="44" x2="344" y2="44" stroke="url(#gf)" stroke-width=".8"/>` + cengkih(270, 44, 8, 'url(#gf)') + cengkih(232, 44, 3, 'url(#gf)') + cengkih(308, 44, 3, 'url(#gf)');
     return svg(s);
   },
   // ---------- envelope ----------
@@ -66,7 +74,9 @@ const ASSETS = {
   corsage: () => {
     const { x: cx, y: cy } = TIP;
     let s = ORGDEFS;
+    s += calla(cx - 20, cy + 40, 64, -58, 150) + calla(cx + 22, cy + 40, 60, 62, 140);
     s += ribbonTail(cx - 6, cy + 4, 250, 1.95, 22, .3) + ribbonTail(cx + 6, cy + 4, 230, 1.25, 22, -.25);
+    s += pearlStrand(cx - 150, cy + 150, cx, cy + 250, cx + 150, cy + 150, 3.4);
     s += leafSprig(11, cx + 10, cy + 10, 170, -2.55, { scale: 1.1 }) + leafSprig(12, cx - 10, cy + 10, 160, -.55, { scale: 1.05 });
     s += leafSprig(13, cx, cy, 150, 2.35, { scale: .95 }) + leafSprig(14, cx, cy, 140, .75, { scale: .95 });
     s += gyps(61, cx, cy, 200, -2.8, { scale: 1 }) + gyps(63, cx, cy, 190, -.3, { scale: 1 }) + gyps(65, cx, cy, 150, 2.0, { scale: .9 }) + gyps(67, cx, cy, 150, 1.1, { scale: .9 });
@@ -76,5 +86,33 @@ const ASSETS = {
     return svg(s);
   },
   seal: () => sealSVG({ mono: INFO.initials, seed: 4 }),
+  flatUnder: () => {
+    const VX = -240, VY = -920, VW = 1020, VH = 1820;
+    let s = `<defs>${LIGHTDEF}${goldDefs('gt')}</defs>` + ORGDEFS;
+    s += ribbonStrip(-300, 560, 840, -600, 34);
+    s += `<g transform="translate(40 520) rotate(-13) scale(.64) translate(-270 -480)"><image href="a/envBack.png" width="540" height="960"/><image href="a/pocket.png" width="540" height="960"/><image href="a/flapClosed.png" width="540" height="960"/></g>`;
+    // Bismillah tag card
+    const tc = `M-95 -125 h190 v250 h-190Z`;
+    s += `<g transform="translate(590 -470) rotate(9)">` + paperShape(tc, '#F5EFE4', { shadow: [2, 8, 10, .35], tx: -300, ty: -300, tw: 600, th: 600 }) +
+      `<rect x="-85" y="-115" width="170" height="230" fill="none" stroke="url(#gt)" stroke-width=".8"/>` + cengkih(0, -70, 6, 'url(#gt)') +
+      `<text x="0" y="-12" text-anchor="middle" font-family="Amiri" font-size="19" fill="url(#gt)" direction="rtl">بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيْمِ</text>` +
+      `<text x="0" y="40" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-size="22" fill="#4A3328">${INFO.short[0]} &amp; ${INFO.short[1]}</text>` +
+      `<text x="0" y="66" text-anchor="middle" font-family="Jost" font-size="7.5" letter-spacing="3" fill="#6B5547">${INFO.dateNum}</text></g>`;
+    s += calla(10, -330, 110, -128, 300) + calla(40, -270, 96, -112, 300);
+    s += leafSprig(21, 770, 140, 280, 3.4, { scale: 1.5, leaves: 13 }) + leafSprig(22, -230, -40, 240, -.3, { scale: 1.4 });
+    s += gyps(71, 760, 330, 230, 3.5, { scale: 1.2 }) + gyps(73, -230, -120, 220, -.5, { scale: 1.2 });
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VX} ${VY} ${VW} ${VH}" width="${VW}" height="${VH}">${s}</svg>`;
+  },
+  flatOver: () => {
+    const VX = -240, VY = -920, VW = 1020, VH = 1820;
+    let s = ORGDEFS;
+    s += pearlStrand(330, 470, 520, 300, 740, 380, 5.2) + pearlStrand(380, 500, 560, 360, 760, 440, 4.2);
+    s += melati(560, 330, 30, 10) + melati(610, 380, 24, -20) + melati(520, 420, 22, 30) + melatiBud(640, 320, 8, 60) + melatiBud(590, 440, 7, 140);
+    s += melati(-130, 160, 26, 0) + melati(-90, 210, 20, 25) + melatiBud(-160, 200, 7, -100);
+    s += melati(160, -610, 24, 15) + melati(215, -590, 18, -15) + melatiBud(120, -590, 7, -60);
+    s += pearl(-40, 620, 6) + pearl(-20, 640, 4.5) + pearl(700, -200, 5.5) + pearl(-150, -500, 5);
+    s += `<g transform="translate(-120 460) rotate(14)"><image href="a/seal.png" x="-62" y="-62" width="124" height="124"/></g>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VX} ${VY} ${VW} ${VH}" width="${VW}" height="${VH}">${s}</svg>`;
+  },
 };
 const ASSET_SIZE = { seal: [300, 300] };

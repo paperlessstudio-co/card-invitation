@@ -9,9 +9,9 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await p.evaluate(() => whenReady());
   const dur = await p.evaluate(() => DURATION), N = Math.round(dur * +fps);
   const args = ['-y', '-f', 'image2pipe', '-framerate', fps, '-c:v', 'mjpeg', '-i', '-'];
-  if (audio) args.push('-ss', aStart, '-i', audio);
+  if (audio) args.push('-i', audio);
   args.push('-c:v', 'libx264', '-preset', 'slow', '-crf', scale > 1 ? '16' : '20', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart');
-  if (audio) args.push('-c:a', 'aac', '-b:a', '256k', '-af', `afade=t=out:st=${dur - 2.5}:d=2.5`, '-shortest');
+  if (audio) args.push('-c:a', 'aac', '-b:a', '256k', '-t', String(dur));
   args.push(out);
   const ff = spawn('ffmpeg', args, { stdio: ['pipe', 'ignore', 'inherit'] });
   const t0 = Date.now();

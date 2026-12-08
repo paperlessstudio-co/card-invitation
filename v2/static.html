@@ -25,7 +25,9 @@ let s = `<defs>${LIGHTDEF}${goldDefs('gs')}
   <filter id="lpi" x="-5%" y="-5%" width="110%" height="110%"><feOffset in="SourceAlpha" dy=".9" result="o"/><feFlood flood-color="#fff" flood-opacity=".65"/><feComposite in2="o" operator="in" result="w"/><feGaussianBlur in="SourceAlpha" stdDeviation=".8" result="b"/><feOffset in="b" dy="-.6" result="bo"/><feComposite in="SourceAlpha" in2="bo" operator="out" result="ins"/><feFlood flood-color="#1c110b" flood-opacity=".55"/><feComposite in2="ins" operator="in" result="ish"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/><feMergeNode in="ish"/></feMerge></filter>
 </defs>
 <rect width="${SW}" height="${SH}" fill="#D8CDB9" filter="url(#bgl)"/>`;
+s += ORGDEFS + ribbonStrip(-40, 700, 600, -40, 30);
 s += paperShape(deckle(9), '#F5EFE4', { shadow: [2, 9, 12, .38], tex: 'tex/paper_s.png', tw: SW, th: SH });
+s += `<path d="${deckle(9)}" fill="none" stroke="url(#gs)" stroke-width="1.3"/>`;
 // blind-debossed double arch
 s += `<g filter="url(#deb)"><path d="${archOpen(cx, by, aw, ah)}" fill="none" stroke="#EFE7D8" stroke-width="2.2"/><path d="${archOpen(cx, by, aw - 18, ah - 13)}" fill="none" stroke="#EFE7D8" stroke-width="1"/></g>`;
 s += `<line x1="${cx - aw / 2 - 26}" y1="${by}" x2="${cx + aw / 2 + 26}" y2="${by}" stroke="url(#gs)" stroke-width=".9"/>`;
@@ -39,8 +41,8 @@ s += `<line x1="250" y1="510" x2="290" y2="510" stroke="url(#gs)" stroke-width="
 s += T(cx, 536, `${I.day.toUpperCase()} · ${I.d} ${I.m.toUpperCase()} ${I.y}`, `font-family="Jost" font-size="10.2" letter-spacing="3.6" fill="#4A3328" filter="url(#lpi)"`);
 s += T(cx, 561, I.venue, `font-family="Cormorant Garamond" font-style="italic" font-size="18" fill="#4A3328" filter="url(#lpi)"`);
 // a single tucked sprig + two pearls
-s += ORGDEFS + gyps(31, 545, 690, 160, -2.0, { scale: .9 }) + leafSprig(8, 545, 675, 135, -2.5, { scale: .9, leaves: 9 }) +
-  melatiBud(447, 598, 5.5, -40) + melati(470, 626, 17, 20) + melati(500, 600, 13, -10) + pearl(70, 652, 4.6) + pearl(84, 660, 3.4);
+s += gyps(31, 545, 690, 160, -2.0, { scale: .9 }) + leafSprig(8, 545, 675, 135, -2.5, { scale: .9, leaves: 9 }) +
+  melatiBud(447, 598, 5.5, -40) + melati(470, 626, 17, 20) + melati(500, 600, 13, -10) + pearlStrand(-10, 610, 70, 690, 210, 668, 3.8) + calla(470, 618, 66, -46, 220);
 document.getElementById('svgc').innerHTML = svg(s, SW, SH);
 window.ready = (async () => { await document.fonts.load("300 60px 'Cormorant Garamond'"); await document.fonts.load("20px Amiri"); await document.fonts.ready; return 1; })();
 </script></body></html>
