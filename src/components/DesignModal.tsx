@@ -111,7 +111,7 @@ function DesignModal({ d, onClose }: { d: Design; onClose: () => void }) {
       onMouseDown={(e) => { downOnOverlay.current = e.target === e.currentTarget; }}
       onClick={(e) => { if (e.target === e.currentTarget && downOnOverlay.current && desktop()) onClose(); }}
     >
-      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="dm-title" aria-describedby="dm-desc"
+      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="dm-title" aria-describedby={d.description ? "dm-desc" : undefined}
         className="modal-enter relative flex h-[100dvh] w-full flex-col bg-paper shadow-[0_30px_80px_-20px_rgba(30,18,10,.55)] sm:h-auto sm:max-h-[min(92vh,980px)] sm:max-w-[1120px]">
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-4 py-2.5 sm:px-7">
           <p className="eyebrow !text-[0.66rem]">Design details · {d.code}</p>
@@ -339,7 +339,7 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
             <CopyCodeButton code={d.code} />
             <ShareButton d={d} />
           </div>
-          <p id="dm-desc" className="mt-5 text-[0.98rem] text-ink-soft">{d.description}</p>
+          {d.description && <p id="dm-desc" className="mt-5 text-[0.98rem] text-ink-soft">{d.description}</p>}
 
           <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5 text-[0.86rem]">
             <div><dt className="eyebrow !text-[0.6rem]">Occasion</dt><dd className="mt-1">{coll?.name} · {d.occasion}</dd></div>

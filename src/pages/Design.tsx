@@ -28,7 +28,7 @@ export default function DesignPage() {
   useEffect(() => { setCw(0); setSlide(0); setPkg(packages[0].id); setRsvp(false); setColourName(d ? colourOptions(d)[0].name : ''); }, [param]);
   useSeo({
     title: d ? `${d.name} (${d.code}) — ${d.occasion}` : 'Design not found',
-    description: d ? `${d.description} Digital ${d.occasion.toLowerCase()} invitation, available as a static card or animated video. Design code ${d.code}.` : 'Design not found',
+    description: d ? `${d.description ? d.description + ' ' : ''}Digital ${d.occasion.toLowerCase()} invitation, available as a static card or animated video. Design code ${d.code}.` : 'Design not found',
     image: d ? coverImage(d) : undefined,
     path: d ? designPath(d) : '',
   });
@@ -133,7 +133,7 @@ export default function DesignPage() {
               <CopyCodeButton code={d.code} />
               <ShareButton d={d} />
             </div>
-            <p className="mt-6 text-[1.04rem] text-ink-soft">{d.description}</p>
+            {d.description && <p className="mt-6 text-[1.04rem] text-ink-soft">{d.description}</p>}
 
             <div className="mt-8 border-t border-line pt-6">
               <ColourThemePicker d={d} value={colourName} onChange={pickColour} />

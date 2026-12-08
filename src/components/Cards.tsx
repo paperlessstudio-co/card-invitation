@@ -45,7 +45,7 @@ export function ProductCard({ d, delay = 0, priority = false }: { d: Design; del
           <p className="mt-0.5 text-[0.78rem] text-ink-soft leading-snug">{d.occasion}</p>
           <span className="mt-2.5 inline-flex items-center gap-1.5 border-b border-ink/30 pb-0.5 text-[0.64rem] uppercase tracking-[0.2em] transition-colors group-hover:border-ink">View Details <Icon.arrow className="size-3" /></span>
         </div>
-        <p className="sr-only">{coll?.name}. {d.description}</p>
+        <p className="sr-only">{coll?.name}.{d.description ? ` ${d.description}` : ''}</p>
       </Link>
     </Reveal>
   );
