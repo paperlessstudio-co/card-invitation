@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400&display=block">
+<style>html,body{margin:0}#c{position:relative;width:540px;height:675px;overflow:hidden}
+#c>*{position:absolute;left:0;top:0}
+#sh{width:540px;height:675px;mix-blend-mode:multiply;opacity:.6}
+#lt{width:540px;height:675px;background:radial-gradient(110% 80% at 12% 0%,rgba(255,244,218,.5),rgba(255,244,218,0) 60%);mix-blend-mode:soft-light}
+#vg{width:540px;height:675px;background:radial-gradient(95% 75% at 50% 50%,rgba(0,0,0,0) 62%,rgba(40,25,12,.22))}</style>
+<script src="info.js"></script><script src="el.js"></script></head><body>
+<div id="c"><div id="svgc"></div><img id="sh" src="tex/shadow_s.png"><div id="lt"></div><div id="vg"></div></div>
+<script>
+const SW = 540, SH = 675, I = INFO;
+const x0 = 40, y0 = 38, cw = 460, ch = 600;
+function deckle(seed) {
+  const R = rng(seed); let d = `M${x0} ${y0}`; const j = () => (R() - .5) * 1.6;
+  for (let x = x0; x <= x0 + cw; x += 3) d += ` L${x} ${y0 + j()}`;
+  for (let y = y0; y <= y0 + ch; y += 3) d += ` L${x0 + cw + j()} ${y}`;
+  for (let x = x0 + cw; x >= x0; x -= 3) d += ` L${x} ${y0 + ch + j()}`;
+  for (let y = y0 + ch; y >= y0; y -= 3) d += ` L${x0 + j()} ${y}`;
+  return d + 'Z';
+}
+const cx = 270, by = 590, aw = 300, ah = 476, aTop = by - ah;
+let s = `<defs>${LIGHTDEF}${goldDefs('gs')}
+  <filter id="bgl" filterUnits="userSpaceOnUse" x="0" y="0" width="${SW}" height="${SH}"><feImage href="tex/linen_s.png" x="0" y="0" width="${SW}" height="${SH}" preserveAspectRatio="none" result="t"/><feBlend in="SourceGraphic" in2="t" mode="multiply"/></filter>
+  <filter id="deb" x="-5%" y="-5%" width="110%" height="110%"><feOffset in="SourceAlpha" dy="1" result="o"/><feGaussianBlur in="o" stdDeviation=".6" result="ob"/><feComposite in="SourceAlpha" in2="ob" operator="out" result="in"/><feFlood flood-color="#4d3a26" flood-opacity=".5"/><feComposite in2="in" operator="in" result="sh"/><feOffset in="SourceAlpha" dy="-.7" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="h0"/><feFlood flood-color="#fff" flood-opacity=".9"/><feComposite in2="h0" operator="in" result="hi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/><feMergeNode in="hi"/></feMerge></filter>
+  <filter id="lpi" x="-5%" y="-5%" width="110%" height="110%"><feOffset in="SourceAlpha" dy=".9" result="o"/><feFlood flood-color="#fff" flood-opacity=".65"/><feComposite in2="o" operator="in" result="w"/><feGaussianBlur in="SourceAlpha" stdDeviation=".8" result="b"/><feOffset in="b" dy="-.6" result="bo"/><feComposite in="SourceAlpha" in2="bo" operator="out" result="ins"/><feFlood flood-color="#1c110b" flood-opacity=".55"/><feComposite in2="ins" operator="in" result="ish"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/><feMergeNode in="ish"/></feMerge></filter>
+</defs>
+<rect width="${SW}" height="${SH}" fill="#D8CDB9" filter="url(#bgl)"/>`;
+s += paperShape(deckle(9), '#F5EFE4', { shadow: [2, 9, 12, .38], tex: 'tex/paper_s.png', tw: SW, th: SH });
+// blind-debossed double arch
+s += `<g filter="url(#deb)"><path d="${archOpen(cx, by, aw, ah)}" fill="none" stroke="#EFE7D8" stroke-width="2.2"/><path d="${archOpen(cx, by, aw - 18, ah - 13)}" fill="none" stroke="#EFE7D8" stroke-width="1"/></g>`;
+s += `<line x1="${cx - aw / 2 - 26}" y1="${by}" x2="${cx + aw / 2 + 26}" y2="${by}" stroke="url(#gs)" stroke-width=".9"/>`;
+s += cengkih(cx, aTop - 15, 5.5, 'url(#gs)');
+const T = (x, y, str, css) => `<text x="${x}" y="${y}" text-anchor="middle" ${css}>${str}</text>`;
+s += T(cx, 226, 'بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيْمِ', `font-family="Amiri" font-size="21" fill="url(#gs)" direction="rtl" filter="url(#lpi)"`);
+s += T(226, 372, I.initials[0], `font-family="Cormorant Garamond" font-weight="300" font-size="128" fill="#3B281F" filter="url(#lpi)"`);
+s += T(cx, 414, '&amp;', `font-family="Cormorant Garamond" font-style="italic" font-weight="300" font-size="50" fill="url(#gs)" filter="url(#lpi)"`);
+s += T(316, 480, I.initials[1], `font-family="Cormorant Garamond" font-weight="300" font-size="128" fill="#3B281F" filter="url(#lpi)"`);
+s += `<line x1="250" y1="510" x2="290" y2="510" stroke="url(#gs)" stroke-width="1"/>`;
+s += T(cx, 536, `${I.day.toUpperCase()} · ${I.d} ${I.m.toUpperCase()} ${I.y}`, `font-family="Jost" font-size="10.2" letter-spacing="3.6" fill="#4A3328" filter="url(#lpi)"`);
+s += T(cx, 561, I.venue, `font-family="Cormorant Garamond" font-style="italic" font-size="18" fill="#4A3328" filter="url(#lpi)"`);
+// a single tucked sprig + two pearls
+s += ORGDEFS + gyps(31, 545, 690, 160, -2.0, { scale: .9 }) + leafSprig(8, 545, 675, 135, -2.5, { scale: .9, leaves: 9 }) +
+  melatiBud(447, 598, 5.5, -40) + melati(470, 626, 17, 20) + melati(500, 600, 13, -10) + pearl(70, 652, 4.6) + pearl(84, 660, 3.4);
+document.getElementById('svgc').innerHTML = svg(s, SW, SH);
+window.ready = (async () => { await document.fonts.load("300 60px 'Cormorant Garamond'"); await document.fonts.load("20px Amiri"); await document.fonts.ready; return 1; })();
+</script></body></html>
