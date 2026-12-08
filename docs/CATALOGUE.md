@@ -11,6 +11,7 @@ Original files are kept unaltered in Google Drive (folder *My Design*); the webs
 | **W01 — Wedding Blush Rose Garden** | Majlis Raja Sehari (Walimatulurus) | Watercolour rose garden | Floral, Romantic, Islamic, Classic | Blush & Rose (#fbf3e9 #f2e1d3 #d5b8a6 #8b5a45) | `IMG_6311.PNG`, `01_Wedding_Invitation_Video.mp4` |
 | **W02 — Wedding Fairytale Castle** | Majlis Raja Sehari (Walimatulurus) | Storybook palace garden | Illustrated, Romantic, Luxe, Islamic | Soft Pastel (#f3e3e2 #f4cabc #cac8cf #b9a084) | `IMG_6338.PNG`, `01_Wedding_Invitation_Video.mp4` |
 | **W03 — Wedding Enchanted Hydrangea** | Walimatulurus | Fairytale castle with hydrangeas and tiara | Illustrated, Romantic, Floral, Islamic | Powder Blue (#f8f6fb #d2d9ec #eedfe3 #3e5a98) | `IMG_6347.PNG`, `01_Wedding_Invitation_Video.mp4` |
+| **W04 — Wedding Wine Songket Hibiscus** | Majlis Perkahwinan (Walimatulurus) | Classic wine-red songket border with hibiscus batik and a couple illustration | Classic, Traditional, Vintage, Islamic, Elegant | Burgundy & Plum (#f0e7d8 #6a703f #691e2d #ebd8a1) | `Aliah-Imeer-static-invitation.png`, `Aliah-Imeer-video-invitation.mp4` |
 
 ### E — Engagement
 
@@ -47,4 +48,4 @@ _No designs yet. Next code: M01._
 _No designs yet. Next code: S01._
 
 
-_Total: 13 designs._
+_Total: 14 designs._

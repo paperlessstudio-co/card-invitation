@@ -129,7 +129,7 @@ if (await page.locator('a[href*="wa.me"]').count()) fail('WhatsApp link still on
 // ---------- Pricing (owner's rules) ----------
 console.log('\npricing');
 const STD = { image: 8, video: 12, 'video-image': 15 };
-const OWN = { W02: 1, W03: 1, E05: 1 };
+const OWN = { W02: 1, W03: 1, E05: 1, W04: 1 };
 const NEWP = { image: 10, video: 15, 'video-image': 20 };
 const LABELS = { image: 'Static Image Invitation', video: 'Video Invitation', 'video-image': 'Combo Package (Video + Static Image)' };
 const expected = (code) => (OWN[code] ? NEWP : STD);
@@ -160,7 +160,7 @@ for (const d of designs) {
   await page.keyboard.press('Escape');
   await dlg.waitFor({ state: 'detached' });
 }
-console.log(`  ✓ card + modal prices for ${designs.length} designs (W02/W03/E05: RM10/15/20, others RM8/12/15, RSVP +RM15)`);
+console.log(`  ✓ card + modal prices for ${designs.length} designs (W02/W03/E05/W04: RM10/15/20, others RM8/12/15, RSVP +RM15)`);
 
 // ---------- Colour themes: as shown + 1–2 options per design, nothing else ----------
 console.log('\ncolour themes');
@@ -327,11 +327,12 @@ await page.goto(BASE + '/collections?design=w02', { waitUntil: 'networkidle' });
 await modal.waitFor();
 if ((await modal.locator('#dm-title').innerText()) !== 'Wedding Fairytale Castle') fail('deep link'); else console.log('  ✓ deep link ?design=w02 opens the modal');
 await page.keyboard.press('Escape');
-// labels: NEW only on E05, no BESTSELLER
+// labels: NEW only on E05 and W04, no BESTSELLER
 await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
 const newCards = await page.locator('main a[href*="/designs/"]:has(.tag-label)').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-if (newCards.length !== 1 || !newCards[0].includes('/designs/e05')) fail(`NEW label on ${newCards}`);
-if (await page.getByText('Bestseller', { exact: false }).count()) fail('unexpected BESTSELLER label'); else console.log('  ✓ NEW label only on E05, no BESTSELLER');
+const wantNew = ['/designs/e05', '/designs/w04'];
+if (newCards.length !== wantNew.length || !wantNew.every((w) => newCards.some((h) => h.includes(w)))) fail(`NEW label on ${newCards}`);
+if (await page.getByText('Bestseller', { exact: false }).count()) fail('unexpected BESTSELLER label'); else console.log('  ✓ NEW label only on E05 and W04, no BESTSELLER');
 // price filter stays hidden (all designs under the smallest threshold)
 await page.click('button:has-text("Filters")');
 if (await page.locator('legend', { hasText: 'Price' }).count()) fail('useless price filter shown'); else console.log('  ✓ price filter hidden as before');

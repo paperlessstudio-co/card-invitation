@@ -82,9 +82,41 @@ def polygon_mask(size, polys, soften=3):
         d.polygon([(x * w / 100, y * h / 100) for x, y in poly], fill=255)
     return np.asarray(m.filter(ImageFilter.GaussianBlur(soften)), float) / 255
 
+def unmix(rgb, r, size):
+    """`mixWith` rules: pixels that are a blend of the `from` colour and a line colour (e.g. thin gold lines on a
+    dark border) have only their `from` share recoloured, so the lines keep clean edges instead of dark halos."""
+    A = np.array([int(r['from'][i:i + 2], 16) for i in (1, 3, 5)], float) / 255
+    B = np.array([int(r['mixWith'][i:i + 2], 16) for i in (1, 3, 5)], float) / 255
+    d = A - B
+    t = np.clip(((rgb - B) @ d) / (d @ d), 0, 1)                           # share of the `from` colour
+    resid = np.linalg.norm(rgb - (B + t[..., None] * d), axis=-1)       # distance from the from–line mix
+    w = np.clip((r.get('mixTolerance', 0.12) - resid) / 0.04, 0, 1) * np.clip(t / 0.05, 0, 1)
+    for hx in r.get('mixAvoid', []):                                      # other colours that also touch the lines
+        X = np.array([int(hx[i:i + 2], 16) for i in (1, 3, 5)], float) / 255; e = X - B
+        u = np.clip(((rgb - B) @ e) / (e @ e), 0, 1)
+        w *= np.clip((np.linalg.norm(rgb - (B + u[..., None] * e), axis=-1) - resid) / 0.03, 0, 1)
+    if 'only' in r: w *= polygon_mask(size, r['only'])
+    if 'except' in r: w *= 1 - polygon_mask(size, r['except'])
+    pure = np.clip(B + (rgb - B) / np.maximum(t, 0.05)[..., None], 0, 1)  # the `from` part of each pixel
+    lab = rgb_to_oklab(pure)
+    L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
+    C = np.hypot(a, b); H = np.degrees(np.arctan2(b, a)) % 360
+    fL, fC, fH = hex_lch(r['from']); tL, tC, tH = hex_lch(r['to'])
+    H2 = np.radians(H + hue_diff(tH, fH)); C2 = C * r.get('chroma', tC / max(fC, 1e-3))
+    if 'lightnessMap' in r:
+        a0, a1, b0, b1 = r['lightnessMap']; L2 = b0 + (L - a0) * (b1 - b0) / (a1 - a0)
+    else:
+        L2 = L + (tL - fL) * r.get('lightnessShift', 0.35)
+    new = oklab_to_rgb(np.stack([L2, C2 * np.cos(H2), C2 * np.sin(H2)], -1))
+    out = rgb + t[..., None] * (new - pure)                              # swap only the `from` share
+    return rgb * (1 - w[..., None]) + np.clip(out, 0, 1) * w[..., None]
+
 def recolour(img, rules):
     """Move each rule's colour family to its new hue/chroma; keep every pixel's own lightness and shading."""
     rgb = np.asarray(img.convert('RGB'), float) / 255
+    for r in [r for r in rules if 'mixWith' in r]:                       # blend-aware rules run first
+        rgb = unmix(rgb, r, img.size)
+    rules = [r for r in rules if 'mixWith' not in r]
     lab = rgb_to_oklab(rgb)
     L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
     C = np.hypot(a, b); H = np.degrees(np.arctan2(b, a)) % 360

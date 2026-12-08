@@ -2897,5 +2897,109 @@
         "width": 30
       }
     ]
+  },
+  "W04": {
+    "Navy, Dusty Blue & Cream": [
+      {
+        "from": "#691e2d",
+        "to": "#233552",
+        "width": 22,
+        "minChroma": 0.025,
+        "lightness": [
+          0,
+          0.75
+        ]
+      },
+      {
+        "from": "#6a703f",
+        "to": "#7b8fa8",
+        "width": 18,
+        "minChroma": 0.025,
+        "lightness": [
+          0,
+          0.72
+        ]
+      }
+    ],
+    "Soft Pink, Sage & Cream": [
+      {
+        "from": "#5c1726",
+        "to": "#e8b4bc",
+        "mixWith": "#d9ad7a",
+        "only": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              14.6,
+              0
+            ],
+            [
+              14.6,
+              100
+            ],
+            [
+              0,
+              100
+            ]
+          ]
+        ],
+        "lightnessMap": [
+          0.3,
+          0.4,
+          0.78,
+          0.84
+        ],
+        "chroma": 0.6,
+        "mixTolerance": 0.22,
+        "mixAvoid": [
+          "#6a703e",
+          "#f0e7d8"
+        ]
+      },
+      {
+        "from": "#691e2d",
+        "to": "#b56d7a",
+        "width": 22,
+        "minChroma": 0.025,
+        "lightness": [
+          0,
+          0.75
+        ],
+        "except": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              14.6,
+              0
+            ],
+            [
+              14.6,
+              100
+            ],
+            [
+              0,
+              100
+            ]
+          ]
+        ],
+        "lightnessShift": 0.5
+      },
+      {
+        "from": "#6a703f",
+        "to": "#9fac8c",
+        "width": 18,
+        "minChroma": 0.025,
+        "lightness": [
+          0,
+          0.72
+        ]
+      }
+    ]
   }
 }

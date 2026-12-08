@@ -1227,5 +1227,107 @@
         }
       ]
     }
+  },
+  {
+    "code": "W04",
+    "colourThemes": [
+      {
+        "name": "Navy, Dusty Blue & Cream",
+        "palette": "Navy & Midnight",
+        "swatches": [
+          "#f0e7d8",
+          "#7b8fa8",
+          "#233552",
+          "#ebd8a1"
+        ],
+        "image": "portfolio/W04/themes/navy-dusty-blue-and-cream/invitation.webp",
+        "thumb": "portfolio/W04/themes/navy-dusty-blue-and-cream/invitation-sm.webp"
+      },
+      {
+        "name": "Soft Pink, Sage & Cream",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#f0e7d8",
+          "#9fac8c",
+          "#c98590",
+          "#ebd8a1"
+        ],
+        "image": "portfolio/W04/themes/soft-pink-sage-and-cream/invitation.webp",
+        "thumb": "portfolio/W04/themes/soft-pink-sage-and-cream/invitation-sm.webp"
+      }
+    ],
+    "price": {
+      "image": 10,
+      "video": 15,
+      "video-image": 20
+    },
+    "labels": [
+      "new"
+    ],
+    "catalogueCode": "W04",
+    "category": "W",
+    "kind": "portfolio",
+    "slug": "wine-songket-hibiscus",
+    "name": "Wedding Wine Songket Hibiscus",
+    "collection": "wedding",
+    "occasion": "Majlis Perkahwinan (Walimatulurus)",
+    "theme": "Classic wine-red songket border with hibiscus batik and a couple illustration",
+    "description": "A touch of classic elegance with timeless details and a little vintage charm. A wine-red and olive songket border frames a cream card with a soft hibiscus watermark, Bismillah calligraphy and serif names in deep wine. The video opens a hibiscus batik envelope sealed with the couple's monogram, then shows the couple illustration in an arched window, the invitation, the event details and a closing doa. The couple illustration can be replaced with your own photo (on request).",
+    "styles": [
+      "Classic",
+      "Traditional",
+      "Vintage",
+      "Islamic",
+      "Elegant"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-08",
+    "order": 113,
+    "colourways": [
+      {
+        "name": "Wine Red, Olive & Cream",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#f0e7d8",
+          "#6a703f",
+          "#691e2d",
+          "#ebd8a1"
+        ],
+        "image": "portfolio/W04/invitation.webp",
+        "thumb": "portfolio/W04/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/W04/preview.mp4",
+      "poster": "portfolio/W04/invitation.webp",
+      "aspect": "9/16",
+      "duration": 40,
+      "audio": false
+    },
+    "source": {
+      "folder": "https://github.com/paperlessstudio-co/card-invitation/tree/claude/magical-cori-vgqoa4/deliverables",
+      "files": [
+        {
+          "name": "Aliah-Imeer-static-invitation.png",
+          "driveId": "",
+          "sha256": "ef6429bc6b7b16db49b298e75cc1a761c0ff9ce6276d20f2a858228aff0b4dee",
+          "bytes": 7343579
+        },
+        {
+          "name": "Aliah-Imeer-video-invitation.mp4",
+          "driveId": "",
+          "sha256": "1b5094c0f974ab2ac15283fe940e6c918cf5adc2c0fb5a20c8e209e01a56d86c",
+          "bytes": 34104714
+        }
+      ]
+    }
   }
 ]

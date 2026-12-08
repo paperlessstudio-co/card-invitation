@@ -30,7 +30,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 
 * **Standard prices** (`site.ts` → `pricing.packages`, used by every design without its own prices):
   Static Image Invitation RM8 · Video Invitation RM12 · Combo Package (Video + Static Image) RM15.
-* **W02, W03, E05 only** have their own prices in `designs.json` (`"price"`):
+* **W02, W03, E05, W04 only** have their own prices in `designs.json` (`"price"`):
   Static Image RM10 · Video RM15 · Combo RM20. Do not apply these to any other design.
 * **RSVP is an add-on: +RM15 on ANY package, for every design** (`pricing.addons`, constant `rsvpPrice`). The old
   "Video + Image + RSVP" package was replaced by the add-on (owner, 2026-12-07); totals stay the same as before for
@@ -40,7 +40,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 * Every price on the site is read through `packagePrice()` in `src/data/catalogue.ts` (cards "from", modal, design page,
   price lists, enquiry messages); totals with RSVP via `totalPrice()`. Package ids: `image`, `video`, `video-image`;
   add-on id: `rsvp`.
-* Labels: optional `"labels": ["new" | "bestseller"]` per design, set by hand only. Currently only **E05 = NEW**.
+* Labels: optional `"labels": ["new" | "bestseller"]` per design, set by hand only. Currently **E05 and W04 = NEW**.
   No BESTSELLER until the owner names designs (no sales data).
 
 ## Colour themes & song (owner's rules, 2026-12-07)
@@ -62,10 +62,12 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   Rule options beyond hue/lightness: `connected` (background only: pixels joined to the image edge, so names/text
   inside the card keep their colour), `lightnessMap` [from lo, from hi, to lo, to hi] (dark → soft backgrounds keep
   their texture), `except` / `only` (hand-marked polygons in % of width/height, for objects that share the exact
-  colour of the background, e.g. E04's satin shine vs its pink ribbons; E01 card + roses), `outsideBackground`.
+  colour of the background, e.g. E04's satin shine vs its pink ribbons; E01 card + roses), `outsideBackground`,
+  `mixWith` (+ `mixTolerance`, `mixAvoid`): recolour only the `from` share of pixels blended with a line colour, so
+  thin gold lines keep clean edges when a dark border becomes light (W04 Soft Pink).
 * Approved themes (owner, 2026-12-07): E01 Soft Yellow, Pink & Champagne / Brown, Champagne & White; E02 Dusty Rose &
   Ivory only (the lilac option was removed by the owner); E04 Soft Pink, Sage & Champagne / Olive, Red Wine &
-  Champagne (wine red, not bright red); the others as first proposed (W01–W03, E03, E05, A01–A03).
+  Champagne (wine red, not bright red); W04 Navy, Dusty Blue & Cream / Soft Pink, Sage & Cream (owner, 2026-12-08); the others as first proposed (W01–W03, E03, E05, A01–A03).
 * **No other colour requests on catalogue designs.** Any other colour = Custom Design (from RM25). Never write
   "we can recolour it to any theme" again.
 * **Song/music can be changed on every design** (video invitations).
@@ -126,3 +128,12 @@ Whenever the owner uploads completed invitation designs (Google Drive folder *My
 
 The names, dates and venues on the owner's designs are their own sample details, not real customers (confirmed by the
 owner), so portfolio designs can be published without asking about privacy.
+
+## W04 — Wedding Wine Songket Hibiscus (added 2026-12-08)
+
+The Aliah & Imeer design the owner posted on Threads ("a touch of classic elegance…"). It was not in the Drive folder:
+the originals are on branch `claude/magical-cori-vgqoa4` (`deliverables/Aliah-Imeer-static-invitation.png`, 2160x2700,
+and `Aliah-Imeer-video-invitation.mp4`, 40 s, no audio), so `source.files` has SHA-256s but no Drive IDs.
+Owner's request: description in English, and say the couple picture can be replaced with the customer's own photo
+**on request** (it is in the description). Prices start from RM10 (own prices RM10/15/20, like W02/W03/E05).
+Colour themes chosen by the owner: Navy and Soft Pink.
