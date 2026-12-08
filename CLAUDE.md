@@ -135,5 +135,6 @@ The Aliah & Imeer design the owner posted on Threads ("a touch of classic elegan
 the originals are on branch `claude/magical-cori-vgqoa4` (`deliverables/Aliah-Imeer-static-invitation.png`, 2160x2700,
 and `Aliah-Imeer-video-invitation.mp4`, 40 s, no audio), so `source.files` has SHA-256s but no Drive IDs.
 Owner's request: description in English, and say the couple picture can be replaced with the customer's own photo
-**on request** (it is in the description). Prices start from RM10 (own prices RM10/15/20, like W02/W03/E05).
+**on request**. Owner (2026-12-08): the description is ONLY "The couple illustration can be replaced with your
+own photo (on request)." Prices start from RM10 (own prices RM10/15/20, like W02/W03/E05).
 Colour themes chosen by the owner: Navy and Soft Pink.
