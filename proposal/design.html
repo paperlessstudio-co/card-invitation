@@ -245,8 +245,11 @@ F.f2=()=>`<div class="frame">
 F.f3=()=>`<div class="frame" style="background:${C.kain}">
   <svg class="abs" viewBox="0 0 1080 1920">
     <defs><clipPath id="a3"><path d="${archPath(170,220,740,1060)}"/></clipPath></defs>
-    <path d="${archPath(170,220,740,1060)}" fill="${C.ivory}"/>
+    <path d="${archPath(170,220,740,1060)}" fill="#FCF8F2"/>
+    <defs><radialGradient id="fadeG" cx=".5" cy=".45" r=".62"><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+      <mask id="fade3"><rect x="165" y="335" width="750" height="800" fill="url(#fadeG)"/></mask></defs>
     <g clip-path="url(#a3)">
+      <g mask="url(#fade3)"><image href="../assets/couple.png" x="165" y="335" width="750" height="800" preserveAspectRatio="xMidYMid meet"/></g>
       <rect x="170" y="1110" width="740" height="200" fill="url(#rebungW)"/>
     </g>
     <path d="${archPath(170,220,740,1060)}" fill="none" stroke="${C.wine}" stroke-width="5"/>
@@ -254,7 +257,6 @@ F.f3=()=>`<div class="frame" style="background:${C.kain}">
     ${awan(120,1250,1.3,-20,C.olive,2.4)}${awan(960,1250,1.3,20,C.olive,2.4,-1)}
     ${hib(170,1290,.7,10,C.wine,C.ink,C.ivory,3)}${hib(910,1290,.7,40,C.wine,C.ink,C.ivory,3)}
   </svg>
-  <div style="position:absolute;left:225px;top:470px;width:630px;height:756px">${couple()}</div>
   <div class="c" style="top:1420px;font-family:'Pinyon Script';font-size:120px;color:${C.wine}">Aliah Afiyah</div>
   <div class="c serif it" style="top:1560px;font-size:40px;color:${C.ink}">dan pasangannya</div>
   <div class="c" style="top:1610px;font-family:'Pinyon Script';font-size:120px;color:${C.wine}">Ahmad Imeer</div>
@@ -393,7 +395,7 @@ F.boardStory=()=>`<div class="board" style="width:3200px">
     ${[
       ['f1','0:00–0:05','Kain putih','Plain ivory cotton. The Bismillah writes itself in. A canting begins drawing the first bunga raya in one continuous wax line, timed to the opening violin.'],
       ['f2','0:05–0:11','The dye','Wine dye blooms outward from the flower and fills the cloth with batik. A Malay ogee window stays clean. The names appear in script inside it.'],
-      ['f3','0:11–0:18','Raja sehari','The window becomes a frame. The couple illustration draws in line by line, then colour washes in. A pucuk rebung band rises like a sampin hem.'],
+      ['f3','0:11–0:18','Raja sehari','The window becomes a frame. Your couple illustration fades in softly, as if dyed onto the cloth. A pucuk rebung band rises like a sampin hem.'],
       ['f4','0:18–0:25','Jemputan','The invitation wording with the parents’ names. Lines slide up softly, one stanza at a time, between top and bottom sampin borders.'],
       ['f5','0:25–0:32','Tarikh &amp; tempat','On a wine batik ground, an ivory arched card unfolds: Ahad, 06 Disember 2026, venue. The big “06” counts in.'],
       ['f6','0:32–0:38','Penutup','The batik closes around a circle. The A&amp;I monogram, the date and your closing words. The camera pulls back as the violin resolves.'],
