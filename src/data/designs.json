@@ -1310,7 +1310,7 @@
       "poster": "portfolio/W04/invitation.webp",
       "aspect": "9/16",
       "duration": 40,
-      "audio": false
+      "audio": true
     },
     "source": {
       "folder": "https://github.com/paperlessstudio-co/card-invitation/tree/claude/magical-cori-vgqoa4/deliverables",

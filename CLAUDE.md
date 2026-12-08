@@ -134,6 +134,8 @@ owner), so portfolio designs can be published without asking about privacy.
 The Aliah & Imeer design the owner posted on Threads ("a touch of classic elegance…"). It was not in the Drive folder:
 the originals are on branch `claude/magical-cori-vgqoa4` (`deliverables/Aliah-Imeer-static-invitation.png`, 2160x2700,
 and `Aliah-Imeer-video-invitation.mp4`, 40 s, no audio), so `source.files` has SHA-256s but no Drive IDs.
+Music (owner, 2026-12-08): the audio track of the owner's own TikTok post of this design
+(https://vt.tiktok.com/ZSsKwcDtG/, sound "Classical Music", same 40 s video frame for frame), muxed onto `preview.mp4`.
 Owner's request: description in English, and say the couple picture can be replaced with the customer's own photo
 **on request**. Owner (2026-12-08): the description is ONLY "The couple illustration can be replaced with your
 own photo (on request)." Prices start from RM10 (own prices RM10/15/20, like W02/W03/E05).
