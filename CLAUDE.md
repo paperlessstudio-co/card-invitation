@@ -147,6 +147,6 @@ Colour themes chosen by the owner: Navy and Soft Pink.
 The Fatin & Azni design the owner posted on Threads (https://www.threads.com/share/BAgyq9BG9h, "RM10 je dah dapat
 mcmni? jom book slot cepat"). Not in the Drive folder: originals are on branch `claude/youthful-darwin-4740l9`
 (`v2/out/Kad-Statik-Fatin-Azni-2160x2700.png`, `v2/out/Undangan-Fatin-Azni-1080x1920.mp4`, 44 s, with the client's sound).
-Prices from RM10 (RM10/15/20, the post says RM10). No description (owner, 2026-12-08): `"description": ""`;
-the modal and design page hide the description paragraph when it is empty. One colour theme: Blush Pink & Cream (owner: "another choice of
+Prices from RM10 (RM10/15/20, the post says RM10). Description (owner, 2026-12-08): one short line only, "Sage and cream arch with calla lilies,
+pearls and a gold wax seal." The modal and design page hide the description paragraph when it is empty. One colour theme: Blush Pink & Cream (owner: "another choice of
 colour pink") — the linen background outside the card and the green stems/ribbons become pink; the card stays as is.
