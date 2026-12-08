@@ -3001,5 +3001,52 @@
         ]
       }
     ]
+  },
+  "W05": {
+    "Blush Pink & Cream": [
+      {
+        "from": "#bdb4a1",
+        "to": "#e7c3c6",
+        "width": 32,
+        "minChroma": 0.008,
+        "lightness": [
+          0.55,
+          0.92
+        ],
+        "except": [
+          [
+            [
+              7.0,
+              5.25
+            ],
+            [
+              93.0,
+              5.25
+            ],
+            [
+              93.0,
+              94.85
+            ],
+            [
+              7.0,
+              94.85
+            ]
+          ]
+        ],
+        "lightnessShift": 0.3
+      },
+      {
+        "from": "#8a9470",
+        "to": "#d98d9e",
+        "width": 26,
+        "minChroma": 0.02,
+        "lightness": [
+          0,
+          0.88
+        ],
+        "lightnessShift": 0.3,
+        "chroma": 1.6
+      }
+    ]
   }
 }

@@ -30,7 +30,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 
 * **Standard prices** (`site.ts` → `pricing.packages`, used by every design without its own prices):
   Static Image Invitation RM8 · Video Invitation RM12 · Combo Package (Video + Static Image) RM15.
-* **W02, W03, E05, W04 only** have their own prices in `designs.json` (`"price"`):
+* **W02, W03, E05, W04, W05 only** have their own prices in `designs.json` (`"price"`):
   Static Image RM10 · Video RM15 · Combo RM20. Do not apply these to any other design.
 * **RSVP is an add-on: +RM15 on ANY package, for every design** (`pricing.addons`, constant `rsvpPrice`). The old
   "Video + Image + RSVP" package was replaced by the add-on (owner, 2026-12-07); totals stay the same as before for
@@ -40,7 +40,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 * Every price on the site is read through `packagePrice()` in `src/data/catalogue.ts` (cards "from", modal, design page,
   price lists, enquiry messages); totals with RSVP via `totalPrice()`. Package ids: `image`, `video`, `video-image`;
   add-on id: `rsvp`.
-* Labels: optional `"labels": ["new" | "bestseller"]` per design, set by hand only. Currently **E05 and W04 = NEW**.
+* Labels: optional `"labels": ["new" | "bestseller"]` per design, set by hand only. Currently **E05, W04 and W05 = NEW**.
   No BESTSELLER until the owner names designs (no sales data).
 
 ## Colour themes & song (owner's rules, 2026-12-07)
@@ -67,7 +67,8 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   thin gold lines keep clean edges when a dark border becomes light (W04 Soft Pink).
 * Approved themes (owner, 2026-12-07): E01 Soft Yellow, Pink & Champagne / Brown, Champagne & White; E02 Dusty Rose &
   Ivory only (the lilac option was removed by the owner); E04 Soft Pink, Sage & Champagne / Olive, Red Wine &
-  Champagne (wine red, not bright red); W04 Navy, Dusty Blue & Cream / Soft Pink, Sage & Cream (owner, 2026-12-08); the others as first proposed (W01–W03, E03, E05, A01–A03).
+  Champagne (wine red, not bright red); W04 Navy, Dusty Blue & Cream / Soft Pink, Sage & Cream (owner, 2026-12-08); W05 Blush Pink & Cream only (owner asked
+  for a pink option, 2026-12-08); the others as first proposed (W01–W03, E03, E05, A01–A03).
 * **No other colour requests on catalogue designs.** Any other colour = Custom Design (from RM25). Never write
   "we can recolour it to any theme" again.
 * **Song/music can be changed on every design** (video invitations).
@@ -140,3 +141,11 @@ Owner's request: description in English, and say the couple picture can be repla
 **on request**. Owner (2026-12-08): the description is ONLY "The couple illustration can be replaced with your
 own photo (on request)." Prices start from RM10 (own prices RM10/15/20, like W02/W03/E05).
 Colour themes chosen by the owner: Navy and Soft Pink.
+
+## W05 — Wedding Sage Calla Arch (added 2026-12-08)
+
+The Fatin & Azni design the owner posted on Threads (https://www.threads.com/share/BAgyq9BG9h, "RM10 je dah dapat
+mcmni? jom book slot cepat"). Not in the Drive folder: originals are on branch `claude/youthful-darwin-4740l9`
+(`v2/out/Kad-Statik-Fatin-Azni-2160x2700.png`, `v2/out/Undangan-Fatin-Azni-1080x1920.mp4`, 44 s, with the client's sound).
+Prices from RM10 (RM10/15/20, the post says RM10). One colour theme: Blush Pink & Cream (owner: "another choice of
+colour pink") — the linen background outside the card and the green stems/ribbons become pink; the card stays as is.

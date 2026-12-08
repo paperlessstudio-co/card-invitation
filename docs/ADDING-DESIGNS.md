@@ -93,7 +93,7 @@ Field notes:
 * **colourways** — add more blocks for extra colour versions (each with its own image). `swatches` are the colour chips shown on the page.
 * **price** *(optional)* — `"price": { "image": 10, "video": 15, "video-image": 20 }` overrides the standard price list for
   this design (keys are the package ids in `site.ts`: `image`, `video`, `video-image`; add `"rsvp"` only to change the
-  RSVP add-on for this design). Today only W02, W03, E05 and W04 have their own prices.
+  RSVP add-on for this design). Today only W02, W03, E05, W04 and W05 have their own prices.
 * **colourThemes** — 1–2 alternative colour themes customers can choose, each with a colour preview of the same
   artwork, e.g. `{ "name": "Sage & Ivory", "palette": "Sage & Green", "swatches": [...], "image":
   "portfolio/W01/themes/sage-and-ivory/invitation.webp", "thumb": ".../invitation-sm.webp" }` (+ `"pages"` when the
