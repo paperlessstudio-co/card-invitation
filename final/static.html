@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Aliah & Imeer — Static Invitation</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden}
+  #card{position:relative;width:1080px;height:1350px;overflow:hidden;background:#F5EEDF;color:#3A2420}
+  .abs{position:absolute;inset:0}
+  .c{position:absolute;left:0;right:0;text-align:center}
+  .bism{font-family:'Amiri',serif;color:#6B1E2E;direction:rtl}
+  .serif{font-family:'Cormorant Garamond',serif}
+  .caps{font-family:'Jost',sans-serif;text-transform:uppercase;font-weight:400}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
+<div id="card"></div>
+<script src="lib.js"></script>
+<script>
+document.getElementById('defs').innerHTML=SVG_DEFS;
+document.getElementById('card').innerHTML=`
+  <svg class="abs" viewBox="0 0 1080 1350">
+    <rect x="0" y="0" width="150" height="1350" fill="url(#rebungV)"/>
+    <line x1="150" y1="0" x2="150" y2="1350" stroke="${C.ivory}" stroke-width="3"/>
+    <line x1="168" y1="0" x2="168" y2="1350" stroke="${C.olive}" stroke-width="1.5"/>
+    <g opacity=".15">${hib(624,560,3.6,12,'none',C.olive,C.olive,1)}</g>
+  </svg>
+  <div style="position:absolute;left:168px;right:0;top:0;bottom:0">
+    <div class="c bism" style="top:150px;font-size:50px">${BISM}</div>
+    <div class="c serif" style="top:330px;font-size:200px;font-weight:300;color:${C.wine};line-height:.9;letter-spacing:-.01em">Aliah</div>
+    <div class="c serif" style="top:535px;font-size:72px;color:${C.olive};font-weight:300;font-style:italic">&amp;</div>
+    <div class="c serif" style="top:630px;font-size:200px;font-weight:300;color:${C.wine};line-height:.9;letter-spacing:-.01em">Imeer</div>
+    <div class="c" style="top:920px"><div style="width:60px;height:1.5px;background:${C.olive};margin:0 auto"></div></div>
+    <div class="c caps" style="top:965px;font-size:28px;letter-spacing:.42em">Ahad</div>
+    <div class="c serif" style="top:1010px;font-size:52px;color:${C.wine};letter-spacing:.08em">06 · 12 · 2026</div>
+    <div class="c serif" style="top:1110px;font-size:40px;color:${C.olive};font-style:italic">xxxx</div>
+  </div>
+  <svg class="abs" viewBox="0 0 1080 1350" style="mix-blend-mode:multiply"><rect width="1080" height="1350" filter="url(#paper)"/></svg>`;
+</script>
+</body>
+</html>

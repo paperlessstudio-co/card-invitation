@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Aliah & Imeer — Video Invitation</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:#F5EEDF}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#F5EEDF;font-family:'Jost',sans-serif;color:#3A2420}
+  .scene,.abs{position:absolute;inset:0}
+  .scene{opacity:0}
+  .c{position:absolute;left:0;right:0;text-align:center;will-change:transform,opacity}
+  .bism{font-family:'Amiri',serif;color:#6B1E2E;direction:rtl}
+  .serif{font-family:'Cormorant Garamond',serif}
+  .script{font-family:'Pinyon Script',cursive;line-height:1}
+  .caps{text-transform:uppercase;letter-spacing:.32em;font-weight:400}
+  .it{font-style:italic}
+  img.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+  #paper{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none;z-index:50}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
+<div id="stage"></div>
+<script src="lib.js"></script>
+<script>
+document.getElementById('defs').innerHTML=SVG_DEFS;
+const W=1080,H=1920;
+const ARCH2=archPath(150,360,780,1220), ARCH3=archPath(170,220,740,1060);
+const DOA='بَارَكَ اللّٰهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ';
+
+/* petals of the opening bunga raya, as separate drawable paths */
+function drawnHib(){
+  let g='';
+  for(let i=0;i<5;i++){
+    g+=`<g transform="rotate(${i*72})">
+      <path class="pf" d="M0,0 C-20,-10 -32,-40 -18,-54 Q-10,-62 -2,-55 Q6,-63 15,-56 C30,-42 20,-10 0,0Z" fill="${C.wine}" fill-opacity="0"/>
+      <path class="pl" d="M0,0 C-20,-10 -32,-40 -18,-54 Q-10,-62 -2,-55 Q6,-63 15,-56 C30,-42 20,-10 0,0Z" fill="none" stroke="${C.wine}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path class="pv" d="M0,-8 C-3,-24 -2,-36 -1,-46 M-4,-24 C-10,-30 -14,-36 -14,-44 M3,-26 C9,-32 12,-38 12,-46" fill="none" stroke="${C.wine}" stroke-width="1" stroke-linecap="round"/>
+    </g>`;
+  }
+  g+=`<g class="stamen"><path d="M0,0 C6,-12 10,-30 22,-46" fill="none" stroke="${C.olive}" stroke-width="2" stroke-linecap="round"/>
+      <g fill="${C.olive}"><circle cx="24" cy="-49" r="3.4"/><circle cx="18" cy="-44" r="2.2"/><circle cx="28" cy="-43" r="2.2"/><circle cx="16" cy="-36" r="1.8"/></g><circle r="6" fill="${C.olive}"/></g>`;
+  return g;
+}
+
+document.getElementById('stage').innerHTML=`
+<!-- ============ S1 + S2 : kain putih -> dye ============ -->
+<div class="scene" id="s12" style="opacity:1">
+  <img class="full" id="batik1" src="assets/batik1.png" style="clip-path:circle(0px at 540px 1050px)">
+  <svg class="abs" viewBox="0 0 1080 1920">
+    <defs><mask id="archHole"><rect width="1080" height="1920" fill="#fff"/><path d="${ARCH2}" fill="#000"/></mask></defs>
+    <path d="${ARCH2}" fill="${C.ivory}" id="arch2fill" opacity="0"/>
+    <path d="${ARCH2}" fill="none" stroke="${C.ivory}" stroke-width="5" id="arch2line" opacity="0"/>
+    <path d="${archPath(128,334,824,1268)}" fill="none" stroke="${C.oliveL}" stroke-width="2.5" stroke-dasharray="2 10" stroke-linecap="round" id="arch2dots" opacity="0"/>
+    <g id="bigHib" transform="translate(540,1050) scale(2.4)">${drawnHib()}</g>
+    <g id="canting" opacity="0">
+      <g transform="rotate(28)">
+        <path d="M0,0 L-6,-60 L6,-60Z" fill="${C.soga}"/>
+        <rect x="-22" y="-100" width="44" height="40" rx="8" fill="#B88A4E" stroke="${C.ink}" stroke-width="2"/>
+        <rect x="-5" y="-280" width="10" height="180" rx="4" fill="#7A5534"/>
+      </g>
+      <circle r="5" fill="${C.wine}"/>
+    </g>
+    <g id="smallHib" opacity="0">${hib(540,520,.9,0,C.wine,C.wine,C.ivory,2.4,C.olive)}</g>
+  </svg>
+  <div class="c bism" id="bism1" style="top:430px;font-size:76px">${BISM}</div>
+  <div class="c caps" id="t2a" style="top:690px;font-size:26px;color:${C.olive}">Walimatul Urus</div>
+  <div class="c serif it" id="t2b" style="top:760px;font-size:44px;color:${C.ink}">Majlis Perkahwinan</div>
+  <div class="c script" id="t2c" style="top:880px;font-size:150px;color:${C.wine}">Aliah</div>
+  <div class="c serif it" id="t2d" style="top:1045px;font-size:70px;color:${C.olive}">&amp;</div>
+  <div class="c script" id="t2e" style="top:1130px;font-size:150px;color:${C.wine}">Imeer</div>
+  <div class="c caps" id="t2f" style="top:1390px;font-size:28px;color:${C.ink}">Ahad · 06 · 12 · 2026</div>
+</div>
+
+<!-- ============ S3 : couple ============ -->
+<div class="scene" id="s3" style="background:${C.kain}">
+  <svg class="abs" viewBox="0 0 1080 1920">
+    <defs><clipPath id="a3"><path d="${ARCH3}"/></clipPath></defs>
+    <path d="${ARCH3}" fill="#FCF8F2"/>
+    <g clip-path="url(#a3)">
+      <image id="couple" href="assets/couple.png" x="165" y="335" width="750" height="800" preserveAspectRatio="xMidYMid meet"/>
+      <rect id="band3" x="170" y="1110" width="740" height="200" fill="url(#rebungW)"/>
+    </g>
+    <path d="${ARCH3}" fill="none" stroke="${C.wine}" stroke-width="5" id="arch3line" pathLength="1" stroke-dasharray="1 1"/>
+    <path d="${archPath(146,194,788,1110)}" fill="none" stroke="${C.olive}" stroke-width="2" id="arch3out" pathLength="1" stroke-dasharray="1 1"/>
+    <g id="orn3" opacity="0">
+      ${awan(120,1250,1.3,-20,C.olive,2.4)}${awan(960,1250,1.3,20,C.olive,2.4,-1)}
+      ${hib(170,1290,.7,10,C.wine,C.ink,C.ivory,3)}${hib(910,1290,.7,40,C.wine,C.ink,C.ivory,3)}
+    </g>
+  </svg>
+  <div class="c script" id="t3a" style="top:1420px;font-size:120px;color:${C.wine}">Aliah Afiyah</div>
+  <div class="c serif it" id="t3b" style="top:1562px;font-size:40px;color:${C.ink}">dan pasangannya</div>
+  <div class="c script" id="t3c" style="top:1612px;font-size:120px;color:${C.wine}">Ahmad Imeer</div>
+</div>
+
+<!-- ============ S4 : jemputan ============ -->
+<div class="scene" id="s4" style="background:${C.ivory}">
+  <svg class="abs" viewBox="0 0 1080 1920">
+    <g id="b4top"><rect x="0" y="0" width="1080" height="150" fill="url(#rebungW)" transform="translate(0,150) scale(1,-1)"/></g>
+    <g id="b4bot"><rect x="0" y="1770" width="1080" height="150" fill="url(#rebungW)"/></g>
+    <g id="hib4" style="transform-origin:540px 320px">${hib(540,320,.8,0,C.olive,C.wine,C.ivory,2.4,C.wine)}</g>
+  </svg>
+  <div class="c serif it" id="t4a" style="top:440px;font-size:42px;color:${C.olive}">Assalamualaikum &amp; Salam Sejahtera</div>
+  <div class="c caps" id="t4b" style="top:560px;font-size:24px;color:${C.soga}">Dengan penuh kesyukuran</div>
+  <div class="c serif" id="t4c" style="top:620px;font-size:62px;font-weight:500;color:${C.wine};line-height:1.15">Mohamad Hidayat<br><span class="it" style="font-weight:400;font-size:44px;color:${C.olive}">&amp;</span><br>Nor Linda</div>
+  <div class="c serif it" id="t4d" style="top:900px;font-size:38px;color:${C.ink};line-height:1.5;padding:0 130px">menjemput Dato' / Datin / Tuan / Puan / Encik / Cik<br>ke majlis perkahwinan puteri kami</div>
+  <div class="c script" id="t4e" style="top:1070px;font-size:112px;color:${C.wine}">Aliah Afiyah</div>
+  <div class="c serif it" id="t4f" style="top:1210px;font-size:36px;color:${C.ink}">dengan pasangannya</div>
+  <div class="c script" id="t4g" style="top:1262px;font-size:112px;color:${C.wine}">Ahmad Imeer</div>
+  <div class="c serif" id="t4h" style="top:1430px;font-size:32px;color:${C.ink};line-height:1.45">putera kepada<br><span style="font-size:42px;color:${C.olive};font-weight:500">Ahmad Azni &amp; Nor Ba'yah</span></div>
+</div>
+
+<!-- ============ S5 : tarikh & tempat ============ -->
+<div class="scene" id="s5" style="background:${C.wine}">
+  <img class="full" id="batik5" src="assets/batik5.png" style="opacity:.22">
+  <svg class="abs" viewBox="0 0 1080 1920" id="card5" style="transform-origin:540px 960px">
+    <rect x="130" y="330" width="820" height="1260" rx="410" ry="410" fill="${C.ivory}"/>
+    <rect x="150" y="350" width="780" height="1220" rx="390" ry="390" fill="none" stroke="${C.olive}" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <g id="div5" opacity="0"><line x1="400" y1="1060" x2="680" y2="1060" stroke="${C.olive}" stroke-width="2"/>${hib(540,1060,.32,0,C.wine,C.wine,C.ivory,4,C.olive)}</g>
+  </svg>
+  <div class="c caps" id="t5a" style="top:510px;font-size:24px;color:${C.olive}">Majlis akan berlangsung pada</div>
+  <div class="c serif it" id="t5b" style="top:595px;font-size:52px;color:${C.ink}">Ahad</div>
+  <div class="c serif" id="t5c" style="top:650px;font-size:220px;font-weight:300;color:${C.wine};line-height:1">06</div>
+  <div class="c caps" id="t5d" style="top:890px;font-size:36px;color:${C.wine};letter-spacing:.4em">Disember 2026</div>
+  <div class="c caps" id="t5e" style="top:1160px;font-size:24px;color:${C.olive}">Bertempat di</div>
+  <div class="c serif" id="t5f" style="top:1220px;font-size:68px;font-weight:500;color:${C.wine}">xxxx</div>
+</div>
+
+<!-- ============ S6 : penutup ============ -->
+<div class="scene" id="s6" style="background:${C.wine}">
+  <img class="full" id="batik6" src="assets/batik6.png">
+  <svg class="abs" viewBox="0 0 1080 1920">
+    <circle id="iris" cx="540" cy="840" r="0" fill="${C.ivory}"/>
+    <circle id="ring1" cx="540" cy="840" r="300" fill="none" stroke="${C.olive}" stroke-width="2" opacity="0"/>
+    <circle id="ring2" cx="540" cy="840" r="312" fill="none" stroke="${C.wine}" stroke-width="1.2" stroke-dasharray="2 8" opacity="0"/>
+    <g id="panel6"><rect x="0" y="1440" width="1080" height="480" fill="${C.ivory}"/>
+      <rect x="0" y="1440" width="1080" height="90" fill="url(#rebungW)" transform="translate(0,2970) scale(1,-1)"/></g>
+  </svg>
+  <div class="c serif" id="t6a" style="top:660px;font-size:190px;font-weight:300;color:${C.wine};line-height:1;letter-spacing:-.02em">A<span class="it" style="font-size:110px;color:${C.olive}">&amp;</span>I</div>
+  <div class="c caps" id="t6b" style="top:905px;font-size:24px;color:${C.ink}">06 · 12 · 2026</div>
+  <div class="c bism" id="t6c" style="top:1580px;font-size:44px;line-height:1.6">${DOA}</div>
+  <div class="c serif it" id="t6d" style="top:1680px;font-size:32px;color:${C.ink};line-height:1.45;padding:0 130px">“Semoga Allah memberkati kamu berdua, melimpahkan keberkatan ke atas kamu, dan menghimpunkan kamu dalam kebaikan.”</div>
+</div>
+
+<img id="paper" src="assets/paper.png">
+`;
+
+/* ---------------- timeline engine ---------------- */
+const $=id=>document.getElementById(id);
+const clamp=x=>Math.max(0,Math.min(1,x));
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;         // easeInOutCubic
+const eout=x=>1-Math.pow(1-x,3);                             // easeOutCubic
+const P=(t,a,b,f=ease)=>f(clamp((t-a)/(b-a)));
+const lerp=(a,b,p)=>a+(b-a)*p;
+// text rise: in at a (dur d), out at o (dur od)
+function rise(id,t,a,o,d=.9,dy=34){
+  const el=$(id), pi=P(t,a,a+d,eout), po=o?P(t,o,o+.6):0;
+  el.style.opacity=pi*(1-po);
+  el.style.transform=`translateY(${lerp(dy,0,pi)-po*12}px)`;
+  el.style.filter=pi<1?`blur(${(1-pi)*6}px)`:'none';
+}
+const petalsL=[...document.querySelectorAll('#bigHib .pl')], petalsF=[...document.querySelectorAll('#bigHib .pf')], veins=[...document.querySelectorAll('#bigHib .pv')];
+const lens=petalsL.map(p=>p.getTotalLength());
+petalsL.forEach((p,i)=>{p.style.strokeDasharray=lens[i];});
+veins.forEach(v=>{v.style.strokeDasharray=200;});
+
+window.renderAt=function(t){
+  /* ===== S1: kain putih 0–5.6 ===== */
+  const bIn=P(t,.5,2.8), bOut=P(t,5.4,6.2);
+  $('bism1').style.clipPath=`inset(0 0 0 ${(1-bIn)*100}%)`;
+  $('bism1').style.opacity=1-bOut;
+  // canting draws petals 2.2 → 4.7
+  const D0=2.2, per=.5;
+  let tip=null;
+  petalsL.forEach((p,i)=>{
+    const pr=P(t,D0+i*per,D0+(i+1)*per,x=>x);
+    p.style.strokeDashoffset=lens[i]*(1-pr);
+    if(pr>0&&pr<1){const pt=p.getPointAtLength(lens[i]*pr).matrixTransform(p.getCTM());tip=pt;}
+    veins[i].style.strokeDashoffset=200*(1-P(t,D0+(i+1)*per-.2,D0+(i+1)*per+.4));
+  });
+  const st=P(t,4.6,5.0); document.querySelector('#bigHib .stamen').style.opacity=st;
+  const can=$('canting');
+  if(tip){can.setAttribute('transform',`translate(${tip.x},${tip.y})`);}
+  else if(t>=D0+5*per){can.setAttribute('transform',`translate(${540+ 40*P(t,4.7,5.3)},${1050-80*P(t,4.7,5.3)})`);}
+  else can.setAttribute('transform',`translate(540,1050)`);
+  can.setAttribute('opacity',P(t,1.9,2.2)*(1-P(t,4.8,5.3)));
+  // dye fills the flower
+  petalsF.forEach(f=>f.setAttribute('fill-opacity',P(t,4.7,5.6)*.92));
+  // big flower dissolves into the cloth
+  const bh=P(t,5.8,7.0);
+  $('bigHib').setAttribute('opacity',1-bh);
+  $('bigHib').setAttribute('transform',`translate(540,1050) scale(${2.4+bh*.5})`);
+
+  /* ===== S2: dye 5.6–11.4 ===== */
+  const r=lerp(0,1700,P(t,5.6,7.8));
+  $('batik1').style.clipPath=`circle(${r}px at 540px 1050px)`;
+  const archOn=P(t,5.6,6.0);
+  $('arch2fill').setAttribute('opacity',archOn);            // wax-resisted window (stays ivory)
+  $('arch2line').setAttribute('opacity',P(t,7.0,7.8));
+  $('arch2dots').setAttribute('opacity',P(t,7.3,8.2));
+  $('smallHib').setAttribute('opacity',P(t,7.4,8.2));
+  rise('t2a',t,7.7,10.8); rise('t2b',t,8.0,10.8);
+  rise('t2c',t,8.4,10.9,1.1); rise('t2d',t,8.9,10.9); rise('t2e',t,9.2,10.9,1.1);
+  rise('t2f',t,9.9,10.9);
+  // whole S1/S2 scene: slow push-in, then fade
+  const s12=$('s12'); s12.style.transform=`scale(${1+P(t,6,11.6,x=>x)*.04})`;
+  s12.style.opacity=1-P(t,11.0,11.8);
+
+  /* ===== S3: couple 11.2–18.6 ===== */
+  const s3=$('s3'); s3.style.opacity=P(t,11.0,11.8)*(1-P(t,18.0,18.7));
+  s3.style.transform=`scale(${1.03-P(t,11,18.6,x=>x)*.03})`;
+  $('arch3line').style.strokeDashoffset=1-P(t,11.3,13.0);
+  $('arch3out').style.strokeDashoffset=1-P(t,11.6,13.4);
+  const cp=P(t,12.0,14.4);
+  const cpl=$('couple');
+  cpl.style.clipPath=`inset(0 0 ${(1-cp)*100}% 0)`;
+  cpl.style.opacity=P(t,12.0,12.8);
+  cpl.setAttribute('transform',`translate(540,735) scale(${1.05-cp*.05}) translate(-540,-735)`);
+  $('band3').setAttribute('transform',`translate(0,${lerp(200,0,P(t,12.4,13.6))})`);
+  $('orn3').setAttribute('opacity',P(t,13.2,14.2));
+  rise('t3a',t,14.3,0,1.1); rise('t3b',t,14.9,0); rise('t3c',t,15.3,0,1.1);
+
+  /* ===== S4: jemputan 18.4–25.6 ===== */
+  const s4=$('s4'); s4.style.opacity=P(t,18.3,18.9)*(1-P(t,25.0,25.6));
+  $('b4top').setAttribute('transform',`translate(0,${lerp(-160,0,P(t,18.5,19.4))})`);
+  $('b4bot').setAttribute('transform',`translate(0,${lerp(160,0,P(t,18.5,19.4))})`);
+  const h4=P(t,19.0,19.9,eout); $('hib4').style.transform=`scale(${h4}) rotate(${(1-h4)*-60}deg)`; $('hib4').style.opacity=h4;
+  rise('t4a',t,19.3,0); rise('t4b',t,19.9,0); rise('t4c',t,20.3,0);
+  rise('t4d',t,21.1,0); rise('t4e',t,21.9,0,1.1); rise('t4f',t,22.4,0); rise('t4g',t,22.7,0,1.1);
+  rise('t4h',t,23.4,0);
+
+  /* ===== S5: tarikh & tempat 25.4–32.2 ===== */
+  const s5=$('s5'); s5.style.opacity=P(t,25.2,25.8)*(1-P(t,31.6,32.2));
+  const c5=P(t,25.4,26.5,eout); $('card5').style.transform=`scale(${lerp(.86,1,c5)})`; $('card5').style.opacity=c5;
+  $('batik5').style.transform=`scale(${1.08-P(t,25.2,32.2,x=>x)*.08})`;
+  rise('t5a',t,26.3,0); rise('t5b',t,26.7,0);
+  const n=Math.max(1,Math.min(6,Math.floor(1+P(t,26.9,27.9,x=>x)*5.999)));
+  $('t5c').textContent='0'+n; rise('t5c',t,26.8,0,1.0,20);
+  rise('t5d',t,28.0,0); $('div5').setAttribute('opacity',P(t,28.6,29.3));
+  rise('t5e',t,29.0,0); rise('t5f',t,29.4,0,1.1);
+
+  /* ===== S6: penutup 31.8–38 ===== */
+  const s6=$('s6'); s6.style.opacity=P(t,31.7,32.3);
+  $('batik6').style.transform=`scale(${1.1-P(t,31.8,38,x=>x)*.1})`;
+  $('iris').setAttribute('r',lerp(0,330,P(t,32.2,33.4)));
+  $('ring1').setAttribute('opacity',P(t,33.1,33.7)); $('ring2').setAttribute('opacity',P(t,33.3,33.9));
+  $('panel6').setAttribute('transform',`translate(0,${lerp(520,0,P(t,32.8,33.9))})`);
+  rise('t6a',t,33.4,0,1.1); rise('t6b',t,34.0,0);
+  rise('t6c',t,34.5,0,1.1); rise('t6d',t,35.2,0);
+};
+window.renderAt(0);
+// preview mode: ?play=1 animates in real time; ?t=12 shows a single moment
+const q=new URLSearchParams(location.search);
+if(q.get('t')) window.renderAt(+q.get('t'));
+if(q.get('play')){const s=performance.now();(function loop(){const t=(performance.now()-s)/1000;window.renderAt(t%38);requestAnimationFrame(loop)})();}
+</script>
+</body>
+</html>
