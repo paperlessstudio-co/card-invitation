@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400&family=Pinyon+Script&family=Bodoni+Moda:ital,wght@0,400;1,400&display=block">
+<style>html,body{margin:0;background:#fff}svg{display:block}</style>
+<script src="lib.js"></script><script src="frames.js"></script></head>
+<body><div id="root"></div>
+<script>
+const fn = new URLSearchParams(location.search).get('f');
+document.getElementById('root').innerHTML = window[fn]();
+// warm fonts
+document.fonts.load("40px 'Pinyon Script'"); document.fonts.load("40px Amiri"); document.fonts.load("italic 300 40px 'Cormorant Garamond'");
+</script></body></html>

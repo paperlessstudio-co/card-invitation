@@ -1,0 +1,122 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&family=Pinyon+Script&family=Bodoni+Moda:ital,wght@0,400;1,400&family=Marcellus&family=EB+Garamond:ital@0;1&display=block">
+<script src="lib.js"></script><script src="frames.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#E9E2D5;font-family:Jost,sans-serif;color:#3E2A21}
+.board{width:1600px;padding:70px 80px 80px;background:#F3EEE4}
+.kick{font:500 12px Jost;letter-spacing:.35em;text-transform:uppercase;color:#8C6E3C}
+h1{font:300 italic 58px 'Cormorant Garamond';margin:10px 0 6px}
+.lede{font:300 17px/1.6 Jost;max-width:980px;color:#5A3D30;margin:0 0 44px}
+.row{display:flex;gap:40px}
+.dir{flex:1;background:#FBF8F2;padding:22px 22px 28px;border:1px solid #E3D9C6;position:relative}
+.dir img{width:100%;display:block;box-shadow:0 10px 30px rgba(60,40,20,.15)}
+.dir h2{font:400 34px 'Cormorant Garamond';margin:22px 0 2px}.dir h2 i{font-weight:300}
+.dir .sub{font:400 11px Jost;letter-spacing:.25em;text-transform:uppercase;color:#8C6E3C;margin-bottom:12px}
+.dir p{font:300 14.5px/1.6 Jost;margin:8px 0}.dir b{font-weight:500}
+.sw{display:flex;gap:6px;margin:14px 0 4px}.sw span{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.08)}
+.rec{position:absolute;top:-14px;right:22px;background:#5A3D30;color:#F3EEE4;font:500 11px Jost;letter-spacing:.25em;padding:8px 14px;text-transform:uppercase}
+.dir.on{border:1.5px solid #A98A52;background:#fff}
+.sb{display:grid;grid-template-columns:repeat(3,1fr);gap:46px 36px}
+.fr img{width:100%;display:block;box-shadow:0 10px 30px rgba(60,40,20,.15)}
+.fr .n{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px}
+.fr .n b{font:400 26px 'Cormorant Garamond'}.fr .n span{font:400 12px Jost;letter-spacing:.2em;color:#8C6E3C}
+.fr p{font:300 14px/1.6 Jost;margin:4px 0}
+.note{margin-top:46px;padding:22px 28px;background:#FBF8F2;border-left:2px solid #A98A52;font:300 15px/1.7 Jost}
+.two{display:flex;gap:60px;align-items:flex-start}
+.static img{width:640px;display:block;box-shadow:0 14px 40px rgba(60,40,20,.18)}
+.id{flex:1}
+.id h3{font:500 12px Jost;letter-spacing:.3em;text-transform:uppercase;color:#8C6E3C;margin:0 0 16px}
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:40px}
+.pal div{font:300 12px/1.5 Jost}.pal div span{display:block;height:74px;margin-bottom:8px;border:1px solid rgba(0,0,0,.06)}
+.pal b{font:400 15px 'Cormorant Garamond';display:block}
+.type{border-top:1px solid #E0D5C1;padding:16px 0 18px;display:flex;align-items:center;gap:26px}
+.type .s{width:300px}.type .l{font:300 12px/1.6 Jost;flex:1}.type .l b{font-weight:500}
+.motifs{display:flex;gap:18px;margin-top:10px}.motifs figure{margin:0;background:#FBF8F2;border:1px solid #E3D9C6;width:150px;text-align:center;padding:10px 6px}
+.motifs svg{width:130px;height:130px}.motifs figcaption{font:300 11.5px/1.4 Jost}
+</style></head><body>
+
+<section class="board" id="b1">
+  <div class="kick">Undangan Digital · Proposal Kreatif · 01</div>
+  <h1>Tiga hala tuju kreatif</h1>
+  <p class="lede">Your two design references both open on an <b>envelope sealed with wax</b>, set in <b>tone-on-tone botanicals</b>. One uses marbled cocoa, olive and cream with gold; the other uses pearl white with sage and baby's breath. The third reference shows what makes it "T20": the music, the wording and the palette working together. All three directions below keep that tactile, envelope-to-reveal feeling, but each uses its own visual language.</p>
+  <div class="row">
+    <div class="dir"><img src="out/fEbru.png"><h2>A · <i>Ebru</i></h2><div class="sub">Marbled ink · warm & rich</div>
+      <p>Hand-marbled paper (ebru) in cocoa, olive and cream, with gold veins. A clean letterpress card floats on top.</p>
+      <p><b>Motion:</b> the ink combs and swirls live, settles into a pattern, and the card slides in under a gold seal.</p>
+      <div class="sw"><span style="background:#5A3A2C"></span><span style="background:#7B8257"></span><span style="background:#D8C08C"></span><span style="background:#EDE3CF"></span></div>
+      <p><b>Type:</b> Bodoni Moda Italic + Jost</p></div>
+    <div class="dir"><img src="out/fMutiara.png"><h2>B · <i>Mutiara</i></h2><div class="sub">Pearl relief · airy & quiet</div>
+      <p>White-on-white pleated paper fans (kipas) with a pearlescent sheen and a sage wax seal. The most minimal and serene of the three.</p>
+      <p><b>Motion:</b> the fans unfold one by one, light glides across the relief, and the seal presses in.</p>
+      <div class="sw"><span style="background:#F6F3EC"></span><span style="background:#ECE9E1"></span><span style="background:#99A287"></span><span style="background:#5E6650"></span></div>
+      <p><b>Type:</b> Cormorant Garamond Light + Jost</p></div>
+    <div class="dir on"><div class="rec">Recommended</div><img src="out/fCouple.png"><h2>C · <i>Serambi</i></h2><div class="sub">Layered paper arches · heritage & depth</div>
+      <p>Laser-cut paper layers in ivory, sage, cocoa and linen, stacked into a <b>pointed arch</b> inspired by the arched windows of Malay timber houses and mosques. The perforations nod to <b>ukiran kerawang</b> carving, and a gold <b>bunga cengkih</b> motif crowns the arch.</p>
+      <p><b>Motion:</b> the seal breaks, the arch-shaped flap opens, and the camera glides through the paper layers like stepping onto a serambi (veranda).</p>
+      <div class="sw"><span style="background:#F4EEE2"></span><span style="background:#98A287"></span><span style="background:#5A3D30"></span><span style="background:#E7DDCB"></span><span style="background:linear-gradient(135deg,#8A6C3A,#E2CD97,#A3844C)"></span></div>
+      <p><b>Type:</b> Cormorant Garamond + Jost + Amiri</p></div>
+  </div>
+  <div class="note"><b>Why C, Serambi:</b> it keeps the two things you clearly love, the wax-seal envelope opening and the soft cocoa, sage and gold palette. It adds something neither reference has: <b>real depth</b>, with a camera that travels through paper layers, and a <b>cultural signature</b> (the Malay arch, kerawang perforation and cengkih motif). That makes it feel premium and personal rather than template-made, and the arch also gives the static card a strong, minimal shape.</div>
+</section>
+
+<section class="board" id="b2">
+  <div class="kick">Undangan Digital · Proposal Kreatif · 02</div>
+  <h1>Papan cerita video — <i>Serambi</i></h1>
+  <p class="lede">Vertical 9:16, 1080×1920, about 40–60 seconds. The exact length will follow the audio clip, and scene changes will land on the beats and phrases of your chosen sound. Text in [brackets] is a placeholder: every detail will be filled in exactly as you send it.</p>
+  <div class="sb">
+    <div class="fr"><img src="out/fEnvelope.png"><div class="n"><b>1 · Sampul</b><span>0:00 – 0:06</span></div>
+      <p>Opens on the closed envelope. The flap has an arch-shaped edge and a debossed cengkih pattern. Baby's breath sprigs drift in gently, and the gold seal is pressed with your initials.</p></div>
+    <div class="fr"><img src="out/fOpen.png"><div class="n"><b>2 · Buka</b><span>0:06 – 0:12</span></div>
+      <p>The seal cracks on a beat and the flap swings open in 3D, revealing the olive cengkih lining. The camera pulls back, warm light spills out, and the arch card rises from the envelope.</p></div>
+    <div class="fr"><img src="out/fBismillah.png"><div class="n"><b>3 · Bismillah</b><span>0:12 – 0:19</span></div>
+      <p>The camera pushes into the arch, with the paper layers drifting apart in parallax. The Bismillah draws itself in gold foil, followed by an opening verse or doa if you provide one.</p></div>
+    <div class="fr"><img src="out/fCouple.png"><div class="n"><b>4 · Mempelai</b><span>0:19 – 0:30</span></div>
+      <p>The couple's names rise letter by letter from soft blur, the ampersand shimmers in foil, and the sprigs sway slightly. Parents' names can sit on a separate slide if you send them.</p></div>
+    <div class="fr"><img src="out/fDetails.png"><div class="n"><b>5 · Butiran Majlis</b><span>0:30 – 0:42</span></div>
+      <p>The day, date, time and venue appear in an editorial layout: a large date numeral framed by gold hairlines, each line revealed in turn. Optional extra slides: atur cara, map or RSVP.</p></div>
+    <div class="fr"><img src="out/fClosing.png"><div class="n"><b>6 · Penutup</b><span>0:42 – end</span></div>
+      <p>The seal returns to centre, a closing message fades in, and the camera slowly pulls back through the layers as the music resolves. The final frame holds as a clean end card.</p></div>
+  </div>
+  <div class="note"><b>Motion language:</b> slow, eased camera moves (no flashy transitions), real paper depth with soft shadows, gold foil that catches light, and one signature transition: <i>passing through the arch</i>. Each scene hands off to the next through the arch itself, so the whole video feels like one continuous journey.</div>
+</section>
+
+<section class="board" id="b3">
+  <div class="kick">Undangan Digital · Proposal Kreatif · 03</div>
+  <h1>Kad statik & identiti visual</h1>
+  <div class="two">
+    <div class="static"><img src="out/fStatic.png">
+      <p style="font:300 13.5px/1.6 Jost;margin-top:18px;width:640px">Portrait 4:5 (2160×2700) for WhatsApp, Threads and IG. Unlike the video's layered depth, this card is a <b>flat, blind-debossed</b> sheet: a single hairline arch, Bismillah in gold, the couple's <b>initials</b> as the focal point, then the day, date and venue, with one sprig of baby's breath. If the short names look better, I can swap them in for the initials.</p></div>
+    <div class="id">
+      <h3>Palet warna</h3>
+      <div class="pal">
+        <div><span style="background:#F4EEE2"></span><b>Gading</b>#F4EEE2 · base paper</div>
+        <div><span style="background:#E7DDCB"></span><b>Linen</b>#E7DDCB · inner layers</div>
+        <div><span style="background:#98A287"></span><b>Daun Sage</b>#98A287 · arch layer</div>
+        <div><span style="background:#4F5440"></span><b>Zaitun</b>#4F5440 · envelope lining</div>
+        <div><span style="background:#5A3D30"></span><b>Koko</b>#5A3D30 · accent layer</div>
+        <div><span style="background:#3E2A21"></span><b>Koko Tua</b>#3E2A21 · text</div>
+        <div><span style="background:linear-gradient(135deg,#8A6C3A,#E2CD97 30%,#A3844C 55%,#EEDFB4 75%,#8E7041)"></span><b>Emas Lama</b>foil gradient · seal, rules</div>
+        <div><span style="background:#FFFCF4"></span><b>Mutiara</b>#FFFCF4 · baby's breath</div>
+      </div>
+      <h3>Tipografi — 3 pilihan</h3>
+      <div class="type"><div class="s"><div style="font:300 italic 40px 'Cormorant Garamond'">Nama <span style="color:#A98A52">&amp;</span> Nama</div><div style="font:400 11px Jost;letter-spacing:.35em">HARI · TARIKH · LOKASI</div></div>
+        <div class="l"><b>1 · Cormorant Garamond + Jost</b> (recommended). A light, romantic serif with soft italics, paired with a clean, widely tracked sans for the details. Amiri for the Bismillah.</div></div>
+      <div class="type"><div class="s"><div style="font:400 italic 38px 'Bodoni Moda'">Nama <span style="font:44px 'Pinyon Script';color:#A98A52">&amp;</span> Nama</div><div style="font:400 11px Jost;letter-spacing:.35em">HARI · TARIKH · LOKASI</div></div>
+        <div class="l"><b>2 · Bodoni Moda + Pinyon Script + Jost.</b> More fashion-editorial, with high contrast and a calligraphic accent.</div></div>
+      <div class="type"><div class="s"><div style="font:400 36px Marcellus;letter-spacing:.04em">NAMA <span style="font:italic 38px 'EB Garamond';color:#A98A52">&amp;</span> NAMA</div><div style="font:italic 15px 'EB Garamond'">Hari, tarikh · lokasi</div></div>
+        <div class="l"><b>3 · Marcellus + EB Garamond Italic.</b> Classical, engraved and monumental. It suits a grander, more formal tone.</div></div>
+      <h3 style="margin-top:34px">Motif & ilustrasi</h3>
+      <div class="motifs" id="motifs"></div>
+    </div>
+  </div>
+</section>
+<script>
+const m = document.getElementById('motifs');
+const mk = (inner, cap, vb='0 0 140 140') => `<figure><svg viewBox="${vb}">${defs('m'+cap.length)}${inner(('m'+cap.length))}</svg><figcaption>${cap}</figcaption></figure>`;
+m.innerHTML =
+  mk(id => seal({id, cx:70, cy:70, r:44, mono:'A&B', seed:4}), 'Gold wax seal + monogram') +
+  mk(id => `<path d="${archOpenPath(70,132,74,118)}" fill="none" stroke="url(#${id}-gold)" stroke-width="1.4"/><path d="${archOpenPath(70,132,58,104)}" fill="none" stroke="#6E775C" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 6"/>` + cengkih(70,8,5,`url(#${id}-gold)`), 'Serambi arch + kerawang perforation') +
+  mk(id => sprig(17, 40, 135, 130, -1.25, {id, scale:.8}), "Gypsophila (baby's breath)") +
+  mk(id => cengkih(70,70,34,`url(#${id}-gold)`), 'Bunga cengkih');
+</script>
+</body></html>
