@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path');
-const FPS = 30, DUR = 38;
+const FPS = 30, DUR = +(process.env.DUR || 40);
 (async () => {
   const out = process.argv[2] || 'invitation.mp4', audio = process.argv[3];
   const args = ['-y', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-'];

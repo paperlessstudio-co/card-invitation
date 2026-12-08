@@ -20,20 +20,30 @@
 <div id="card"></div>
 <script src="lib.js"></script>
 <script>
-document.getElementById('defs').innerHTML=SVG_DEFS;
+const G='#D4B26A';
+document.getElementById('defs').innerHTML=SVG_DEFS+`
+<linearGradient id="goldU" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="260" y2="180" spreadMethod="reflect">
+  <stop offset="0" stop-color="#8C6A2F"/><stop offset=".3" stop-color="#D9BE7C"/><stop offset=".5" stop-color="#F6E7B8"/><stop offset=".7" stop-color="#C29B52"/><stop offset="1" stop-color="#7E5E28"/></linearGradient>
+<pattern id="rebungGV" width="150" height="90" patternUnits="userSpaceOnUse">
+  <rect width="150" height="90" fill="#5A1626"/>
+  <path d="M0,0 L142,45 L0,90Z" fill="#6B1E2E" stroke="${G}" stroke-width="2"/>
+  <path d="M0,17 L92,45 L0,73Z" fill="#6B7240" stroke="${G}" stroke-width="1.5"/>
+  <path d="M78,45 C58,36 38,36 22,45 C38,54 58,54 78,45Z" fill="#4E1320" stroke="${G}" stroke-width="1.3"/>
+  <g fill="${G}"><circle cx="116" cy="45" r="2.4"/><circle cx="104" cy="45" r="2"/><circle cx="32" cy="31" r="1.8"/><circle cx="32" cy="59" r="1.8"/></g>
+</pattern>`;
 document.getElementById('card').innerHTML=`
   <svg class="abs" viewBox="0 0 1080 1350">
-    <rect x="0" y="0" width="150" height="1350" fill="url(#rebungV)"/>
-    <line x1="150" y1="0" x2="150" y2="1350" stroke="${C.ivory}" stroke-width="3"/>
-    <line x1="168" y1="0" x2="168" y2="1350" stroke="${C.olive}" stroke-width="1.5"/>
+    <rect x="0" y="0" width="150" height="1350" fill="url(#rebungGV)"/>
+    <line x1="150" y1="0" x2="150" y2="1350" stroke="url(#goldU)" stroke-width="3"/>
+    <line x1="166" y1="0" x2="166" y2="1350" stroke="url(#goldU)" stroke-width="1.2"/>
     <g opacity=".15">${hib(624,560,3.6,12,'none',C.olive,C.olive,1)}</g>
   </svg>
   <div style="position:absolute;left:168px;right:0;top:0;bottom:0">
     <div class="c bism" style="top:150px;font-size:50px">${BISM}</div>
     <div class="c serif" style="top:330px;font-size:200px;font-weight:300;color:${C.wine};line-height:.9;letter-spacing:-.01em">Aliah</div>
-    <div class="c serif" style="top:535px;font-size:72px;color:${C.olive};font-weight:300;font-style:italic">&amp;</div>
+    <div class="c serif" style="top:535px;font-size:80px;font-weight:400;font-style:italic;background:linear-gradient(100deg,#6B4C1E,#9C7A3C 30%,#C9AA62 48%,#8A6A2F 70%,#6B4C1E);-webkit-background-clip:text;background-clip:text;color:transparent">&amp;</div>
     <div class="c serif" style="top:630px;font-size:200px;font-weight:300;color:${C.wine};line-height:.9;letter-spacing:-.01em">Imeer</div>
-    <div class="c" style="top:920px"><div style="width:60px;height:1.5px;background:${C.olive};margin:0 auto"></div></div>
+    <div class="c" style="top:920px"><div style="width:90px;height:2px;background:linear-gradient(90deg,#8C6A2F,#F1DFA8,#8C6A2F);margin:0 auto"></div></div>
     <div class="c caps" style="top:965px;font-size:28px;letter-spacing:.42em">Ahad</div>
     <div class="c serif" style="top:1010px;font-size:52px;color:${C.wine};letter-spacing:.08em">06 · 12 · 2026</div>
     <div class="c serif" style="top:1110px;font-size:40px;color:${C.olive};font-style:italic">xxxx</div>
