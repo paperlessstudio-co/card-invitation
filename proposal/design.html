@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Aliah & Imeer — Design Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500&family=Pinyon+Script&family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wine:#6B1E2E; --wine-d:#4E1320; --wine-l:#8E3446;
+    --olive:#6B7240; --olive-d:#4C5230; --olive-l:#A3A673;
+    --ivory:#F5EEDF; --kain:#EADFC8; --soga:#8A6A4A; --ink:#3A2420;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#d9d2c4;font-family:'Jost',sans-serif;color:var(--ink)}
+  .frame{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--ivory)}
+  .static{width:1080px;height:1350px;position:relative;overflow:hidden;background:var(--ivory)}
+  .abs{position:absolute;inset:0}
+  .c{position:absolute;left:0;right:0;text-align:center}
+  .bism{font-family:'Amiri',serif;color:var(--wine);direction:rtl}
+  .serif{font-family:'Cormorant Garamond',serif}
+  .caps{font-family:'Jost',sans-serif;text-transform:uppercase;letter-spacing:.32em;font-weight:400}
+  .it{font-style:italic}
+  .ph{color:var(--wine-l);border-bottom:2px dashed var(--wine-l)}
+  /* boards */
+  .board{width:2400px;background:#F3ECDD;padding:90px 100px;position:relative}
+  .board h1{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:84px;color:var(--wine);letter-spacing:.01em}
+  .board h2{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:46px;color:var(--wine)}
+  .board .kick{font-family:'Jost';letter-spacing:.35em;text-transform:uppercase;font-size:22px;color:var(--olive)}
+  .board p,.board li{font-size:25px;line-height:1.55;color:#4a3a33}
+  .thumb{overflow:hidden;position:relative;box-shadow:0 18px 40px rgba(60,30,20,.18);border-radius:6px;background:#fff}
+  .thumb iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0}
+  .tag{display:inline-block;background:var(--wine);color:var(--ivory);font-family:'Jost';letter-spacing:.25em;text-transform:uppercase;font-size:18px;padding:8px 16px;border-radius:40px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4" result="n"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .18  0 0 0 .09 0"/>
+    </filter>
+    <filter id="crackle" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="turbulence" baseFrequency=".012 .03" numOctaves="2" seed="9"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 -2.2 .55"/>
+    </filter>
+    <!-- bunga raya (hibiscus), batik line style -->
+    <g id="hib-petal">
+      <path d="M0,0 C-20,-10 -32,-40 -18,-54 Q-10,-62 -2,-55 Q6,-63 15,-56 C30,-42 20,-10 0,0Z"/>
+    </g>
+    <symbol id="hib" viewBox="-62 -62 124 124" overflow="visible">
+      <g class="petals"></g>
+    </symbol>
+    <!-- pucuk rebung tile -->
+    <pattern id="rebungW" width="90" height="150" patternUnits="userSpaceOnUse">
+      <rect width="90" height="150" fill="#6B1E2E"/>
+      <path d="M0,150 L45,8 L90,150Z" fill="#6B7240" stroke="#F5EEDF" stroke-width="2.2"/>
+      <path d="M17,150 L45,58 L73,150Z" fill="#6B1E2E" stroke="#F5EEDF" stroke-width="1.6"/>
+      <path d="M45,72 C36,92 36,112 45,128 C54,112 54,92 45,72Z" fill="#A3A673" stroke="#F5EEDF" stroke-width="1.4"/>
+      <g fill="#F5EEDF"><circle cx="45" cy="34" r="2.4"/><circle cx="45" cy="46" r="2"/><circle cx="31" cy="118" r="1.8"/><circle cx="59" cy="118" r="1.8"/><circle cx="25" cy="138" r="1.8"/><circle cx="65" cy="138" r="1.8"/></g>
+    </pattern>
+    <pattern id="rebungV" width="150" height="90" patternUnits="userSpaceOnUse">
+      <rect width="150" height="90" fill="#6B1E2E"/>
+      <path d="M0,0 L142,45 L0,90Z" fill="#6B7240" stroke="#F5EEDF" stroke-width="2.2"/>
+      <path d="M0,17 L92,45 L0,73Z" fill="#6B1E2E" stroke="#F5EEDF" stroke-width="1.6"/>
+      <path d="M78,45 C58,36 38,36 22,45 C38,54 58,54 78,45Z" fill="#A3A673" stroke="#F5EEDF" stroke-width="1.4"/>
+      <g fill="#F5EEDF"><circle cx="116" cy="45" r="2.4"/><circle cx="104" cy="45" r="2"/><circle cx="32" cy="31" r="1.8"/><circle cx="32" cy="59" r="1.8"/><circle cx="12" cy="25" r="1.8"/><circle cx="12" cy="65" r="1.8"/></g>
+    </pattern>
+    <pattern id="cecek" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="1.6" fill="#F5EEDF" opacity=".55"/><circle cx="19" cy="19" r="1.6" fill="#F5EEDF" opacity=".55"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div id="root"></div>
+
+<script>
+/* ---------- motif generators ---------- */
+const C={wine:'#6B1E2E',wineD:'#4E1320',wineL:'#8E3446',olive:'#6B7240',oliveD:'#4C5230',oliveL:'#A3A673',ivory:'#F5EEDF',kain:'#EADFC8',soga:'#8A6A4A',ink:'#3A2420'};
+
+// hibiscus: fill, line colour, dot colour
+function hib(x,y,s,rot,fill,line,dots,sw=2.2,center){
+  let p='';
+  for(let i=0;i<5;i++){
+    const a=i*72;
+    p+=`<g transform="rotate(${a})">
+      <path d="M0,0 C-20,-10 -32,-40 -18,-54 Q-10,-62 -2,-55 Q6,-63 15,-56 C30,-42 20,-10 0,0Z" fill="${fill}" stroke="${line}" stroke-width="${sw}" stroke-linejoin="round"/>
+      <path d="M0,-8 C-3,-24 -2,-36 -1,-46" fill="none" stroke="${line}" stroke-width="${sw*.6}" stroke-linecap="round"/>
+      <path d="M-4,-24 C-10,-30 -14,-36 -14,-44 M3,-26 C9,-32 12,-38 12,-46" fill="none" stroke="${line}" stroke-width="${sw*.45}" stroke-linecap="round"/>
+      <g fill="${dots}"><circle cx="-8" cy="-14" r="1.4"/><circle cx="8" cy="-15" r="1.4"/><circle cx="-18" cy="-32" r="1.2"/><circle cx="17" cy="-33" r="1.2"/></g>
+    </g>`;
+  }
+  const cc=center||line;
+  p+=`<path d="M0,0 C6,-12 10,-30 22,-46" fill="none" stroke="${cc}" stroke-width="${sw*1.1}" stroke-linecap="round"/>
+      <g fill="${cc}"><circle cx="24" cy="-49" r="3.4"/><circle cx="18" cy="-44" r="2.2"/><circle cx="28" cy="-43" r="2.2"/><circle cx="16" cy="-36" r="1.8"/></g>
+      <circle r="6" fill="${cc}"/>`;
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})">${p}</g>`;
+}
+function leaf(x,y,s,rot,fill,line,sw=2){
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})">
+    <path d="M0,0 C18,-16 22,-48 0,-80 C-22,-48 -18,-16 0,0Z" fill="${fill}" stroke="${line}" stroke-width="${sw}" stroke-linejoin="round"/>
+    <path d="M0,-4 L0,-70 M0,-22 L-10,-34 M0,-22 L10,-34 M0,-40 L-9,-51 M0,-40 L9,-51" stroke="${line}" stroke-width="${sw*.6}" fill="none" stroke-linecap="round"/>
+  </g>`;
+}
+// awan larat swirl (Malay cloud scroll)
+function awan(x,y,s,rot,line,sw=2.4,fl=1){
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s*fl},${s})" fill="none" stroke="${line}" stroke-width="${sw}" stroke-linecap="round">
+    <path d="M0,0 C30,-4 52,-26 46,-50 C42,-66 22,-68 16,-56 C11,-46 20,-38 28,-44"/>
+    <path d="M0,0 C-24,10 -40,34 -30,56 C-23,70 -4,68 -2,56 C0,47 -9,42 -15,47"/>
+    <path d="M18,-14 C34,-12 50,-2 54,12"/>
+  </g>`;
+}
+function dotsTrail(pts,col,r=2.2){return pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`).join('')}
+
+// dense batik field (wine ground, olive flowers, ivory wax-lines)
+function batikField(w,h,seed=1,opts={}){
+  const ground=opts.ground||C.wine, f=opts.flower||C.olive, l=opts.line||C.ivory, lf=opts.leaf||C.oliveD;
+  let rnd=seed; const R=()=>{rnd=(rnd*9301+49297)%233280;return rnd/233280};
+  let g=`<rect width="${w}" height="${h}" fill="${ground}"/><rect width="${w}" height="${h}" fill="url(#cecek)"/>`;
+  const step=opts.step||300;
+  for(let yy=-60, row=0; yy<h+120; yy+=step*0.8, row++){
+    for(let xx=(row%2?step/2:0)-60; xx<w+120; xx+=step){
+      const s=(opts.scale||1.5)*(0.85+R()*0.3);
+      g+=leaf(xx+70*s/1.5,yy+30,s*.9,110+R()*40,lf,l,2.4/s*1.5);
+      g+=leaf(xx-60*s/1.5,yy+40,s*.8,-120-R()*40,lf,l,2.4/s*1.5);
+      g+=awan(xx+step/2-40,yy+step*0.4,s*.9,R()*360,l,2.4/s*1.5);
+      g+=hib(xx,yy,s,R()*72,f,l,l,2.2/s*1.5,C.ivory);
+    }
+  }
+  return g;
+}
+
+/* ---------- couple illustration (original, chibi line style) ---------- */
+function couple(opts={}){
+  const st=`stroke="${C.ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  const skin='#F4D9C3', blush='#E79C94';
+  return `<svg viewBox="40 60 540 650" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="sampin" width="64" height="64" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="64" height="64" fill="${C.olive}"/>
+      <path d="M32,6 L58,32 L32,58 L6,32Z" fill="none" stroke="${C.ivory}" stroke-width="1.6"/>
+      <circle cx="32" cy="32" r="5" fill="${C.wine}" stroke="${C.ivory}" stroke-width="1.2"/>
+      <g fill="${C.ivory}"><circle cx="32" cy="18" r="1.4"/><circle cx="32" cy="46" r="1.4"/><circle cx="18" cy="32" r="1.4"/><circle cx="46" cy="32" r="1.4"/><circle cx="0" cy="0" r="2"/><circle cx="64" cy="0" r="2"/><circle cx="0" cy="64" r="2"/><circle cx="64" cy="64" r="2"/></g>
+    </pattern>
+    <clipPath id="clipDress"><path d="M298,360 Q400,338 502,360 L548,712 L252,712Z"/></clipPath>
+  </defs>
+  <!-- veil -->
+  <path d="M398,96 Q522,112 548,300 L590,712 L470,712 Q500,520 470,360Z" fill="#FFFFFF" fill-opacity=".55" stroke="${C.ink}" stroke-width="2" stroke-dasharray="6 6"/>
+  ${dotsTrail([[540,300],[548,340],[554,380],[560,420],[565,460],[570,500],[574,540],[578,580],[582,620],[586,660]],C.wine,3.4)}
+  <!-- GROOM -->
+  <circle cx="122" cy="205" r="15" fill="${skin}" ${st}/>
+  <circle cx="278" cy="205" r="15" fill="${skin}" ${st}/>
+  <path d="M114,312 Q120,290 162,286 L238,286 Q280,290 288,312 L310,530 L92,530Z" fill="${C.wine}" ${st}/>
+  <path d="M132,330 Q118,420 126,520 M268,330 Q282,420 274,520" fill="none" stroke="${C.wineD}" stroke-width="3"/>
+  <rect x="172" y="268" width="56" height="30" rx="8" fill="${C.wineD}" ${st}/>
+  <path d="M200,298 L200,410" stroke="${C.wineD}" stroke-width="3"/>
+  <g fill="#E9D3A8" stroke="${C.ink}" stroke-width="1.5"><circle cx="200" cy="318" r="5.5"/><circle cx="200" cy="348" r="5.5"/><circle cx="200" cy="378" r="5.5"/></g>
+  <path d="M98,476 L302,476 L314,660 L86,660Z" fill="url(#sampin)" ${st}/>
+  <path d="M98,476 L302,476 L303,494 L97,494Z" fill="${C.wineD}" ${st}/>
+  <path d="M238,494 L262,660" stroke="${C.ink}" stroke-width="2.4" fill="none"/>
+  <path d="M112,660 L288,660 L284,712 L116,712Z" fill="${C.wine}" ${st}/>
+  <circle cx="200" cy="198" r="80" fill="${skin}" ${st}/>
+  <path d="M124,188 Q118,150 140,128 L150,160 Q136,170 132,206Z M276,188 Q282,150 260,128 L250,160 Q264,170 268,206Z" fill="#3B2A24" stroke="${C.ink}" stroke-width="2"/>
+  <path d="M130,154 L137,96 Q200,82 263,96 L270,154 Q200,140 130,154Z" fill="#231816" ${st}/>
+  <path d="M136,138 Q200,126 264,138" stroke="#3d2c28" stroke-width="2" fill="none"/>
+  <circle cx="172" cy="205" r="7.5" fill="${C.ink}"/><circle cx="228" cy="205" r="7.5" fill="${C.ink}"/>
+  <circle cx="174" cy="202" r="2.2" fill="#fff"/><circle cx="230" cy="202" r="2.2" fill="#fff"/>
+  <ellipse cx="156" cy="230" rx="14" ry="8" fill="${blush}" opacity=".65"/><ellipse cx="244" cy="230" rx="14" ry="8" fill="${blush}" opacity=".65"/>
+  <path d="M188,232 Q200,244 212,232" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>
+  <!-- BRIDE -->
+  <path d="M298,360 Q400,338 502,360 L548,712 L252,712Z" fill="#FBF6EC" ${st}/>
+  <g clip-path="url(#clipDress)" opacity=".9">
+    ${[[300,560],[360,640],[470,600],[520,680],[420,700],[290,690],[500,520]].map(([x,y],i)=>hib(x,y,.32,i*20,'none',C.wineL,C.wineL,4)).join('')}
+    ${[[330,600],[395,670],[505,610],[455,690]].map(([x,y],i)=>leaf(x,y,.4,i*70-40,'none',C.olive,4)).join('')}
+  </g>
+  <path d="M318,214 Q314,104 400,98 Q486,104 482,214 Q488,312 528,372 Q400,404 272,372 Q312,312 318,214Z" fill="#FBF6EC" ${st}/>
+  <path d="M332,250 Q350,330 400,340 Q450,330 468,250" fill="none" stroke="#d8ccb8" stroke-width="2.4"/>
+  <path d="M290,360 Q330,350 350,320 M510,360 Q470,350 450,320" fill="none" stroke="#d8ccb8" stroke-width="2.4"/>
+  <ellipse cx="400" cy="212" rx="55" ry="64" fill="${skin}" ${st}/>
+  <path d="M346,196 Q350,146 400,140 Q450,146 454,196 Q440,164 400,160 Q360,164 346,196Z" fill="#FBF6EC" stroke="${C.ink}" stroke-width="2.4"/>
+  ${dotsTrail([[352,168],[362,154],[376,146],[392,142],[408,142],[424,146],[438,154],[448,168]],C.wine,2.6)}
+  <circle cx="378" cy="214" r="7" fill="${C.ink}"/><circle cx="422" cy="214" r="7" fill="${C.ink}"/>
+  <circle cx="380" cy="211" r="2.1" fill="#fff"/><circle cx="424" cy="211" r="2.1" fill="#fff"/>
+  <path d="M368,209 L362,203 M372,206 L368,199 M432,209 L438,203 M428,206 L432,199" stroke="${C.ink}" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="364" cy="238" rx="12" ry="7" fill="${blush}" opacity=".65"/><ellipse cx="436" cy="238" rx="12" ry="7" fill="${blush}" opacity=".65"/>
+  <path d="M390,240 Q400,250 410,240" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>
+  <!-- arm + bouquet -->
+  <path d="M300,410 Q310,500 372,540 L392,516 Q338,486 330,404Z" fill="#FBF6EC" ${st}/>
+  <g stroke="${C.oliveD}" stroke-width="3" fill="none" stroke-linecap="round"><path d="M372,520 L360,620 M380,520 L378,626 M388,520 L396,620"/></g>
+  ${leaf(330,500,.55,-60,C.olive,C.ink,3)}${leaf(430,490,.55,60,C.olive,C.ink,3)}${leaf(382,452,.5,0,C.oliveL,C.ink,3)}
+  ${[[350,470],[372,455],[398,458],[420,472],[360,492],[386,482],[410,494],[340,494],[430,494],[384,506]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?10:12}" fill="${i%4?'#FFFDF7':C.wineL}" stroke="${C.ink}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3" fill="${i%4?C.oliveL:'#F3D2C8'}"/>`).join('')}
+  <path d="M380,532 C350,520 340,548 372,550 L380,540 L388,550 C420,548 410,520 380,532Z" fill="${C.wine}" ${st}/>
+  <path d="M374,548 L356,604 M386,548 L404,600" stroke="${C.wine}" stroke-width="7" stroke-linecap="round"/>
+  ${opts.hearts!==false?`<path d="M300,96 C292,82 272,90 282,106 L300,122 L318,106 C328,90 308,82 300,96Z" fill="none" stroke="${C.wine}" stroke-width="3.2"/>`:''}
+  </svg>`;
+}
+
+/* ---------- arch (Malay/Islamic ogee window) ---------- */
+function archPath(x,y,w,h){
+  const r=x+w, b=y+h, cx=x+w/2, sh=w*0.34;
+  return `M${x},${b} L${x},${y+sh*1.2} C${x},${y+sh*0.55} ${x+w*0.16},${y+sh*0.35} ${x+w*0.32},${y+sh*0.22} Q${cx-w*0.06},${y+sh*0.12} ${cx},${y} Q${cx+w*0.06},${y+sh*0.12} ${r-w*0.32},${y+sh*0.22} C${r-w*0.16},${y+sh*0.35} ${r},${y+sh*0.55} ${r},${y+sh*1.2} L${r},${b}Z`;
+}
+const paper=(w,h)=>`<svg class="abs" width="${w}" height="${h}" style="mix-blend-mode:multiply"><rect width="${w}" height="${h}" filter="url(#paper)"/></svg>`;
+
+/* ---------- FRAMES (1080x1920) ---------- */
+const BISM='بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ';
+const F={};
+
+F.f1=()=>`<div class="frame" style="background:${C.ivory}">
+  <svg class="abs" viewBox="0 0 1080 1920">
+    <g opacity=".95">
+      <path d="M540,1060 m0,-6 C510,1040 490,960 520,930" fill="none" stroke="${C.wine}" stroke-width="4" stroke-linecap="round"/>
+      ${hib(540,1080,2.3,8,'none',C.wine,C.wine,1.6)}
+    </g>
+    <rect x="0" y="880" width="1080" height="420" fill="${C.ivory}" opacity=".0"/>
+    <!-- canting tip -->
+    <g transform="translate(705,975) rotate(28)">
+      <path d="M0,0 L-6,-60 L6,-60Z" fill="${C.soga}"/><rect x="-22" y="-100" width="44" height="40" rx="8" fill="#B88A4E" stroke="${C.ink}" stroke-width="2"/>
+      <rect x="-5" y="-260" width="10" height="160" rx="4" fill="#7A5534"/>
+    </g>
+    <circle cx="705" cy="975" r="6" fill="${C.wine}"/>
+    <rect x="0" y="0" width="1080" height="1920" fill="url(#maskwipe)" opacity="0"/>
+  </svg>
+  <div class="c bism" style="top:420px;font-size:72px">${BISM}</div>
+  ${paper(1080,1920)}
+</div>`;
+
+F.f2=()=>`<div class="frame">
+  <svg class="abs" viewBox="0 0 1080 1920">
+    <defs><mask id="m2"><rect width="1080" height="1920" fill="#fff"/><path d="${archPath(150,360,780,1220)}" fill="#000"/></mask></defs>
+    <g mask="url(#m2)">${batikField(1080,1920,3)}</g>
+    <path d="${archPath(150,360,780,1220)}" fill="none" stroke="${C.ivory}" stroke-width="5"/>
+    <path d="${archPath(128,334,824,1268)}" fill="none" stroke="${C.oliveL}" stroke-width="2.5" stroke-dasharray="2 10" stroke-linecap="round"/>
+    ${hib(540,520,.9,0,C.wine,C.wine,C.ivory,2.4,C.olive)}
+  </svg>
+  <div class="c caps" style="top:690px;font-size:26px;color:${C.olive}">Walimatul Urus</div>
+  <div class="c serif" style="top:760px;font-size:44px;color:${C.ink};font-style:italic">Majlis Perkahwinan</div>
+  <div class="c" style="top:880px;font-family:'Pinyon Script';font-size:150px;color:${C.wine};line-height:1">Aliah</div>
+  <div class="c serif it" style="top:1045px;font-size:70px;color:${C.olive}">&amp;</div>
+  <div class="c" style="top:1130px;font-family:'Pinyon Script';font-size:150px;color:${C.wine};line-height:1">Imeer</div>
+  <div class="c caps" style="top:1380px;font-size:28px;color:${C.ink}">Ahad · 06 · 12 · 2026</div>
+  ${paper(1080,1920)}
+</div>`;
+
+F.f3=()=>`<div class="frame" style="background:${C.kain}">
+  <svg class="abs" viewBox="0 0 1080 1920">
+    <defs><clipPath id="a3"><path d="${archPath(170,220,740,1060)}"/></clipPath></defs>
+    <path d="${archPath(170,220,740,1060)}" fill="${C.ivory}"/>
+    <g clip-path="url(#a3)">
+      <rect x="170" y="1110" width="740" height="200" fill="url(#rebungW)"/>
+    </g>
+    <path d="${archPath(170,220,740,1060)}" fill="none" stroke="${C.wine}" stroke-width="5"/>
+    <path d="${archPath(146,194,788,1110)}" fill="none" stroke="${C.olive}" stroke-width="2"/>
+    ${awan(120,1250,1.3,-20,C.olive,2.4)}${awan(960,1250,1.3,20,C.olive,2.4,-1)}
+    ${hib(170,1290,.7,10,C.wine,C.ink,C.ivory,3)}${hib(910,1290,.7,40,C.wine,C.ink,C.ivory,3)}
+  </svg>
+  <div style="position:absolute;left:225px;top:470px;width:630px;height:756px">${couple()}</div>
+  <div class="c" style="top:1420px;font-family:'Pinyon Script';font-size:120px;color:${C.wine}">Aliah Afiyah</div>
+  <div class="c serif it" style="top:1560px;font-size:40px;color:${C.ink}">dan pasangannya</div>
+  <div class="c" style="top:1610px;font-family:'Pinyon Script';font-size:120px;color:${C.wine}">Ahmad Imeer</div>
+  ${paper(1080,1920)}
+</div>`;
+
+F.f4=()=>`<div class="frame">
+  <svg class="abs" viewBox="0 0 1080 1920">
+    <rect x="0" y="0" width="1080" height="150" fill="url(#rebungW)" transform="translate(0,150) scale(1,-1)"/>
+    <rect x="0" y="1770" width="1080" height="150" fill="url(#rebungW)"/>
+    ${hib(540,320,.8,0,C.olive,C.wine,C.ivory,2.4,C.wine)}
+  </svg>
+  <div class="c serif it" style="top:440px;font-size:40px;color:${C.olive}">Assalamualaikum &amp; Salam Sejahtera</div>
+  <div class="c caps" style="top:560px;font-size:24px;color:${C.soga}">Dengan penuh kesyukuran</div>
+  <div class="c serif" style="top:620px;font-size:62px;font-weight:500;color:${C.wine};line-height:1.15">Mohamad Hidayat<br><span class="it" style="font-weight:400;font-size:44px;color:${C.olive}">&amp;</span><br>Nor Linda</div>
+  <div class="c serif it" style="top:900px;font-size:38px;color:${C.ink};line-height:1.5;padding:0 140px">menjemput Dato' / Datin / Tuan / Puan / Encik / Cik<br>ke majlis perkahwinan puteri kami</div>
+  <div class="c" style="top:1060px;font-family:'Pinyon Script';font-size:110px;color:${C.wine}">Aliah Afiyah</div>
+  <div class="c serif it" style="top:1200px;font-size:36px;color:${C.ink}">dengan pasangannya</div>
+  <div class="c" style="top:1250px;font-family:'Pinyon Script';font-size:110px;color:${C.wine}">Ahmad Imeer</div>
+  <div class="c serif" style="top:1420px;font-size:32px;color:${C.ink};line-height:1.45">putera kepada<br><span style="font-size:40px;color:${C.olive};font-weight:500">Ahmad Azni &amp; Nor Ba'yah</span></div>
+  ${paper(1080,1920)}
+</div>`;
+
+F.f5=()=>`<div class="frame" style="background:${C.wine}">
+  <svg class="abs" viewBox="0 0 1080 1920">
+    <g opacity=".22">${batikField(1080,1920,7,{ground:C.wine,flower:C.wineD,leaf:C.wineD,line:C.oliveL})}</g>
+    <rect x="130" y="300" width="820" height="1320" rx="410" ry="410" fill="${C.ivory}"/>
+    <rect x="150" y="320" width="780" height="1280" rx="390" ry="390" fill="none" stroke="${C.olive}" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <line x1="400" y1="1070" x2="680" y2="1070" stroke="${C.olive}" stroke-width="2"/>
+    ${hib(540,1070,.32,0,C.wine,C.wine,C.ivory,4,C.olive)}
+  </svg>
+  <div class="c caps" style="top:470px;font-size:24px;color:${C.olive}">Majlis akan berlangsung pada</div>
+  <div class="c serif" style="top:560px;font-size:48px;font-style:italic;color:${C.ink}">Ahad</div>
+  <div class="c serif" style="top:610px;font-size:210px;font-weight:300;color:${C.wine};line-height:1">06</div>
+  <div class="c caps" style="top:840px;font-size:34px;color:${C.wine};letter-spacing:.4em">Disember 2026</div>
+  <div class="c caps" style="top:930px;font-size:24px;color:${C.soga}">Masa · <span class="ph">belum diberi</span></div>
+  <div class="c caps" style="top:1150px;font-size:24px;color:${C.olive}">Bertempat di</div>
+  <div class="c serif" style="top:1210px;font-size:64px;font-weight:500;color:${C.wine}"><span class="ph">xxxx</span></div>
+  ${paper(1080,1920)}
+</div>`;
+
+F.f6=()=>`<div class="frame">
+  <svg class="abs" viewBox="0 0 1080 1920">
+    <defs><mask id="m6"><rect width="1080" height="1920" fill="#fff"/><circle cx="540" cy="880" r="330" fill="#000"/></mask></defs>
+    <g mask="url(#m6)" opacity="1">${batikField(1080,1920,11,{scale:1.3,step:260})}</g>
+    <circle cx="540" cy="880" r="330" fill="${C.ivory}"/>
+    <circle cx="540" cy="880" r="300" fill="none" stroke="${C.olive}" stroke-width="2"/>
+    <circle cx="540" cy="880" r="312" fill="none" stroke="${C.wine}" stroke-width="1.2" stroke-dasharray="2 8"/>
+    <rect x="0" y="1500" width="1080" height="420" fill="${C.ivory}"/>
+    <rect x="0" y="1500" width="1080" height="90" fill="url(#rebungW)" transform="translate(0,3090) scale(1,-1)"/>
+  </svg>
+  <div class="c serif" style="top:700px;font-size:190px;font-weight:300;color:${C.wine};line-height:1;letter-spacing:-.02em">A<span class="it" style="font-size:110px;color:${C.olive}">&amp;</span>I</div>
+  <div class="c caps" style="top:950px;font-size:24px;color:${C.ink}">06 · 12 · 2026</div>
+  <div class="c serif it" style="top:1640px;font-size:40px;color:${C.wine};line-height:1.5;padding:0 120px">Ucapan penutup / doa<br><span style="font-size:28px;color:${C.olive}">(teks anda — tidak diubah)</span></div>
+  ${paper(1080,1920)}
+</div>`;
+
+/* ---------- STATIC (1080x1350) ---------- */
+F.static=()=>`<div class="static">
+  <svg class="abs" viewBox="0 0 1080 1350">
+    <rect x="0" y="0" width="150" height="1350" fill="url(#rebungV)"/>
+    <line x1="150" y1="0" x2="150" y2="1350" stroke="${C.ivory}" stroke-width="3"/>
+    <line x1="168" y1="0" x2="168" y2="1350" stroke="${C.olive}" stroke-width="1.5"/>
+    <g opacity=".16">${hib(624,560,3.6,12,'none',C.olive,C.olive,1)}</g>
+  </svg>
+  <div style="position:absolute;left:168px;right:0;top:0;bottom:0">
+    <div class="c bism" style="top:150px;font-size:50px">${BISM}</div>
+    <div class="c serif" style="top:330px;font-size:200px;font-weight:300;color:${C.wine};line-height:.9;letter-spacing:-.01em">Aliah</div>
+    <div class="c serif it" style="top:535px;font-size:72px;color:${C.olive};font-weight:300">&amp;</div>
+    <div class="c serif" style="top:630px;font-size:200px;font-weight:300;color:${C.wine};line-height:.9;letter-spacing:-.01em">Imeer</div>
+    <div class="c" style="top:920px"><div style="width:60px;height:1.5px;background:${C.olive};margin:0 auto"></div></div>
+    <div class="c caps" style="top:965px;font-size:28px;color:${C.ink};letter-spacing:.42em">Ahad</div>
+    <div class="c serif" style="top:1010px;font-size:52px;color:${C.wine};letter-spacing:.08em">06 · 12 · 2026</div>
+    <div class="c serif it" style="top:1110px;font-size:40px;color:${C.olive}"><span class="ph">xxxx</span></div>
+  </div>
+  ${paper(1080,1350)}
+</div>`;
+
+/* ---------- other directions (key visuals) ---------- */
+F.dirB=()=>`<div class="frame" style="background:${C.wineD}">
+  <svg class="abs" viewBox="0 0 1080 1920">
+    <path d="${archPath(110,300,860,1460)}" fill="${C.wine}" stroke="${C.oliveL}" stroke-width="4"/>
+    ${[0,1,2,3,4,5,6].map(i=>awan(170,520+i*170,1,i%2?-30:30,C.oliveL,3)+awan(910,520+i*170,1,i%2?30:-30,C.oliveL,3,-1)).join('')}
+    <path d="${archPath(250,520,580,1240)}" fill="${C.ivory}"/>
+    <!-- doors half open -->
+    <path d="M250,1760 L250,900 L400,960 L400,1800Z" fill="${C.olive}" stroke="${C.ink}" stroke-width="3"/>
+    <path d="M830,1760 L830,900 L680,960 L680,1800Z" fill="${C.olive}" stroke="${C.ink}" stroke-width="3"/>
+    ${awan(325,1250,1,0,C.ivory,2.4)}${awan(755,1250,1,0,C.ivory,2.4,-1)}
+    ${hib(540,760,.7,0,'none',C.wine,C.wine,2.6)}
+  </svg>
+  <div class="c" style="top:960px;font-family:'Pinyon Script';font-size:110px;color:${C.wine}">Aliah</div>
+  <div class="c" style="top:1100px;font-family:'Pinyon Script';font-size:110px;color:${C.wine}">Imeer</div>
+  <div class="c" style="top:1270px;font-family:'Marcellus';font-size:30px;letter-spacing:.3em;color:${C.olive}">AHAD · 06.12.2026</div>
+  ${paper(1080,1920)}
+</div>`;
+
+F.dirC=()=>`<div class="frame" style="background:${C.olive}">
+  <svg class="abs" viewBox="0 0 1080 1920">
+    <rect x="0" y="0" width="1080" height="300" fill="url(#rebungW)"/>
+    <rect x="0" y="1620" width="1080" height="300" fill="url(#rebungW)" transform="translate(0,3540) scale(1,-1)"/>
+    <rect x="90" y="380" width="900" height="1160" fill="${C.ivory}"/>
+    <rect x="110" y="400" width="860" height="1120" fill="none" stroke="${C.wine}" stroke-width="2"/>
+    <g opacity=".9">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${150+i*100},1460 l50,-50 l50,50z" fill="none" stroke="${C.olive}" stroke-width="2"/>`).join('')}</g>
+  </svg>
+  <div class="c" style="top:520px;font-family:'Jost';letter-spacing:.5em;font-size:24px;color:${C.olive}">WALIMATUL URUS</div>
+  <div class="c" style="top:610px;font-family:'Bodoni Moda';font-size:170px;color:${C.wine};line-height:1">ALIAH</div>
+  <div class="c" style="top:790px;font-family:'Bodoni Moda';font-style:italic;font-size:70px;color:${C.olive}">dan</div>
+  <div class="c" style="top:880px;font-family:'Bodoni Moda';font-size:170px;color:${C.wine};line-height:1">IMEER</div>
+  <div class="c" style="top:1150px;font-family:'Jost';letter-spacing:.4em;font-size:28px;color:${C.ink}">AHAD — 06.12.2026</div>
+  ${paper(1080,1920)}
+</div>`;
+
+/* ---------- BOARDS ---------- */
+function thumb(id,w,frameW=1080,frameH=1920){
+  const s=w/frameW, h=frameH*s;
+  return `<div class="thumb" style="width:${w}px;height:${h}px"><iframe src="design.html?v=${id}" width="${frameW}" height="${frameH}" style="transform:scale(${s})"></iframe></div>`;
+}
+F.boardDirections=()=>`<div class="board">
+  <div class="kick">Aliah &amp; Imeer · Cadangan reka bentuk · 01</div>
+  <h1 style="margin:14px 0 60px">Three creative directions</h1>
+  <div style="display:flex;gap:80px">
+    ${[
+      ['f2','A · CANTING','Recommended','Batik drawn by hand. The whole film is a piece of batik being made: a canting draws the wax line, red-wine dye floods the cloth, and an ogee Malay window stays clean to hold the couple. Bunga raya, awan larat and cecek dots in wine and olive.'],
+      ['dirB','B · PINTU GERBANG','','Carved timber doorway. Deep wine with olive ukiran kayu in awan larat scrolls; two carved doors open to reveal the couple. Regal and dramatic, but darker. Less batik, more architecture.'],
+      ['dirC','C · KAIN SAMPIN','','Geometric and editorial. Pucuk rebung borders from the songket sampin, a strict ivory card, and Bodoni capitals. Modern and graphic, but cooler, with less warmth and storytelling.'],
+    ].map(([id,t,r,d])=>`<div style="width:680px">${thumb(id,680)}
+      <div style="margin-top:40px;display:flex;align-items:center;gap:20px"><h2>${t}</h2>${r?`<span class="tag">${r}</span>`:''}</div>
+      <p style="margin-top:14px">${d}</p></div>`).join('')}
+  </div>
+</div>`;
+
+F.boardStory=()=>`<div class="board" style="width:3200px">
+  <div class="kick">Direction A · Canting · Video storyboard · 9:16 · ~38 s · “Young And Beautiful Violin” (Aulsalmon)</div>
+  <h1 style="margin:14px 0 60px">The batik cloth tells the story</h1>
+  <div style="display:flex;gap:40px">
+    ${[
+      ['f1','0:00–0:05','Kain putih','Plain ivory cotton. The Bismillah writes itself in. A canting begins drawing the first bunga raya in one continuous wax line, timed to the opening violin.'],
+      ['f2','0:05–0:11','The dye','Wine dye blooms outward from the flower and fills the cloth with batik. A Malay ogee window stays clean. The names appear in script inside it.'],
+      ['f3','0:11–0:18','Raja sehari','The window becomes a frame. The couple illustration draws in line by line, then colour washes in. A pucuk rebung band rises like a sampin hem.'],
+      ['f4','0:18–0:25','Jemputan','The invitation wording with the parents’ names. Lines slide up softly, one stanza at a time, between top and bottom sampin borders.'],
+      ['f5','0:25–0:32','Tarikh &amp; tempat','On a wine batik ground, an ivory arched card unfolds: Ahad, 06 Disember 2026, venue. The big “06” counts in.'],
+      ['f6','0:32–0:38','Penutup','The batik closes around a circle. The A&amp;I monogram, the date and your closing words. The camera pulls back as the violin resolves.'],
+    ].map(([id,t,n,d])=>`<div style="width:460px">${thumb(id,460)}
+      <div class="kick" style="margin-top:26px">${t}</div><h2 style="font-size:38px;margin-top:6px">${n}</h2>
+      <p style="font-size:21px;margin-top:8px">${d}</p></div>`).join('')}
+  </div>
+</div>`;
+
+F.boardStatic=()=>`<div class="board">
+  <div class="kick">Direction A · Canting · Static invitation · 4:5 · 2160 × 2700</div>
+  <h1 style="margin:14px 0 60px">Minimal static card, with type, colour and motifs</h1>
+  <div style="display:flex;gap:90px;align-items:flex-start">
+    <div>${thumb('static',900,1080,1350)}
+      <p style="margin-top:30px;width:900px">Only four things: <b>Bismillah · Aliah &amp; Imeer · Ahad 06·12·2026 · venue</b>. A pucuk rebung selvedge runs down the left edge, like the <i>kepala kain</i> of a batik sarong. That is the only batik on the card. The names are the hero. A faint bunga raya wax-line sits behind them as a watermark.</p></div>
+    <div style="flex:1">
+      <h2>Colour</h2>
+      <div style="display:flex;gap:18px;margin:22px 0 50px">
+        ${[['Merah Anggur',C.wine],['Anggur Tua',C.wineD],['Zaitun',C.olive],['Zaitun Muda',C.oliveL],['Soga',C.soga],['Kain Putih',C.ivory],['Kain',C.kain]].map(([n,c])=>`<div><div style="width:150px;height:150px;border-radius:8px;background:${c};border:1px solid #0001"></div><p style="font-size:19px;margin-top:8px">${n}<br><span style="color:#998">${c}</span></p></div>`).join('')}
+      </div>
+      <h2>Typography (3 options)</h2>
+      <div style="margin:22px 0 50px;display:grid;gap:26px">
+        <div style="background:${C.ivory};padding:30px 36px;border-radius:8px"><span class="tag">1 · Recommended</span>
+          <div style="font-family:'Cormorant Garamond';font-weight:300;font-size:80px;color:${C.wine};margin-top:10px">Aliah &amp; Imeer</div>
+          <div style="font-family:'Pinyon Script';font-size:60px;color:${C.olive}">Aliah Afiyah</div>
+          <div class="caps" style="font-size:22px">Ahad · 06 · 12 · 2026</div>
+          <p style="font-size:19px;margin-top:8px">Cormorant Garamond Light (names) · Pinyon Script (video name moments) · Jost (spaced capitals) · Amiri (Bismillah)</p></div>
+        <div style="background:${C.ivory};padding:30px 36px;border-radius:8px"><span class="tag" style="background:${C.olive}">2</span>
+          <div style="font-family:'Marcellus';font-size:70px;color:${C.wine};margin-top:10px">Aliah &amp; Imeer</div>
+          <p style="font-size:19px">Marcellus (carved, inscription feel) · Cormorant italic · Amiri</p></div>
+        <div style="background:${C.ivory};padding:30px 36px;border-radius:8px"><span class="tag" style="background:${C.soga}">3</span>
+          <div style="font-family:'Bodoni Moda';font-size:70px;color:${C.wine};margin-top:10px">ALIAH <i style="color:${C.olive}">dan</i> IMEER</div>
+          <p style="font-size:19px">Bodoni Moda (editorial) · Jost · Amiri</p></div>
+      </div>
+      <h2>Motif library (original, batik line style)</h2>
+      <svg viewBox="0 0 1200 260" style="width:100%;margin-top:22px;background:${C.ivory};border-radius:8px">
+        ${hib(130,140,1.4,0,C.wine,C.ink,C.ivory,2)}
+        ${leaf(330,210,1.6,0,C.olive,C.ink,2)}
+        ${awan(520,140,1.5,0,C.wine,3)}
+        <rect x="660" y="40" width="270" height="180" fill="url(#rebungW)"/>
+        <rect x="980" y="40" width="190" height="180" fill="${C.wine}"/><rect x="980" y="40" width="190" height="180" fill="url(#cecek)"/>
+      </svg>
+      <p style="font-size:19px;margin-top:10px">Bunga raya · daun · awan larat · pucuk rebung · cecek (wax dots)</p>
+    </div>
+  </div>
+</div>`;
+
+const v=new URLSearchParams(location.search).get('v')||'boardDirections';
+document.getElementById('root').innerHTML=(F[v]||F.boardDirections)();
+</script>
+</body>
+</html>
