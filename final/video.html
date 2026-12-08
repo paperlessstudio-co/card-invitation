@@ -273,17 +273,17 @@ document.getElementById('stage').innerHTML=`
   <img class="full prada" src="assets/prada.png" id="bg6"><div class="vig"></div>
   <svg class="abs" viewBox="0 0 1080 1920">
     <circle id="iris" cx="540" cy="800" r="0" fill="#F7F1E4" filter="url(#softShadow)"/>
-    <g data-draw="34.4,35.6">
+    <g data-draw="33.9,35.1">
       <circle cx="540" cy="800" r="300" fill="none" stroke="url(#goldU)" stroke-width="2.2"/>
       <circle cx="540" cy="800" r="286" fill="none" stroke="url(#goldU)" stroke-width="1"/>
     </g>
-    ${[0,1,2,3,4,5,6,7].map(i=>{const a=(i*45-90)*Math.PI/180;return cluster(540+Math.cos(a)*318,800+Math.sin(a)*318,.56,i*45,34.3+i*.14)}).join('')}
-    ${monogram(540,760,190,35.2)}
+    ${[0,1,2,3,4,5,6,7].map(i=>{const a=(i*45-90)*Math.PI/180;return cluster(540+Math.cos(a)*318,800+Math.sin(a)*318,.56,i*45,33.7+i*.12)}).join('')}
+    ${monogram(540,760,190,34.6)}
     <g id="panel6"><rect x="0" y="1440" width="1080" height="480" fill="#F7F1E4"/>
       <rect x="0" y="1440" width="1080" height="70" fill="url(#rebungG)" transform="translate(0,2950) scale(1,-1)"/>
       <line x1="0" y1="1512" x2="1080" y2="1512" stroke="url(#goldU)" stroke-width="2"/></g>
   </svg>
-  <div class="c sc" data-rise="35.9" style="top:925px;font-size:30px;color:${C.wine}">06 · 12 · 2026</div>
+  <div class="c sc" data-rise="35.4" style="top:925px;font-size:30px;color:${C.wine}">06 · 12 · 2026</div>
   <div class="c bism" data-rise="36.3,0,1.1" style="top:1580px;font-size:46px;line-height:1.6;color:${C.wine}">${DOA}</div>
   <div class="c serif it" data-rise="36.9" style="top:1690px;font-size:32px;color:${C.ink};line-height:1.45;padding:0 120px">“Semoga Allah memberkati kamu berdua, melimpahkan keberkatan ke atas kamu, dan menghimpunkan kamu dalam kebaikan.”</div>
   <div class="sweep" id="sw6"></div>
@@ -377,7 +377,7 @@ window.renderAt=function(t){
   sweep('sw5',t,31.2,1.6);
   /* S6 */
   $('bg6').style.transform=`scale(${1.12-P(t,33.3,40,x=>x)*.1})`;
-  $('iris').setAttribute('r',lerp(0,300,P(t,33.8,34.9)));
+  $('iris').setAttribute('r',lerp(0,300,P(t,33.3,34.3)));
   $('panel6').setAttribute('transform',`translate(0,${lerp(500,0,P(t,35.2,36.2))})`);
   sweep('sw6',t,37.6,1.8);
 
