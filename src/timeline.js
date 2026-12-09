@@ -69,9 +69,6 @@ const sw2 = sweepFor(g2, mBase), fr2 = frost(g2), roses2 = img(g2, 'roses'), clu
 const g4 = grp(), g4bg = img(g4, 'clean'), rib4 = img(g4, 'ribbon'), env4 = img(g4, 'envelope'), seal4 = img(g4, 'seal'),
   det4 = img(g4, 'details'), rsvp4 = img(g4, 'rsvp'), thx4 = img(g4, 'thanks'), roses4 = img(g4, 'roses'), clus4 = img(g4, 'cluster');
 const sw4 = sweepFor(g4, seal4);
-// G5a macro on the invitation
-const g5 = grp(), g5bg = img(g5, 'clean'), mBase5 = img(g5, 'main_base'), mNames5 = img(g5, 'main_names');
-const sw5 = sweepFor(g5, mBase5);
 // G5b readable details + doa
 const g5b = grp(), g5bbg = img(g5b, 'clean'), det5 = img(g5b, 'details'), doa5 = img(g5b, 'doa'), fr5 = frost(g5b), roses5 = img(g5b, 'roses'), clus5 = img(g5b, 'cluster');
 // G6 hero flat-lay
@@ -98,44 +95,40 @@ window.renderAt = function (t) {
   }
   // ---- S3 Main invitation 4.6–19.8 (directly after the intro; no floral close-up)
   const o2 = k(t, 4.6, 5.8) * dipOut(t, 18.6)[0];
-  cam(g2, mix(540, 530, k(t, 4.6, 19.8)), mix(960, 945, k(t, 4.6, 19.8)), mix(1.06, 1.0, k(t, 4.6, 7.6)) + .035 * k(t, 7.6, 19.8), o2, dipOut(t, 18.6)[1], true);
+  cam(g2, 540, 960, mix(1.05, 1.0, k(t, 4.6, 7.6)) + .02 * k(t, 7.6, 19.8), o2, dipOut(t, 18.6)[1], true);
   if (o2 > 0) {
-    full(florals); full(roses2); full(clus2);
+    full(florals); full(roses2, 1, 30, -70); full(clus2, 1, -40, 190);
     const rise = mix(90, 0, k(t, 5.6, 7.6)), swap = k(t, 13.5, 13.8);
     const om = k(t, 5.6, 7.2) * (1 - swap);
-    P(mBase, 510, 950 + rise, 1.38, 0, om);
-    P(mNames, 510, 950 + rise, 1.38, 0, om * (t > 7.4 ? 1 : 0), { mask: inkMask(k(t, 7.4, 9.8)) });
+    P(mBase, 540, 960 + rise, 1.7, 0, om);
+    P(mNames, 540, 960 + rise, 1.7, 0, om * (t > 7.4 ? 1 : 0), { mask: inkMask(k(t, 7.4, 9.8)) });
     S(sw2, mBase, clamp((t - 9.9) / 1.7), .75);
-    P(par, 520, 960, 1.55, 0, swap);
-    F(fr2, 520, 960, 880, 1260, fadeIO(t, 13.0, 13.6, 13.8, 14.8));
+    P(par, 540, 960, 1.88, 0, swap);
+    F(fr2, 540, 960, 1040, 1560, fadeIO(t, 13.0, 13.6, 13.8, 14.8));
   }
   // ---- S4 Stationery collection 18.6–26.4
-  const o4 = dipIn(t, 18.6)[0] * dipOut(t, 25.4)[0];
-  cam(g4, mix(540, 560, k(t, 18.6, 26.4)), mix(960, 940, k(t, 18.6, 26.4)), mix(1.0, 1.05, k(t, 18.6, 26.4)), o4, dipIn(t, 18.6)[1] + dipOut(t, 25.4)[1], true);
+  const o4 = dipIn(t, 18.6)[0] * dipOut(t, 25.8)[0];
+  cam(g4, mix(540, 560, k(t, 18.6, 26.4)), mix(960, 940, k(t, 18.6, 26.4)), mix(1.0, 1.03, k(t, 18.6, 26.4)), o4, dipIn(t, 18.6)[1] + dipOut(t, 25.8)[1], true);
   if (o4 > 0) {
     const d = k(t, 18.6, 26.4); full(g4bg);
     const fl = k(t, 19.0, 20.6); full(roses4, fl, 0, -10 * d); full(clus4, fl, 0, 10 - 10 * d);
     const ein = k(t, 19.2, 20.6);
-    P(env4, 470, 440 + mix(70, 0, ein) - 10 * d, 1.3, -3, ein);
-    const sin = k(t, 20.6, 21.4); P(seal4, 470, 470 - 10 * d, mix(1.35, 1.12, sin), 0, sin);
+    P(env4, 520, 370 + mix(70, 0, ein) - 10 * d, 1.55, -3, ein);
+    const sin = k(t, 20.6, 21.4); P(seal4, 520, 406 - 10 * d, mix(1.6, 1.34, sin), 0, sin);
     S(sw4, seal4, clamp((t - 21.6) / 1.2), .8);
-    const rin = k(t, 21.2, 22.4); P(rsvp4, 800, 1090 + mix(80, 0, rin) - 18 * d, 1.15, 6, rin);
-    const din = k(t, 22.0, 23.2); P(det4, 330, 1160 + mix(80, 0, din) - 24 * d, 1.05, -4, din);
-    const tin = k(t, 22.8, 24.0); P(thx4, 770, 1620 + mix(80, 0, tin) - 30 * d, 1.15, 3, tin);
-    const bin = k(t, 23.6, 25.0); P(rib4, mix(-700, 540, bin), 1400 - 20 * d, .95, -8, bin);
+    const rin = k(t, 21.2, 22.4); P(rsvp4, 805, 1150 + mix(80, 0, rin) - 18 * d, 1.35, 6, rin);
+    const din = k(t, 22.0, 23.2); P(det4, 345, 1200 + mix(80, 0, din) - 24 * d, 1.25, -4, din);
+    const tin = k(t, 22.8, 24.0); P(thx4, 700, 1700 + mix(80, 0, tin) - 30 * d, 1.35, 3, tin);
+    const bin = k(t, 23.6, 25.0); P(rib4, mix(-700, 540, bin), 1460 - 20 * d, 1.0, -8, bin);
   }
-  // ---- S5a Detail macro on the invitation 25.4–29.2
-  const o5 = dipIn(t, 25.4)[0] * dipOut(t, 28.4)[0];
-  { const p = k(t, 25.4, 29.2); cam(g5, mix(540, 760, p), mix(880, 1330, p), mix(2.55, 2.15, p), o5, dipIn(t, 25.4)[1] + dipOut(t, 28.4)[1], true); }
-  if (o5 > 0) { full(g5bg); P(mBase5, 540, 960, 1); P(mNames5, 540, 960, 1); S(sw5, mBase5, clamp((t - 26.0) / 2.0), .8); }
   // ---- S5b Details card, then doa (vellum unveils) 28.4–37.4 — longer reading time
-  const o5b = dipIn(t, 28.4)[0] * dipOut(t, 36.6)[0];
-  cam(g5b, 540, 960, mix(1.0, 1.035, k(t, 28.4, 37.4)), o5b, dipIn(t, 28.4)[1] + dipOut(t, 36.6)[1], true);
+  const o5b = dipIn(t, 25.8)[0] * dipOut(t, 36.6)[0];
+  cam(g5b, 540, 960, mix(1.0, 1.02, k(t, 25.8, 37.4)), o5b, dipIn(t, 25.8)[1] + dipOut(t, 36.6)[1], true);
   if (o5b > 0) {
-    full(g5bbg); full(roses5, 1, 30, -90); full(clus5, 1, -30, 120);
-    const sw = k(t, 32.7, 33.0);
-    P(det5, 540, 950, 1.58, 0, 1 - sw); P(doa5, 540, 950, 1.55, 0, sw);
-    F(fr5, 540, 950, 820, 1260, Math.max(1 - k(t, 29.0, 30.0), fadeIO(t, 32.2, 32.7, 33.0, 33.9)));
+    full(g5bbg); full(roses5, 1, 60, -150); full(clus5, 1, -60, 230);
+    const sw = k(t, 31.4, 31.7);
+    P(det5, 540, 960, 1.95, 0, 1 - sw); P(doa5, 540, 960, 1.88, 0, sw);
+    F(fr5, 540, 960, 1040, 1560, Math.max(1 - k(t, 26.4, 27.4), fadeIO(t, 30.9, 31.4, 31.7, 32.6)));
   }
   // ---- S6 Final hero flat-lay 36.6–41.6
   const o6 = dipIn(t, 36.6)[0];
@@ -144,10 +137,10 @@ window.renderAt = function (t) {
   if (o6 > 0) {
     full(g6bg); full(roses6, 1, 0, -20 + 12 * p6); full(clus6, 1, 0, 20 - 12 * p6);
     P(rib6, 540, 1440 - 10 * p6, .95, -12);
-    P(env6, 290, 330 - 14 * p6, .95, -6); P(seal6, 290, 330 - 14 * p6 + 28, .95, 0);
-    P(det6, 235, 1130 - 20 * p6, .82, -7);
-    P(m6, 600, 910 - 8 * p6, 1.08, 2); P(mN6, 600, 910 - 8 * p6, 1.08, 2);
-    P(rsvp6, 880, 1380 - 26 * p6, .9, 8); P(thx6, 760, 1700 - 30 * p6, .95, -3);
+    P(env6, 280, 260 - 14 * p6, 1.05, -6); P(seal6, 280, 260 - 14 * p6 + 31, 1.05, 0);
+    P(det6, 210, 1180 - 20 * p6, .95, -7);
+    P(m6, 590, 930 - 8 * p6, 1.3, 2); P(mN6, 590, 930 - 8 * p6, 1.3, 2);
+    P(rsvp6, 900, 1460 - 26 * p6, 1.0, 8); P(thx6, 720, 1760 - 30 * p6, 1.05, -3);
     S(sw6, m6, clamp((t - 37.6) / 1.8), .7);
   }
   // ---- End title 39.4–41.6
