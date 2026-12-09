@@ -62,8 +62,6 @@ const inkMask = p => `linear-gradient(90deg, #000 ${mix(-12, 100, p)}%, transpar
 // G1 intro
 const g1 = grp(), g1bg = img(g1, 'clean'), iArch = img(g1, 'intro_arch'), iMono = img(g1, 'intro_mono'), iDate = img(g1, 'intro_date');
 const sw1 = sweepFor(g1, iMono), sw1b = sweepFor(g1, iArch);
-// G2 floral close-up glide (full-size photo)
-const g2a = grp(), plate = img(g2a, 'plate');
 // G3 main invitation + parents on the smaller floral backdrop
 const g2 = grp(), florals = img(g2, 'florals'), mBase = img(g2, 'main_base'), mNames = img(g2, 'main_names'), par = img(g2, 'parents');
 const sw2 = sweepFor(g2, mBase), fr2 = frost(g2), roses2 = img(g2, 'roses'), clus2 = img(g2, 'cluster');
@@ -98,50 +96,46 @@ window.renderAt = function (t) {
     P(iDate, 540, 1330 + mix(14, 0, k(t, 2.8, 3.9)), 1.05, 0, k(t, 2.8, 3.9));
     S(sw1, iMono, clamp((t - 3.3) / 1.5)); S(sw1b, iArch, clamp((t - 3.5) / 1.8), .55);
   }
-  // ---- S2 Floral reveal 4.6–11.4: slow glide down the cascade on the full-size photo
-  const o2a = k(t, 4.6, 5.8) * (1 - k(t, 10.2, 11.4));
-  { const p = k(t, 4.6, 11.4); cam(g2a, mix(760, 880, p), mix(250, 900, p), mix(2.15, 1.75, p), o2a, mix(3.5, 0, k(t, 4.6, 6.6)), true); }
-  if (o2a > 0) full(plate);
-  // ---- S3 Main invitation 10.2–22.2 (bigger card, smaller florals)
-  const o2 = k(t, 10.2, 11.4) * dipOut(t, 21.0)[0];
-  cam(g2, mix(540, 530, k(t, 10.2, 22.2)), mix(960, 945, k(t, 10.2, 22.2)), mix(1.06, 1.0, k(t, 10.2, 13.0)) + .035 * k(t, 13.0, 22.2), o2, dipOut(t, 21.0)[1], true);
+  // ---- S3 Main invitation 4.6–19.8 (directly after the intro; no floral close-up)
+  const o2 = k(t, 4.6, 5.8) * dipOut(t, 18.6)[0];
+  cam(g2, mix(540, 530, k(t, 4.6, 19.8)), mix(960, 945, k(t, 4.6, 19.8)), mix(1.06, 1.0, k(t, 4.6, 7.6)) + .035 * k(t, 7.6, 19.8), o2, dipOut(t, 18.6)[1], true);
   if (o2 > 0) {
     full(florals); full(roses2); full(clus2);
-    const rise = mix(90, 0, k(t, 11.0, 13.0)), swap = k(t, 17.6, 17.9);
-    const om = k(t, 11.0, 12.6) * (1 - swap);
+    const rise = mix(90, 0, k(t, 5.6, 7.6)), swap = k(t, 13.5, 13.8);
+    const om = k(t, 5.6, 7.2) * (1 - swap);
     P(mBase, 510, 950 + rise, 1.38, 0, om);
-    P(mNames, 510, 950 + rise, 1.38, 0, om * (t > 12.8 ? 1 : 0), { mask: inkMask(k(t, 12.8, 15.2)) });
-    S(sw2, mBase, clamp((t - 15.2) / 1.7), .75);
+    P(mNames, 510, 950 + rise, 1.38, 0, om * (t > 7.4 ? 1 : 0), { mask: inkMask(k(t, 7.4, 9.8)) });
+    S(sw2, mBase, clamp((t - 9.9) / 1.7), .75);
     P(par, 520, 960, 1.55, 0, swap);
-    F(fr2, 520, 960, 880, 1260, fadeIO(t, 17.1, 17.7, 17.9, 18.9));
+    F(fr2, 520, 960, 880, 1260, fadeIO(t, 13.0, 13.6, 13.8, 14.8));
   }
-  // ---- S4 Stationery collection 21–28.8
-  const o4 = dipIn(t, 21.0)[0] * dipOut(t, 27.8)[0];
-  cam(g4, mix(540, 560, k(t, 21, 28.8)), mix(960, 940, k(t, 21, 28.8)), mix(1.0, 1.05, k(t, 21, 28.8)), o4, dipIn(t, 21.0)[1] + dipOut(t, 27.8)[1], true);
+  // ---- S4 Stationery collection 18.6–26.4
+  const o4 = dipIn(t, 18.6)[0] * dipOut(t, 25.4)[0];
+  cam(g4, mix(540, 560, k(t, 18.6, 26.4)), mix(960, 940, k(t, 18.6, 26.4)), mix(1.0, 1.05, k(t, 18.6, 26.4)), o4, dipIn(t, 18.6)[1] + dipOut(t, 25.4)[1], true);
   if (o4 > 0) {
-    const d = k(t, 21, 28.8); full(g4bg);
-    const fl = k(t, 21.4, 23.0); full(roses4, fl, 0, -10 * d); full(clus4, fl, 0, 10 - 10 * d);
-    const ein = k(t, 21.6, 23.0);
+    const d = k(t, 18.6, 26.4); full(g4bg);
+    const fl = k(t, 19.0, 20.6); full(roses4, fl, 0, -10 * d); full(clus4, fl, 0, 10 - 10 * d);
+    const ein = k(t, 19.2, 20.6);
     P(env4, 470, 440 + mix(70, 0, ein) - 10 * d, 1.3, -3, ein);
-    const sin = k(t, 23.0, 23.8); P(seal4, 470, 470 - 10 * d, mix(1.35, 1.12, sin), 0, sin);
-    S(sw4, seal4, clamp((t - 24.0) / 1.2), .8);
-    const rin = k(t, 23.6, 24.8); P(rsvp4, 800, 1090 + mix(80, 0, rin) - 18 * d, 1.15, 6, rin);
-    const din = k(t, 24.4, 25.6); P(det4, 330, 1160 + mix(80, 0, din) - 24 * d, 1.05, -4, din);
-    const tin = k(t, 25.2, 26.4); P(thx4, 770, 1620 + mix(80, 0, tin) - 30 * d, 1.15, 3, tin);
-    const bin = k(t, 26.0, 27.4); P(rib4, mix(-700, 540, bin), 1400 - 20 * d, .95, -8, bin);
+    const sin = k(t, 20.6, 21.4); P(seal4, 470, 470 - 10 * d, mix(1.35, 1.12, sin), 0, sin);
+    S(sw4, seal4, clamp((t - 21.6) / 1.2), .8);
+    const rin = k(t, 21.2, 22.4); P(rsvp4, 800, 1090 + mix(80, 0, rin) - 18 * d, 1.15, 6, rin);
+    const din = k(t, 22.0, 23.2); P(det4, 330, 1160 + mix(80, 0, din) - 24 * d, 1.05, -4, din);
+    const tin = k(t, 22.8, 24.0); P(thx4, 770, 1620 + mix(80, 0, tin) - 30 * d, 1.15, 3, tin);
+    const bin = k(t, 23.6, 25.0); P(rib4, mix(-700, 540, bin), 1400 - 20 * d, .95, -8, bin);
   }
-  // ---- S5a Detail macro 27.8–31.6
-  const o5 = dipIn(t, 27.8)[0] * dipOut(t, 30.8)[0];
-  { const p = k(t, 27.8, 31.6); cam(g5, mix(540, 760, p), mix(880, 1330, p), mix(2.55, 2.15, p), o5, dipIn(t, 27.8)[1] + dipOut(t, 30.8)[1], true); }
-  if (o5 > 0) { full(g5bg); P(mBase5, 540, 960, 1); P(mNames5, 540, 960, 1); S(sw5, mBase5, clamp((t - 28.4) / 2.0), .8); }
-  // ---- S5b Details card, then doa (vellum unveils) 30.8–37.4
-  const o5b = dipIn(t, 30.8)[0] * dipOut(t, 36.6)[0];
-  cam(g5b, 540, 960, mix(1.0, 1.035, k(t, 30.8, 37.4)), o5b, dipIn(t, 30.8)[1] + dipOut(t, 36.6)[1], true);
+  // ---- S5a Detail macro on the invitation 25.4–29.2
+  const o5 = dipIn(t, 25.4)[0] * dipOut(t, 28.4)[0];
+  { const p = k(t, 25.4, 29.2); cam(g5, mix(540, 760, p), mix(880, 1330, p), mix(2.55, 2.15, p), o5, dipIn(t, 25.4)[1] + dipOut(t, 28.4)[1], true); }
+  if (o5 > 0) { full(g5bg); P(mBase5, 540, 960, 1); P(mNames5, 540, 960, 1); S(sw5, mBase5, clamp((t - 26.0) / 2.0), .8); }
+  // ---- S5b Details card, then doa (vellum unveils) 28.4–37.4 — longer reading time
+  const o5b = dipIn(t, 28.4)[0] * dipOut(t, 36.6)[0];
+  cam(g5b, 540, 960, mix(1.0, 1.035, k(t, 28.4, 37.4)), o5b, dipIn(t, 28.4)[1] + dipOut(t, 36.6)[1], true);
   if (o5b > 0) {
     full(g5bbg); full(roses5, 1, 30, -90); full(clus5, 1, -30, 120);
-    const sw = k(t, 34.0, 34.3);
+    const sw = k(t, 32.7, 33.0);
     P(det5, 540, 950, 1.58, 0, 1 - sw); P(doa5, 540, 950, 1.55, 0, sw);
-    F(fr5, 540, 950, 820, 1260, Math.max(1 - k(t, 31.4, 32.4), fadeIO(t, 33.5, 34.0, 34.3, 35.2)));
+    F(fr5, 540, 950, 820, 1260, Math.max(1 - k(t, 29.0, 30.0), fadeIO(t, 32.2, 32.7, 33.0, 33.9)));
   }
   // ---- S6 Final hero flat-lay 36.6–41.6
   const o6 = dipIn(t, 36.6)[0];
