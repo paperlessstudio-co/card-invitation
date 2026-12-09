@@ -19,8 +19,12 @@ const txt = (x, y, s, opt = {}) => `<text x="${x}" y="${y}" text-anchor="${opt.a
 const rule = (cx, y, w, col = 'url(#goldH)') => `<g filter="url(#foil)"><line x1="${cx - w / 2}" y1="${y}" x2="${cx - 6}" y2="${y}" stroke="${col}" stroke-width="1"/><line x1="${cx + 6}" y1="${y}" x2="${cx + w / 2}" y2="${y}" stroke="${col}" stroke-width="1"/><path d="M${cx},${y - 4} l4,4 l-4,4 l-4,-4z" fill="${col}"/></g>`;
 
 // ================= DIRECTION A — "Le Grand Arc" =================
-function A_main(x, y, w = 600, h = 900, flowers = true) {
+function A_main(x, y, w = 600, h = 900, flowers = true, mode = 'all') {
   const cx = w / 2, ins = 26;
+  const names = `${txt(cx, 510, T.bride, { f: 'Pinyon', z: 62, c: C.brown })}
+   ${txt(cx, 560, '&amp;', { f: 'Cormorant', z: 30, i: 1, c: C.gold })}
+   ${txt(cx, 620, T.groom, { f: 'Pinyon', z: 62, c: C.brown })}`;
+  if (mode === 'names') return `<g transform="translate(${x},${y})">${names}</g>`;
   const arch = L.archPath(0, 0, w, h), inner1 = L.archPath(ins, ins, w - ins * 2, h - ins * 2), inner2 = L.archPath(ins + 8, ins + 8, w - (ins + 8) * 2, h - (ins + 8) * 2);
   const scal = L.scallopArch(0, 0, w, h, 64, 7);
   return `<g transform="translate(${x},${y})">
@@ -34,9 +38,7 @@ function A_main(x, y, w = 600, h = 900, flowers = true) {
    ${txt(cx, 236, 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ', { f: 'Amiri', z: 24, c: C.gold })}
    ${txt(cx, 274, 'WALIMATUL URUS', { f: 'Montserrat', z: 13, w: 300, ls: 6, c: C.brown })}
    <g filter="url(#emboss)">${L.monogramScript(cx, 368, .78)}</g>
-   ${txt(cx, 510, T.bride, { f: 'Pinyon', z: 62, c: C.brown })}
-   ${txt(cx, 560, '&amp;', { f: 'Cormorant', z: 30, i: 1, c: C.gold })}
-   ${txt(cx, 620, T.groom, { f: 'Pinyon', z: 62, c: C.brown })}
+   ${mode === 'base' ? '' : names}
    ${rule(cx, 662, 220)}
    ${txt(cx, 702, T.day.toUpperCase() + '  ·  ' + T.date.toUpperCase(), { f: 'Montserrat', z: 13, w: 300, ls: 4 })}
    ${txt(cx, 734, T.venue, { f: 'Cormorant', z: 20, i: 1 })}
@@ -62,26 +64,41 @@ function A_rsvp(x, y, w = 360, h = 480) { // oval
    <g filter="url(#emboss)">${L.monogramScript(cx, 395, .28)}</g>
   </g>`;
 }
-function A_details(x, y, w = 420, h = 600) { // rectangle with cut corners + scallop
-  const cx = w / 2;
+const QR = require('../assets/qr.json');
+function A_details(x, y, w = 440, h = 680) { // scalloped rectangle, engraved corners, QR
+  const cx = w / 2, row = (yy, k, v, z = 22) => txt(cx, yy, k, { f: 'Montserrat', z: 10, w: 500, ls: 6, c: C.gold }) + txt(cx, yy + 28, v, { f: 'Cormorant', z: z, w: 500 });
   return `<g transform="translate(${x},${y})">
    <path d="${L.scallopRect(0, 0, w, h, 15)}" fill="${C.ivory}" filter="url(#cardShadow)"/>
    <path d="${L.scallopRect(0, 0, w, h, 15)}" fill="${C.cream}" filter="url(#paper)"/>
    <rect x="22" y="22" width="${w - 44}" height="${h - 44}" fill="none" stroke="url(#gold)" stroke-width="1.3" filter="url(#foil)"/>
    <rect x="29" y="29" width="${w - 58}" height="${h - 58}" fill="none" stroke="url(#gold)" stroke-width=".5"/>
    ${L.corner(29, 29, .55, 0)}${L.corner(w - 29, 29, .55, 90)}${L.corner(w - 29, h - 29, .55, 180)}${L.corner(29, h - 29, .55, 270)}
-   ${txt(cx, 98, 'Butiran Majlis', { f: 'Pinyon', z: 44 })}
+   ${txt(cx, 96, 'Butiran Majlis', { f: 'Pinyon', z: 46 })}
    ${rule(cx, 122, 150)}
-   ${txt(cx, 168, 'TARIKH', { f: 'Montserrat', z: 10, w: 400, ls: 6, c: C.gold })}
-   ${txt(cx, 196, 'Sabtu, 5 Disember 2026', { f: 'Cormorant', z: 22, w: 500 })}
-   ${txt(cx, 248, 'MASA', { f: 'Montserrat', z: 10, w: 400, ls: 6, c: C.gold })}
-   ${txt(cx, 276, '11.00 pagi – 4.00 petang', { f: 'Cormorant', z: 22, w: 500 })}
-   ${txt(cx, 328, 'LOKASI', { f: 'Montserrat', z: 10, w: 400, ls: 6, c: C.gold })}
-   ${txt(cx, 356, T.venue, { f: 'Cormorant', z: 22, w: 500 })}
-   ${txt(cx, 408, 'KOD PAKAIAN', { f: 'Montserrat', z: 10, w: 400, ls: 6, c: C.gold })}
-   ${txt(cx, 436, 'Ivory · Champagne · Beige', { f: 'Cormorant', z: 20, i: 1 })}
-   ${txt(cx, 488, 'HUBUNGI', { f: 'Montserrat', z: 10, w: 400, ls: 6, c: C.gold })}
-   ${txt(cx, 514, 'Wakil keluarga — 01x-xxx xxxx', { f: 'Cormorant', z: 18 })}
+   ${row(166, 'TARIKH', 'Sabtu, 5 Disember 2026')}
+   ${row(240, 'MASA', '11.00 pagi – 4.00 petang')}
+   ${txt(cx, 292, 'Ketibaan pengantin · 12.30 tengah hari', { f: 'Cormorant', z: 16, i: 1 })}
+   ${row(336, 'LOKASI', T.venue)}
+   <g transform="translate(${cx - 34},392)"><rect x="-6" y="-6" width="80" height="80" fill="${C.cream}" stroke="${C.beige}"/><g transform="scale(${68 / QR.n})"><path d="${QR.d}" fill="${C.brown}"/></g></g>
+   ${txt(cx, 492, 'IMBAS LOKASI', { f: 'Montserrat', z: 8.5, w: 400, ls: 4, c: C.gold })}
+   ${row(530, 'KOD PAKAIAN', 'Ivory · Champagne · Beige', 19)}
+   ${row(598, 'HUBUNGI', 'Wakil keluarga · 01x-xxx xxxx', 18)}
+  </g>`;
+}
+function A_doa(x, y, w = 460, h = 640) { // tall scalloped oval with doa
+  const cx = w / 2, cy = h / 2;
+  const lines = ['Ya Allah, berkatilah majlis perkahwinan ini,', 'limpahkanlah barakah dan rahmat', 'kepada kedua mempelai ini.', 'Kurniakanlah mereka zuriat yang soleh', 'dan solehah. Kekalkanlah jodoh mereka', 'di dunia dan di akhirat, dan', 'sempurnakanlah agama mereka', 'dengan berkat ikatan ini.'];
+  return `<g transform="translate(${x},${y})">
+   <path d="${L.scallopOval(cx, cy, w / 2 - 8, h / 2 - 8, 64, 6)}" fill="${C.cream}" filter="url(#cardShadow)"/>
+   <path d="${L.scallopOval(cx, cy, w / 2 - 8, h / 2 - 8, 64, 6)}" fill="${C.cream}" filter="url(#paper)"/>
+   <ellipse cx="${cx}" cy="${cy}" rx="${w / 2 - 28}" ry="${h / 2 - 28}" fill="none" stroke="url(#gold)" stroke-width="1.3" filter="url(#foil)"/>
+   <ellipse cx="${cx}" cy="${cy}" rx="${w / 2 - 35}" ry="${h / 2 - 35}" fill="none" stroke="url(#gold)" stroke-width=".5"/>
+   ${L.crest(cx, 62, .6)}
+   ${txt(cx, 142, 'Doa Pengantin', { f: 'Pinyon', z: 44 })}
+   ${rule(cx, 166, 130)}
+   ${lines.map((l, i) => txt(cx, 208 + i * 30, l, { f: 'Cormorant', z: 19, i: 1 })).join('')}
+   ${txt(cx, 470, 'Amin, Ya Rabbal &#8216;Alamin.', { f: 'Cormorant', z: 19, w: 600 })}
+   <g filter="url(#emboss)">${L.monogramMedallion(cx, 540, .42)}</g>
   </g>`;
 }
 function A_thanks(x, y, w = 380, h = 270) {
@@ -149,4 +166,4 @@ function B_parents(x, y, w = 440, h = 620) { // tall arch-topped cartouche card 
   </g>`;
 }
 
-module.exports = { T, fontFace, txt, rule, A_main, A_rsvp, A_details, A_thanks, envelope, B_main, B_parents };
+module.exports = { A_doa, T, fontFace, txt, rule, A_main, A_rsvp, A_details, A_thanks, envelope, B_main, B_parents };

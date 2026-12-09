@@ -1,6 +1,7 @@
 // The Champagne Royale — shared SVG design library
 // Paper, gold foil, filigree, frames, florals, monogram. Pure SVG strings.
 
+const MONO = ['K', 'F'];
 const C = {
   ivory: '#F8F5EF', champagne: '#E9DDC8', brown: '#514237', gold: '#C6AA7C',
   cream: '#FFFDF8', beige: '#D8C9B5',
@@ -319,8 +320,8 @@ function clusterBL(x, y, s = 1, seed = 20) {
 // Direction A: script S + F interlaced with a flourish, gold foil
 function monogramScript(cx, cy, s = 1, col = 'url(#gold)') {
   return `<g transform="translate(${cx},${cy}) scale(${s})" filter="url(#foil)">
-    <text x="-18" y="30" font-family="Pinyon" font-size="150" fill="${col}" text-anchor="middle">S</text>
-    <text x="22" y="40" font-family="Pinyon" font-size="150" fill="${col}" text-anchor="middle" opacity=".96">F</text>
+    <text x="-18" y="30" font-family="Pinyon" font-size="150" fill="${col}" text-anchor="middle">${MONO[0]}</text>
+    <text x="22" y="40" font-family="Pinyon" font-size="150" fill="${col}" text-anchor="middle" opacity=".96">${MONO[1]}</text>
     <path d="M-70,58 C-30,40 30,72 72,48" fill="none" stroke="${col}" stroke-width="1.4"/>
     <circle cx="-74" cy="60" r="2.2" fill="${col}"/><circle cx="76" cy="46" r="2.2" fill="${col}"/>
   </g>`;
@@ -330,8 +331,8 @@ function monogramMedallion(cx, cy, s = 1, col = 'url(#gold)') {
   const beads = [...Array(64)].map((_, i) => { const a = i / 64 * Math.PI * 2; return `<circle cx="${Math.cos(a) * 74}" cy="${Math.sin(a) * 92}" r="1.4" fill="${col}"/>`; }).join('');
   return `<g transform="translate(${cx},${cy}) scale(${s})" filter="url(#foil)">
     <ellipse rx="82" ry="100" fill="none" stroke="${col}" stroke-width="1.3"/><ellipse rx="66" ry="84" fill="none" stroke="${col}" stroke-width=".6"/>${beads}
-    <text x="-14" y="22" font-family="Bodoni" font-size="92" font-weight="400" fill="${col}" text-anchor="middle" letter-spacing="0">S</text>
-    <text x="16" y="34" font-family="Pinyon" font-size="120" fill="${col}" text-anchor="middle">F</text>
+    <text x="-14" y="22" font-family="Bodoni" font-size="92" font-weight="400" fill="${col}" text-anchor="middle" letter-spacing="0">${MONO[0]}</text>
+    <text x="16" y="34" font-family="Pinyon" font-size="120" fill="${col}" text-anchor="middle">${MONO[1]}</text>
     <g transform="translate(0,-108)">${laurelTop(col)}</g>
     <g transform="translate(0,104) scale(.7)"><path d="M-30,0 C-14,-8 14,8 30,0" stroke="${col}" fill="none" stroke-width="1.4"/><circle r="3" fill="${col}"/></g>
   </g>`;
@@ -355,9 +356,9 @@ function waxSeal(cx, cy, R, mono = 'SF') {
     <path d="${blob}Z" fill="url(#${id})"/>
     <circle r="${R * .74}" fill="none" stroke="#8C7150" stroke-opacity=".6" stroke-width="${R * .05}"/>
     <circle r="${R * .74}" fill="none" stroke="#F6EBD3" stroke-opacity=".6" stroke-width="${R * .02}" transform="translate(-1,-1)"/>
-    <text y="${R * .26}" font-family="Pinyon" font-size="${R * .9}" text-anchor="middle" fill="#8C7150">S</text>
-    <text x="${R * .22}" y="${R * .34}" font-family="Pinyon" font-size="${R * .9}" text-anchor="middle" fill="#8C7150" opacity=".85">F</text>
-    <text y="${R * .26 - 1}" x="-1" font-family="Pinyon" font-size="${R * .9}" text-anchor="middle" fill="#F3E6CC" opacity=".5">S</text>
+    <text y="${R * .26}" font-family="Pinyon" font-size="${R * .9}" text-anchor="middle" fill="#8C7150">${MONO[0]}</text>
+    <text x="${R * .22}" y="${R * .34}" font-family="Pinyon" font-size="${R * .9}" text-anchor="middle" fill="#8C7150" opacity=".85">${MONO[1]}</text>
+    <text y="${R * .26 - 1}" x="-1" font-family="Pinyon" font-size="${R * .9}" text-anchor="middle" fill="#F3E6CC" opacity=".5">${MONO[0]}</text>
   </g>`;
 }
 function ribbon(x1, y1, x2, y2, w = 26, col = C.champagne) {
