@@ -19,7 +19,7 @@ Siti Kamarina & Muhammad Fariz · Sabtu, 5 Disember 2026 (sample)
 
 ## Rebuild
 1. `node src/layers.js`
-2. Floral foreground and plaster plate (see the inline script history; outputs `build/fg_roses.png`, `build/fg_cluster.png`, `build/plaster_clean.jpg`)
+2. `python3 tools/build_florals.py` (needs `pip install "rembg[cpu]" opencv-python-headless`)
 3. `node src/video.js video output/champagne_royale_invitation.mp4`
 
 The soundtrack is cut from the client's reference video (0:00–0:41.6, TikTok outro removed) and kept out of git in `assets/audio/`.
