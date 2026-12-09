@@ -7,10 +7,10 @@ const M = 70; // margin for shadows
 const J = [
   ['main_base', 560, 860, K.A_main(M, M, 560, 860, false, 'base')],
   ['main_names', 560, 860, K.A_main(M, M, 560, 860, false, 'names')],
-  ['parents', 440, 620, K.B_parents(M, M)],
-  ['details', 440, 680, K.A_details(M, M)],
-  ['doa', 460, 640, K.A_doa(M, M)],
-  ['rsvp', 360, 480, K.A_rsvp(M, M)],
+  ['parents', 480, 700, K.B_parents(M, M)],
+  ['details', 460, 740, K.A_details(M, M)],
+  ['doa', 480, 760, K.A_doa(M, M)],
+  ['rsvp', 380, 500, K.A_rsvp(M, M)],
   ['thanks', 380, 270, K.A_thanks(M, M)],
   ['envelope', 560, 380, K.envelope(M, M, 560, 380)],
   ['seal', 140, 140, L.waxSeal(M + 70, M + 70, 62)],
@@ -19,7 +19,7 @@ const J = [
      <path d="${L.archPath(M + 30, M + 30, 540, 940)}" fill="none" stroke="url(#gold)" stroke-width="2.4" filter="url(#foil)"/><path d="${L.archPath(M + 40, M + 40, 520, 920)}" fill="none" stroke="url(#gold)" stroke-width="1" filter="url(#foil)"/>
      ${L.crest(M + 300, M + 32, 1.5)}${L.corner(M + 40, M + 960, 1.1, -90)}${L.corner(M + 560, M + 960, 1.1, 180)}`],
   ['intro_mono', 400, 330, `<g filter="url(#emboss)">${L.monogramMedallion(M + 200, M + 175, 1.45)}</g>`],
-  ['intro_date', 600, 120, K.txt(M + 300, M + 50, 'SABTU  ·  05 . 12 . 2026', { f: 'Montserrat', z: 22, w: 300, ls: 9 }) + K.rule(M + 300, M + 95, 260)],
+  ['intro_date', 600, 120, K.txt(M + 300, M + 50, 'SABTU  ·  05 . 12 . 2026', { f: 'Montserrat', z: 27, w: 400, ls: 6 }) + K.rule(M + 300, M + 95, 260)],
   ['end_names', 900, 300, K.txt(M + 450, M + 110, 'Kamarina', { f: 'Pinyon', z: 110 }) + K.txt(M + 450, M + 170, '&amp;', { f: 'Cormorant', z: 40, i: 1, c: C.gold }) + K.txt(M + 450, M + 270, 'Fariz', { f: 'Pinyon', z: 110 })],
 ];
 (async () => {
