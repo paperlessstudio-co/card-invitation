@@ -10,7 +10,7 @@ Tip: if a Cloudflare menu looks cut off on the phone, tap **aA** in the address 
 | Website host | **Cloudflare Workers** (free plan, business use allowed, website files served with no traffic limit) |
 | Worker name | `card-invitation` (must match `"name"` in `wrangler.jsonc`) |
 | Website code | GitHub repo `paperlessstudio-co/card-invitation`, branch **`claude/stoic-knuth-26awbu`** |
-| Free web address | **https://card-invitation.wahida752004.workers.dev** (Worker → **Domains** tab) |
+| Free web address | **https://card-invitation.paperlessstudioco.workers.dev** (Worker → **Domains** tab) |
 | Your own domain | `paperlessstudio.co` (not bought yet; see section 3) |
 | Old copy (backup) | `https://paperlessstudio-co.github.io/card-invitation/catalogue/`, which still works and is unchanged |
 | Arien & Amir e-card | stays on GitHub Pages: `https://paperlessstudio-co.github.io/card-invitation/` |

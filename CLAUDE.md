@@ -26,7 +26,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   `npx wrangler deploy` on every push to that branch (Node from `.node-version`)
   and the site is live about 2 minutes later. To publish a change: commit on your working branch, then merge it into
   `claude/stoic-knuth-26awbu` and push (ask the owner first). Public address for canonical/og/sitemap: `VITE_SITE_URL` in `.env.production`
-  (now `https://card-invitation.wahida752004.workers.dev`; change to `https://paperlessstudio.co` when the domain is
+  (now `https://card-invitation.paperlessstudioco.workers.dev`; change to `https://paperlessstudio.co` when the domain is
   connected; an env var still overrides it, e.g. the GitHub Pages build command). `cloudflare/worker.js` runs only for
   `/portfolio/*/preview.mp4` (`run_worker_first`) and answers Range requests with 206 — Workers static assets return
   200 for ranges, which breaks iPhone Safari video. `public/_headers` sets caching and security headers. See docs/HOSTING.md.
