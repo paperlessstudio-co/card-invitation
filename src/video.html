@@ -134,8 +134,8 @@ const T = {
 
 // ============ GLOBAL LAYERS ============
 const g = scene(0);
-pic(g, ART.background(W, H, 'blush'), 0, 0, W, 0);
-const bgChamp = pic(g, ART.background(W, H, 'champ'), 0, 0, W, 1);
+pic(g, ART.satin(W, H, 'blush'), 0, 0, W, 0);
+const bgChamp = pic(g, ART.satin(W, H, 'champ'), 0, 0, W, 1);
 anim(bgChamp, t => ({ o: win(t, 33.8, 34.4, 37.4, 38.2) }));
 
 // lace panels (curtain drop), present for opening + bridal reveal
@@ -221,47 +221,55 @@ const envBow = pic(se, ART.bowPart('full', 'organza'), EX + EW / 2 - 130, EY + E
 const envSeal = pic(se, ART.waxSeal(300), EX + EW / 2 - 85, EY + EH * .62 - 85, 170, 7);
 const envSealTxt = txt(se, `<span class="mono-seal" style="font-size:52px">${D.initials}</span>`, EY + EH * .62 - 30, 8, '', 'transform-origin:540px 30px');
 const envMove = t => {
-  const up = E.out(seg(t, 11.6, 12.6));           // rise into frame
-  const down = E.in(seg(t, 14.2, 15.0));           // slide away after card leaves
-  return { y: lerp(1300, 0, up) + down * 1300 };
+  const up = E.out(seg(t, 11.6, 12.5));           // rise into frame
+  const down = E.io(seg(t, 14.6, 15.4));           // gently sink while the card takes over
+  return { y: lerp(1300, 0, up) + down * 420, r: lerp(-4, 0, up) };
 };
-anim(se, t => ({ o: t > 11.5 && t < 15.2 ? 1 : 0 }));
-for (const el of [envBack, envFront]) anim(el, t => envMove(t));
-anim(envFlap, t => ({ ...envMove(t), sy: 1 - E.in(seg(t, 13.1, 13.45)), o: seg(t, 13.1, 13.45) < 1 ? 1 : 0 }));
-anim(envFlapOpen, t => ({ ...envMove(t), sy: E.out(seg(t, 13.45, 13.8)), o: t > 13.45 ? 1 : 0 }));
+se.classList.add('persp');
+anim(se, t => ({ o: (t > 11.5 ? 1 : 0) * (1 - E.io(seg(t, 14.7, 15.35))) }));
+for (const el of [envBack, envFront]) anim(el, t => ({ y: envMove(t).y }));
+// flap opens in 3D: closed flap folds up to edge-on, then the open flap unfolds from edge-on
+anim(envFlap, t => ({ y: envMove(t).y, rx: -88 * E.in(seg(t, 13.1, 13.4)), o: t < 13.4 ? 1 : 0 }));
+anim(envFlapOpen, t => ({ y: envMove(t).y, rx: 88 * (1 - E.out(seg(t, 13.4, 13.75))), o: t >= 13.4 ? 1 : 0 }));
 anim(envBow, t => { const m = envMove(t); return { y: m.y, o: 1 - seg(t, 12.85, 13.1), s: 1 - .3 * seg(t, 12.85, 13.1), r: loopSway(t, 2, 2) }; });
 const sealSt = t => { const m = envMove(t); const p = E.out(seg(t, 12.45, 12.8)); return { y: m.y, s: lerp(1.6, 1, p) * (1 - .2 * seg(t, 12.95, 13.15)), o: seg(t, 12.45, 12.6) * (1 - seg(t, 12.95, 13.15)) }; };
 anim(envSeal, sealSt); anim(envSealTxt, sealSt);
 
 // ============ SCENE 3 — THE INVITATION ============
 const s3 = scene(40);
-s3.classList.add('persp');
 const CX = 90, CY = 210, CW = 900, CH = 1500;
 anim(s3, t => ({ o: Math.min(seg(t, 13.5, 13.7), 1 - E.io(seg(t, 22.9, 23.0))) }));
-// card rising out of the envelope then settling
+// The card slides up out of the pocket (masked exactly by the pocket's V shape), then grows into place.
+const S0 = .56;
 const cardRise = t => {
-  const r = E.io(seg(t, 13.6, 14.6)), sc = E.io(seg(t, 14.3, 15.1));
-  const s = lerp(.8, 1, sc);
-  const y = lerp(EY + 40 - CY, 0, r) + (1 - sc) * 0;
-  // hide portion that would be inside the pocket while rising
-  const pocketTop = EY + EH * .46 + envMove(t).y;
-  const cardTopScreen = CY + y;
-  const visible = (pocketTop - cardTopScreen) / s;
-  const clipBottom = t < 14.6 ? Math.max(0, CH - visible) : 0;
-  return { y, s, clip: clipBottom > 0 ? `inset(-40px -40px ${clipBottom}px -40px)` : 'none' };
+  const r = E.io(seg(t, 13.55, 14.6)), q = E.io(seg(t, 14.6, 15.4));
+  const s = lerp(S0, 1, q);
+  const left = lerp(540 - CW * S0 / 2, CX, q);
+  const top = lerp(lerp(EY + 300, 70, r), CY, q);
+  let clip = 'none';
+  if (t < 14.6) {
+    const ey = EY + envMove(t).y, ex = EX;
+    const L = (X, Y) => `${((X - left) / s).toFixed(1)}px ${((Y - top) / s).toFixed(1)}px`;
+    clip = `polygon(${L(-5000, -5000)}, ${L(5000, -5000)}, ${L(5000, 6000)}, ${L(ex + EW, 6000)}, ${L(ex + EW, ey)}, ` +
+      `${L(ex + EW * .5455, ey + EH * .509)}, ${L(ex + EW * .5, ey + EH * .46)}, ${L(ex + EW * .4545, ey + EH * .509)}, ` +
+      `${L(ex, ey)}, ${L(ex, 6000)}, ${L(-5000, 6000)})`;
+  }
+  return { x: left - CX, y: top - CY, s, clip };
 };
-const backCard = box(s3, CX, CY, CW, CH, 1, 'cardwrap L');
-backCard.style.transformOrigin = '50% 0%';
+const stack = box(s3, CX, CY, CW, CH, 1, 'cardwrap L');
+stack.style.transformOrigin = '0 0';
+stack.style.perspective = '2600px'; stack.style.perspectiveOrigin = '450px 750px';
+anim(stack, t => cardRise(t));
+const backCard = box(stack, 0, 0, CW, CH, 1, 'cardwrap L');
 pic(backCard, ART.card(CW, CH), 0, 0, CW, 0);
-const pageA = box(s3, CX, CY, CW, CH, 3, 'cardwrap L');
+const pageA = box(stack, 0, 0, CW, CH, 3, 'cardwrap L');
 pageA.style.transformOrigin = '0% 50%'; pageA.style.backfaceVisibility = 'hidden';
 pic(pageA, ART.card(CW, CH), 0, 0, CW, 0);
 const pageShade = box(pageA, 0, 0, CW, CH, 50); pageShade.style.background = 'linear-gradient(90deg, rgba(160,90,110,.0), rgba(160,90,110,.35))';
-anim(backCard, t => ({ ...cardRise(t), o: t > 18.6 ? 1 : 0 }));
+anim(backCard, t => ({ o: t > 18.6 ? 1 : 0 }));
 anim(pageA, t => {
   const turn = E.io(seg(t, 18.6, 19.6));
-  const base = cardRise(t);
-  return { ...base, ry: -turn * 110, o: turn < .98 ? 1 : 0 };
+  return { ry: -turn * 110, o: turn < .98 ? 1 : 0 };
 });
 anim(pageShade, t => ({ o: E.io(seg(t, 18.6, 19.4)) }));
 // Page A wording (inside pageA so it turns with the page). y relative to card.
@@ -297,13 +305,13 @@ for (const [h, y, a, k] of B_LINES) {
 }
 // decorations over the card (stay put while the page turns)
 const s3bow = pic(s3, ART.bowPart('full', 'pink'), 540 - 210, CY - 120, 420, 20, '210px 148px');
-anim(s3bow, t => { const p = E.back(seg(t, 14.9, 15.6)); return { o: seg(t, 14.9, 15.1), s: lerp(.4, 1, p), r: loopSway(t, 1, 1.2), y: -8 * Math.sin(Math.PI * seg(t, 18.6, 19.6)) }; });
+anim(s3bow, t => { const p = E.back(seg(t, 15.35, 16.0)); return { o: seg(t, 15.35, 15.5), s: lerp(.4, 1, p), r: loopSway(t, 1, 1.2), y: -8 * Math.sin(Math.PI * seg(t, 18.6, 19.6)) }; });
 const s3pearl = pic(s3, ART.pearlChain(300, 200, 20, 16, 280, 16, 140, 8), 540 - 150, CY + 46, 300, 19);
-anim(s3pearl, t => { const p = E.out(seg(t, 15.4, 16.0)); return { o: p, y: (1 - p) * -20 }; });
+anim(s3pearl, t => { const p = E.out(seg(t, 15.6, 16.2)); return { o: p, y: (1 - p) * -20 }; });
 const s3c1 = pic(s3, ART.cluster(560, 560, ART.CLUSTER_BIG), -120, 1270, 660, 21, '40% 70%');
-anim(s3c1, t => bloom(t, 15.0, 1.2, 40, 41, -10));
+anim(s3c1, t => bloom(t, 15.3, 1.2, 40, 41, -10));
 const s3c2 = pic(s3, ART.cluster(360, 360, ART.CLUSTER_SMALL), 760, 1370, 340, 21, '50% 60%');
-anim(s3c2, t => bloom(t, 15.3, 1.2, 40, 41, 10));
+anim(s3c2, t => bloom(t, 15.45, 1.2, 40, 41, 10));
 
 // ============ LACE CURTAIN (S3 -> S4) ============
 const curtain = pic(stage, ART.laceSheet(1500, 1920, '#FFFFFF', 1), 0, 0, 1500, 95);

@@ -506,6 +506,31 @@
       `<rect width="${w}" height="${h}" fill="url(#vig)"/>`, defs);
   }
 
+  // Draped satin fabric: soft folds of light and shadow (used behind the "photographed" stationery)
+  function satin(w = 1080, h = 1920, mode = 'blush') {
+    const c = mode === 'blush'
+      ? { a: '#FBE3EA', b: '#F6D3DD', hi: '#FFFFFF', lo: '#C98599' }
+      : { a: '#F8EADF', b: '#EED8C8', hi: '#FFFFFF', lo: '#B48A72' };
+    const folds = [
+      [-420, 'hi', 240, .42], [-160, 'lo', 150, .16], [80, 'hi', 280, .5], [330, 'lo', 170, .18],
+      [560, 'hi', 230, .42], [800, 'lo', 160, .16], [1040, 'hi', 260, .45], [1300, 'lo', 170, .16], [1520, 'hi', 220, .38],
+    ];
+    let body = `<rect width="${w}" height="${h}" fill="url(#sbg)"/>`;
+    folds.forEach(([x, k, sw, op], i) => {
+      const wob = (i % 2 ? 1 : -1) * 140;
+      const d = `M${x} -200 C${x - 160 + wob} ${h * .28} ${x + 260 - wob} ${h * .6} ${x - 380} ${h + 220}`;
+      body += `<path d="${d}" stroke="${c[k]}" stroke-width="${sw}" fill="none" opacity="${op}" filter="url(#fold)"/>`;
+      if (k === 'hi') body += `<path d="${d}" stroke="#fff" stroke-width="${sw * .18}" fill="none" opacity="${op * .55}" filter="url(#fold2)" transform="translate(${sw * .22},0)"/>`;
+    });
+    body += `<rect width="${w}" height="${h}" filter="url(#weave)"/><rect width="${w}" height="${h}" fill="url(#svig)"/>`;
+    const defs = lin('sbg', [[0, c.a], [.5, c.b], [1, c.a]], 0, 0, 1, 1) +
+      blurF('fold', 60) + blurF('fold2', 18) +
+      `<filter id="weave" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1 .05" numOctaves="2" seed="4"/>` +
+      `<feColorMatrix type="matrix" values="0 0 0 0 .75  0 0 0 0 .5  0 0 0 0 .55  0 0 0 .14 0"/></filter>` +
+      rad('svig', [[.55, c.lo, 0], [1, c.lo, .28]], .5, .5, .78);
+    return svg(w, h, body, defs);
+  }
+
   // Postage stamp with tiny bow
   function stamp(w = 220, h = 270) {
     let perf = '';
@@ -524,6 +549,6 @@
     PAL, SATIN, toURL, bowPart, BOW_W, BOW_H, BOW_KNOT,
     cluster, CLUSTER_BIG, CLUSTER_SMALL, singlePetal, pearlChain,
     lacePanel, laceSheet, card, ribbonBand, ribbonCascade, waxSeal, monogramFrame,
-    envelope, background, stamp,
+    envelope, background, satin, stamp,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

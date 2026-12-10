@@ -9,7 +9,17 @@
   html, body { margin: 0; background: #FCE9EE; }
   #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
   .a { position: absolute; display: block; }
-  .t { position: absolute; left: 0; width: 1080px; text-align: center; }
+  .g { position: absolute; }
+  .t { position: absolute; left: 0; text-align: center; }
+  /* physical card: layered shadows = paper lifted off the satin */
+  .paper { filter: drop-shadow(0 4px 4px rgba(120,60,80,.22)) drop-shadow(0 26px 34px rgba(150,80,100,.30)); }
+  .light { position: absolute; left: 0; top: 0; pointer-events: none;
+    background: linear-gradient(128deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 62%, rgba(150,90,110,.12) 100%);
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+  /* letterpress + foil finishes */
+  .press { color: #A0566F; text-shadow: 0 1.5px 0 rgba(255,255,255,.95), 0 -1px 0 rgba(110,40,65,.28), 0 3px 8px rgba(160,86,111,.12); }
+  .foil { filter: drop-shadow(0 1.2px 0 rgba(255,255,255,.95)) drop-shadow(0 1px 1.2px rgba(110,78,40,.45)); }
+  .ribbon-shadow { position: absolute; border-radius: 4px; background: rgba(150,70,95,.35); filter: blur(7px); }
 </style>
 </head>
 <body>
@@ -18,51 +28,81 @@
 <script src="details.js"></script>
 <script>
 const S = document.getElementById('stage');
-function img(svg, x, y, w, rot = 0, z = 0, extra = '') {
+const D = DETAILS;
+function group(parent, x, y, w, h, rot = 0, z = 0, cls = 'g') {
+  const g = document.createElement('div');
+  g.className = cls;
+  g.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${rot}deg);z-index:${z};`;
+  parent.appendChild(g); return g;
+}
+function img(parent, svg, x, y, w, rot = 0, z = 0, extra = '') {
   const i = new Image();
-  i.src = ART.toURL(svg);
-  i.className = 'a';
+  i.src = ART.toURL(svg); i.className = 'a';
   i.style.cssText = `left:${x}px;top:${y}px;width:${w}px;transform:rotate(${rot}deg);z-index:${z};${extra}`;
-  S.appendChild(i);
-  return i;
+  parent.appendChild(i); return i;
 }
-function html(h, y, z = 20, cls = 't', extra = '') {
+function text(parent, h, y, w, z = 20, extra = '') {
   const d = document.createElement('div');
-  d.className = cls; d.innerHTML = h;
-  d.style.cssText = `top:${y}px;z-index:${z};${extra}`;
-  S.appendChild(d);
-  return d;
+  d.className = 't'; d.innerHTML = h;
+  d.style.cssText = `top:${y}px;width:${w}px;z-index:${z};${extra}`;
+  parent.appendChild(d); return d;
 }
 
-// background + layered stationery
-img(ART.background(), 0, 0, 1080, 0, 0);
-img(ART.card(880, 1420, { fill: '#F7D3DD', lace: false }), 112, 330, 880, 3.2, 2);
-img(ART.card(880, 1420), 100, 318, 880, 0, 3);
+// 1. satin fabric
+img(S, ART.satin(1080, 1920, 'blush'), 0, 0, 1080, 0, 0);
 
-// ribbon wrapped across the card + statement bow
-img(ART.ribbonBand(836, 62), 122, 409, 836, 0, 5);
-img(ART.pearlChain(400, 320, 30, 20, 370, 20, 230, 9), 340, 450, 400, 0, 6);
-img(ART.bowPart('full', 'pink'), 190, 193, 700, 0, 8);
+// 2. open envelope tucked behind, top-right (liner visible)
+const EW = 820, EH = 570;
+const env = group(S, 300, 40, EW, EH + 360, 9, 2, 'g paper');
+img(env, ART.envelope('flapOpen', EW, EH), 0, 360 - EH * .62, EW, 0, 0);
+img(env, ART.envelope('back', EW, EH), 0, 360, EW, 0, 1);
+img(env, ART.envelope('front', EW, EH), 0, 360, EW, 0, 2);
 
-// florals, seal, petals
-img(ART.cluster(560, 560, ART.CLUSTER_BIG), -90, 1430, 640, 0, 12);
-const seal = img(ART.waxSeal(300), 790, 1605, 220, -8, 13);
-html(`<span class="mono-seal" style="font-size:60px">${DETAILS.initials}</span>`, 1680, 14, 't', 'left:790px;width:220px;transform:rotate(-8deg)');
-img(ART.cluster(360, 360, ART.CLUSTER_SMALL), 820, 225, 290, 12, 4);
-for (const [x, y, s, r] of [[60, 230, 1, 0], [1000, 1120, 2, 0], [560, 1830, 6, 1]]) {
-  img(ART.singlePetal(s, r ? 'pkIn' : 'pk'), x, y, 64, s * 40, 15, 'opacity:.9');
+// 3. dusty-rose backing card, slightly turned
+const CW = 850, CH = 1340;
+const back = group(S, 140, 360, CW, CH, 4.5, 3, 'g paper');
+img(back, ART.card(CW, CH, { fill: '#F1C6D2', lace: false }), 0, 0, CW, 0, 0);
+
+// 4. the invitation card (thick cardstock, light falling from top-left)
+const card = group(S, 112, 318, CW, CH, -2.2, 4, 'g paper');
+const cardSvg = ART.card(CW, CH);
+img(card, ART.card(CW, CH, { fill: '#E7D8D1', lace: false }), 3, 6, CW, 0, 0);       // paper edge / thickness
+img(card, cardSvg, 0, 0, CW, 0, 1);
+const light = document.createElement('div');
+light.className = 'light';
+light.style.cssText += `width:${CW}px;height:${CH}px;z-index:2;-webkit-mask-image:url("${ART.toURL(cardSvg)}");mask-image:url("${ART.toURL(cardSvg)}");`;
+card.appendChild(light);
+
+// ribbon wrapped around the card, with its shadow on the paper
+const RY = 132, RH = 60;
+const rs = document.createElement('div'); rs.className = 'ribbon-shadow';
+rs.style.cssText += `left:30px;top:${RY + 10}px;width:${CW - 60}px;height:${RH}px;z-index:5;`;
+card.appendChild(rs);
+img(card, ART.ribbonBand(CW - 40, RH, 'pink'), 20, RY, CW - 40, 0, 6);
+img(card, ART.pearlChain(380, 300, 28, 18, 352, 18, 215, 8.5), CW / 2 - 190, RY + 36, 380, 0, 7);
+const BW = 560, BS = BW / ART.BOW_W;
+img(card, ART.bowPart('full', 'pink'), CW / 2 - ART.BOW_KNOT[0] * BS, RY + RH / 2 - ART.BOW_KNOT[1] * BS, BW, 0, 9);
+
+// wording — letterpress names, gold foil accents
+text(card, `<div class="bismillah foil" style="font-size:60px">${D.bismillah}</div>`, 418, CW);
+text(card, `<div class="divider"><span></span><i></i><span></span></div>`, 520, CW);
+text(card, `<div class="script names press" style="font-size:186px">${D.bride.short}</div>`, 545, CW);
+text(card, `<div class="amp foil" style="font-size:88px">&amp;</div>`, 706, CW, 21);
+text(card, `<div class="script names press" style="font-size:186px">${D.groom.short}</div>`, 766, CW);
+text(card, `<div class="day">${D.day}</div>`, 978, CW);
+text(card, `<div class="datebig press" style="color:#8A4A62"><span class="rule"></span>${D.dateDots}<span class="rule"></span></div>`, 1012, CW);
+img(card, ART.bowPart('full', 'champ'), CW / 2 - 32, 1096, 64, 0, 20);
+text(card, `<div class="venue">${D.venueName}</div>`, 1140, CW);
+
+// 5. styling props on the satin
+img(S, ART.pearlChain(620, 260, 10, 40, 610, 150, 90, 11), 520, 1680, 620, -6, 6);
+img(S, ART.cluster(560, 560, ART.CLUSTER_BIG), -95, 1420, 650, 0, 12);
+img(S, ART.cluster(360, 360, ART.CLUSTER_SMALL), -60, 200, 300, -14, 12);
+img(S, ART.waxSeal(300), 775, 1560, 230, -10, 13);
+text(S, `<span class="mono-seal" style="font-size:62px">${D.initials}</span>`, 1640, 230, 14, 'left:775px;transform:rotate(-10deg)');
+for (const [x, y, s, r] of [[860, 1260, 2, 0], [520, 1835, 6, 1], [30, 1180, 3, 0]]) {
+  img(S, ART.singlePetal(s, r ? 'pkIn' : 'pk'), x, y, 60, s * 40, 15, 'opacity:.95');
 }
-
-// text
-html(`<div class="bismillah">${DETAILS.bismillah}</div>`, 772);
-html(`<div class="divider"><span></span><i></i><span></span></div>`, 880);
-html(`<div class="script names">${DETAILS.bride.short}</div>`, 905);
-html(`<div class="amp">&amp;</div>`, 1070);
-html(`<div class="script names">${DETAILS.groom.short}</div>`, 1150);
-html(`<div class="day">${DETAILS.day}</div>`, 1362);
-html(`<div class="datebig"><span class="rule"></span>${DETAILS.dateDots}<span class="rule"></span></div>`, 1398);
-img(ART.bowPart('full','champ'), 508, 1484, 64, 0, 20);
-html(`<div class="venue">${DETAILS.venueName}</div>`, 1532);
 </script>
 </body>
 </html>
