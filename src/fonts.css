@@ -1,0 +1,15 @@
+@font-face { font-family: 'Pinyon Script'; src: url(../fonts/pinyon-script-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Great Vibes'; src: url(../fonts/great-vibes-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 300; src: url(../fonts/cormorant-garamond-latin-300-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 400; src: url(../fonts/cormorant-garamond-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 500; src: url(../fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 600; src: url(../fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 300; font-style: italic; src: url(../fonts/cormorant-garamond-latin-300-italic.woff2) format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 400; font-style: italic; src: url(../fonts/cormorant-garamond-latin-400-italic.woff2) format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 500; font-style: italic; src: url(../fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-weight: 200; src: url(../fonts/montserrat-latin-200-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-weight: 300; src: url(../fonts/montserrat-latin-300-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-weight: 400; src: url(../fonts/montserrat-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-weight: 500; src: url(../fonts/montserrat-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Amiri'; font-weight: 400; src: url(../fonts/amiri-arabic-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Amiri'; font-weight: 700; src: url(../fonts/amiri-arabic-700-normal.woff2) format('woff2'); }

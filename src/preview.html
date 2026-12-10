@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css">
+<style>body{margin:0;background:#FCE9EE;width:1600px;display:flex;flex-wrap:wrap;gap:10px;padding:10px}img{background:#f7dbe3;outline:1px dashed #ccc}</style></head><body>
+<script src="assets.js"></script>
+<script>
+const add=(s,w)=>{const i=new Image();i.src=ART.toURL(s);i.style.width=w+'px';document.body.appendChild(i)};
+add(ART.bowPart('full','pink'),500);
+add(ART.bowPart('full','champ'),300);
+add(ART.bowPart('full','organza'),300);
+add(ART.cluster(560,560,ART.CLUSTER_BIG),460);
+add(ART.cluster(360,360,ART.CLUSTER_SMALL),300);
+add(ART.card(600,860),300);
+add(ART.lacePanel(220,600),110);
+add(ART.waxSeal(300),200);
+add(ART.monogramFrame(520),260);
+add(ART.envelope('back'),300);add(ART.envelope('front'),300);add(ART.envelope('flapClosed'),300);add(ART.envelope('flapOpen'),300);
+add(ART.pearlChain(600,200,10,20,590,20,120),300);
+add(ART.ribbonCascade(200,700),100);
+add(ART.stamp(),120);
+add(ART.singlePetal(3),80);
+add(ART.ribbonBand(600,70),300);
+</script></body></html>

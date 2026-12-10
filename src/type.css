@@ -1,0 +1,33 @@
+/* Shared typography — Pinyon Script / Cormorant Garamond / Montserrat (+ Amiri for Arabic) */
+:root {
+  --mauve: #A35E77;
+  --mauve-deep: #8A4A62;
+  --ink: #7A5560;
+  --gold: #B8915F;
+  --gold-grad: linear-gradient(100deg, #B08657 0%, #D9B98C 30%, #F3E1C2 48%, #CFA97A 68%, #A97F50 100%);
+  --gold-text: linear-gradient(100deg, #93693D 0%, #BF955F 28%, #E2C694 46%, #B48A57 66%, #8C6236 100%);
+}
+.script { font-family: 'Pinyon Script', cursive; color: var(--mauve); line-height: 1; }
+.names { font-size: 200px; text-shadow: 0 2px 0 rgba(255,255,255,.7), 0 6px 18px rgba(163,94,119,.18); }
+.amp { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 92px; line-height: 1; padding: 20px 0; margin-top: -20px;
+  background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bismillah { font-family: 'Amiri', serif; font-weight: 700; font-size: 62px; direction: rtl; line-height: 1.5;
+  background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255,255,255,.8)); }
+.arabic { font-family: 'Amiri', serif; direction: rtl; line-height: 1.6; color: var(--gold); }
+.divider { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.divider span { display: block; width: 120px; height: 1.5px; background: var(--gold-grad); }
+.divider i { display: block; width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 20%, #F6EEE8 45%, #D9C9BE 100%); box-shadow: 0 1px 2px rgba(150,110,100,.4); }
+.day { font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 28px; letter-spacing: .6em; padding-left: .6em; color: #A98055; }
+.datebig { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 70px; color: var(--mauve-deep); letter-spacing: .04em;
+  display: flex; align-items: center; justify-content: center; gap: 28px; }
+.datebig .rule { display: block; width: 90px; height: 1.5px; background: var(--gold-grad); }
+.venue { font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: 23px; letter-spacing: .26em; padding-left: .26em; color: var(--ink); }
+.label { font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 22px; letter-spacing: .5em; padding-left: .5em; color: var(--gold); }
+.serif { font-family: 'Cormorant Garamond', serif; color: var(--ink); }
+.caps { font-family: 'Cormorant Garamond', serif; font-weight: 600; letter-spacing: .12em; color: var(--mauve-deep); }
+.sans { font-family: 'Montserrat', sans-serif; font-weight: 300; color: var(--ink); }
+.mono-seal { display: block; font-family: 'Pinyon Script', cursive; font-size: 68px; line-height: 1; color: #FFF4F6;
+  text-shadow: 0 -1px 0 rgba(140,70,95,.55), 0 1px 1px rgba(255,255,255,.6); }
+.mono-seal em { font-family: 'Cormorant Garamond', serif; font-size: 34px; font-style: italic; vertical-align: middle; margin: 0 -4px; }

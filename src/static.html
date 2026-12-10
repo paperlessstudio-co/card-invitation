@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Aien & Faisal — Static Invitation (1080x1920)</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="type.css">
+<style>
+  html, body { margin: 0; background: #FCE9EE; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  .a { position: absolute; display: block; }
+  .t { position: absolute; left: 0; width: 1080px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="assets.js"></script>
+<script src="details.js"></script>
+<script>
+const S = document.getElementById('stage');
+function img(svg, x, y, w, rot = 0, z = 0, extra = '') {
+  const i = new Image();
+  i.src = ART.toURL(svg);
+  i.className = 'a';
+  i.style.cssText = `left:${x}px;top:${y}px;width:${w}px;transform:rotate(${rot}deg);z-index:${z};${extra}`;
+  S.appendChild(i);
+  return i;
+}
+function html(h, y, z = 20, cls = 't', extra = '') {
+  const d = document.createElement('div');
+  d.className = cls; d.innerHTML = h;
+  d.style.cssText = `top:${y}px;z-index:${z};${extra}`;
+  S.appendChild(d);
+  return d;
+}
+
+// background + layered stationery
+img(ART.background(), 0, 0, 1080, 0, 0);
+img(ART.lacePanel(200, 1920, '#FFFFFF', .38), -70, 0, 200, 0, 1);
+img(ART.lacePanel(200, 1920, '#FFFFFF', .38), 950, 0, 200, 0, 1);
+img(ART.card(880, 1420, { fill: '#F7D3DD', lace: false }), 112, 330, 880, 3.2, 2);
+img(ART.card(880, 1420), 100, 318, 880, 0, 3);
+
+// ribbon wrapped across the card + statement bow
+img(ART.ribbonBand(836, 62), 122, 409, 836, 0, 5);
+img(ART.pearlChain(400, 320, 30, 20, 370, 20, 230, 9), 340, 450, 400, 0, 6);
+img(ART.bowPart('full', 'pink'), 190, 193, 700, 0, 8);
+
+// florals, seal, petals
+img(ART.cluster(560, 560, ART.CLUSTER_BIG), -80, 1390, 650, 0, 12);
+img(ART.ribbonCascade(200, 520, 'pink', 3), 880, 1500, 150, -8, 10);
+const seal = img(ART.waxSeal(300), 780, 1590, 250, -8, 13);
+html(`<span class="mono-seal">${DETAILS.initials}</span>`, 1680, 14, 't', 'left:780px;width:250px;transform:rotate(-8deg)');
+img(ART.cluster(360, 360, ART.CLUSTER_SMALL), 800, 205, 330, 12, 4);
+for (const [x, y, s, r] of [[70, 260, 1, 0], [980, 980, 2, 0], [40, 1150, 3, 1], [930, 1840, 4, 0], [520, 1840, 6, 1]]) {
+  img(ART.singlePetal(s, r ? 'pkIn' : 'pk'), x, y, 64, s * 40, 15, 'opacity:.9');
+}
+
+// text
+html(`<div class="bismillah">${DETAILS.bismillah}</div>`, 772);
+html(`<div class="divider"><span></span><i></i><span></span></div>`, 880);
+html(`<div class="script names">${DETAILS.bride.short}</div>`, 905);
+html(`<div class="amp">&amp;</div>`, 1070);
+html(`<div class="script names">${DETAILS.groom.short}</div>`, 1150);
+html(`<div class="day">${DETAILS.day}</div>`, 1378);
+html(`<div class="datebig"><span class="rule"></span>${DETAILS.dateDots}<span class="rule"></span></div>`, 1416);
+img(ART.bowPart('full','champ'), 508, 1502, 64, 0, 20);
+html(`<div class="venue">${DETAILS.venueName}</div>`, 1558);
+</script>
+</body>
+</html>
