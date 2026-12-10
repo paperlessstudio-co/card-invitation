@@ -129,15 +129,16 @@ if (await page.locator('a[href*="wa.me"]').count()) fail('WhatsApp link still on
 // ---------- Pricing (owner's rules) ----------
 console.log('\npricing');
 const STD = { image: 8, video: 12, 'video-image': 15 };
-const OWN = { W02: 1, W03: 1, E05: 1, W04: 1, W05: 1 };
 const NEWP = { image: 10, video: 15, 'video-image': 20 };
+const RM8P = { image: 8, video: 15, 'video-image': 20 }; // W04, W05: "starting RM8" (owner, 2026-12-10)
+const OWN = { W02: NEWP, W03: NEWP, E05: NEWP, W06: NEWP, W04: RM8P, W05: RM8P };
 const LABELS = { image: 'Static Image Invitation', video: 'Video Invitation', 'video-image': 'Combo Package (Video + Static Image)' };
-const expected = (code) => (OWN[code] ? NEWP : STD);
+const expected = (code) => OWN[code] ?? STD;
 for (const d of designs) {
   const want = expected(d.code);
   const own = d.price ?? {};
   for (const k of Object.keys(own)) if (!OWN[d.code]) fail(`${d.code}: has its own price "${k}" but should use standard prices`);
-  if (OWN[d.code] && JSON.stringify(own) !== JSON.stringify(NEWP)) fail(`${d.code}: own prices ${JSON.stringify(own)} != ${JSON.stringify(NEWP)}`);
+  if (OWN[d.code] && JSON.stringify(own) !== JSON.stringify(OWN[d.code])) fail(`${d.code}: own prices ${JSON.stringify(own)} != ${JSON.stringify(OWN[d.code])}`);
 }
 // cards ("from" price) and modal prices for every design
 await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
@@ -160,22 +161,23 @@ for (const d of designs) {
   await page.keyboard.press('Escape');
   await dlg.waitFor({ state: 'detached' });
 }
-console.log(`  ✓ card + modal prices for ${designs.length} designs (W02/W03/E05/W04/W05: RM10/15/20, others RM8/12/15, RSVP +RM15)`);
+console.log(`  ✓ card + modal prices for ${designs.length} designs (W02/W03/E05/W06: RM10/15/20, W04/W05: RM8/15/20, others RM8/12/15, RSVP +RM15)`);
 
 // ---------- Colour themes: as shown + 1–2 options per design, nothing else ----------
+const ORIGINAL_ONLY = new Set(['W06']);
 console.log('\ncolour themes');
 await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
 for (const d of designs) {
   const n = (d.colourThemes ?? []).length;
-  // Owner: birthday designs come in their original colours only; every other design has 1–2 colour themes.
-  const birthday = d.collection === 'birthday';
+  // Owner: birthday designs (and W06, owner 2026-12-10) come in their original colours only; every other design has 1–2 colour themes.
+  const birthday = d.collection === 'birthday' || ORIGINAL_ONLY.has(d.code);
   if (birthday ? n !== 0 : n < 1 || n > 2) fail(`${d.code}: ${n} alternative colour themes (expected ${birthday ? 0 : '1–2'})`);
   await page.locator(`main a[href$="/designs/${d.code.toLowerCase()}-${d.slug}"]`).first().click();
   const dlg = page.locator('[role=dialog][aria-labelledby="dm-title"]');
   await dlg.waitFor();
   if (birthday) {
     const single = await dlg.locator('[data-colour-single]').innerText().catch(() => '');
-    if (!single.includes(d.colourways[0].name) || (await dlg.locator('fieldset', { hasText: 'Choose your colour theme' }).count())) fail(`${d.code}: birthday design should show its colours as shown only`);
+    if (!single.includes(d.colourways[0].name) || (await dlg.locator('fieldset', { hasText: 'Choose your colour theme' }).count())) fail(`${d.code}: original-colours design should show its colours as shown only`);
     if (!(await dlg.locator('textarea').inputValue()).includes(`Colour Theme: ${d.colourways[0].name} (as shown)`)) fail(`${d.code}: as-shown colour not in message`);
     await page.keyboard.press('Escape');
     await dlg.waitFor({ state: 'detached' });
@@ -210,7 +212,7 @@ for (const d of designs) {
   await page.keyboard.press('Escape');
   await dlg.waitFor({ state: 'detached' });
 }
-console.log(`  ✓ birthday designs: colours as shown only; other designs: as shown + 1–2 colour themes with colour previews; preview switches; choice goes into the message; price unchanged`);
+console.log(`  ✓ birthday designs and W06: colours as shown only; other designs: as shown + 1–2 colour themes with colour previews; preview switches; choice goes into the message; price unchanged`);
 for (const route of ['/', '/how-to-order', '/designs/w01-blush-rose-garden', '/terms']) {
   await page.goto(BASE + route, { waitUntil: 'networkidle' });
   if (/recolou?r it to the theme you want|any colou?r you (want|like)/i.test(await page.locator('body').innerText())) fail(`${route}: offers free colour requests`);
@@ -330,9 +332,9 @@ await page.keyboard.press('Escape');
 // labels: NEW only on E05, W04 and W05, no BESTSELLER
 await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
 const newCards = await page.locator('main a[href*="/designs/"]:has(.tag-label)').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-const wantNew = ['/designs/e05', '/designs/w04', '/designs/w05'];
+const wantNew = ['/designs/e05', '/designs/w04', '/designs/w05', '/designs/w06'];
 if (newCards.length !== wantNew.length || !wantNew.every((w) => newCards.some((h) => h.includes(w)))) fail(`NEW label on ${newCards}`);
-if (await page.getByText('Bestseller', { exact: false }).count()) fail('unexpected BESTSELLER label'); else console.log('  ✓ NEW label only on E05, W04 and W05, no BESTSELLER');
+if (await page.getByText('Bestseller', { exact: false }).count()) fail('unexpected BESTSELLER label'); else console.log('  ✓ NEW label only on E05, W04, W05 and W06, no BESTSELLER');
 // price filter stays hidden (all designs under the smallest threshold)
 await page.click('button:has-text("Filters")');
 if (await page.locator('legend', { hasText: 'Price' }).count()) fail('useless price filter shown'); else console.log('  ✓ price filter hidden as before');

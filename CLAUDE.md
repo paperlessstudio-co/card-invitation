@@ -30,8 +30,9 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 
 * **Standard prices** (`site.ts` → `pricing.packages`, used by every design without its own prices):
   Static Image Invitation RM8 · Video Invitation RM12 · Combo Package (Video + Static Image) RM15.
-* **W02, W03, E05, W04, W05 only** have their own prices in `designs.json` (`"price"`):
+* **W02, W03, E05, W06 only** have their own prices in `designs.json` (`"price"`):
   Static Image RM10 · Video RM15 · Combo RM20. Do not apply these to any other design.
+* **W04 and W05** (owner, 2026-12-10: "starting RM8"): Static Image RM8 · Video RM15 · Combo RM20.
 * **RSVP is an add-on: +RM15 on ANY package, for every design** (`pricing.addons`, constant `rsvpPrice`). The old
   "Video + Image + RSVP" package was replaced by the add-on (owner, 2026-12-07); totals stay the same as before for
   Combo + RSVP (RM30 standard, RM35 for W02/W03/E05).
@@ -40,7 +41,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 * Every price on the site is read through `packagePrice()` in `src/data/catalogue.ts` (cards "from", modal, design page,
   price lists, enquiry messages); totals with RSVP via `totalPrice()`. Package ids: `image`, `video`, `video-image`;
   add-on id: `rsvp`.
-* Labels: optional `"labels": ["new" | "bestseller"]` per design, set by hand only. Currently **E05, W04 and W05 = NEW**.
+* Labels: optional `"labels": ["new" | "bestseller"]` per design, set by hand only. Currently **E05, W04, W05 and W06 = NEW**.
   No BESTSELLER until the owner names designs (no sales data).
 
 ## Colour themes & song (owner's rules, 2026-12-07)
@@ -68,7 +69,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 * Approved themes (owner, 2026-12-07): E01 Soft Yellow, Pink & Champagne / Brown, Champagne & White; E02 Dusty Rose &
   Ivory only (the lilac option was removed by the owner); E04 Soft Pink, Sage & Champagne / Olive, Red Wine &
   Champagne (wine red, not bright red); W04 Navy, Dusty Blue & Cream / Soft Pink, Sage & Cream (owner, 2026-12-08); W05 Blush Pink & Cream only (owner asked
-  for a pink option, 2026-12-08); the others as first proposed (W01–W03, E03, E05, A01–A03).
+  for a pink option, 2026-12-08); W06 none (original colours only, owner 2026-12-10); the others as first proposed (W01–W03, E03, E05, A01–A03).
 * **No other colour requests on catalogue designs.** Any other colour = Custom Design (from RM25). Never write
   "we can recolour it to any theme" again.
 * **Song/music can be changed on every design** (video invitations).
@@ -150,3 +151,12 @@ mcmni? jom book slot cepat"). Not in the Drive folder: originals are on branch `
 Prices from RM10 (RM10/15/20, the post says RM10). Description (owner, 2026-12-08): one short line only, "Sage and cream arch with calla lilies,
 pearls and a gold wax seal." The modal and design page hide the description paragraph when it is empty. One colour theme: Blush Pink & Cream (owner: "another choice of
 colour pink") — the linen background outside the card and the green stems/ribbons become pink; the card stays as is.
+
+## W06 — Wedding Champagne Royale (added 2026-12-10)
+
+The Siti Kamarina & Muhammad Fariz design the owner posted on Threads (https://www.threads.com/share/BAgyWpktre,
+"serioussla RM10 je? jom cepat join slot !!"). Not in the Drive folder: originals are on branch
+`claude/champagne-royale-stationery-dxjwa4` (`output/champagne_royale_invitation.mp4`, 41.6 s, 1080x1920, with sound;
+`output/stills/*.jpg` frames). Web copies: `invitation` = `stills/02_main_invitation.jpg`, pages 2–4 = parents,
+Butiran Majlis and Doa cards (`stills/03`, `05`, `06`). Prices from RM10 (RM10/15/20). **No colour themes**
+(owner, 2026-12-10: "no other option colours") — the modal shows the original colours "As shown".

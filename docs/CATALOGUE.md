@@ -13,6 +13,7 @@ Original files are kept unaltered in Google Drive (folder *My Design*); the webs
 | **W03 — Wedding Enchanted Hydrangea** | Walimatulurus | Fairytale castle with hydrangeas and tiara | Illustrated, Romantic, Floral, Islamic | Powder Blue (#f8f6fb #d2d9ec #eedfe3 #3e5a98) | `IMG_6347.PNG`, `01_Wedding_Invitation_Video.mp4` |
 | **W04 — Wedding Wine Songket Hibiscus** | Majlis Perkahwinan (Walimatulurus) | Classic wine-red songket border with hibiscus batik and a couple illustration | Classic, Traditional, Vintage, Islamic, Elegant | Burgundy & Plum (#f0e7d8 #6a703f #691e2d #ebd8a1) | `Aliah-Imeer-static-invitation.png`, `Aliah-Imeer-video-invitation.mp4` |
 | **W05 — Wedding Sage Calla Arch** | Walimatulurus | Sage and cream arch with calla lilies, pearls and a gold wax seal | Elegant, Minimal, Floral, Islamic, Classic | Sage & Green (#f1ece2 #9ca384 #626b47 #c9a35a) | `Kad-Statik-Fatin-Azni-2160x2700.png`, `Undangan-Fatin-Azni-1080x1920.mp4` |
+| **W06 — Wedding Champagne Royale** | Walimatulurus | Ivory scalloped arch with gold filigree, a K·F monogram and ivory roses on champagne linen | Elegant, Classic, Luxury, Floral, Islamic | Champagne & Gold (#efe7dc #fbf8f1 #d8c9b0 #b8955a) | `champagne_royale_invitation.mp4` |
 
 ### E — Engagement
 
@@ -49,4 +50,4 @@ _No designs yet. Next code: M01._
 _No designs yet. Next code: S01._
 
 
-_Total: 15 designs._
+_Total: 16 designs._

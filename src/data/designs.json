@@ -1257,7 +1257,7 @@
       }
     ],
     "price": {
-      "image": 10,
+      "image": 8,
       "video": 15,
       "video-image": 20
     },
@@ -1347,7 +1347,7 @@
       }
     ],
     "price": {
-      "image": 10,
+      "image": 8,
       "video": 15,
       "video-image": 20
     },
@@ -1416,6 +1416,92 @@
           "driveId": "",
           "sha256": "401afae4a1c86384956fd6f53983cce9e0ad0a0a4bb1887cb6ec3f3f853a97c3",
           "bytes": 36552183
+        }
+      ]
+    }
+  },
+  {
+    "code": "W06",
+    "price": {
+      "image": 10,
+      "video": 15,
+      "video-image": 20
+    },
+    "labels": [
+      "new"
+    ],
+    "catalogueCode": "W06",
+    "category": "W",
+    "kind": "portfolio",
+    "slug": "champagne-royale-arch",
+    "name": "Wedding Champagne Royale",
+    "collection": "wedding",
+    "occasion": "Walimatulurus",
+    "theme": "Ivory scalloped arch with gold filigree, a K·F monogram and ivory roses on champagne linen",
+    "description": "Ivory scalloped arch with gold filigree, a gold monogram and soft ivory roses.",
+    "styles": [
+      "Elegant",
+      "Classic",
+      "Luxury",
+      "Floral",
+      "Islamic"
+    ],
+    "palette": "Champagne & Gold",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-10",
+    "order": 115,
+    "colourways": [
+      {
+        "name": "Champagne, Ivory & Gold",
+        "palette": "Champagne & Gold",
+        "swatches": [
+          "#efe7dc",
+          "#fbf8f1",
+          "#d8c9b0",
+          "#b8955a"
+        ],
+        "image": "portfolio/W06/invitation.webp",
+        "thumb": "portfolio/W06/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W06/page-2.webp",
+        "thumb": "portfolio/W06/page-2-sm.webp",
+        "alt": "Parents' invitation card"
+      },
+      {
+        "image": "portfolio/W06/page-3.webp",
+        "thumb": "portfolio/W06/page-3-sm.webp",
+        "alt": "Butiran Majlis details card"
+      },
+      {
+        "image": "portfolio/W06/page-4.webp",
+        "thumb": "portfolio/W06/page-4-sm.webp",
+        "alt": "Doa Pengantin card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W06/preview.mp4",
+      "poster": "portfolio/W06/invitation.webp",
+      "aspect": "9/16",
+      "duration": 41.6,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://github.com/paperlessstudio-co/card-invitation/tree/claude/champagne-royale-stationery-dxjwa4/output",
+      "files": [
+        {
+          "name": "champagne_royale_invitation.mp4",
+          "driveId": "",
+          "sha256": "a0f2400e1ac1329565d30d93847873e8c4cec019dd585f8ddc072293ad94d0d5",
+          "bytes": 27918904
         }
       ]
     }
