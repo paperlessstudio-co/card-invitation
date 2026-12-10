@@ -338,7 +338,7 @@
     body += `<path d="${outer}" fill="${fill}" filter="url(#paper)" opacity=".5"/>`;
     if (lace) {
       body += `<clipPath id="band"><path d="${outer}"/></clipPath>` +
-        `<g clip-path="url(#band)"><path d="M0 0H${w}V${h}H0Z M${bandIn + pad} ${bandIn + pad}V${h - bandIn - pad}H${w - bandIn - pad}V${bandIn + pad}Z" fill-rule="evenodd" fill="url(#laceC)" opacity=".55"/></g>`;
+        `<g clip-path="url(#band)"><path d="M0 0H${w}V${h}H0Z M${bandIn + pad} ${bandIn + pad}V${h - bandIn - pad}H${w - bandIn - pad}V${bandIn + pad}Z" fill-rule="evenodd" fill="url(#laceC)" opacity=".32"/></g>`;
     }
     body += `<path d="${scallopPath(pad + 10, pad + 10, w - pad * 2 - 20, h - pad * 2 - 20, sc)}" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".55"/>`;
     const ix = pad + bandIn + 8, iy = pad + bandIn + 8, iw = w - 2 * ix, ih = h - 2 * iy;

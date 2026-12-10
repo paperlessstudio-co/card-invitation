@@ -20,15 +20,15 @@
   .names2 { font-size: 112px; }
   .names3 { font-size: 118px; }
   .it { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 40px; color: var(--ink); line-height: 1.25; }
-  .hon { font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: 23px; letter-spacing: .14em; color: var(--ink); }
+  .hon { font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: 27px; letter-spacing: .14em; color: var(--ink); }
   .cap50 { font-size: 50px; }
   .cap38 { font-size: 38px; }
   .big12 { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 330px; line-height: 1; color: var(--mauve-deep); }
   .month { font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: 40px; letter-spacing: .5em; padding-left: .5em; color: var(--mauve-deep); }
   .year { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 56px; letter-spacing: .2em; color: #A98055; }
-  .time { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 46px; letter-spacing: .04em; color: var(--mauve-deep); }
-  .addr { font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: 25px; letter-spacing: .06em; line-height: 1.7; color: var(--ink); }
-  .venue-script { font-size: 74px; white-space: nowrap; }
+  .time { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 42px; letter-spacing: .04em; color: var(--mauve-deep); }
+  .addr { font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: 29px; letter-spacing: .06em; line-height: 1.7; color: var(--ink); }
+  .venue-script { font-size: 62px; white-space: nowrap; }
   .doa { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 42px; line-height: 1.5; color: var(--ink); }
   .arab-salam { font-family: 'Amiri', serif; font-weight: 700; font-size: 50px; direction: rtl;
     background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.6; }
@@ -73,7 +73,21 @@ function apply(el, s) {
   if (s.mask !== undefined) { el.style.webkitMaskImage = s.mask; el.style.maskImage = s.mask; }
   if (s.fx) s.fx(el);
 }
-window.render = t => { for (const [el, fn] of tracks) apply(el, fn(t)); };
+// Reading holds: [design time, output seconds]. Design time creeps at 4% speed during a hold.
+const HOLDS = [[4.62, 0.6], [11.1, 2.0], [18.2, 3.0], [22.28, 3.0], [26.0, 1.5], [29.72, 3.0], [33.62, 3.0], [41.58, 2.0]];
+const SLOW = 0.04;
+function designTime(t) {
+  let off = 0;
+  for (const [h, len] of HOLDS) {
+    const start = h + off;
+    if (t < start) return t - off;
+    if (t < start + len) return h + (t - start) * SLOW;
+    off += len * (1 - SLOW);
+  }
+  return t - off;
+}
+let RT = 0; // real (output) time, for ambient motion that should never freeze
+window.render = t => { RT = t; const d = designTime(t); for (const [el, fn] of tracks) apply(el, fn(d)); };
 
 function box(parent, x, y, w, h, z = 0, cls = 'L') {
   const d = document.createElement('div');
@@ -110,7 +124,7 @@ const bloom = (t, a, dur, c, d, rot = -10) => {
   const p = E.back(seg(t, a, a + dur)), q = E.io(seg(t, c, d));
   return { o: Math.min(seg(t, a, a + dur * .5), 1 - q), s: lerp(.55, 1, p) * (1 - .06 * q), r: rot * (1 - p) };
 };
-const loopSway = (t, amp = 1, sp = 1) => Math.sin(t * sp) * amp;
+const loopSway = (t, amp = 1, sp = 1) => Math.sin(RT * sp + amp) * amp;
 
 // ============ TIMELINE (seconds) ============
 const T = {
@@ -122,11 +136,11 @@ const T = {
 const g = scene(0);
 pic(g, ART.background(W, H, 'blush'), 0, 0, W, 0);
 const bgChamp = pic(g, ART.background(W, H, 'champ'), 0, 0, W, 1);
-anim(bgChamp, t => ({ o: win(t, 33.6, 34.4, 37.4, 38.2) }));
+anim(bgChamp, t => ({ o: win(t, 33.8, 34.4, 37.4, 38.2) }));
 
 // lace panels (curtain drop), present for opening + bridal reveal
-const laceL = pic(g, ART.lacePanel(220, 1920, '#FFFFFF', .7), -60, 0, 220, 2);
-const laceR = pic(g, ART.lacePanel(220, 1920, '#FFFFFF', .7), 920, 0, 220, 2);
+const laceL = pic(g, ART.lacePanel(220, 1920, '#FFFFFF', .45), -90, 0, 220, 2);
+const laceR = pic(g, ART.lacePanel(220, 1920, '#FFFFFF', .45), 950, 0, 220, 2);
 for (const [el, dl] of [[laceL, 0], [laceR, .25]]) {
   anim(el, t => {
     const p = E.io(seg(t, .1 + dl, 1.6 + dl));
@@ -171,32 +185,30 @@ anim(flash, t => ({ o: Math.max(win(t, 5.5, 6.1, 6.15, 6.9), 0) }));
 
 // ============ SCENE 2 — THE BRIDAL REVEAL ============
 const s2 = scene(20);
-anim(s2, t => ({ o: 1 - E.io(seg(t, 11.3, 11.9)), s: 1 + .025 * E.sine(seg(t, 6, 12)) }));
+anim(s2, t => ({ o: 1 - E.io(seg(t, 11.4, 11.9)), s: 1 + .025 * E.sine(seg(t, 6, 12)) }));
 const monoY = 250;
 const mframe = pic(s2, ART.monogramFrame(520), 540 - 230, monoY, 460, 5);
 anim(mframe, t => { const p = E.out(seg(t, 6.1, 7.1)); return { o: p, s: lerp(.85, 1, p) }; });
 const monoTxt = txt(s2, `<span class="mono">A<span class="m2">A</span></span>`, monoY + 166, 8, '', 'height:330px');
-anim(monoTxt, t => ({ ...write(t, 6.6, 1.3, 11.0, 11.4) }));
+anim(monoTxt, t => ({ ...write(t, 6.6, 1.3, 11.2, 11.6) }));
 const monoShine = txt(s2, `<span class="mono shine">A<span class="m2">A</span></span>`, monoY + 166, 9, '', 'height:330px');
 anim(monoShine, t => ({ o: seg(t, 7.8, 8.0) * (1 - seg(t, 9.2, 9.4)), fx: el => { el.firstChild.style.backgroundPosition = `${lerp(100, -20, seg(t, 7.8, 9.3))}% 0`; } }));
 const mbow = pic(s2, ART.bowPart('full', 'champ'), 540 - 90, monoY - 52, 180, 10, '90px 64px');
-anim(mbow, t => { const p = E.back(seg(t, 7.4, 8.1)); return { o: seg(t, 7.4, 7.6) * (1 - E.io(seg(t, 11.0, 11.4))), s: lerp(.3, 1, p), r: loopSway(t, 2, 1.6) }; });
+anim(mbow, t => { const p = E.back(seg(t, 7.4, 8.1)); return { o: seg(t, 7.4, 7.6) * (1 - E.io(seg(t, 11.2, 11.6))), s: lerp(.3, 1, p), r: loopSway(t, 2, 1.6) }; });
 const lab2 = txt(s2, `<div class="label">${D.eventEn.toUpperCase()}</div>`, 830, 20);
-anim(lab2, t => blurIn(t, 8.0, 11.0, 11.4));
+anim(lab2, t => blurIn(t, 7.9, 11.2, 11.6));
 const n2a = txt(s2, `<div class="script names2" style="padding:20px 0">${D.bride.full}</div>`, 860, 20);
-anim(n2a, t => write(t, 8.3, 1.5, 11.0, 11.4));
+anim(n2a, t => write(t, 8.2, 1.3, 11.2, 11.6));
 const amp2 = txt(s2, `<div class="amp">&amp;</div>`, 1030, 21);
-anim(amp2, t => blurIn(t, 9.5, 11.0, 11.4, .7));
+anim(amp2, t => blurIn(t, 9.3, 11.2, 11.6, .7));
 const n2b = txt(s2, `<div class="script names2" style="padding:20px 0">${D.groom.full}</div>`, 1110, 20);
-anim(n2b, t => write(t, 9.8, 1.5, 11.0, 11.4));
-const date2 = txt(s2, `<div class="day" style="letter-spacing:.42em">${D.day} &nbsp;|&nbsp; 12.12.2026</div>`, 1355, 20);
-anim(date2, t => blurIn(t, 10.6, 11.0, 11.4, .7));
+anim(n2b, t => write(t, 9.4, 1.3, 11.2, 11.6));
+const date2 = txt(s2, `<div class="day" style="letter-spacing:.32em;font-size:32px">${D.day} &nbsp;|&nbsp; 12.12.2026</div>`, 1355, 20);
+anim(date2, t => blurIn(t, 10.2, 11.2, 11.6, .7));
 const c2a = pic(s2, ART.cluster(560, 560, ART.CLUSTER_BIG), -110, 1300, 720, 12, '40% 70%');
-anim(c2a, t => bloom(t, 6.3, 1.3, 11.0, 11.6, -12));
+anim(c2a, t => bloom(t, 6.3, 1.3, 11.2, 11.7, -12));
 const c2b = pic(s2, ART.cluster(360, 360, ART.CLUSTER_SMALL), 740, 40, 380, 12, '60% 60%');
-anim(c2b, t => bloom(t, 6.6, 1.2, 11.0, 11.6, 14));
-const casc2 = pic(s2, ART.ribbonCascade(200, 800, 'pink', 2), 880, 560, 180, 6);
-anim(casc2, t => { const p = E.out(seg(t, 7.0, 8.6)); return { clip: `inset(0 0 ${(1 - p) * 100}% 0)`, o: 1 - E.io(seg(t, 11.0, 11.5)), r: -4 + loopSway(t, 1.5, 1) }; });
+anim(c2b, t => bloom(t, 6.6, 1.2, 11.2, 11.7, 14));
 
 // ============ ENVELOPE TRANSITION ============
 const se = scene(30);
@@ -260,7 +272,7 @@ const A_LINES = [
   [`<div class="amp" style="font-size:68px">&amp;</div>`, 628, 15.85],
   [`<div class="caps" style="font-size:58px">${D.brideParents[1].toUpperCase()}</div>`, 712, 16.0],
   [`<div class="it" style="font-size:44px">dengan segala hormatnya menjemput</div>`, 828, 16.25],
-  [`<div class="hon" style="font-size:25px">DATO’ | DATIN | TUAN | PUAN | ENCIK | CIK</div>`, 904, 16.45],
+  [`<div class="hon" style="font-size:26px;letter-spacing:.1em">DATO’ | DATIN | TUAN | PUAN | ENCIK | CIK</div>`, 904, 16.45],
   [`<div class="it" style="font-size:44px">serta seisi keluarga ke</div>`, 964, 16.65],
   [`<div class="label" style="font-size:30px;color:var(--mauve-deep)">MAJLIS PERTUNANGAN</div>`, 1044, 16.85],
   [`<div class="it" style="font-size:44px">puteri kesayangan kami</div>`, 1104, 17.05],
@@ -272,16 +284,16 @@ for (const [h, y, a] of A_LINES) {
 // Page B wording (on the card underneath)
 const B_LINES = [
   [`<div class="label" style="font-size:26px">${D.eventMs.toUpperCase()}</div>`, 360, 19.5, 'b'],
-  [`<div class="script" style="font-size:124px;padding:18px 0">${D.bride.full}</div>`, 420, 19.7, 'w'],
-  [`<div class="amp" style="font-size:84px">&amp;</div>`, 612, 20.6, 'b'],
-  [`<div class="script" style="font-size:124px;padding:18px 0">${D.groom.full}</div>`, 690, 20.8, 'w'],
-  [`<div class="divider"><span></span><i></i><span></span></div>`, 920, 21.7, 'b'],
-  [`<div class="it" style="font-size:44px">putera kepada</div>`, 968, 21.85, 'b'],
-  [`<div class="caps" style="font-size:40px">${D.groomParents[0].toUpperCase()} &amp; ${D.groomParents[1].toUpperCase()}</div>`, 1036, 22.0, 'b'],
+  [`<div class="script" style="font-size:110px;padding:18px 0">${D.bride.full}</div>`, 420, 19.7, 'w'],
+  [`<div class="amp" style="font-size:84px">&amp;</div>`, 612, 20.4, 'b'],
+  [`<div class="script" style="font-size:110px;padding:18px 0">${D.groom.full}</div>`, 690, 20.5, 'w'],
+  [`<div class="divider"><span></span><i></i><span></span></div>`, 920, 21.05, 'b'],
+  [`<div class="it" style="font-size:44px">putera kepada</div>`, 968, 21.2, 'b'],
+  [`<div class="caps" style="font-size:34px;letter-spacing:.08em">${D.groomParents[0].toUpperCase()} &amp; ${D.groomParents[1].toUpperCase()}</div>`, 1036, 21.35, 'b'],
 ];
 for (const [h, y, a, k] of B_LINES) {
   const el = txt(backCard, h, y, 10, '', `width:${CW}px`);
-  anim(el, t => k === 'w' ? write(t, a, 1.2, 30, 31) : blurIn(t, a, 30, 31));
+  anim(el, t => k === 'w' ? write(t, a, 1.1, 30, 31) : blurIn(t, a, 30, 31));
 }
 // decorations over the card (stay put while the page turns)
 const s3bow = pic(s3, ART.bowPart('full', 'pink'), 540 - 210, CY - 120, 420, 20, '210px 148px');
@@ -337,12 +349,12 @@ const vCard = box(s4, 110, 760, KW, 1060, 4, 'cardwrap L');
 pic(vCard, ART.card(KW, 1060), 0, 0, KW, 0);
 anim(vCard, t => { const p = E.out(seg(t, 26.5, 27.5)); return { x: lerp(1100, 0, p), r: lerp(8, 0, p), o: t > 26.5 ? 1 : 0 }; });
 const ven = [
-  [`<div class="label">MASA</div>`, 180, 27.4],
-  [`<div class="time">${D.time}</div>`, 236, 27.6],
-  [`<div class="divider"><span></span><i></i><span></span></div>`, 340, 27.8],
-  [`<div class="label">TEMPAT</div>`, 392, 28.0],
-  [`<div class="script venue-script" style="padding:12px 0">Kediaman Pihak Perempuan</div>`, 432, 28.2, 'w'],
-  [`<div class="addr">${D.address}</div>`, 570, 28.9],
+  [`<div class="label">MASA</div>`, 210, 27.4],
+  [`<div class="time">${D.time}</div>`, 268, 27.6],
+  [`<div class="divider"><span></span><i></i><span></span></div>`, 384, 27.8],
+  [`<div class="label">TEMPAT</div>`, 446, 28.0],
+  [`<div class="script venue-script" style="padding:12px 0">Kediaman Pihak Perempuan</div>`, 494, 28.2, 'w'],
+  [`<div class="addr">${D.address}</div>`, 630, 28.8],
 ];
 for (const [h, y, a, k] of ven) { const el = txt(vCard, h, y, 10, '', `width:${KW}px`); anim(el, t => k === 'w' ? write(t, a, 1.2, 40, 41) : blurIn(t, a, 40, 41)); }
 const s4casc = pic(s4, ART.ribbonCascade(200, 900, 'pink', 5), 10, 820, 170, 6);
@@ -379,7 +391,7 @@ doaLines.forEach((l, i) => {
   const el = txt(s5, l.startsWith('<') ? l : `<div class="doa">${l}</div>`, 600 + i * 76 + (i ? 34 : 0), 20);
   anim(el, t => blurIn(t, 30.8 + i * .22, 40, 41));
 });
-const amin = txt(s5, `<div class="script" style="font-size:84px;padding:14px 0">${D.amin}</div>`, 1265, 20);
+const amin = txt(s5, `<div class="script" style="font-size:68px;padding:14px 0">${D.amin}</div>`, 1265, 20);
 anim(amin, t => write(t, 32.5, 1.1, 40, 41));
 const s5c = pic(s5, ART.cluster(360, 360, ART.CLUSTER_SMALL), 760, 1420, 360, 22, '50% 60%');
 anim(s5c, t => bloom(t, 31.0, 1.2, 40, 41, 10));
@@ -434,7 +446,7 @@ const fTexts = [
   [`<div class="script" style="font-size:140px;padding:20px 0">${D.bride.short}</div>`, 490, 39.7, 'w'],
   [`<div class="amp" style="font-size:76px">&amp;</div>`, 655, 40.1],
   [`<div class="script" style="font-size:140px;padding:20px 0">${D.groom.short}</div>`, 705, 40.25, 'w'],
-  [`<div class="day" style="font-size:22px;letter-spacing:.4em">${D.day} &nbsp;·&nbsp; 12.12.2026</div>`, 880, 40.7],
+  [`<div class="day" style="font-size:26px;letter-spacing:.3em">${D.day} &nbsp;·&nbsp; 12.12.2026</div>`, 880, 40.7],
 ];
 for (const [h, y, a, k] of fTexts) { const el = txt(fCard, h, y, 10, '', 'width:760px'); anim(el, t => k === 'w' ? write(t, a, 1.0, 50, 51) : blurIn(t, a, 50, 51)); }
 const fPearl = pic(s6, ART.pearlChain(700, 300, 10, 30, 690, 120, 120, 12), 420, 1440, 700, 6);
@@ -451,18 +463,20 @@ anim(fBow, t => { const p = E.back(seg(t, 38.9, 39.8)); return { o: seg(t, 38.9,
 
 // ============ FLOATING PETALS (global) ============
 const PET = [];
-for (let i = 0; i < 9; i++) {
-  const el = pic(stage, ART.singlePetal(i + 1, i % 3 ? 'pk' : 'pkIn'), 0, 0, 46 + (i % 4) * 14, 80);
-  const x0 = (i * 131) % 1000 + 20, sp = 70 + (i * 37) % 60, ph = i * 1.7, depth = i % 3 === 0;
-  anim(el, t => {
-    const y = ((i * 260 + sp * t) % 2200) - 140;
-    const intro = seg(t, 2.6 + i * .2, 3.4 + i * .2), outro = 1 - seg(t, 41.8, 42.8);
-    return { x: x0 + Math.sin(t * .8 + ph) * 46, y, r: t * (20 + i * 4) + ph * 40, o: .85 * intro * outro, blur: depth ? 2.2 : 0, s: depth ? 1.35 : 1 };
+for (let i = 0; i < 6; i++) {
+  const el = pic(g, ART.singlePetal(i + 1, i % 3 ? 'pk' : 'pkIn'), 0, 0, 44 + (i % 3) * 12, 3);
+  const side = i % 2 ? 860 + (i * 23) % 140 : 20 + (i * 29) % 150; // keep petals to the edges, away from text
+  const sp = 60 + (i * 37) % 50, ph = i * 1.7, depth = i % 3 === 0;
+  anim(el, d => {
+    const t = RT;
+    const y = ((i * 360 + sp * t) % 2200) - 140;
+    const intro = seg(t, 2.6 + i * .3, 3.4 + i * .3), outro = 1 - seg(t, window.DURATION - 1.6, window.DURATION - .6);
+    return { x: side + Math.sin(t * .8 + ph) * 30, y, r: t * (18 + i * 4) + ph * 40, o: .75 * intro * outro, blur: depth ? 2 : 0, s: depth ? 1.3 : 1 };
   });
 }
 
 // ready flag for the renderer
-window.DURATION = T.END;
+window.DURATION = T.END + HOLDS.reduce((a, [, len]) => a + len * (1 - SLOW), 0);
 Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))]).then(() => {
   const q = new URLSearchParams(location.search);
   render(q.has('t') ? +q.get('t') : 0);
