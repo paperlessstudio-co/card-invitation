@@ -1,4 +1,4 @@
-# Hosting guide: paperless.co catalogue on Cloudflare Pages
+# Hosting guide: paperless.co catalogue on Cloudflare (Workers)
 
 Written for the owner. Everything here can be done on an iPhone in Safari.
 Tip: if a Cloudflare menu looks cut off on the phone, tap **aA** in the address bar → **Request Desktop Website**.
@@ -7,9 +7,10 @@ Tip: if a Cloudflare menu looks cut off on the phone, tap **aA** in the address 
 
 | What | Where |
 |---|---|
-| Website host | **Cloudflare Pages** (free plan, business use allowed, no traffic limit for this site) |
+| Website host | **Cloudflare Workers** (free plan, business use allowed, website files served with no traffic limit) |
+| Worker name | `card-invitation` (must match `"name"` in `wrangler.jsonc`) |
 | Website code | GitHub repo `paperlessstudio-co/card-invitation`, branch **`claude/stoic-knuth-26awbu`** |
-| Free web address | `https://<project-name>.pages.dev` (shown in Cloudflare after the first deploy) |
+| Free web address | `https://card-invitation.<your-subdomain>.workers.dev` (shown on the Worker's Overview page) |
 | Your own domain | `paperlessstudio.co` (not bought yet; see section 3) |
 | Old copy (backup) | `https://paperlessstudio-co.github.io/card-invitation/catalogue/`, which still works and is unchanged |
 | Arien & Amir e-card | stays on GitHub Pages: `https://paperlessstudio-co.github.io/card-invitation/` |
@@ -17,33 +18,31 @@ Tip: if a Cloudflare menu looks cut off on the phone, tap **aA** in the address 
 Cloudflare watches the branch above. Every time a change is pushed to it, Cloudflare rebuilds the site and
 publishes it automatically in about 2 minutes. You never upload files by hand.
 
-## 1. First-time setup (one time only, about 10 minutes)
+## 1. First-time setup (one time only)
 
-1. Go to **dash.cloudflare.com** → **Sign up** (free). Confirm your email.
-2. In the left menu open **Workers & Pages** → **Create application**.
-   Cloudflare may show "Workers" first; tap the **Pages** tab, or the link **"Looking to deploy Pages? Get started"**.
-3. Choose **Import an existing Git repository** → **Connect GitHub**. When GitHub asks, allow access to
-   **Only select repositories** → `card-invitation` → **Install & Authorize**.
-4. Pick `paperlessstudio-co/card-invitation` → **Begin setup**, and fill in:
+The Worker `card-invitation` is already created and connected to GitHub. Its build settings must say:
 
-   | Field | Value |
-   |---|---|
-   | Project name | `paperlessstudio` (this becomes `paperlessstudio.pages.dev`; if it's taken, pick another and tell Claude) |
-   | Production branch | `claude/stoic-knuth-26awbu` |
-   | Framework preset | `None` |
-   | Build command | `npm run build` |
-   | Build output directory | `dist` |
-   | Environment variables → Add | Name `VITE_SITE_URL`, value `https://paperlessstudio.pages.dev` (your project's address) |
+Open the Worker → **Settings** → **Build**:
 
-5. Tap **Save and Deploy**. Wait for "Success" (2–3 minutes), then open the `.pages.dev` link.
-6. Stop Cloudflare from building your other (client work) branches:
-   project → **Settings** → **Builds** → **Branch control** → Preview branches: **None** → Save.
+| Setting | Value |
+|---|---|
+| Branch control → Production branch | `claude/stoic-knuth-26awbu` |
+| Branch control → Non-production branch builds | **off** (so your client-work branches are not built) |
+| Build configuration → Build command | `npm run build` |
+| Build configuration → Deploy command | `npx wrangler deploy` |
+| Build configuration → Root directory | `/` |
+| Variables and secrets (build) | `VITE_SITE_URL` = the site's public address (see below) |
+
+`VITE_SITE_URL` is only used for link previews and Google. Set it to the `workers.dev` address from the Worker's
+Overview page now, and change it to `https://paperlessstudio.co` once the domain is connected.
+
+To rebuild by hand: **Deployments** → newest → **⋯** → **Retry build**, or ask Claude to push a change.
 
 ## 2. Publishing future changes
 
 * Ask Claude for the change as usual. Claude makes it, tests it, and (after asking you) pushes it to the branch
   `claude/stoic-knuth-26awbu`. Cloudflare publishes it about 2 minutes later.
-* To check: Cloudflare → **Workers & Pages** → your project → **Deployments**. The newest one should say **Success**.
+* To check: Cloudflare → **Workers & Pages** → `card-invitation` → **Deployments**. The newest one should say **Success**.
 * Prices, Threads link, terms and steps all live in one file: `src/config/site.ts`.
 
 ## 3. Connecting your own domain (paperlessstudio.co)
@@ -54,17 +53,13 @@ The easiest place is Cloudflare itself: **Domain Registration** → **Register D
 (Buying at another shop also works, but you would then have to change the domain's "nameservers" to Cloudflare.)
 
 **Adding it to the website:**
-1. Cloudflare → **Workers & Pages** → your project → **Custom domains** → **Set up a custom domain**.
-2. Type `paperlessstudio.co` → **Continue** → **Activate domain**. If the domain is in the same Cloudflare account,
-   Cloudflare adds the DNS record for you.
+1. Cloudflare → **Workers & Pages** → `card-invitation` → **Settings** → **Domains & Routes** → **Add** → **Custom domain**.
+2. Type `paperlessstudio.co` → **Add domain**. Because the domain is in the same Cloudflare account, Cloudflare
+   creates the DNS record and the certificate for you.
 3. Repeat for `www.paperlessstudio.co`, so both addresses work.
 
-**DNS records this creates** (for reference; Cloudflare does it for you):
-
-| Type | Name | Target | Proxy |
-|---|---|---|---|
-| CNAME | `paperlessstudio.co` (shown as `@`) | `paperlessstudio.pages.dev` | Proxied (orange cloud) |
-| CNAME | `www` | `paperlessstudio.pages.dev` | Proxied (orange cloud) |
+**DNS records:** Cloudflare creates them itself for a Worker custom domain (they show in your domain's **DNS** page
+as type "Worker"). Nothing to type by hand. Don't add your own A/CNAME records for these two names.
 
 **HTTPS / SSL:** automatic and free. The padlock can take from a few minutes up to 24 hours to appear the first time.
 
@@ -72,12 +67,12 @@ The easiest place is Cloudflare itself: **Domain Registration** → **Register D
 → template **"Redirect from WWW to root"** → Deploy.
 
 **After the domain shows "Active":**
-1. Project → **Settings** → **Variables and Secrets**: change `VITE_SITE_URL` to `https://paperlessstudio.co`.
-2. **Deployments** → newest deployment → **⋯** → **Retry deployment** (so link previews use the new address).
+1. Worker → **Settings** → **Build** → **Variables and secrets**: change `VITE_SITE_URL` to `https://paperlessstudio.co`.
+2. **Deployments** → newest → **⋯** → **Retry build** (so link previews use the new address).
 3. Update the link in your Threads, Instagram and TikTok bios.
 
 **Checking it works:** open `https://paperlessstudio.co` and `https://www.paperlessstudio.co` in Safari. Both should
-show the site with a padlock, and in Cloudflare the custom domains should say **Active**.
+show the site with a padlock, and in **Domains & Routes** both domains should be listed.
 
 ## 4. Troubleshooting
 
@@ -91,8 +86,8 @@ show the site with a padlock, and in Cloudflare the custom domains should say **
 
 ## 5. Going back (rollback)
 
-* **Undo a bad update:** Cloudflare → project → **Deployments** → pick an older one that worked → **⋯** →
-  **Rollback to this deployment**. This is instant.
+* **Undo a bad update:** Cloudflare → `card-invitation` → **Deployments** → pick an older version that worked → **⋯** →
+  **Rollback**. This is instant.
 * **Go back to GitHub Pages completely:** nothing to switch off. The old address
   `https://paperlessstudio-co.github.io/card-invitation/catalogue/` has kept working the whole time. Put that link
   back in your bios. (It does not get new updates unless you ask Claude to update it too.)

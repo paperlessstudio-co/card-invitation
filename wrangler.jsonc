@@ -1,0 +1,13 @@
+// Cloudflare Workers settings: serve the built website in dist/ as static files (no server code).
+// "name" must match the Worker's name in the Cloudflare dashboard.
+{
+  "name": "card-invitation",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Clean addresses: /about serves about.html, /about.html redirects to /about.
+    "html_handling": "auto-trailing-slash",
+    // Unknown addresses show the site's own "page not found" page with a 404 status.
+    "not_found_handling": "404-page"
+  }
+}

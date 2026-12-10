@@ -21,11 +21,12 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   arrives, add its collection back to `src/data/collections.ts` (slug `special-occasions` / `modern-minimalist`).
 * Every design is an entry in `src/data/designs.json`. `kind: "portfolio"` = a real completed studio design;
   anything else = a generated catalogue sample (codes `WED-001` … made by `studio/`).
-* **Hosting (from 2026-12-10): Cloudflare Pages**, production branch `claude/stoic-knuth-26awbu` (this source).
-  Cloudflare builds it itself on every push to that branch (`npm run build`, output `dist`, Node from `.node-version`)
+* **Hosting (from 2026-12-10): Cloudflare Workers** (static assets only, Worker `card-invitation`, config `wrangler.jsonc`),
+  production branch `claude/stoic-knuth-26awbu` (this source). Workers Builds runs `npm run build` then
+  `npx wrangler deploy` on every push to that branch (Node from `.node-version`)
   and the site is live about 2 minutes later. To publish a change: commit on your working branch, then merge it into
   `claude/stoic-knuth-26awbu` and push (ask the owner first). Build variable in Cloudflare: `VITE_SITE_URL` = the
-  public address (the `*.pages.dev` address until the owner's domain is connected, then `https://paperlessstudio.co`,
+  public address (the `*.workers.dev` address until the owner's domain is connected, then `https://paperlessstudio.co`,
   which is also the fallback in `site.ts`). `public/_headers` sets caching and security headers. See docs/HOSTING.md.
 * **Backup copy: GitHub Pages**, sub-folder `/catalogue/` on branch `claude/trusting-maxwell-etfksw`
   (`https://paperlessstudio-co.github.io/card-invitation/catalogue/`). Kept unchanged as a fallback; it no longer

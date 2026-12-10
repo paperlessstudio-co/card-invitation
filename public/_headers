@@ -1,4 +1,4 @@
-# Cloudflare Pages response headers (this file is copied to the site root at build time).
+# Cloudflare response headers (this file is copied to the site root at build time).
 
 # Basic security headers for every page.
 /*
