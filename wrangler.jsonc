@@ -3,6 +3,8 @@
 {
   "name": "card-invitation",
   "compatibility_date": "2026-12-01",
+  // Give the site its free address: card-invitation.<account>.workers.dev
+  "workers_dev": true,
   "assets": {
     "directory": "./dist",
     // Clean addresses: /about serves about.html, /about.html redirects to /about.
