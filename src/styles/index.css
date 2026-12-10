@@ -79,6 +79,9 @@
   .btn-light { @apply bg-paper text-ink hover:bg-cream; }
   .link-u { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--duration-base) var(--ease-soft); }
   .link-u:hover, .link-u[aria-current='page'] { background-size: 100% 1px; }
+  /* Bigger invisible touch area for small text links (looks identical; fills the gap to the next link). */
+  .tap-area { position: relative; }
+  .tap-area::after { content: ''; position: absolute; inset: -4px -6px; }
 
   .chip { @apply inline-flex items-center gap-1.5 border border-line px-3 py-1.5 text-[0.72rem] uppercase tracking-[0.16em] text-ink-soft transition-colors; border-radius: 1px; }
   .chip[aria-pressed='true'] { @apply border-ink bg-ink text-paper; }

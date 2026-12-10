@@ -54,7 +54,7 @@ function Header() {
           <div className="rule my-8" />
           <p className="eyebrow mb-4">Collections</p>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            {collections.map((c) => <li key={c.slug}><Link to={`/collections/${c.slug}`} className="text-ink-soft">{c.name}</Link></li>)}
+            {collections.map((c) => <li key={c.slug}><Link to={`/collections/${c.slug}`} className="tap-area text-ink-soft">{c.name}</Link></li>)}
           </ul>
           <a href={site.ordering.url} target="_blank" rel="noopener" className="btn btn-solid mt-10 w-full"><Icon.threads />Message us on {site.ordering.channelName}</a>
         </nav>
@@ -80,15 +80,15 @@ function Footer() {
           <div className="md:col-span-3">
             <p className="eyebrow !text-paper/50 mb-5">Collections</p>
             <ul className="space-y-2 text-[0.92rem]">
-              {collections.map((c) => <li key={c.slug}><Link to={`/collections/${c.slug}`} className="link-u">{c.name}</Link></li>)}
+              {collections.map((c) => <li key={c.slug}><Link to={`/collections/${c.slug}`} className="tap-area link-u">{c.name}</Link></li>)}
             </ul>
           </div>
           <div className="md:col-span-2">
             <p className="eyebrow !text-paper/50 mb-5">Studio</p>
             <ul className="space-y-2 text-[0.92rem]">
-              {nav.map((n) => <li key={n.to}><Link to={n.to} className="link-u">{n.label}</Link></li>)}
-              <li><Link to="/custom-design" className="link-u">Custom Design</Link></li>
-              <li><Link to="/terms" className="link-u">Terms &amp; Conditions</Link></li>
+              {nav.map((n) => <li key={n.to}><Link to={n.to} className="tap-area link-u">{n.label}</Link></li>)}
+              <li><Link to="/custom-design" className="tap-area link-u">Custom Design</Link></li>
+              <li><Link to="/terms" className="tap-area link-u">Terms &amp; Conditions</Link></li>
             </ul>
           </div>
           <div className="md:col-span-2">

@@ -28,6 +28,11 @@ scripts/                               prerender, asset check, end-to-end browse
 docs/ADDING-DESIGNS.md                 how to add new designs (no coding needed)
 ```
 
+## Hosting
+
+Live on **Cloudflare Pages** (builds automatically from branch `claude/stoic-knuth-26awbu`). Setup, custom domain,
+publishing and rollback: see [docs/HOSTING.md](docs/HOSTING.md). The older GitHub Pages copy is kept as a backup.
+
 ## Run locally
 
 ```bash

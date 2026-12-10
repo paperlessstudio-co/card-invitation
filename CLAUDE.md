@@ -21,9 +21,16 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   arrives, add its collection back to `src/data/collections.ts` (slug `special-occasions` / `modern-minimalist`).
 * Every design is an entry in `src/data/designs.json`. `kind: "portfolio"` = a real completed studio design;
   anything else = a generated catalogue sample (codes `WED-001` … made by `studio/`).
-* Live copy: GitHub Pages, sub-folder `/catalogue/` on branch `claude/trusting-maxwell-etfksw`
-  (`https://paperlessstudio-co.github.io/card-invitation/catalogue/`). The root of that branch is a client e-card —
-  never change anything outside `catalogue/` there. Build for it with
+* **Hosting (from 2026-12-10): Cloudflare Pages**, production branch `claude/stoic-knuth-26awbu` (this source).
+  Cloudflare builds it itself on every push to that branch (`npm run build`, output `dist`, Node from `.node-version`)
+  and the site is live about 2 minutes later. To publish a change: commit on your working branch, then merge it into
+  `claude/stoic-knuth-26awbu` and push (ask the owner first). Build variable in Cloudflare: `VITE_SITE_URL` = the
+  public address (the `*.pages.dev` address until the owner's domain is connected, then `https://paperlessstudio.co`,
+  which is also the fallback in `site.ts`). `public/_headers` sets caching and security headers. See docs/HOSTING.md.
+* **Backup copy: GitHub Pages**, sub-folder `/catalogue/` on branch `claude/trusting-maxwell-etfksw`
+  (`https://paperlessstudio-co.github.io/card-invitation/catalogue/`). Kept unchanged as a fallback; it no longer
+  receives updates unless the owner asks. The root of that branch is a client e-card (Arien & Amir) that stays on
+  GitHub Pages — never change anything outside `catalogue/` there. Build for it with
   `BASE_PATH=/card-invitation/catalogue/ VITE_SITE_URL=https://paperlessstudio-co.github.io/card-invitation/catalogue npm run build`.
 
 ## Pricing (owner's rules, 2026-12-07)
@@ -126,7 +133,7 @@ Whenever the owner uploads completed invitation designs (Google Drive folder *My
    M modern-minimalist (S and M collections don't exist yet — add them to `src/data/collections.ts` when needed).
 9. `node scripts/catalogue.mjs register` (updates `docs/CATALOGUE.md`), `npm run check` (verifies files,
    sequential codes and no duplicate source files), `npm run build`, `npm run test:e2e`.
-10. Commit and push the working branch, then republish the live site (build command above; only replace `catalogue/`).
+10. Commit and push the working branch, then publish by merging into the Cloudflare production branch (see Hosting above).
 
 The names, dates and venues on the owner's designs are their own sample details, not real customers (confirmed by the
 owner), so portfolio designs can be published without asking about privacy.
