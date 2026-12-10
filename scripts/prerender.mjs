@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { loadEnv } from 'vite';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -16,7 +17,9 @@ const { render, routes } = await import(pathToFileURL(path.join(SSR_OUT, 'entry-
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 fs.writeFileSync(path.join(dist, '404.html'), template); // SPA fallback for static hosts (e.g. GitHub Pages)
 const cfg = fs.readFileSync(path.join(root, 'src/config/site.ts'), 'utf8');
-const siteUrl = (process.env.VITE_SITE_URL || (cfg.match(/url:\s*'([^']+)'/) || [])[1] || '').replace(/\/$/, '');
+// Same address the app build uses: VITE_SITE_URL from the environment, else from .env.production, else site.ts.
+const envUrl = loadEnv('production', root, 'VITE_').VITE_SITE_URL;
+const siteUrl = (envUrl || (cfg.match(/url:\s*'([^']+)'/) || [])[1] || '').replace(/\/$/, '');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 for (const url of routes) {

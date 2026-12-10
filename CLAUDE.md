@@ -25,9 +25,11 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   production branch `claude/stoic-knuth-26awbu` (this source). Workers Builds runs `npm run build` then
   `npx wrangler deploy` on every push to that branch (Node from `.node-version`)
   and the site is live about 2 minutes later. To publish a change: commit on your working branch, then merge it into
-  `claude/stoic-knuth-26awbu` and push (ask the owner first). Build variable in Cloudflare: `VITE_SITE_URL` = the
-  public address (the `*.workers.dev` address until the owner's domain is connected, then `https://paperlessstudio.co`,
-  which is also the fallback in `site.ts`). `public/_headers` sets caching and security headers. See docs/HOSTING.md.
+  `claude/stoic-knuth-26awbu` and push (ask the owner first). Public address for canonical/og/sitemap: `VITE_SITE_URL` in `.env.production`
+  (now `https://card-invitation.wahida752004.workers.dev`; change to `https://paperlessstudio.co` when the domain is
+  connected; an env var still overrides it, e.g. the GitHub Pages build command). `cloudflare/worker.js` runs only for
+  `/portfolio/*/preview.mp4` (`run_worker_first`) and answers Range requests with 206 — Workers static assets return
+  200 for ranges, which breaks iPhone Safari video. `public/_headers` sets caching and security headers. See docs/HOSTING.md.
 * **Backup copy: GitHub Pages**, sub-folder `/catalogue/` on branch `claude/trusting-maxwell-etfksw`
   (`https://paperlessstudio-co.github.io/card-invitation/catalogue/`). Kept unchanged as a fallback; it no longer
   receives updates unless the owner asks. The root of that branch is a client e-card (Arien & Amir) that stays on

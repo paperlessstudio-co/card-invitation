@@ -10,7 +10,7 @@ Tip: if a Cloudflare menu looks cut off on the phone, tap **aA** in the address 
 | Website host | **Cloudflare Workers** (free plan, business use allowed, website files served with no traffic limit) |
 | Worker name | `card-invitation` (must match `"name"` in `wrangler.jsonc`) |
 | Website code | GitHub repo `paperlessstudio-co/card-invitation`, branch **`claude/stoic-knuth-26awbu`** |
-| Free web address | `https://card-invitation.<your-subdomain>.workers.dev` (shown on the Worker's Overview page) |
+| Free web address | **https://card-invitation.wahida752004.workers.dev** (Worker → **Domains** tab) |
 | Your own domain | `paperlessstudio.co` (not bought yet; see section 3) |
 | Old copy (backup) | `https://paperlessstudio-co.github.io/card-invitation/catalogue/`, which still works and is unchanged |
 | Arien & Amir e-card | stays on GitHub Pages: `https://paperlessstudio-co.github.io/card-invitation/` |
@@ -31,10 +31,13 @@ Open the Worker → **Settings** → **Build**:
 | Build configuration → Build command | `npm run build` |
 | Build configuration → Deploy command | `npx wrangler deploy` |
 | Build configuration → Root directory | `/` |
-| Variables and secrets (build) | `VITE_SITE_URL` = the site's public address (see below) |
 
-`VITE_SITE_URL` is only used for link previews and Google. Set it to the `workers.dev` address from the Worker's
-Overview page now, and change it to `https://paperlessstudio.co` once the domain is connected.
+The site's public address (for link previews and Google) is in the file **`.env.production`**, not in Cloudflare.
+When the domain is connected, Claude changes that one line to `https://paperlessstudio.co`.
+
+**Video helper:** `cloudflare/worker.js` runs only for the preview videos, so iPhones can play them (it answers
+Safari's "send me part of the video" requests). It uses the free Workers allowance of 100,000 requests a day;
+only video plays count.
 
 To rebuild by hand: **Deployments** → newest → **⋯** → **Retry build**, or ask Claude to push a change.
 
@@ -67,9 +70,9 @@ as type "Worker"). Nothing to type by hand. Don't add your own A/CNAME records f
 → template **"Redirect from WWW to root"** → Deploy.
 
 **After the domain shows "Active":**
-1. Worker → **Settings** → **Build** → **Variables and secrets**: change `VITE_SITE_URL` to `https://paperlessstudio.co`.
-2. **Deployments** → newest → **⋯** → **Retry build** (so link previews use the new address).
-3. Update the link in your Threads, Instagram and TikTok bios.
+1. Ask Claude to change `.env.production` to `https://paperlessstudio.co` (this republishes the site, so link
+   previews use the new address).
+2. Update the link in your Threads, Instagram and TikTok bios.
 
 **Checking it works:** open `https://paperlessstudio.co` and `https://www.paperlessstudio.co` in Safari. Both should
 show the site with a padlock, and in **Domains & Routes** both domains should be listed.
