@@ -240,6 +240,16 @@ def render(t, card=False):
     sf = 1 + 0.95 * (1 - opening)
     Ly['drapeFrontL'].draw(fr, sx=sf, anchor_x=0)
     Ly['drapeFrontR'].draw(fr, sx=sf, anchor_x=W)
+    # drifting petals (behind the frosted glass, so they never cover a word)
+    pk = prog(t, 2.0, 3.5) * m
+    if pk > 0:
+        for p in petals:
+            y = (p['y'] + p['vy'] * t) % (H + 200) - 100
+            x = (p['x'] + p['vx'] * t + p['sway'] * math.sin(2 * math.pi * t / p['per'] + p['ph'])) % (W + 120) - 60
+            spr = p['spr'].rotate(p['rot'] + p['vr'] * t, resample=Image.BICUBIC, expand=True)
+            if pk < 1:
+                spr.putalpha(spr.getchannel('A').point(lambda v: int(v * pk)))
+            fr.alpha_composite_clip(spr, int(x), int(y))
     frosted_panel(fr, 1.0 if card else ease(prog(t, 1.6, 2.9)))
     if card:
         fr.alpha_composite_clip(TX['card'].im, TX['card'].x, TX['card'].y)
@@ -254,16 +264,6 @@ def render(t, card=False):
     Ly['floraL'].draw(fr, angle=0.6 * math.sin(2 * math.pi * t / 4.6) * m, pivot=(120, 1920))
     Ly['floraR'].draw(fr, angle=0.6 * math.sin(2 * math.pi * t / 4.6 + 1.5) * m, pivot=(960, 1920))
     Ly['floraC'].draw(fr, dy=2.5 * math.sin(2 * math.pi * t / 4.0 + .4) * m)
-    # drifting petals
-    pk = prog(t, 2.0, 3.5) * m
-    if pk > 0:
-        for p in petals:
-            y = (p['y'] + p['vy'] * t) % (H + 200) - 100
-            x = (p['x'] + p['vx'] * t + p['sway'] * math.sin(2 * math.pi * t / p['per'] + p['ph'])) % (W + 120) - 60
-            spr = p['spr'].rotate(p['rot'] + p['vr'] * t, resample=Image.BICUBIC, expand=True)
-            if pk < 1:
-                spr.putalpha(spr.getchannel('A').point(lambda v: int(v * pk)))
-            fr.alpha_composite_clip(spr, int(x), int(y))
     # paper grain over everything, then camera + fades
     rgb = np.asarray(fr.im.convert('RGB'), dtype=np.float32) * PAPER
     img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
