@@ -52,13 +52,22 @@ Finish with cold-press paper grain over everything.
 
 The accent colour is repeated three times (bows, roses, names) so the eye travels around the card.
 
-**6. Typography is romantic but quiet.**
+**6. The words sit on frosted glass.** Behind the text is an arched panel of "frosted glass":
+- The painting behind it is blurred (Gaussian, 22 px) and washed with ivory (about 60 %).
+- Its edge is feathered (about 26 px), so the panel melts into the art without a hard box.
+- A thin double gold hairline traces the arch.
+
+The scene stays visible, but every word now sits on a calm, light surface. When text gets hard
+to read on a busy illustration, this is the fix: don't shrink the art, put a soft panel behind the words.
+
+**7. Typography is romantic but quiet.**
 - Names: one flourished script, *Pinyon Script*, in the accent colour.
-- Everything else: a soft italic serif (*Cormorant Garamond*) in muted olive and mauve.
+- Everything else: a soft italic serif (*Cormorant Garamond*, medium weight) in deep olive and mauve.
+- Size floor for phone viewing at 1080 px wide: body lines at least 34 px, names 160 px or more.
 - Small letterspaced caps for labels (WALIMATULURUS, TEMPAT).
 - Arabic in *Amiri*, in gold.
 
-**7. The motif tells the story.** For "Tasik Swan": two swans whose necks make a heart, water lilies (teratai) on
+**8. The motif tells the story.** For "Tasik Swan": two swans whose necks make a heart, water lilies (teratai) on
 the lake, and pines reflected in the water. To make a new theme, change the motif and keep the stage.
 
 ## 2. The motion: how the video is paced
@@ -67,7 +76,7 @@ It follows the same structure as the site's existing previews:
 
 | Time | Page | Motion |
 |---|---|---|
-| 0–4 s | Opening | Fade in from ivory, curtains gather open, camera dollies back, chandelier swings, swans glide in |
+| 0–4 s | Opening | Fade in from ivory, curtains gather open, camera dollies back, chandelier swings, swans glide in, the frosted panel fades up |
 | 2.4–9 s | Bismillah · Walimatulurus · names | Text appears with a soft top-to-bottom "ink" wipe |
 | 9.4–16 s | Invitation (parents, couple) | Petals drift, the crystals twinkle |
 | 16–22.5 s | Simpan Tarikh · Atur Cara · Tempat | Swans bob, ripples spread on the water |
@@ -92,6 +101,8 @@ The watercolour look comes from three SVG filters in `scene.html`:
 - `#paper`: embossed cold-press grain
 
 `washS()` puts an opaque paper-coloured base under a wash, so foreground objects stay solid.
+The frosted text panel is made in `compose.py` (`frosted_panel()`): it blurs whatever is already
+drawn behind it, so the card and every video frame use the same panel.
 
 Rebuild everything:
 
@@ -99,6 +110,7 @@ Rebuild everything:
 node render_layers.js                                # build/*.png (card + layers + text pages)
 python3 music.py build/music.wav 28
 python3 compose.py build out/tasik-swan-invitation.mp4
+python3 compose.py build out/tasik-swan-invitation.png --card   # static card
 python3 compose.py build preview.png --preview 12    # single frame at 12 s, for checking
 ```
 

@@ -2,7 +2,8 @@
 
 Run render_layers.js first (writes build/*.png), then music.py, then:
     python3 compose.py build out/tasik-swan-invitation.mp4
-Add --preview T to write a single frame at T seconds instead of the video.
+Add --preview T to write a single frame at T seconds instead of the video,
+or --card to write the still, settled static card (PNG) instead.
 """
 import math, random, subprocess, sys
 import numpy as np
@@ -12,6 +13,7 @@ W, H, FPS, DUR = 1080, 1920, 30, 28.0
 BUILD = sys.argv[1]
 OUT = sys.argv[2]
 PREVIEW = float(sys.argv[sys.argv.index('--preview') + 1]) if '--preview' in sys.argv else None
+CARD = '--card' in sys.argv
 IVORY = (248, 244, 236)
 random.seed(4)
 
@@ -75,7 +77,7 @@ names = ['sky', 'clouds', 'forest', 'lake', 'glow', 'drapeBackL', 'drapeBackR', 
          'drapeFrontL', 'drapeFrontR', 'swanL', 'swanR', 'pads', 'floraL', 'floraR', 'floraC']
 Ly = {n: Layer('layer-' + n) for n in names}
 Ly['clouds'] = Layer('layer-clouds', pad=0)
-TX = {p: Layer('text-' + p, pad=10) for p in ['p1', 'p2', 'p3', 'p4']}
+TX = {p: Layer('text-' + p, pad=10) for p in ['card', 'p1', 'p2', 'p3', 'p4']}
 paper = np.asarray(Image.open(f'{BUILD}/paper.png').convert('L'), dtype=np.float32)[..., None] / 255.0
 PAPER = 1 - .32 + .32 * paper  # multiply blend at 32 %
 
@@ -144,6 +146,53 @@ def draw_text(frame, t):
         frame.alpha_composite_clip(im, L.x, int(L.y + rise))
 
 
+# ---------------------------------------------------------------- frosted text panel
+# An arched window of frosted glass behind the words: the scene behind it is blurred and
+# washed with ivory, and the edge is feathered so it melts into the painting.
+PX0, PY0, PX1, PY1 = 150, 455, 930, 1325          # panel box on the canvas
+PAD = 70                                           # room for the feathered edge
+BOX = (PX0 - PAD, PY0 - PAD, PX1 + PAD, PY1 + PAD)
+
+
+bw, bh = BOX[2] - BOX[0], BOX[3] - BOX[1]
+_m = Image.new('L', (bw, bh), 0)
+_d = ImageDraw.Draw(_m)
+x0, y0, x1, y1 = PX0 - BOX[0], PY0 - BOX[1], PX1 - BOX[0], PY1 - BOX[1]
+ah = (x1 - x0) * .62 * .5                          # arch rise
+_d.ellipse((x0, y0, x1, y0 + 2 * ah), fill=255)
+_d.rounded_rectangle((x0, y0 + ah, x1, y1), radius=46, fill=255)
+PANEL_MASK = _m.filter(ImageFilter.GaussianBlur(26))
+# thin double gold hairline just inside the panel
+_line = Image.new('RGBA', (bw, bh), (0, 0, 0, 0))
+_ld = ImageDraw.Draw(_line)
+for inset, a in ((30, 150), (40, 80)):
+    ix0, iy0, ix1, iy1 = x0 + inset, y0 + inset, x1 - inset, y1 - inset
+    iah = ah - inset * .55
+    _ld.arc((ix0, iy0, ix1, iy0 + 2 * iah), 180, 360, fill=(160, 124, 62, a), width=2)
+    _ld.line((ix0, iy0 + iah, ix0, iy1 - 30), fill=(160, 124, 62, a), width=2)
+    _ld.line((ix1, iy0 + iah, ix1, iy1 - 30), fill=(160, 124, 62, a), width=2)
+    _ld.arc((ix0, iy1 - 60, ix0 + 60, iy1), 90, 180, fill=(160, 124, 62, a), width=2)
+    _ld.arc((ix1 - 60, iy1 - 60, ix1, iy1), 0, 90, fill=(160, 124, 62, a), width=2)
+    _ld.line((ix0 + 30, iy1, ix1 - 30, iy1), fill=(160, 124, 62, a), width=2)
+PANEL_LINE = _line.filter(ImageFilter.GaussianBlur(.6))
+IVORY_TILE = Image.new('RGBA', (bw, bh), (251, 248, 242, 255))
+
+
+def frosted_panel(frame, k):
+    if k <= 0:
+        return
+    region = frame.im.crop(BOX)
+    frost = region.filter(ImageFilter.GaussianBlur(22))
+    frost = Image.blend(frost, IVORY_TILE, .62)       # milky glass
+    mask = PANEL_MASK.point(lambda v: int(v * .94 * k))
+    region.paste(frost, (0, 0), mask)
+    line = PANEL_LINE
+    if k < 1:
+        line = line.copy(); line.putalpha(line.getchannel('A').point(lambda v: int(v * k)))
+    region.alpha_composite(line)
+    frame.im.paste(region, BOX[:2])
+
+
 def ripples(frame, t):
     ov = Image.new('RGBA', (760, 120), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
@@ -156,29 +205,31 @@ def ripples(frame, t):
     frame.alpha_composite_clip(ov.filter(ImageFilter.GaussianBlur(1.2)), 160, 1680)
 
 
-def render(t):
+def render(t, card=False):
+    m = 0.0 if card else 1.0                      # motion amount: the static card is the settled pose
     fr = Frame()
-    opening = ease(prog(t, 0.5, 3.6))            # curtains part
+    opening = 1.0 if card else ease(prog(t, 0.5, 3.6))   # curtains part
     Ly['sky'].draw(fr)
-    Ly['clouds'].draw(fr, dx=-7 * t)
+    Ly['clouds'].draw(fr, dx=-7 * t * m)
     for s in stars[10:]:
-        k = max(0, math.sin(2 * math.pi * t / s['per'] + s['ph'])) ** 4 * prog(t, 2.5, 4)
+        k = max(0, math.sin(2 * math.pi * t / s['per'] + s['ph'])) ** 4 * prog(t, 2.5, 4) * m
         if k > .02:
             spr = STAR[s['s']].copy(); spr.putalpha(spr.getchannel('A').point(lambda v: int(v * k)))
             fr.alpha_composite_clip(spr, int(s['x']), int(s['y']))
     Ly['forest'].draw(fr)
     Ly['lake'].draw(fr)
-    ripples(fr, t)
+    if not card:
+        ripples(fr, t)
     Ly['glow'].draw(fr)
     # back drapes gather open from nearly closed
     sb = 1 + 0.55 * (1 - opening)
     Ly['drapeBackL'].draw(fr, sx=sb, anchor_x=0)
     Ly['drapeBackR'].draw(fr, sx=sb, anchor_x=W)
     # chandelier: a bigger swing as the curtains open, then a slow settle
-    sw = (3.2 * math.exp(-t / 3.0) + 0.9) * math.sin(2 * math.pi * t / 3.8)
+    sw = (3.2 * math.exp(-t / 3.0) + 0.9) * math.sin(2 * math.pi * t / 3.8) * m
     Ly['chandelier'].draw(fr, angle=sw, pivot=(540, 0))
     for s in stars[:10]:
-        k = max(0, math.sin(2 * math.pi * t / s['per'] + s['ph'])) ** 4
+        k = max(0, math.sin(2 * math.pi * t / s['per'] + s['ph'])) ** 4 * m
         if k > .02:
             # follow the chandelier swing
             a = math.radians(-sw)
@@ -189,18 +240,22 @@ def render(t):
     sf = 1 + 0.95 * (1 - opening)
     Ly['drapeFrontL'].draw(fr, sx=sf, anchor_x=0)
     Ly['drapeFrontR'].draw(fr, sx=sf, anchor_x=W)
-    draw_text(fr, t)
+    frosted_panel(fr, 1.0 if card else ease(prog(t, 1.6, 2.9)))
+    if card:
+        fr.alpha_composite_clip(TX['card'].im, TX['card'].x, TX['card'].y)
+    else:
+        draw_text(fr, t)
     # swans glide in a touch and bob
-    glide = 70 * (1 - ease_out(prog(t, 0.8, 4.5)))
+    glide = 70 * (1 - ease_out(prog(t, 0.8, 4.5))) * m
     for n, ph, sgn, px in (('swanL', 0.0, -1, 344), ('swanR', 1.1, 1, 736)):
         bob = math.sin(2 * math.pi * t / 3.4 + ph)
-        Ly[n].draw(fr, dx=sgn * glide, dy=4 * bob, angle=0.7 * math.sin(2 * math.pi * t / 3.4 + ph + .7), pivot=(px, 1712))
-    Ly['pads'].draw(fr, dy=2 * math.sin(2 * math.pi * t / 4.0))
-    Ly['floraL'].draw(fr, angle=0.6 * math.sin(2 * math.pi * t / 4.6), pivot=(120, 1920))
-    Ly['floraR'].draw(fr, angle=0.6 * math.sin(2 * math.pi * t / 4.6 + 1.5), pivot=(960, 1920))
-    Ly['floraC'].draw(fr, dy=2.5 * math.sin(2 * math.pi * t / 4.0 + .4))
+        Ly[n].draw(fr, dx=sgn * glide, dy=4 * bob * m, angle=0.7 * math.sin(2 * math.pi * t / 3.4 + ph + .7) * m, pivot=(px, 1712))
+    Ly['pads'].draw(fr, dy=2 * math.sin(2 * math.pi * t / 4.0) * m)
+    Ly['floraL'].draw(fr, angle=0.6 * math.sin(2 * math.pi * t / 4.6) * m, pivot=(120, 1920))
+    Ly['floraR'].draw(fr, angle=0.6 * math.sin(2 * math.pi * t / 4.6 + 1.5) * m, pivot=(960, 1920))
+    Ly['floraC'].draw(fr, dy=2.5 * math.sin(2 * math.pi * t / 4.0 + .4) * m)
     # drifting petals
-    pk = prog(t, 2.0, 3.5)
+    pk = prog(t, 2.0, 3.5) * m
     if pk > 0:
         for p in petals:
             y = (p['y'] + p['vy'] * t) % (H + 200) - 100
@@ -212,17 +267,20 @@ def render(t):
     # paper grain over everything, then camera + fades
     rgb = np.asarray(fr.im.convert('RGB'), dtype=np.float32) * PAPER
     img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
-    z = 1 + 0.07 * (1 - ease(prog(t, 0, 4.0)))   # slow dolly out
+    z = 1 + 0.07 * (1 - ease(prog(t, 0, 4.0))) * m   # slow dolly out
     if z > 1.0005:
         cw, ch = W / z, H / z
         x0, y0 = (W - cw) / 2, (H - ch) * 0.35
         img = img.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + cw, y0 + ch))
-    fade = prog(t, 0, 0.9)
+    fade = 1.0 if card else prog(t, 0, 0.9)
     if fade < 1:
         img = Image.blend(Image.new('RGB', (W, H), IVORY), img, ease(fade))
     return img
 
 
+if CARD:
+    render(30, card=True).save(OUT)
+    sys.exit()
 if PREVIEW is not None:
     render(PREVIEW).save(OUT)
     sys.exit()

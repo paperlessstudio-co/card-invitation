@@ -10,7 +10,7 @@ const jobs = [
   ['card.png', 'text=card'],
   ['paper.png', 'layers=paper&rawpaper'],
   ...LAYERS.map(l => [`layer-${l}.png`, `layers=${l}&nopaper`]),
-  ...['p1', 'p2', 'p3', 'p4'].map(p => [`text-${p}.png`, `layers=none&nopaper&text=${p}`]),
+  ...['card', 'p1', 'p2', 'p3', 'p4'].map(p => [`text-${p}.png`, `layers=none&nopaper&text=${p}`]),
 ];
 (async () => {
   const browser = await chromium.launch();
