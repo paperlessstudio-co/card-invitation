@@ -133,7 +133,7 @@ try {
   /* ---------- admin: verify the payment ---------- */
   console.log('Admin');
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/admin?view=orders', { waitUntil: 'networkidle' });
   await page.fill('#pw', 'wrong-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   ok(await seen(page.getByText('That password isn’t right.')), 'wrong password refused');
@@ -151,14 +151,14 @@ try {
   const fileUrl = await img.getAttribute('src');
   ok((await fetch(BASE + fileUrl)).status === 401, 'the same receipt link is private without the login');
   await page.getByRole('button', { name: 'Confirm payment' }).click();
-  await page.getByText('Payment confirmed.').waitFor();
+  await page.getByText('Payment confirmed.', { exact: true }).waitFor();
   ok(true, 'payment confirmed by the admin');
-  await page.selectOption('#pg', 'In Design');
+  await page.getByLabel('Status', { exact: true }).selectOption('In Design');
   await page.getByRole('button', { name: 'Update progress' }).click();
-  await page.getByText('Progress updated to In Design.').waitFor();
+  await page.getByText('Progress updated to In Design.', { exact: true }).waitFor();
   await page.getByLabel('Private notes').fill('Client wants gold font');
   await page.getByRole('button', { name: 'Save notes' }).click();
-  await page.getByText('Notes saved.').waitFor();
+  await page.getByText('Notes saved.', { exact: true }).waitFor();
   ok(await page.getByText('Payment Confirmed').first().isVisible(), 'history shows the payment confirmation');
   const csv = await page.evaluate(async () => (await fetch('/api/admin/export.csv')).text());
   ok(csv.includes(ref) && csv.includes('Client wants gold font'), 'CSV export has the order');
@@ -196,12 +196,12 @@ try {
   ok(await cpage.getByText('quotation', { exact: false }).first().isVisible(), `custom request ${cref} received`);
 
   // Admin sends a quotation.
-  await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/admin?view=orders', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /^Custom requests/ }).click();
   await page.getByTestId('order-list').getByText(cref).click();
   await page.getByTestId('detail-ref').waitFor();
   ok(await page.locator('img[alt="ref1.png"]').isVisible(), 'reference picture visible to the admin');
-  await page.fill('#q-amt', '55'); await page.fill('#q-note', 'Combo with illustrated arch');
+  await page.getByLabel('Quotation amount (RM)').fill('55'); await page.getByLabel('What’s included (shown to the customer)').fill('Combo with illustrated arch');
   await page.getByRole('button', { name: 'Set quotation' }).click();
   await page.getByText(/Quotation RM55 saved/).waitFor();
   ok(await page.getByRole('button', { name: 'Copy quotation message' }).isVisible(), 'quotation message ready to copy');

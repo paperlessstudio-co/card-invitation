@@ -145,7 +145,7 @@ export const comboSpecialSeed = (): Promotion & { enabled: boolean } => ({
   id: 'combo-special',
   name: 'Combo Special',
   description: 'Video Invitation + Static Image Combo at a special price.',
-  badge: 'Combo Special',
+  badge: 'Promo',
   scope: 'all', categories: [], designs: [],
   packages: ['video-image'],
   type: 'price',

@@ -22,12 +22,12 @@ const Messages = lazy(() => import('./Messages'));
 
 type View = 'overview' | 'orders' | 'payments' | 'requests' | 'customers' | 'calendar' | 'catalogue' | 'pricing' | 'promotions' | 'finance' | 'activity' | 'messages';
 const NAV: { group: string; items: [View, string, string][] }[] = [
-  { group: '', items: [['overview', 'Overview', '◐']] },
-  { group: 'Website', items: [['catalogue', 'Catalogue Management', '❀'], ['pricing', 'Prices', '₊'], ['promotions', 'Promotions & Discounts', '✦']] },
+  { group: '', items: [['overview', 'Overview', '⌂']] },
+  { group: 'Website', items: [['catalogue', 'Catalogue Management', '❀'], ['pricing', 'Prices', '¤'], ['promotions', 'Promotions & Discounts', '✦']] },
   { group: 'Business', items: [['orders', 'Orders', '▤'], ['payments', 'Payments', '◈'], ['requests', 'Custom Requests', '✎'], ['customers', 'Customers', '☺'], ['calendar', 'Calendar', '▦']] },
-  { group: 'Insights', items: [['finance', 'Finance', '◔'], ['activity', 'Notifications & Activity', '◉'], ['messages', 'Message Templates', '✉']] },
+  { group: 'Insights', items: [['finance', 'Finance', '∑'], ['activity', 'Notifications & Activity', '◉'], ['messages', 'Message Templates', '✉']] },
 ];
-const MOBILE: [View, string, string][] = [['overview', 'Home', '◐'], ['orders', 'Orders', '▤'], ['catalogue', 'Designs', '❀'], ['promotions', 'Promos', '✦']];
+const MOBILE: [View, string, string][] = [['overview', 'Home', '⌂'], ['orders', 'Orders', '▤'], ['catalogue', 'Designs', '❀'], ['promotions', 'Promos', '✦']];
 
 export default function AdminPage() {
   const [state, setState] = useState<'checking' | 'out' | 'in'>('checking');

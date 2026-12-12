@@ -179,7 +179,7 @@ function OrderPage({ ref_, onBack }: { ref_: string; onBack: () => void }) {
           <DeliveryCard d={d} act={act} />
           <HistoryCard d={d} act={act} />
         </div>
-        <div className="grid content-start gap-4">
+        <div className="order-first grid content-start gap-4 lg:order-none">
           {custom && <QuoteCard d={d} act={act} hello={hello} />}
           <PaymentCard d={d} act={act} />
           <ProgressCard d={d} act={act} />

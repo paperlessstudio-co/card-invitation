@@ -64,7 +64,9 @@ Until the database and storage exist, every /api request answers "Online orderin
 
 ## Daily use (/admin)
 
-- **New orders** have a pink **New** mark. Opening an order clears the mark.
+The full guide to the Studio Manager (catalogue, prices, promotions, payments, revisions, delivery, customers, calendar, finance) is in **docs/STUDIO-MANAGER.md**. The basics:
+
+- **New orders** have a **New** mark. Opening an order clears the mark.
 - **Payment to verify:**
   1. Open the receipt (tap the picture, or **Download**).
   2. Check that the exact amount arrived in your account.
@@ -76,12 +78,12 @@ Until the database and storage exist, every /api request answers "Online orderin
   3. If the customer approves on Threads instead of on the website, tap **Customer approved on Threads**.
 - **Private notes** are never shown to customers.
 - **Export CSV** downloads every order, to keep your own records.
-- **Account → Sign out everywhere** if you think someone else knows your password, then change `ADMIN_PASSWORD`.
+- **Menu → Sign out everywhere** if you think someone else knows your password, then change `ADMIN_PASSWORD`.
 
 ## Changing things
 
-- **Prices:** catalogue prices stay in `src/data/designs.json` and `src/config/site.ts`. The order form and the server both read them from there, so a price change shows everywhere.
-- **Custom starting prices:** edit `pricing.custom.packages` in `src/config/site.ts`.
+- **Prices, promotions, designs and categories:** change them in /admin (Prices, Promotions & Discounts, Catalogue Management). They are stored in the D1 database. The website, the order form and the server all read them from there, so a change shows everywhere within seconds. The files `src/data/designs.json` and `src/config/site.ts` were only the starting data.
+- **Custom starting prices:** /admin → Prices → Custom design.
 - **Payment QR:** replace `public/payment/duitnow-qr.jpg` with the new image, using the same file name.
 - **Password:** change the `ADMIN_PASSWORD` secret. Existing sign-ins stay valid until you use **Sign out everywhere**.
 
@@ -93,4 +95,4 @@ Put /admin behind Cloudflare Access (free for up to 50 users): **Zero Trust → 
 
 - Server code: `cloudflare/worker.ts`, plus `orders.ts`, `admin.ts` and `lib.ts`. Code shared with the pages is in `src/order/shared.ts`, including validation, prices and statuses.
 - Local run: `npm run build`, then `npx wrangler dev --var ADMIN_PASSWORD:anything` (uses a local database and local storage).
-- Tests: `npm run test:orders` starts the Worker locally with an empty database. It goes through a catalogue order, a custom request, Track Order and the admin, in a real browser.
+- Tests: `npm run test:studio` checks the Studio Manager (catalogue, uploads, publishing, promotions, expiry, security, phone layout). `npm run test:orders` starts the Worker locally with an empty database. It goes through a catalogue order, a custom request, Track Order and the admin, in a real browser.

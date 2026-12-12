@@ -110,6 +110,7 @@ function Bars({ data }: { data: OverviewData['monthly'] }) {
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(...data.map((d) => d.amount), 1);
   const W = 600, H = 170, top = 22, bottom = 24, gap = 18, bw = (W - gap * (data.length + 1)) / data.length;
+  if (data.every((d) => d.amount === 0)) return <p className="mt-4 rounded-xl border border-dashed border-line px-4 py-8 text-center text-[0.9rem] text-ink-soft">No confirmed payments in the last 6 months yet. The chart fills in as you confirm payments.</p>;
   const peak = data.reduce((b, d, i) => (d.amount > data[b].amount ? i : b), 0);
   return (
     <figure className="mt-4">

@@ -40,6 +40,27 @@ async function ensureSeeded(env: Env) {
       env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('catalogue_version', ?)`).bind(Date.now().toString(36)),
     ]);
     await logActivity(env, 'catalogue', `Catalogue moved into the Studio Manager: ${s.designs.length} designs, ${s.categories.length} categories, standard prices and the Combo Special promotion (${enabled ? 'ON' : 'OFF'}), exactly as on the website.`);
+  } else {
+    // Designs added to src/data/designs.json after the move (e.g. catalogued from the Drive folder by a developer)
+    // are added once, as published. Anything already in the database (edited, unpublished or archived in the
+    // Studio Manager) is never touched.
+    const s = seedCatalogue(), now = nowIso();
+    const have = new Set((await env.DB.prepare('SELECT code FROM designs').all<Row>()).results.map((r) => r.code));
+    const cats = new Set((await env.DB.prepare('SELECT slug FROM categories').all<Row>()).results.map((r) => r.slug));
+    const fresh = s.designs.filter((d) => !have.has(d.code));
+    const freshCats = s.categories.filter((c) => !cats.has(c.slug) && fresh.some((d) => d.collection === c.slug));
+    if (fresh.length) {
+      await env.DB.batch([
+        ...freshCats.map((c) => { const { slug, code, name, status, sort, ...data } = c; return env.DB.prepare(
+          `INSERT OR IGNORE INTO categories (slug, code, name, status, sort, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+          .bind(slug, code, name, status ?? 'published', sort ?? 0, JSON.stringify(data), now, now); }),
+        ...fresh.map((d) => env.DB.prepare(
+          `INSERT OR IGNORE INTO designs (code, category, status, sort, data, created_at, updated_at, published_at) VALUES (?, ?, 'published', ?, ?, ?, ?, ?)`)
+          .bind(d.code, d.collection, d.order ?? 0, JSON.stringify(stripColumns(d)), now, now, now)),
+      ]);
+      await changed(env);
+      await logActivity(env, 'catalogue', `New design${fresh.length === 1 ? '' : 's'} from the website update added: ${fresh.map((d) => d.code).join(', ')}`);
+    }
   }
   seeded = true;
 }
