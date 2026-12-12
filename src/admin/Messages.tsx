@@ -21,7 +21,7 @@ function Editor({ data, onSaved }: { data: { templates: Template[]; defaults: Te
       <PageHead title="Message Templates" sub="These are copied from each order page, filled in with the customer’s details. Paste them in Threads and send them yourself; nothing is sent automatically."
         actions={<button type="button" className="sm-btn sm-btn-primary" disabled={!dirty} onClick={save}>Save templates</button>} />
       <p className="mb-4 rounded-xl bg-ivory p-3 text-[0.82rem] text-ink-soft">Words in {'{braces}'} are filled in for you: {PLACEHOLDERS}</p>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {list.map((t, i) => {
           const def = data.defaults.find((x) => x.id === t.id);
           return (

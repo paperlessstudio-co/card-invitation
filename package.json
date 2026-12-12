@@ -13,7 +13,8 @@
     "test:e2e": "node scripts/e2e.mjs",
     "dev:worker": "npm run build && wrangler dev --port 8787",
     "test:orders": "node scripts/e2e-orders.mjs",
-    "test:studio": "node scripts/e2e-studio.mjs"
+    "test:studio": "node scripts/e2e-studio.mjs",
+    "test:push": "node scripts/test-push.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jost": "^5.3.0",

@@ -34,3 +34,7 @@
 # Payment QR: kept for 1 hour only, so a replaced QR reaches customers quickly.
 /payment/*
   Cache-Control: public, max-age=3600
+
+# Studio Manager notification script: always checked for a newer version.
+/admin-sw.js
+  Cache-Control: no-cache

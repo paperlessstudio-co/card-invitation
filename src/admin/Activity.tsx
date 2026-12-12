@@ -17,7 +17,7 @@ export default function Activity() {
   return (
     <>
       <PageHead title="Notifications & Activity" sub="Notifications show here in the Studio Manager. Customer messages are never sent automatically: use the copy buttons and send them on Threads." />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card title="Notifications">
           {!ov ? <Loading /> : ov.notifications.length ? (
             <ul className="grid gap-1" data-testid="notifications">{ov.notifications.map((n, i) => (

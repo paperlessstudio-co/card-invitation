@@ -1,7 +1,9 @@
 // Overview: today's numbers, money, what needs attention, deadlines and recent activity. Real data only.
 import { useState } from 'react';
 import { cx } from '../lib/util';
-import { Card, Empty, Loading, PageHead, Stat, StatusPill, day, monthName, rm, useApi, when } from './kit';
+import { Card, CopyBtn, Empty, Loading, PageHead, Stat, StatusPill, Toggle, day, monthName, rm, useApi, useSend, when } from './kit';
+import { paymentReminder } from './Orders';
+import PushCard from './Push';
 import type { Notice } from './types';
 
 type Go = (v: any, extra?: Record<string, string>) => void;
@@ -13,18 +15,36 @@ interface OverviewData {
   upcoming: { ref: string; name: string; design: string; deadline: string; progress: string; event_date: string }[];
   recent: { at: string; ref: string | null; text: string; who: string }[];
   notifications: Notice[];
+  today: Record<'receipts' | 'drafts' | 'deliveries' | 'reminders' | 'filesToRemove' | 'quotes', TodayItem[]>;
+  unpaid: { ref: string; name: string; type: string; amount: number | null; since: string; hours: number; threads: string }[];
+  autoCancel: boolean;
+  autoCancelDays: number;
 }
+interface TodayItem { ref: string; name: string; note: string }
+
+const TODAY: [keyof OverviewData['today'], string][] = [
+  ['receipts', 'Receipts to verify'], ['drafts', 'Drafts to send'], ['deliveries', 'Orders due'], ['quotes', 'Quotations expiring (24 hours)'],
+  ['reminders', 'Download reminders to send'], ['filesToRemove', 'Files to remove from Google Drive'],
+];
+const age = (h: number) => (h < 48 ? `${h} hours` : `${Math.floor(h / 24)} days`);
 
 const ORDER = ['New Order', 'Quotation Pending', 'Quotation Sent', 'Quotation Approved', 'Awaiting Payment Verification', 'Payment Confirmed', 'In Design', 'Draft Sent', 'Awaiting Customer Approval', 'Revision', 'Completed', 'Delivered', 'Cancelled'];
 
 export default function Overview({ go }: { go: Go }) {
-  const { data, error } = useApi<OverviewData>('/api/admin/overview');
+  const { data, error, setData } = useApi<OverviewData>('/api/admin/overview');
+  const send = useSend();
   const hour = Number(new Date().toLocaleString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: 'numeric', hour12: false }));
   const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   if (!data) return <><PageHead title={hello} /><Loading error={error} /></>;
   const c = data.counts, m = data.money;
   const open = (ref?: string | null) => ref && /^PS-/.test(ref) ? go('orders', { order: ref }) : undefined;
   const urgent = data.notifications.filter((n) => n.tone !== 'info');
+  const todayCount = TODAY.reduce((n, [k]) => n + data.today[k].length, 0);
+  const setAuto = async (on: boolean) => {
+    if (on && !window.confirm(`Turn on auto-cancel?\n\nOrders with no receipt and no payment recorded ${data.autoCancelDays} days after they were placed will be cancelled automatically every night.\n\nIf customers send receipts on Threads, confirm those payments here first.`)) return;
+    const r = await send<{ autoCancel: boolean }>('/api/admin/settings/auto-cancel', { on }, on ? 'Auto-cancel is on.' : 'Auto-cancel is off.');
+    if (r) setData({ ...data, autoCancel: r.autoCancel });
+  };
   return (
     <>
       <PageHead title={`${hello} ✿`} sub={new Date().toLocaleDateString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
@@ -41,7 +61,49 @@ export default function Overview({ go }: { go: Go }) {
         <Stat label="All orders" value={c.total} onClick={() => go('orders')} hint={c.cancelled ? `${c.cancelled} cancelled` : undefined} />
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <PushCard />
+
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <Card title={<>Today{todayCount > 0 && <span className="ml-2 align-middle sm-pill sm-tone-dark">{todayCount}</span>}</>}>
+          {todayCount ? (
+            <div className="grid gap-4" data-testid="today">
+              {TODAY.filter(([k]) => data.today[k].length).map(([k, label]) => (
+                <section key={k}>
+                  <h3 className="mb-1 text-[0.74rem] uppercase tracking-[0.12em] text-ink-soft">{label} · {data.today[k].length}</h3>
+                  <ul className="grid gap-0.5">{data.today[k].slice(0, 6).map((t) => (
+                    <li key={t.ref}><button type="button" onClick={() => open(t.ref)} className="flex w-full items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-ivory">
+                      <span className="min-w-0 truncate text-[0.92rem]">{t.name} <span className="text-[0.78rem] text-ink-soft">{t.ref}</span></span>
+                      <span className="shrink-0 text-right text-[0.8rem] text-ink-soft">{t.note}</span>
+                    </button></li>))}
+                    {data.today[k].length > 6 && <li className="px-2 text-[0.8rem] text-ink-soft">+ {data.today[k].length - 6} more</li>}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          ) : <Empty>Nothing due today ✿</Empty>}
+        </Card>
+        <Card title={<>Waiting for payment{data.unpaid.length > 0 && <span className="ml-2 align-middle sm-pill sm-tone-dark">{data.unpaid.length}</span>}</>}>
+          <p className="mb-3 text-[0.84rem] text-ink-soft">Orders placed more than 24 hours ago with no receipt yet. Copy the reminder and send it on Threads.</p>
+          {data.unpaid.length ? (
+            <ul className="grid gap-2" data-testid="unpaid">{data.unpaid.slice(0, 10).map((u) => (
+              <li key={u.ref} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-3 py-2">
+                <button type="button" onClick={() => open(u.ref)} className="min-w-0 text-left">
+                  <span className="block truncate text-[0.92rem]">{u.name} · {rm(u.amount)}</span>
+                  <span className="block text-[0.78rem] text-ink-soft">{u.ref} · waiting {age(u.hours)}{u.threads ? ` · Threads ${u.threads}` : ''}</span>
+                </button>
+                <CopyBtn label="Copy reminder" text={paymentReminder(u.name, u.ref, u.amount)} />
+              </li>))}
+              {data.unpaid.length > 10 && <li className="text-[0.8rem] text-ink-soft"><button type="button" className="underline underline-offset-4" onClick={() => go('orders', { f: 'unpaid' })}>See all {data.unpaid.length}</button></li>}
+            </ul>
+          ) : <Empty>No unpaid orders older than 24 hours.</Empty>}
+          <div className="mt-4 border-t border-line pt-3">
+            <Toggle on={data.autoCancel} onChange={setAuto} label={`Cancel unpaid orders after ${data.autoCancelDays} days`}
+              sub="Every night. Only orders with no receipt uploaded and no payment recorded. Off by default." />
+          </div>
+        </Card>
+      </div>
+
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Card title="Money received" action={<button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => go('finance')}>Finance</button>}>
           <div className="flex flex-wrap gap-x-8 gap-y-2">
             <p><span className="block text-[0.74rem] uppercase tracking-[0.12em] text-ink-soft">This month</span><span className="font-serif text-[1.9rem]">{rm(m.thisMonth)}</span></p>
@@ -65,7 +127,7 @@ export default function Overview({ go }: { go: Go }) {
         </Card>
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
         <Card title="Upcoming deadlines">
           {data.upcoming.length ? (
             <ul className="grid gap-1">{data.upcoming.map((u) => (

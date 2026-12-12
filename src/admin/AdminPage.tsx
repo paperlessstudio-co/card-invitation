@@ -6,6 +6,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { cx } from '../lib/util';
 import { ApiError, get, post } from '../order/api';
 import { RefreshTick, SignedOut, ToastHost, useApi } from './kit';
+import { registerNotifications } from './Push';
 
 const Overview = lazy(() => import('./Overview'));
 const Orders = lazy(() => import('./Orders'));
@@ -89,6 +90,7 @@ function Shell({ onOut }: { onOut: () => void }) {
   const { data: badge, reload } = useApi<Counts>('/api/admin/overview');
   useEffect(() => { const t = setInterval(reload, 120_000); return () => clearInterval(t); }, [reload]);
   // Refresh: every page loads its data again (new orders, receipts…). Also done when the app comes back on screen.
+  useEffect(() => { registerNotifications(); }, []);
   const [tick, setTick] = useState(0);
   const [spin, setSpin] = useState(false);
   const refresh = useCallback(() => { setTick((t) => t + 1); reload(); setSpin(true); setTimeout(() => setSpin(false), 700); }, [reload]);

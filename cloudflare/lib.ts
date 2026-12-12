@@ -88,6 +88,9 @@ const SCHEMA_V2 = [
   // Studio's own notes and corrections per customer (customers are matched by phone number, so no duplicates).
   `CREATE TABLE IF NOT EXISTS customers (
     phone_norm TEXT PRIMARY KEY, name TEXT, email TEXT, threads TEXT, notes TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL)`,
+  // Phones that get Studio Manager notifications (see push.ts). Only the push service address and the phone's
+  // public encryption keys: nothing that could be used to sign in.
+  `CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, label TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)`,
 ];
 
 /** Columns added to orders in schema version 2 (all optional or with a default, so old orders stay valid). */

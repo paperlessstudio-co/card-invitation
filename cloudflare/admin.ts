@@ -391,11 +391,20 @@ export async function approveQuoteAsAdmin(env: Env, ref: string) {
 
 /** GET /api/admin/export.csv — every submitted order, for the studio's own records. */
 export async function exportCsv(env: Env) {
+  const day = new Date().toISOString().slice(0, 10);
+  return csvResponse(await ordersCsv(env), `paperless-orders-${day}.csv`);
+}
+
+const csvResponse = (text: string, name: string) =>
+  new Response(text, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="${name}"`, 'cache-control': 'no-store' } });
+// Cells starting with = + - @ are prefixed so spreadsheet apps don't run them as formulas.
+const cell = (v: unknown) => { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+
+/** Every submitted order as a spreadsheet (CSV, opens in Excel / Google Sheets / Numbers). */
+async function ordersCsv(env: Env) {
   const [rows, paid] = await Promise.all([env.DB.prepare(`SELECT * FROM orders WHERE state = 'submitted' ORDER BY submitted_at`).all<Row>(), paidByRef(env)]);
   const cols = ['ref', 'submitted_at', 'type', 'name', 'phone', 'email', 'threads', 'design_code', 'design_name', 'colour', 'package', 'addons', 'original_price', 'discount', 'promotion', 'agreed_price',
     'quote_amount', 'quote_status', 'paid', 'payment_status', 'progress', 'event_type', 'names', 'event_date', 'event_time', 'venue', 'need_by', 'deadline', 'revisions_used', 'notes'];
-  // Cells starting with = + - @ are prefixed so spreadsheet apps don't run them as formulas.
-  const cell = (v: unknown) => { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const lines = [cols.join(',')];
   for (const r of rows.results) {
     const ev = JSON.parse(r.event);
@@ -404,8 +413,80 @@ export async function exportCsv(env: Env) {
       r.original_total, r.discount, JSON.parse(r.promotions || '[]').map((p: Row) => p.name).join(' + '), r.total, r.quote_amount, r.quote_status, paid.get(r.ref) ?? 0,
       r.payment_status, r.progress, ev.type, names, ev.date, ev.time, ev.venue, r.need_by, r.deadline, r.revisions_used, r.notes].map(cell).join(','));
   }
-  const day = new Date().toISOString().slice(0, 10);
-  return new Response('﻿' + lines.join('\r\n'), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="paperless-orders-${day}.csv"`, 'cache-control': 'no-store' } });
+  return '﻿' + lines.join('\r\n');
+}
+
+/** Money in and out: every payment, refund and expense, one per line. */
+async function moneyCsv(env: Env) {
+  const [pays, exps] = await env.DB.batch([
+    env.DB.prepare(`SELECT p.*, o.name FROM payments p LEFT JOIN orders o ON o.ref = p.ref ORDER BY p.received_on, p.id`),
+    env.DB.prepare('SELECT * FROM expenses ORDER BY spent_on, id'),
+  ]);
+  const lines = ['date,type,order,customer,description,method,amount,note'];
+  const all = [
+    ...(pays.results as Row[]).map((p) => [p.received_on, p.kind === 'refund' ? 'refund' : 'payment', p.ref, p.name, '', p.method, p.kind === 'refund' ? -p.amount : p.amount, p.note]),
+    ...(exps.results as Row[]).map((e) => [e.spent_on, 'expense', '', '', `${e.category}: ${e.description}`, '', -e.amount, e.note]),
+  ].sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  for (const r of all) lines.push(r.map(cell).join(','));
+  return '﻿' + lines.join('\r\n');
+}
+
+/* ---------------- backups ---------------- */
+
+const BACKUP_NAME = /^(\d{4}-\d{2}-\d{2})-(orders|money)\.csv$/;
+const KEEP_BACKUPS = 12;
+
+/**
+ * Saves the orders and the money records as two spreadsheets in private storage (backups/DATE-orders.csv and
+ * backups/DATE-money.csv). Done automatically on the 1st of every month; the newest 12 backups are kept.
+ */
+export async function makeBackup(env: Env, date = todayInMalaysia()) {
+  const [orders, money] = await Promise.all([ordersCsv(env), moneyCsv(env)]);
+  const at = nowIso();
+  await Promise.all([
+    env.FILES.put(`backups/${date}-orders.csv`, orders, { metadata: { at, size: orders.length } }),
+    env.FILES.put(`backups/${date}-money.csv`, money, { metadata: { at, size: money.length } }),
+  ]);
+  const dates = [...new Set((await listBackupKeys(env)).map((k) => BACKUP_NAME.exec(k.name.slice(8))?.[1]).filter(Boolean) as string[])].sort().reverse();
+  for (const old of dates.slice(KEEP_BACKUPS)) await Promise.all(['orders', 'money'].map((k) => env.FILES.delete(`backups/${old}-${k}.csv`)));
+}
+
+async function listBackupKeys(env: Env) {
+  const keys: KVNamespaceListKey<{ at?: string; size?: number }>[] = [];
+  let cursor: string | undefined;
+  do { const r = await env.FILES.list<{ at?: string; size?: number }>({ prefix: 'backups/', cursor }); keys.push(...r.keys); cursor = r.list_complete ? undefined : r.cursor; } while (cursor);
+  return keys;
+}
+
+/** The 1st of the month (Malaysia time), once: the monthly backup. */
+export async function monthlyBackup(env: Env) {
+  const today = todayInMalaysia();
+  if (!today.endsWith('-01') || (await env.FILES.get(`backups/${today}-orders.csv`, 'stream').then((r) => { r?.cancel(); return !!r; }))) return;
+  await makeBackup(env, today);
+  await logActivity(env, 'backups', `Monthly backup saved (${today})`);
+}
+
+/** GET /api/admin/backups */
+export async function listBackups(env: Env) {
+  const keys = await listBackupKeys(env);
+  const backups = keys.map((k) => ({ name: k.name.slice(8), at: k.metadata?.at ?? '', size: k.metadata?.size ?? 0 })).filter((b) => BACKUP_NAME.test(b.name))
+    .sort((a, b) => b.name.localeCompare(a.name));
+  return json({ backups });
+}
+
+/** POST /api/admin/backups — back up now. */
+export async function backupNow(env: Env) {
+  await makeBackup(env);
+  await logActivity(env, 'backups', 'Backup saved (Back up now)');
+  return listBackups(env);
+}
+
+/** GET /api/admin/backups/:name */
+export async function downloadBackup(env: Env, name: string) {
+  if (!BACKUP_NAME.test(name)) throw new HttpError(404, 'Backup not found.');
+  const text = await env.FILES.get(`backups/${name}`);
+  if (text == null) throw new HttpError(404, 'Backup not found.');
+  return csvResponse(text, `paperless-${name}`);
 }
 
 /* ---------------- customers ---------------- */
@@ -455,8 +536,12 @@ export async function finance(env: Env) {
   const [pays, exps, orders] = await env.DB.batch([
     env.DB.prepare(`SELECT p.*, o.name, o.design_code, o.type FROM payments p LEFT JOIN orders o ON o.ref = p.ref ORDER BY p.received_on DESC, p.id DESC`),
     env.DB.prepare('SELECT * FROM expenses ORDER BY spent_on DESC, id DESC'),
-    env.DB.prepare(`SELECT ref, type, total, quote_amount, original_total, discount, promotions, payment_status, progress, submitted_at FROM orders WHERE state = 'submitted'`),
+    env.DB.prepare(`SELECT ref, type, total, quote_amount, original_total, discount, promotions, payment_status, progress, submitted_at, design_code, design_name, package, addons FROM orders WHERE state = 'submitted'`),
   ]);
+  const paid = await paidByRef(env);
+  // Best sellers: paid orders only (confirmed or part-paid), what was bought and the money received for it.
+  const sales = (orders.results as Row[]).filter((o) => o.progress !== 'Cancelled' && (o.payment_status === PAYMENT.confirmed || o.payment_status === PAYMENT.partial))
+    .map((o) => ({ month: (o.submitted_at || '').slice(0, 7), design: o.design_code ? `${o.design_code} ${o.design_name ?? ''}`.trim() : 'Custom design', package: packageLabel(o.package), addons: JSON.parse(o.addons || '[]') as string[], amount: paid.get(o.ref) ?? amountOf(o) ?? 0 }));
   const months = new Map<string, { month: string; revenue: number; refunds: number; expenses: number; discounts: number; orders: number }>();
   const m = (k: string) => { if (!months.has(k)) months.set(k, { month: k, revenue: 0, refunds: 0, expenses: 0, discounts: 0, orders: 0 }); return months.get(k)!; };
   for (const p of pays.results as Row[]) { const x = m(p.received_on.slice(0, 7)); if (p.kind === 'refund') x.refunds = r2(x.refunds + p.amount); else x.revenue = r2(x.revenue + p.amount); }
@@ -479,7 +564,7 @@ export async function finance(env: Env) {
   const list = [...months.values()].sort((a, b) => b.month.localeCompare(a.month)).map((x) => ({ ...x, net: r2(x.revenue - x.refunds - x.expenses) }));
   const sum = (k: 'revenue' | 'refunds' | 'expenses') => r2(list.reduce((s, x) => s + x[k], 0));
   return json({
-    months: list, payments: pays.results, expenses: exps.results, promotions: [...byPromo.values()],
+    months: list, payments: pays.results, expenses: exps.results, promotions: [...byPromo.values()], sales,
     totals: { revenue: sum('revenue'), refunds: sum('refunds'), expenses: sum('expenses'), net: r2(sum('revenue') - sum('refunds') - sum('expenses')), pending, pendingCount, discounts, originalValue, agreedValue },
   });
 }
@@ -538,6 +623,83 @@ async function notifications(env: Env, orders: Row[]) {
   return out.sort((a, b) => tone[a.tone] - tone[b.tone] || b.at.localeCompare(a.at));
 }
 
+/* ---------------- today, unpaid orders ---------------- */
+
+const shortDay = (d: string) => new Date(d.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+type Item = { ref: string; name: string; note: string };
+
+/** What needs doing today: a short checklist built from the orders. */
+function todayList(os: Row[]) {
+  const today = todayInMalaysia(), now = Date.now();
+  const item = (o: Row, note: string): Item => ({ ref: o.ref, name: o.name, note });
+  const open = (o: Row) => !DONE.includes(o.progress);
+  const dl = (o: Row) => JSON.parse(o.delivery || '{}');
+  const due = (o: Row) => o.deadline || o.need_by;
+  return {
+    receipts: os.filter((o) => o.payment_status === PAYMENT.pending && o.progress !== 'Cancelled').map((o) => item(o, `${money(amountOf(o))} to check`)),
+    drafts: os.filter((o) => open(o) && o.draft_due && o.draft_due <= today && !o.draft_sent_at && !['Quotation Pending', 'Quotation Sent', 'Awaiting Payment'].includes(o.progress))
+      .map((o) => item(o, o.draft_due < today ? `Draft was due ${shortDay(o.draft_due)}` : 'Draft due today')),
+    deliveries: os.filter((o) => open(o) && due(o) && due(o) <= today && !['Quotation Pending', 'Quotation Sent'].includes(o.progress))
+      .map((o) => item(o, due(o) < today ? `Overdue · was needed ${shortDay(due(o))}` : 'Needed today')),
+    reminders: os.filter((o) => dl(o).status === 'Delivered' && dl(o).reminderOn === today).map((o) => item(o, `Remind to save the files by ${shortDay(dl(o).downloadBy)}`)),
+    filesToRemove: os.filter((o) => dl(o).status === 'Delivered' && dl(o).downloadBy && dl(o).downloadBy < today).map((o) => item(o, `Files kept until ${shortDay(dl(o).downloadBy)} · remove from Google Drive`)),
+    quotes: os.filter((o) => o.quote_status === 'sent' && o.quote_valid_until && Date.parse(o.quote_valid_until) > now && Date.parse(o.quote_valid_until) - now < 86400_000 && o.progress !== 'Cancelled')
+      .map((o) => item(o, `Quotation ${money(o.quote_amount)} expires ${new Date(o.quote_valid_until).toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: 'numeric', minute: '2-digit', weekday: 'short' })}`)),
+  };
+}
+
+/** Orders still waiting for payment after 24 hours (catalogue orders, and custom orders with an approved quotation). */
+function unpaidList(os: Row[]) {
+  const now = Date.now();
+  return os.filter((o) => o.payment_status === PAYMENT.awaiting && o.progress !== 'Cancelled' && (o.type === 'catalogue' || o.quote_status === 'approved'))
+    .map((o) => ({ o, since: o.type === 'catalogue' ? o.submitted_at : o.updated_at }))
+    .filter((x) => x.since && now - Date.parse(x.since) >= 86400_000)
+    .sort((a, b) => a.since.localeCompare(b.since))
+    .map(({ o, since }) => ({ ref: o.ref, name: o.name, type: o.type, amount: amountOf(o), since, hours: Math.floor((now - Date.parse(since)) / 3600_000), threads: o.threads }));
+}
+
+const AUTO_CANCEL_DAYS = 3;
+const autoCancelOn = async (env: Env) => (await env.DB.prepare(`SELECT value FROM settings WHERE key = 'auto_cancel_unpaid'`).first<Row>())?.value === '1';
+
+/** POST /api/admin/settings/auto-cancel { on } — cancel catalogue orders automatically when nothing is paid after 3 days. */
+export async function setAutoCancel(req: Request, env: Env) {
+  const on = (await readJson(req)).on === true;
+  await env.DB.prepare(`INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES ('auto_cancel_unpaid', ?, ?)`).bind(on ? '1' : '0', nowIso()).run();
+  await logActivity(env, 'orders', on ? `Auto-cancel turned ON: unpaid orders are cancelled after ${AUTO_CANCEL_DAYS} days` : 'Auto-cancel turned OFF');
+  return json({ autoCancel: on });
+}
+
+/**
+ * Daily, only when switched on: cancels catalogue orders still at Awaiting Payment 3 days after they were placed,
+ * with no receipt uploaded and no payment recorded. Returns the cancelled order numbers.
+ */
+export async function autoCancelUnpaid(env: Env) {
+  if (!(await autoCancelOn(env))) return [];
+  const cutoff = new Date(Date.now() - AUTO_CANCEL_DAYS * 86400_000).toISOString();
+  const rows = await env.DB.prepare(`SELECT ref, name FROM orders o WHERE state = 'submitted' AND type = 'catalogue' AND payment_status = ? AND progress = 'Awaiting Payment' AND submitted_at < ?
+      AND NOT EXISTS (SELECT 1 FROM files f WHERE f.ref = o.ref AND f.kind = 'receipt') AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.ref = o.ref) LIMIT 100`)
+    .bind(PAYMENT.awaiting, cutoff).all<Row>();
+  for (const o of rows.results) {
+    await env.DB.prepare(`UPDATE orders SET progress = 'Cancelled', updated_at = ? WHERE ref = ? AND progress = 'Awaiting Payment'`).bind(nowIso(), o.ref).run();
+    await addEvent(env, o.ref, 'system', 'progress', `Cancelled automatically: no payment ${AUTO_CANCEL_DAYS} days after the order`, 'Cancelled');
+    await logActivity(env, 'orders', `${o.ref}: cancelled automatically (no payment after ${AUTO_CANCEL_DAYS} days) · ${o.name}`, o.ref);
+  }
+  return rows.results.map((o) => o.ref as string);
+}
+
+/** The morning notification (about 8.30 am Malaysia time): today's checklist in one line. Nothing is sent on a quiet day. */
+export async function morningSummary(env: Env) {
+  const os = (await env.DB.prepare(`SELECT ${LIST_COLS} FROM orders WHERE state = 'submitted' AND progress != 'Cancelled' ORDER BY submitted_at DESC LIMIT 3000`).all<Row>()).results;
+  const t = todayList(os), unpaid = unpaidList(os).length, fresh = os.filter((o) => o.is_new).length;
+  const parts = [
+    [fresh, 'new order', 'new orders'], [t.receipts.length, 'receipt to verify', 'receipts to verify'], [t.drafts.length, 'draft due', 'drafts due'],
+    [t.deliveries.length, 'order due', 'orders due'], [unpaid, 'unpaid order to follow up', 'unpaid orders to follow up'], [t.reminders.length, 'download reminder', 'download reminders'],
+    [t.filesToRemove.length, 'Drive folder to clear', 'Drive folders to clear'], [t.quotes.length, 'quotation expiring', 'quotations expiring'],
+  ].filter(([n]) => n).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`);
+  if (!parts.length) return null;
+  return { title: 'Good morning ✿ Today in the studio', body: parts.join(' · '), url: '/admin', tag: 'morning' };
+}
+
 /** GET /api/admin/overview — the dashboard's numbers, charts, tasks and activity (real data only). */
 export async function overview(env: Env) {
   const [orders, paid, act, events] = await Promise.all([
@@ -581,6 +743,7 @@ export async function overview(env: Env) {
     money: { revenue, pendingAmount, thisMonth: r2(paid.results.find((r) => r.month === month)?.amount ?? 0) },
     statusCounts, monthly, upcoming, recent,
     notifications: (await notifications(env, os)).slice(0, 40),
+    today: todayList(os), unpaid: unpaidList(os), autoCancel: await autoCancelOn(env), autoCancelDays: AUTO_CANCEL_DAYS,
     customFrom: customPricing.from,
   });
 }

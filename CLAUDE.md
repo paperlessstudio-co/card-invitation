@@ -41,7 +41,12 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 * `/admin` is the **Studio Manager**: catalogue (designs, categories, uploads), prices, promotions, orders, payments,
   custom requests, customers, calendar, finance, notifications/activity log, message templates (`src/admin/*.tsx`,
   UI kit `kit.tsx`, styles `.sm-*` in `index.css`). Server: `cloudflare/catalogue.ts` (catalogue, prices,
-  promotions, media) and `cloudflare/admin.ts` (orders, payments, customers, finance, activity).
+  promotions, media) and `cloudflare/admin.ts` (orders, payments, customers, finance, activity, Today/unpaid lists,
+  auto-cancel (setting `auto_cancel_unpaid`, OFF by default), monthly CSV backups in KV `backups/`). Phone
+  notifications: `cloudflare/push.ts` (Web Push; VAPID key in D1 `settings.vapid`, table `push_subs`) +
+  `public/admin-sw.js` (scope `/admin`, no fetch handler). Every page's data reloads on Refresh (`RefreshTick` in kit).
+  Cron (hourly :23): 19 UTC = clean-up (incl. files of orders ended 90+ days ago), auto-cancel, backup on the 1st;
+  0 UTC = morning summary notification.
 * **The live catalogue is in D1, not in the code.** Tables `categories`, `designs`, `settings` (pricing, templates),
   `promotions`, `media`, `activity`, `payments`, `expenses`, `customers`, `meta` (additive migration v2 in `lib.ts`,
   never destructive). On first run it was seeded from `designs.json`, `collections.ts` and `site.ts` (Combo Special
@@ -67,7 +72,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 * Rules kept: price changes on published designs and standard prices need a confirm (409 `{confirm}` →
   `confirmPrices: true`); payments only counted when the studio confirms them; nothing is messaged automatically.
 * Tests: `npm run test:studio` (catalogue, uploads, publish, promotions ON/OFF, expiry, security, phone layout),
-  `npm run test:orders`, `npm run test:e2e` (static preview, uses the seed data).
+  `npm run test:orders`, `npm run test:e2e` (static preview, uses the seed data), `npm run test:push` (encryption).
 
 ## Online orders (built 2026-12-12; see docs/ORDERS.md)
 

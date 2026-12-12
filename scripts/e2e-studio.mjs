@@ -258,6 +258,81 @@ try {
   const all = (await api('/api/admin/activity')).data.activity.map((a) => a.message).join('\n');
   ok(/Design AQ01 .*created/.test(all) && /Standard prices changed/.test(all) && /Combo Special.*OFF/.test(all), 'design, price and promotion changes are in the activity log');
 
+  /* ---------- daily helpers ---------- */
+  console.log('Today, unpaid orders, auto-cancel, clean-up, backups, best sellers, notifications');
+  // Changes the test database directly, to make orders look older than they are.
+  const sql = (q) => new Promise((res) => {
+    const p = spawn('npx', ['wrangler', 'd1', 'execute', 'paperless-orders', '--local', '--persist-to', state, '--command', q], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+    let o = ''; p.stdout.on('data', (d) => (o += d)); p.stderr.on('data', (d) => (o += d)); p.on('close', (code) => { if (code) console.log('    sql failed:', o.slice(-400)); res(code === 0); });
+  });
+  const ago = (days) => new Date(Date.now() - days * 86400_000).toISOString();
+  const night = () => { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 19, 23); };
+  const runNight = async () => { await fetch(`${BASE}/cdn-cgi/local/scheduled?cron=23+*+*+*+*&time=${night()}`); await sleep(1500); };
+  const promoRef = d1.data.ref;
+
+  let ov = (await api('/api/admin/overview')).data;
+  ok(ov.today.receipts.some((t) => t.ref === promoRef), 'Today lists the receipt to verify');
+  ok(ov.autoCancel === false, 'auto-cancel is OFF by default');
+
+  const d6 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Unpaid Buyer', phone: '0123456784' }, design: { code: 'W01' }, pkg: 'image', addons: [],
+    ev: { type: 'Kahwin / Wedding', bride: 'Ana', groom: 'Ali', date: inDays(50), time: '12 pm', venue: 'Dewan Seri Melati, Shah Alam', need: inDays(30) } } });
+  ok((await api('/api/orders/submit', { ref: d6.data.ref, token: d6.data.token, terms: true })).data.payment === 'Awaiting Payment', 'order without receipt is Awaiting Payment');
+  ov = (await api('/api/admin/overview')).data;
+  ok(!ov.unpaid.some((u) => u.ref === d6.data.ref), 'a new unpaid order is not in the follow-up list before 24 hours');
+  ok(await sql(`UPDATE orders SET submitted_at = '${ago(4)}' WHERE ref = '${d6.data.ref}'`), 'test: order made 4 days old');
+  ov = (await api('/api/admin/overview')).data;
+  const un = ov.unpaid.find((u) => u.ref === d6.data.ref);
+  ok(un && un.hours >= 95 && un.amount > 0, 'unpaid order listed after 24 hours, with its amount');
+  await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+  ok(await page.getByTestId('unpaid').getByText('Unpaid Buyer').isVisible() && await page.getByTestId('today').getByText('Promo Buyer').isVisible(), 'Overview shows the unpaid order and the receipt to verify');
+  await shot(page, 'overview-today');
+  await runNight();
+  ok((await api(`/api/admin/orders/${d6.data.ref}`)).data.order.progress === 'Awaiting Payment', 'auto-cancel OFF: the unpaid order is kept');
+  ok((await api('/api/admin/settings/auto-cancel', { on: true })).data.autoCancel === true, 'auto-cancel switched ON');
+  await runNight();
+  ok((await api(`/api/admin/orders/${d6.data.ref}`)).data.order.progress === 'Cancelled', 'auto-cancel ON: unpaid order cancelled after 3 days');
+  ok((await api(`/api/admin/orders/${promoRef}`)).data.order.progress !== 'Cancelled', 'an order with a receipt is never auto-cancelled');
+  ok(!(await api('/api/admin/overview')).data.unpaid.some((u) => u.ref === d6.data.ref), 'cancelled order leaves the follow-up list');
+  ok(/cancelled automatically/.test((await api('/api/admin/activity')).data.activity.map((a) => a.message).join('\n')), 'auto-cancel is in the activity log');
+  await api('/api/admin/settings/auto-cancel', { on: false });
+
+  ok((await api(`/api/admin/orders/${promoRef}/payment`, { status: 'confirmed', note: '' })).status === 200, 'payment confirmed');
+  ok((await api(`/api/admin/orders/${promoRef}/delivery`, { links: {}, status: 'Delivered' })).data.order.progress === 'Delivered', 'order delivered');
+  ok((await api(`/api/admin/orders/${promoRef}`)).data.files.length === 1, 'receipt still kept after delivery');
+  await runNight();
+  ok((await api(`/api/admin/orders/${promoRef}`)).data.files.length === 1, 'files are not deleted before 90 days');
+  ok(await sql(`UPDATE events SET at = '${ago(100)}' WHERE ref = '${promoRef}' AND kind = 'progress' AND value = 'Delivered'`), 'test: delivered 100 days ago');
+  await runNight();
+  const aged = (await api(`/api/admin/orders/${promoRef}`)).data;
+  ok(aged.files.length === 0, 'files deleted 90 days after delivery');
+  ok(aged.payments.length === 1 && aged.order.progress === 'Delivered', 'order and payment records are kept');
+  ok(aged.events.some((e) => /deleted 90 days/.test(e.message)), 'the clean-up is noted in the order history');
+
+  const fin = (await api('/api/admin/finance')).data;
+  ok(fin.sales.some((x) => x.design.startsWith('W01') && x.amount === 25 && x.addons.length === 1), 'best sellers include the paid W01 order (RM25, with its add-on)');
+  ok(fin.sales.every((x) => x.amount > 0), 'best sellers count only paid orders');
+
+  ok((await api('/api/admin/backups')).data.backups.length === 0, 'no backups at first');
+  const bk = (await api('/api/admin/backups', {})).data.backups;
+  ok(bk.length === 2 && bk.some((b) => b.name.endsWith('-orders.csv')) && bk.some((b) => b.name.endsWith('-money.csv')), 'Back up now saves orders + money');
+  const ordersCsv = (await api('/api/admin/backups/' + bk.find((b) => b.name.endsWith('-orders.csv')).name)).data;
+  ok(typeof ordersCsv === 'string' && ordersCsv.includes(promoRef) && ordersCsv.includes(d6.data.ref), 'orders backup has the orders');
+  const moneyCsv = (await api('/api/admin/backups/' + bk.find((b) => b.name.endsWith('-money.csv')).name)).data;
+  ok(typeof moneyCsv === 'string' && moneyCsv.includes('date,type,order') && moneyCsv.includes(promoRef), 'money backup has the payments');
+  ok((await api('/api/admin/backups/..%2Fsecret.csv')).status === 404 && (await fetch(BASE + '/api/admin/backups/' + bk[0].name)).status === 401, 'backups: bad names refused, login needed');
+
+  const swFile = await fetch(BASE + '/admin-sw.js');
+  ok(swFile.ok && /showNotification/.test(await swFile.text()), 'notification script is served');
+  const k1 = (await api('/api/admin/push')).data, k2 = (await api('/api/admin/push')).data;
+  ok(/^[A-Za-z0-9_-]{87}$/.test(k1.publicKey) && k1.publicKey === k2.publicKey && k1.devices === 0, 'notification key made once and kept');
+  ok((await fetch(BASE + '/api/admin/push')).status === 401, 'notification settings need the login');
+  const rnd = (n) => Buffer.from(crypto.getRandomValues(new Uint8Array(n))).toString('base64url');
+  const keys = { p256dh: 'B' + rnd(64).slice(1), auth: rnd(16) };
+  ok((await api('/api/admin/push/subscribe', { endpoint: 'https://evil.example/push', keys })).status === 422, 'only real push services are accepted');
+  const sub = await api('/api/admin/push/subscribe', { endpoint: 'https://fcm.googleapis.com/fcm/send/e2e-test', keys, label: 'test' });
+  ok(sub.status === 200 && sub.data.devices === 1, 'a phone can turn notifications on');
+  ok((await api('/api/admin/push/unsubscribe', { endpoint: 'https://fcm.googleapis.com/fcm/send/e2e-test' })).data.devices === 0, 'and off again');
+
   /* ---------- phone ---------- */
   console.log('Phone layout (390 px)');
   const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage();
@@ -267,11 +342,14 @@ try {
   await phone.fill('#pw', PASSWORD);
   await phone.getByRole('button', { name: 'Sign in' }).click();
   await phone.getByTestId('overview-stats').waitFor();
+  ok(await phone.getByTestId('push-card').isVisible(), 'Overview offers to turn on notifications');
+  ok(await phone.getByRole('heading', { name: /^Today/ }).isVisible() && await phone.getByRole('heading', { name: /^Waiting for payment/ }).isVisible(), 'Overview shows Today and Waiting for payment');
   for (const v of ['overview', 'orders', 'catalogue', 'promotions', 'pricing', 'payments', 'requests', 'customers', 'calendar', 'finance', 'activity', 'messages']) {
     await phone.goto(BASE + '/admin?view=' + v, { waitUntil: 'networkidle' });
     await phone.locator('main h1').first().waitFor();
-    const wide = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    ok(wide <= 1, `${v}: fits the phone screen`);
+    // The page hides sideways overflow, so also check that no card runs past the right edge (it would be cut off).
+    const wide = await phone.evaluate(() => Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('main .sm-card')].map((e) => e.getBoundingClientRect().right)) - window.innerWidth);
+    ok(wide <= 1, `${v}: fits the phone screen${wide > 1 ? ` (${Math.round(wide)}px too wide)` : ''}`);
     await shot(phone, 'phone-' + v);
   }
   await phone.goto(BASE + `/admin?view=orders&order=${d1.data.ref}`, { waitUntil: 'networkidle' });

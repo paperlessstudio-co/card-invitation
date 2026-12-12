@@ -1,13 +1,14 @@
 // Finance: money received (confirmed only), refunds, expenses, estimated net, monthly figures and promotion savings.
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Card, Empty, Input, Loading, PageHead, Select, Stat, day, monthName, rm, todayMyt, useApi, useSend } from './kit';
+import { Card, Empty, Input, Loading, PageHead, Select, Stat, Tabs, day, monthName, rm, todayMyt, useApi, useSend, when } from './kit';
 
 interface Fin {
   months: { month: string; revenue: number; refunds: number; expenses: number; discounts: number; orders: number; net: number }[];
   payments: { id: number; ref: string; kind: string; amount: number; received_on: string; method: string; name: string }[];
   expenses: { id: number; spent_on: string; category: string; description: string; amount: number; note: string }[];
   promotions: { name: string; orders: number; saved: number }[];
+  sales: { month: string; design: string; package: string; addons: string[]; amount: number }[];
   totals: { revenue: number; refunds: number; expenses: number; net: number; pending: number; pendingCount: number; discounts: number; originalValue: number; agreedValue: number };
 }
 const CATS = ['Software & apps', 'Fonts & assets', 'Advertising', 'Equipment', 'Internet & phone', 'Fees', 'Other'];
@@ -30,7 +31,7 @@ export default function Finance() {
         <Stat label="Refunds + expenses" value={rm(t.refunds + t.expenses)} hint={`${rm(t.refunds)} refunds · ${rm(t.expenses)} expenses`} />
         <Stat label="Estimated net" value={rm(t.net)} hint="Received − refunds − expenses" tone={t.net >= 0 ? 'good' : 'bad'} />
       </div>
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card title="By month" pad={false}>
           {data.months.length ? (
             <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-[0.88rem]">
@@ -39,6 +40,8 @@ export default function Finance() {
             </table></div>
           ) : <div className="p-4"><Empty>No money recorded yet.</Empty></div>}
         </Card>
+        <BestSellers sales={data.sales} />
+        <Backups />
         <Card title="Discounts & promotions">
           <p className="text-[0.9rem]">On paid orders: normal price <b>{rm(t.originalValue)}</b> · agreed price <b>{rm(t.agreedValue)}</b> · customers saved <b>{rm(t.discounts)}</b></p>
           {data.promotions.length ? <ul className="mt-3 grid gap-1 text-[0.9rem]">{data.promotions.map((p) => <li key={p.name} className="flex justify-between"><span>{p.name} · {p.orders} order{p.orders === 1 ? '' : 's'}</span><span>−{rm(p.saved)}</span></li>)}</ul>
@@ -67,5 +70,74 @@ export default function Finance() {
         </Card>
       </div>
     </>
+  );
+}
+
+type Period = 'month' | 'year' | 'all';
+type Group = { name: string; orders: number; amount: number };
+
+/** What sells best: designs, packages and add-ons on paid orders, for this month, this year or all time. */
+function BestSellers({ sales }: { sales: Fin['sales'] }) {
+  const [period, setPeriod] = useState<Period>('year');
+  const today = todayMyt();
+  const list = sales.filter((s) => period === 'all' || (period === 'year' ? s.month.startsWith(today.slice(0, 4)) : s.month === today.slice(0, 7)));
+  const group = (key: (s: Fin['sales'][number]) => string[]) => {
+    const m = new Map<string, Group>();
+    for (const s of list) for (const k of key(s)) { const g = m.get(k) ?? { name: k, orders: 0, amount: 0 }; g.orders++; g.amount += s.amount; m.set(k, g); }
+    return [...m.values()].sort((a, b) => b.orders - a.orders || b.amount - a.amount);
+  };
+  const designs = group((s) => [s.design]), packages = group((s) => [s.package]), addons = group((s) => s.addons);
+  const total = list.reduce((n, s) => n + s.amount, 0);
+  return (
+    <Card title="Best sellers" className="lg:col-span-2">
+      <Tabs value={period} onChange={setPeriod} items={[['month', 'This month'], ['year', 'This year'], ['all', 'All time']]} />
+      {list.length ? (
+        <>
+          <p className="mt-3 text-[0.9rem]">{list.length} paid order{list.length === 1 ? '' : 's'} · {rm(Math.round(total * 100) / 100)} received</p>
+          <div className="mt-3 grid grid-cols-1 gap-5 md:grid-cols-3" data-testid="best-sellers">
+            <Ranking title="Designs" rows={designs} amounts />
+            <Ranking title="Packages" rows={packages} amounts />
+            <Ranking title="Add-ons" rows={addons} of={list.length} />
+          </div>
+        </>
+      ) : <div className="mt-3"><Empty>No paid orders in this period yet.</Empty></div>}
+    </Card>
+  );
+}
+
+function Ranking({ title, rows, amounts, of }: { title: string; rows: Group[]; amounts?: boolean; of?: number }) {
+  const max = Math.max(1, ...rows.map((r) => r.orders));
+  return (
+    <section>
+      <h3 className="mb-2 text-[0.74rem] uppercase tracking-[0.12em] text-ink-soft">{title}</h3>
+      {rows.length ? <ol className="grid gap-2">{rows.slice(0, 8).map((r, i) => (
+        <li key={r.name} className="text-[0.88rem]">
+          <span className="flex justify-between gap-2"><span className="min-w-0 truncate">{i + 1}. {r.name}</span>
+            <span className="shrink-0 tabular-nums text-ink-soft">{r.orders}{of ? ` of ${of}` : ''}{amounts ? ` · ${rm(Math.round(r.amount * 100) / 100)}` : ''}</span></span>
+          <span className="mt-1 block h-1.5 rounded-full bg-ivory"><span className="block h-full rounded-full bg-[#b0643a]/70" style={{ width: `${(r.orders / max) * 100}%` }} /></span>
+        </li>))}</ol>
+        : <p className="text-[0.86rem] text-ink-soft">None yet.</p>}
+    </section>
+  );
+}
+
+/** Monthly backups (orders + money spreadsheets), saved on the 1st of every month; the newest 12 are kept. */
+function Backups() {
+  const { data, setData } = useApi<{ backups: { name: string; at: string; size: number }[] }>('/api/admin/backups');
+  const send = useSend();
+  const [busy, setBusy] = useState(false);
+  const now = async () => { setBusy(true); const r = await send<{ backups: { name: string; at: string; size: number }[] }>('/api/admin/backups', {}, 'Backup saved.'); if (r) setData(r); setBusy(false); };
+  const byDate = new Map<string, string[]>();
+  for (const b of data?.backups ?? []) { const d = b.name.slice(0, 10); byDate.set(d, [...(byDate.get(d) ?? []), b.name]); }
+  return (
+    <Card title="Backups" className="lg:col-span-2" action={<button type="button" disabled={busy} className="sm-btn sm-btn-soft sm-btn-sm" onClick={now}>{busy ? 'Saving…' : 'Back up now'}</button>}>
+      <p className="text-[0.86rem] text-ink-soft">On the 1st of every month, all orders and all money records are saved as spreadsheets. The newest 12 are kept. Download one now and then and keep it in your Google Drive too.</p>
+      {byDate.size ? <ul className="mt-3 grid gap-1.5 text-[0.9rem]" data-testid="backups">{[...byDate.entries()].map(([d, names]) => (
+        <li key={d} className="flex flex-wrap items-center justify-between gap-2"><span>{day(d)}</span>
+          <span className="flex gap-2">{names.sort((a, b) => b.localeCompare(a)).map((n) => <a key={n} href={`/api/admin/backups/${n}`} className="sm-btn sm-btn-line sm-btn-sm">{n.includes('orders') ? 'Orders' : 'Money'} ⇩</a>)}</span>
+        </li>))}</ul>
+        : <p className="mt-3 text-[0.88rem] text-ink-soft">{data ? 'No backups yet. The first one is saved on the 1st of next month, or tap Back up now.' : 'Loading…'}</p>}
+      {data?.backups[0]?.at && <p className="mt-2 text-[0.78rem] text-ink-soft">Last saved {when(data.backups.reduce((a, b) => (b.at > a ? b.at : a), ''))}</p>}
+    </Card>
   );
 }

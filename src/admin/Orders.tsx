@@ -27,6 +27,8 @@ export const FILTERS: { id: string; label: string; test: (o: OrderRow) => boolea
 export const amountDue = (o: Pick<OrderRow, 'type' | 'quote_amount' | 'total'>) => (o.type === 'custom' ? o.quote_amount : o.total);
 export const priceOf = (o: OrderRow) => (o.type === 'custom' ? (o.quote_amount != null ? rm(o.quote_amount) : `from ${rm(o.estimate ?? 0)}`) : rm(o.total));
 export const trackLink = (ref: string) => `${window.location.origin}/order/track?ref=${ref}`;
+export const paymentReminder = (name: string, ref: string, amount: number | null) =>
+  `Hi ${name.split(' ')[0]}! Your order ${ref} is waiting for payment of ${amount != null ? rm(amount) : ''}. Please pay with our DuitNow QR and upload your receipt on Track Order:\n${trackLink(ref)}\n\nIf the upload doesn't work, you can send the receipt to us here with your order number.`;
 const due = (o: OrderRow) => o.deadline || o.need_by;
 const categoryOf = (code: string | null) => { const p = code?.match(/^[A-Z]+/)?.[0]; return collections.find((c) => c.code === p)?.slug ?? ''; };
 
@@ -149,7 +151,7 @@ function OrderPage({ ref_, onBack }: { ref_: string; onBack: () => void }) {
       </div>
       <p className="mt-1 text-[0.86rem] text-ink-soft">Received {when(o.submitted_at)} · Customer sees “{CUSTOMER_STAGE[o.progress as Progress] ?? o.progress}” on Track Order</p>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="grid content-start gap-4">
           <Card title="Customer" action={<button type="button" className="sm-btn sm-btn-line sm-btn-sm" onClick={() => setEdit(true)}>Edit details</button>}>
             <Rows rows={[['Name', o.name], ['Phone', <a key="p" href={`tel:${o.phone.replace(/[^\d+]/g, '')}`} className="underline underline-offset-4">{o.phone}</a>],
@@ -227,7 +229,7 @@ function PaymentCard({ d, act }: { d: OrderDetail; act: Act }) {
               {f.mime === 'application/pdf' ? <span className="grid size-full place-items-center text-[0.75rem]">PDF</span> : <img src={`/api/admin/files/${f.id}`} alt={f.name} className="size-full object-cover" />}</a>)}
           </div> : <p className="mt-3 text-[0.86rem]"><b>No receipt uploaded yet.</b> The customer can pay and upload it on Track Order.</p>}
           <p className="mt-3 rounded-xl bg-[#f7ebd2] px-3 py-2 text-[0.84rem] text-[#5f4510]">{receipts.length > 0 ? 'A receipt is not proof of payment. ' : 'Only confirm if the customer paid (e.g. sent the receipt on Threads). '}Open your bank app and check that <b>{amount != null ? rm(amount) : 'the amount'}</b> really arrived before confirming.</p>
-          {o.payment_status === PAYMENT.awaiting && <CopyBtn className="mt-3" label="Copy payment reminder" text={`Hi ${o.name.split(' ')[0]}! Your order ${o.ref} is waiting for payment of ${amount != null ? rm(amount) : ''}. Please pay with our DuitNow QR and upload your receipt on Track Order:\n${trackLink(o.ref)}`} />}
+          {o.payment_status === PAYMENT.awaiting && <CopyBtn className="mt-3" label="Copy payment reminder" text={paymentReminder(o.name, o.ref, amount)} />}
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Input label="Amount received" prefix="RM" inputMode="decimal" value={amt} onChange={setAmt} />
             <Input label="Date received" type="date" value={on} onChange={setOn} />

@@ -45,7 +45,7 @@ export default function Calendar() {
   return (
     <>
       <PageHead title="Calendar" sub="Deadlines and events from every open order. Tap a day, then an order to open it." />
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Card>
           <div className="mb-3 flex items-center justify-between">
             <button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => shift(-1)} aria-label="Previous month">‹</button>

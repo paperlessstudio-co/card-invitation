@@ -31,7 +31,7 @@ function PricingForm({ data, reload }: { data: AdminCatalogue; reload: () => voi
     <>
       <PageHead title="Prices" sub="The standard price list. Designs set to “standard prices” use these; promotions are worked out on top of them and never change them."
         actions={<button type="button" className="sm-btn sm-btn-primary" disabled={!dirty || busy} onClick={save} data-testid="save-pricing">{busy ? 'Saving…' : 'Save prices'}</button>} />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card title="Standard packages">
           <div className="grid gap-3">{p.packages.map((x) => <Input key={x.id} label={x.label} prefix="RM" inputMode="decimal" value={pk[x.id]} onChange={(v) => setPk({ ...pk, [x.id]: v })} />)}</div>
         </Card>

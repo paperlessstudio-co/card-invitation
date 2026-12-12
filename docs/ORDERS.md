@@ -32,9 +32,13 @@ Both are created automatically the first time the site deploys with the order sy
 
 Daily clean-up (3:23 am Malaysia time):
 - removes unfinished orders older than 3 days;
-- removes uploads that were never attached to an order (after 1 day).
+- removes uploads that were never attached to an order (after 1 day);
+- deletes the receipts, reference pictures and uploaded drafts of orders that were **Delivered or Cancelled more than 90 days ago**. The order itself, its history and its payment records are kept, and the order's History says the files were removed;
+- if **Cancel unpaid orders after 3 days** is switched on (Overview → Waiting for payment, OFF by default): cancels catalogue orders still at Awaiting Payment 3 days after they were placed, with no receipt uploaded and no payment recorded.
 
 Submitted orders are kept.
+
+**Monthly backup:** on the 1st of every month (Malaysia time) all orders and all money records (payments, refunds, expenses) are saved as two spreadsheets in the same private storage. The newest 12 are kept. Download them in /admin → Finance → Backups, or tap **Back up now**. Keep a copy in your own Google Drive now and then: these backups are in the same Cloudflare account as the live data.
 
 ## One-time setup (before the order system goes live)
 
@@ -79,6 +83,20 @@ The full guide to the Studio Manager (catalogue, prices, promotions, payments, r
 - **Private notes** are never shown to customers.
 - **Export CSV** downloads every order, to keep your own records.
 - **Menu → Sign out everywhere** if you think someone else knows your password, then change `ADMIN_PASSWORD`.
+- **Refresh** (top right on a phone, top left on a computer) checks for new orders without reloading. The app also refreshes by itself when you come back to it after 30 seconds away.
+- **Overview → Today** lists what needs doing today: receipts to verify, drafts due, orders due, quotations expiring in 24 hours, download reminders to send and Google Drive folders to clear (7 days after delivery).
+- **Overview → Waiting for payment** lists orders still unpaid after 24 hours, each with **Copy reminder** to send on Threads.
+- **Finance → Best sellers** shows the designs, packages and add-ons of paid orders, for this month, this year or all time.
+
+### Phone notifications
+
+1. iPhone (iOS 16.4 or newer): open /admin in **Safari**, tap Share → **Add to Home Screen**. Android: open /admin in **Chrome**, menu → **Add to Home screen** (or Install app).
+2. Open **Studio** from the home-screen icon and sign in.
+3. On Overview, tap **Turn on notifications**, then **Allow**. A test notification arrives.
+
+You get a notification for a new order or custom request, a receipt uploaded on Track Order, and a quotation approved by a customer, plus a one-line summary around 8:30 am when there is something to do. Tapping a notification opens the order. Do this on each phone you use. To stop: **Turn off** on Overview, or switch notifications off in the phone's settings.
+
+How it works: the site makes its own notification key the first time (stored in the D1 database, never in this repository) and sends each message encrypted, through the phone's own push service (Apple or Google). No account or API key is needed. Messages contain the order number, customer name and amount only.
 
 ## Changing things
 
@@ -93,6 +111,7 @@ Put /admin behind Cloudflare Access (free for up to 50 users): **Zero Trust → 
 
 ## For developers
 
-- Server code: `cloudflare/worker.ts`, plus `orders.ts`, `admin.ts` and `lib.ts`. Code shared with the pages is in `src/order/shared.ts`, including validation, prices and statuses.
+- Server code: `cloudflare/worker.ts`, plus `orders.ts`, `admin.ts`, `push.ts` and `lib.ts`. Code shared with the pages is in `src/order/shared.ts`, including validation, prices and statuses.
 - Local run: `npm run build`, then `npx wrangler dev --var ADMIN_PASSWORD:anything` (uses a local database and local storage).
+- Phone notifications: `cloudflare/push.ts` (Web Push, RFC 8291 encryption and VAPID with WebCrypto) and `public/admin-sw.js`. `npm run test:push` checks the encryption against the RFC's example.
 - Tests: `npm run test:studio` checks the Studio Manager (catalogue, uploads, publishing, promotions, expiry, security, phone layout). `npm run test:orders` starts the Worker locally with an empty database. It goes through a catalogue order, a custom request, Track Order and the admin, in a real browser.

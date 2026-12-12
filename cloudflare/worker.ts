@@ -4,10 +4,11 @@
 // /media/* (uploaded design pictures and videos) and preview videos (see "run_worker_first" in wrangler.jsonc).
 // Pictures, fonts and code files are served directly by Cloudflare as static files, as before.
 import { serveVideo } from './video';
-import { HttpError, checkSameSite, ensureSchema, errorResponse, json, type Env } from './lib';
+import { HttpError, addEvent, checkSameSite, ensureSchema, errorResponse, json, logActivity, type Env } from './lib';
 import { approveQuote, saveDraft, submit, track, trackReceipt, upload } from './orders';
+import { notifyStudio, pushInfo, pushSubscribe, pushTest, pushUnsubscribe } from './push';
 import {
-  activity, addExpense, approveQuoteAsAdmin, deleteExpense, exportCsv, file, finance, getTemplates, listCustomers, listOrders, logMessage, login, logout,
+  activity, addExpense, autoCancelUnpaid, backupNow, downloadBackup, listBackups, monthlyBackup, morningSummary, setAutoCancel, approveQuoteAsAdmin, deleteExpense, exportCsv, file, finance, getTemplates, listCustomers, listOrders, logMessage, login, logout,
   orderDetail, overview, requireAdmin, saveCustomer, saveTemplates, setDelivery, setDetails, setNotes, setPayment, setProgress, setQuote, setRequestStatus,
   setRevision, uploadOrderFile,
 } from './admin';
@@ -28,7 +29,7 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
   if (m === 'POST' && p === '/api/orders/draft') return saveDraft(req, env);
   if (m === 'POST' && p === '/api/orders/submit') return submit(req, env, url, ctx);
   if (m === 'POST' && p === '/api/track') return track(req, env);
-  if (m === 'POST' && p === '/api/track/approve') return approveQuote(req, env);
+  if (m === 'POST' && p === '/api/track/approve') return approveQuote(req, env, ctx);
   if (m === 'POST' && p === '/api/track/receipt') return trackReceipt(req, env, url, ctx);
 
   // Admin
@@ -47,6 +48,15 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
     if (m === 'GET' && p === '/api/admin/activity') return activity(env, url);
     if (m === 'GET' && p === '/api/admin/templates') return getTemplates(env);
     if (m === 'POST' && p === '/api/admin/templates') return saveTemplates(req, env);
+    // Phone notifications
+    if (m === 'GET' && p === '/api/admin/push') return pushInfo(env);
+    if (m === 'POST' && p === '/api/admin/push/subscribe') return pushSubscribe(req, env);
+    if (m === 'POST' && p === '/api/admin/push/unsubscribe') return pushUnsubscribe(req, env);
+    if (m === 'POST' && p === '/api/admin/push/test') return pushTest(env);
+    if (m === 'POST' && p === '/api/admin/settings/auto-cancel') return setAutoCancel(req, env);
+    // Backups
+    if (m === 'GET' && p === '/api/admin/backups') return listBackups(env);
+    if (m === 'POST' && p === '/api/admin/backups') return backupNow(env);
     // Catalogue, prices, promotions
     if (m === 'GET' && p === '/api/admin/catalogue') return adminCatalogue(env);
     if (m === 'GET' && p === '/api/admin/catalogue/preview') return previewCatalogue(env);
@@ -64,6 +74,7 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
     if (m === 'POST' && (r = /^\/api\/admin\/expenses\/(\d+)\/delete$/.exec(p))) return deleteExpense(env, r[1]);
     if (m === 'POST' && (r = /^\/api\/admin\/customers\/([0-9+]{9,14})$/.exec(p))) return saveCustomer(req, env, r[1]);
     if (m === 'GET' && (r = /^\/api\/admin\/files\/([^/]+)$/.exec(p))) return file(env, r[1], url);
+    if (m === 'GET' && (r = /^\/api\/admin\/backups\/([^/]+)$/.exec(p))) return downloadBackup(env, r[1]);
     if ((r = /^\/api\/admin\/orders\/([^/]+)(?:\/([a-z-]+))?$/.exec(p))) {
       const [, ref, action] = r;
       if (m === 'GET' && !action) return orderDetail(env, ref);
@@ -83,7 +94,10 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
   throw new HttpError(404, 'Not found.');
 }
 
-/** Daily clean-up: unfinished drafts (3 days), uploads never attached to an order (1 day), old limits and sessions. */
+/**
+ * Daily clean-up: unfinished drafts (3 days), uploads never attached to an order (1 day), files of orders finished
+ * 90+ days ago, old limits and sessions.
+ */
 async function cleanup(env: Env) {
   await ensureSchema(env);
   const day = 86400_000, now = Date.now();
@@ -95,6 +109,21 @@ async function cleanup(env: Env) {
     // KV deletes one key at a time; 200 a day stays well inside the free plan.
     for (const f of stale.results) await env.FILES.delete(f.file_key);
     await env.DB.batch(stale.results.map((f) => env.DB.prepare('DELETE FROM files WHERE id = ?').bind(f.id)));
+  }
+  // Storage clean-up: 90 days after an order was delivered (or cancelled), its receipts, reference pictures and
+  // uploaded drafts are deleted. The order itself, its history and its payment records are kept.
+  const oldCutoff = new Date(now - 90 * day).toISOString();
+  const old = await env.DB.prepare(
+    `SELECT f.id, f.file_key, f.ref FROM files f JOIN orders o ON o.ref = f.ref
+     WHERE o.state = 'submitted' AND o.progress IN ('Delivered', 'Cancelled')
+       AND COALESCE((SELECT MAX(e.at) FROM events e WHERE e.ref = o.ref AND e.kind = 'progress' AND e.value = o.progress), o.updated_at) < ? LIMIT 200`)
+    .bind(oldCutoff).all<{ id: string; file_key: string; ref: string }>();
+  if (old.results.length) {
+    for (const f of old.results) await env.FILES.delete(f.file_key);
+    await env.DB.batch(old.results.map((f) => env.DB.prepare('DELETE FROM files WHERE id = ?').bind(f.id)));
+    const refs = [...new Set(old.results.map((f) => f.ref))];
+    for (const ref of refs) await addEvent(env, ref, 'system', 'file', 'Receipts and pictures deleted 90 days after the order ended (storage clean-up). The order and payment records are kept.');
+    await logActivity(env, 'storage', `Storage clean-up: ${old.results.length} old file(s) deleted from ${refs.length} order(s) finished 90+ days ago`);
   }
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM orders WHERE state = 'draft' AND updated_at < ? AND ref NOT IN (SELECT ref FROM files WHERE ref IS NOT NULL)`).bind(draftCutoff),
@@ -117,12 +146,23 @@ export default {
     } catch (e) { console.error('database unavailable', e); return env.ASSETS.fetch(req); }
     return servePage(req, env, url);
   },
-  /** Every hour: switch off promotions that reached their end date. Once a day (3 am Malaysia time): clean-up. */
+  /**
+   * Every hour: switch off promotions that reached their end date.
+   * 3.23 am Malaysia time: clean-up, auto-cancel (if switched on) and, on the 1st of the month, the backup.
+   * 8.23 am Malaysia time: the morning summary notification.
+   */
   async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil((async () => {
       await ensureSchema(env);
       await expirePromotions(env);
-      if (new Date(event.scheduledTime).getUTCHours() === 19) await cleanup(env);
+      const hour = new Date(event.scheduledTime).getUTCHours();
+      if (hour === 19) {
+        await cleanup(env);
+        const cancelled = await autoCancelUnpaid(env);
+        if (cancelled.length) await notifyStudio(env, { title: `${cancelled.length} unpaid order${cancelled.length === 1 ? '' : 's'} cancelled`, body: `No payment after 3 days: ${cancelled.join(', ')}`, url: '/admin?view=orders', tag: 'auto-cancel' });
+        await monthlyBackup(env);
+      }
+      if (hour === 0) { const m = await morningSummary(env); if (m) await notifyStudio(env, m); }
     })());
   },
 } satisfies ExportedHandler<Env>;

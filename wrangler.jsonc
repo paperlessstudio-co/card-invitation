@@ -25,6 +25,7 @@
       "!/admin-icon-*",
       "!/admin-apple-touch-icon.png",
       "!/admin.webmanifest",
+      "!/admin-sw.js",
       "!/og-image.jpg",
       "!/robots.txt"
     ],
