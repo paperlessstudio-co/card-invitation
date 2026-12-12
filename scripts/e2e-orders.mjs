@@ -195,6 +195,30 @@ try {
   await page.getByRole('button', { name: 'Save notes' }).click();
   await page.getByText('Notes saved.', { exact: true }).waitFor();
   ok(await page.getByText('Payment Confirmed').first().isVisible(), 'history shows the payment confirmation');
+
+  // Guest wording, filled in from the order (in Malay), for the couple to send to their guests.
+  const evDay = inDays(60), [ey, em, ed] = evDay.split('-').map(Number);
+  const tarikh = `${['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'][new Date(Date.UTC(ey, em - 1, ed)).getUTCDay()]}, ${ed} ${['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'][em - 1]} ${ey}`;
+  await page.getByLabel('Template', { exact: true }).selectOption({ label: 'Wording tetamu (dengan RSVP)' });
+  const msg = () => page.getByTestId('message-text').inputValue();
+  let w = await msg();
+  ok(w.includes('UNDANGAN MAJLIS WALIMATUL URUS') && w.includes(`Tarikh: ${tarikh}`) && w.includes('Dewan Seri, Jalan 1, Shah Alam') && w.includes('11:00 am – 4:00 pm'), `guest wording filled: ${tarikh}, time and venue`);
+  ok(/walimatul urus puteri kami:\n\nAina\nbersama pasangannya\nHakim/.test(w), 'bride’s side: puteri kami, Aina with Hakim');
+  ok(w.includes('[Nama ibu bapa]') && w.includes('[tarikh akhir RSVP]'), 'what the order doesn’t have is left in [brackets] to fill in');
+  await page.getByRole('button', { name: /Lelaki/ }).click();
+  w = await msg();
+  ok(/putera kami:\n\nHakim\nbersama pasangannya\nAina/.test(w), 'groom’s side: putera kami, Hakim with Aina');
+  await page.getByTestId('message-text').fill(w.replace('[tarikh akhir RSVP]', '1 Mac'));
+  ok((await msg()).includes('sebelum 1 Mac'), 'the wording can be edited before copying');
+  if (process.env.SHOTS) {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.getByTestId('message-text').scrollIntoViewIfNeeded();
+    await page.locator('section', { has: page.getByTestId('message-text') }).screenshot({ path: process.env.SHOTS + '/guest-wording.png' });
+    await page.setViewportSize({ width: 1280, height: 900 });
+  }
+  await page.getByLabel('Template', { exact: true }).selectOption({ label: 'Wording tetamu (tanpa RSVP)' });
+  w = await msg();
+  ok(w.includes('JEMPUTAN MAJLIS PERKAHWINAN') && !w.includes('RSVP') && !w.includes('Bersama-sama keluarga') && !w.includes('—'), 'without RSVP: no RSVP, no empty family line');
   const csv = await page.evaluate(async () => (await fetch('/api/admin/export.csv')).text());
   ok(csv.includes(ref) && csv.includes('Client wants gold font'), 'CSV export has the order');
 

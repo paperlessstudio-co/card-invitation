@@ -6,8 +6,8 @@ import { collections } from '../data/collections';
 import { cx } from '../lib/util';
 import { ApiError, fileSize } from '../order/api';
 import { CUSTOMER_STAGE, EVENT_TYPES, PAYMENT, PROGRESS, REQUEST_STATUSES, isCoupleEvent, type Progress } from '../order/shared';
-import { fillTemplate, type Template } from '../order/templates';
-import { Card, CopyBtn, Empty, Input, Loading, PageHead, Pill, Select, Sheet, StatusPill, TextArea, day, rm, todayMyt, useApi, useSend, useToast, when } from './kit';
+import { GUEST_TEMPLATES, fillTemplate, guestValues, type Template } from '../order/templates';
+import { Card, CopyBtn, Empty, Input, Loading, PageHead, Pill, Select, Sheet, StatusPill, Tabs, TextArea, day, rm, todayMyt, useApi, useSend, useToast, when } from './kit';
 import type { OrderDetail, OrderRow } from './types';
 
 const IN_WORK = ['Payment Confirmed', 'In Design', 'Draft Sent', 'Awaiting Customer Approval', 'Revision'];
@@ -383,12 +383,12 @@ function FilesCard({ d, setD }: { d: OrderDetail; setD: (x: OrderDetail) => void
 const DELIVERY = ['Not started', 'Draft shared', 'Ready to deliver', 'Delivered', 'Files removed'];
 function DeliveryCard({ d, act }: { d: OrderDetail; act: Act }) {
   const dl = d.order.delivery ?? {};
-  const [links, setLinks] = useState<Record<string, string>>({ drive: '', draft: '', image: '', video: '', pdf: '', ...(dl.links ?? {}) });
+  const [links, setLinks] = useState<Record<string, string>>({ drive: '', draft: '', image: '', video: '', pdf: '', site: '', ...(dl.links ?? {}) });
   const [status, setStatus] = useState(dl.status ?? 'Not started');
   const [deliveredOn, setDeliveredOn] = useState(dl.deliveredOn ?? '');
   const [downloadBy, setDownloadBy] = useState(dl.downloadBy ?? '');
   const [reminderOn, setReminderOn] = useState(dl.reminderOn ?? '');
-  const L: [string, string][] = [['drive', 'Google Drive folder'], ['draft', 'Draft link'], ['image', 'Final image'], ['video', 'Final video'], ['pdf', 'PDF']];
+  const L: [string, string][] = [['drive', 'Google Drive folder'], ['draft', 'Draft link'], ['image', 'Final image'], ['video', 'Final video'], ['pdf', 'PDF'], ['site', 'Invitation link (website / RSVP)']];
   return (
     <Card title="Delivery">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -410,9 +410,15 @@ function MessagesCard({ d, act }: { d: OrderDetail; act: Act }) {
   const { data } = useApi<{ templates: Template[] }>('/api/admin/templates');
   const o = d.order;
   const [id, setId] = useState('update');
+  const ev = o.event ?? {};
+  // Which family hosts the majlis: the bride's, unless only the groom's parents were given.
+  const [side, setSide] = useState<'bride' | 'groom'>(!ev.bp && ev.gp ? 'groom' : 'bride');
   const t = data?.templates.find((x) => x.id === id);
+  const guest = GUEST_TEMPLATES.includes(id);
+  const couple = !!(ev.bride || ev.groom);
   const left = Math.max(0, (o.included_revisions ?? 2) - (o.revisions_used ?? 0));
   const text = t ? fillTemplate(t.text, {
+    ...guestValues(ev, side, o.delivery?.links?.site || ''),
     firstName: o.name.split(' ')[0], ref: o.ref, design: o.type === 'custom' ? 'Custom design' : `${o.design_code} ${o.design_name}`, package: o.package,
     amount: amountDue(o) != null ? rm(amountDue(o)) : '', draftDue: o.draft_due ? day(o.draft_due) : 'soon', track: trackLink(o.ref), revisionsLeft: left,
     drive: o.delivery?.links?.drive || o.delivery?.links?.image || '', downloadBy: o.delivery?.downloadBy ? day(o.delivery.downloadBy) : '',
@@ -422,12 +428,26 @@ function MessagesCard({ d, act }: { d: OrderDetail; act: Act }) {
     <Card title="Message the customer">
       <p className="mb-2 text-[0.8rem] text-ink-soft">Copy, paste in Threads and send it yourself. Nothing is sent automatically.</p>
       <Select label="Template" value={id} onChange={setId} options={(data?.templates ?? []).map((x) => [x.id, x.title] as [string, string])} />
-      {t && <p className="mt-2 whitespace-pre-line rounded-xl bg-ivory p-3 text-[0.86rem]">{text}</p>}
-      <div className="mt-2 flex flex-wrap gap-2">
-        <CopyBtn text={text} label="Copy message" />
-        <button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => act('message', { text: `${t?.title}: ${text}`.slice(0, 1500) }, 'Added to the communication history.')}>I sent it · add to history</button>
-      </div>
+      {guest && couple && <div className="mt-3"><p className="sm-label">Majlis di pihak</p><Tabs value={side} onChange={setSide} items={[['bride', 'Perempuan (puteri kami)'], ['groom', 'Lelaki (putera kami)']]} /></div>}
+      {guest && <p className="mt-2 text-[0.8rem] text-ink-soft">Fill in the [brackets] below before copying.{!o.delivery?.links?.site && id === 'guest-rsvp' ? ' Add the invitation link in Delivery → “Invitation link (website / RSVP)” for the 🔗 line.' : ''}</p>}
+      {t && <EditableMessage key={`${id}-${side}-${text}`} text={text} onSent={(final) => act('message', { text: `${t.title}: ${final}`.slice(0, 1500) }, 'Added to the communication history.')} />}
     </Card>
+  );
+}
+
+/** The filled-in message, editable before copying (e.g. to add an RSVP date or contact numbers). */
+function EditableMessage({ text, onSent }: { text: string; onSent: (final: string) => void }) {
+  const [v, setV] = useState(text);
+  return (
+    <>
+      <textarea value={v} onChange={(e) => setV(e.target.value)} rows={Math.min(22, Math.max(5, v.split('\n').length + 1))} aria-label="Message to copy" data-testid="message-text"
+        className="sm-input mt-2 !text-[0.86rem] leading-relaxed" />
+      <div className="mt-2 flex flex-wrap gap-2">
+        <CopyBtn text={v} label="Copy message" />
+        {v !== text && <button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => setV(text)}>Undo my changes</button>}
+        <button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => onSent(v)}>I sent it · add to history</button>
+      </div>
+    </>
   );
 }
 

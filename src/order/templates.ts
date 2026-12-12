@@ -14,9 +14,47 @@ export const DEFAULT_TEMPLATES: Template[] = [
   { id: 'delivered', title: 'Final files delivered', text: 'Hi {firstName}! Your final invitation for order {ref} is ready 🎉\n\nDownload it here: {drive}\n\nPlease download and save your files within 7 days (by {downloadBy}). Files may be removed from Google Drive after that. Thank you for choosing paperless.co!' },
   { id: 'download-reminder', title: 'Download reminder', text: 'Hi {firstName}! A gentle reminder to download your invitation files for order {ref} by {downloadBy}: {drive}' },
   { id: 'quotation', title: 'Custom quotation', text: 'Hi {firstName}! Your quotation for custom invitation {ref} is {quote}. {quoteNote} It’s valid until {quoteValid}.\n\nTo approve and pay, open Track Order with your order number and phone number: {track}' },
-  { id: 'update', title: 'General update', text: 'Hi {firstName}! Update on your order {ref}: {stage}.\n\nTrack it anytime: {track}' },
+  { id: 'update', title: 'General update', text: 'Hi {firstName}! Update on your order {ref}: {stage}.\n\nTrack it anytime: {track}' },  // Wording for the couple to send to their guests (given with the finished digital card).
+  { id: 'guest-rsvp', title: 'Wording tetamu (dengan RSVP)', text: "🕊️ UNDANGAN MAJLIS WALIMATUL URUS 🕊️\n🔗 {link}\n\nبِسْــــــــــــــــــمِ اللهِ الرَّحْمَنِ الرَّحِيْمِ\nاَلسَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ\n\nDengan penuh kesyukuran ke hadrat Ilahi, kami,\n{hosts}\nmenjemput Dato’/Datin/Tuan/Puan/Encik/Cik untuk bersama-sama meraikan walimatul urus {child} kami:\n\n{mainName}\nbersama pasangannya\n{partnerName}\n\nYang bakal berlangsung pada:\n\n╭─────────────── ✦\n🗓️ Tarikh: {eventDate}\n🕰️ Masa: {eventTime}\n📍 Tempat: {venue}\n╰─────────────── ✦\n\n*Kad jemputan digital dan RSVP boleh diakses melalui pautan di atas. Bagi memudahkan susun atur majlis, mohon sahkan kehadiran sebelum [tarikh akhir RSVP] di bahagian RSVP.\n\nSemoga kehadiran para undangan menyerikan lagi majlis, dan mahligai yang dibina mendapat keberkatan Allah SWT, insya-Allah.\n\nTerima kasih & salam hormat.\n\n─────────────── ✦\n📞 Hubungi:\n[Nama] : [Nombor telefon]\n[Nama] : [Nombor telefon]\n─────────────── ✦\n📍 Google Maps: [pautan]\n📍 Waze: [pautan]\n─────────────── ✦" },
+  { id: 'guest', title: 'Wording tetamu (tanpa RSVP)', text: "🕊️ JEMPUTAN MAJLIS PERKAHWINAN 🕊️\n\nAssalamualaikum Warahmatullahi Wabarakatuh\n\nDengan izin dan limpah kurnia-Nya, kami\n{hosts}\ndengan penuh rasa kesyukuran ingin menjemput\nDato’/Datin/Tuan/Puan/Encik/Cik\nke Majlis Perkahwinan {child} kami\n\n✦ {mainName} ✦\ndengan pilihan hatinya\n✦ {partnerName} ✦\n\nMaklumat majlis adalah seperti berikut:\n\n╭─────────────── ✦\n🗓️ Tarikh: {eventDate}\n⏰ Masa: {eventTime}\n📍 Tempat: {venue}\n╰─────────────── ✦\n\n{otherFamily}\n\nSemoga kehadiran Dato’/Datin/Tuan/Puan/Encik/Cik menyerikan lagi majlis kami dan mengiringi kedua mempelai dengan doa yang tulus.\n\nTerima kasih & salam hormat. 🤍" },
 ];
 
-/** Fills {placeholders}; unknown or empty ones become "—" so nothing odd is sent. */
-export const fillTemplate = (text: string, values: Record<string, string | number | null | undefined>) =>
-  text.replace(/\{(\w+)\}/g, (_, k) => { const v = values[k]; return v === undefined || v === null || v === '' ? '—' : String(v); });
+/** Templates whose wording depends on which family hosts the majlis (pihak perempuan / lelaki). */
+export const GUEST_TEMPLATES = ['guest-rsvp', 'guest'];
+
+/**
+ * Fills {placeholders}; unknown or empty ones become "—" so nothing odd is sent. A line that is only an empty
+ * placeholder is left out (e.g. no other family to mention), and extra blank lines are tidied up.
+ */
+export const fillTemplate = (text: string, values: Record<string, string | number | null | undefined>) => {
+  const empty = (k: string) => { const v = values[k]; return v === undefined || v === null || v === ''; };
+  return text.split('\n').filter((line) => { const m = /^\s*\{(\w+)\}\s*$/.exec(line); return !(m && empty(m[1])); }).join('\n')
+    .replace(/\{(\w+)\}/g, (_, k) => (empty(k) ? '—' : String(values[k])))
+    .replace(/\n{3,}/g, '\n\n').trim();
+};
+
+const HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+const BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+/** 2026-12-12 → "Sabtu, 12 Disember 2026". */
+export const tarikhMelayu = (iso?: string | null) => {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return '';
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return `${HARI[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${d} ${BULAN[m - 1]} ${y}`;
+};
+
+/**
+ * Names for the guest wording. side 'bride': the bride's parents host ("puteri kami"), the groom's family is
+ * mentioned at the end; side 'groom': the other way round. Events with one name (birthday, aqiqah…) use it as is.
+ */
+export function guestValues(ev: Record<string, string>, side: 'bride' | 'groom', link: string) {
+  const bride = side === 'bride';
+  const couple = !!(ev.bride || ev.groom);
+  return {
+    hosts: (bride ? ev.bp : ev.gp) || '[Nama ibu bapa]',
+    child: bride ? 'puteri' : 'putera',
+    mainName: couple ? (bride ? ev.bride : ev.groom) : ev.main,
+    partnerName: couple ? (bride ? ev.groom : ev.bride) : '',
+    otherFamily: (bride ? ev.gp : ev.bp) ? `Bersama-sama keluarga pengantin ${bride ? 'lelaki' : 'perempuan'},\n${bride ? ev.gp : ev.bp}` : '',
+    eventDate: tarikhMelayu(ev.date), eventTime: ev.time, venue: ev.venue, link,
+  };
+}

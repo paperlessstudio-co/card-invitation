@@ -324,7 +324,7 @@ export async function setDelivery(req: Request, env: Env, ref: string) {
   const errors: Record<string, string> = {};
   const links = {
     drive: link(body.links?.drive, 'drive', errors), draft: link(body.links?.draft, 'draft', errors), image: link(body.links?.image, 'image', errors),
-    video: link(body.links?.video, 'video', errors), pdf: link(body.links?.pdf, 'pdf', errors),
+    video: link(body.links?.video, 'video', errors), pdf: link(body.links?.pdf, 'pdf', errors), site: link(body.links?.site, 'site', errors),
   };
   const status = ['Not started', 'Draft shared', 'Ready to deliver', 'Delivered', 'Files removed'].includes(body.status) ? body.status : 'Not started';
   const deliveredOn = isDay(body.deliveredOn) ? body.deliveredOn : status === 'Delivered' ? todayInMalaysia() : '';
