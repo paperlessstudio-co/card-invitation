@@ -79,6 +79,22 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 * Tests: `npm run test:studio` (catalogue, uploads, publish, promotions ON/OFF, expiry, security, phone layout),
   `npm run test:orders`, `npm run test:e2e` (static preview, uses the seed data), `npm run test:push` (encryption).
 
+## My Checklist (owner, 2026-12-12)
+
+* Owner: "after confirm payment put draft then orders numbers. if not finish by that day, it will bring to tomorrow
+  until i tick it. after finish draft then finalize: draft, finalize, delivers gdrive links to customers, and lastly
+  i can add task or checklist for myself".
+* Server `cloudflare/checklist.ts`, D1 table `tasks` (in `SCHEMA_V2`; partial unique index `(ref, kind)` = one task
+  per step per order). Confirming a payment (`setPayment`, key `confirmed`) adds **Draft** for that day; ticking it
+  adds **Finalize**, ticking that adds **Deliver Google Drive link to customer**. Untick takes back the next step if
+  it isn't ticked. Not ticked = shown every later day with "Carried over from … · N days" (`due` stays the original
+  day). Own tasks (`kind: own`): add for any day, Next day →, delete. Cancelled orders' steps drop off. Ticking does
+  NOT change the order's status and sends nothing to customers.
+* One-time seed (meta `checklist_seeded`): orders already paid and in progress got the step they were at, for that day.
+* UI `src/admin/Checklist.tsx`: card at the top of Overview + page "My Checklist" (nav, badge = open tasks
+  `counts.checklist`). Morning notification counts open tasks. Routes `GET/POST /api/admin/checklist`,
+  `POST /api/admin/checklist/:id {action: done|undo|delete|move}`. Tests in `scripts/e2e-orders.mjs`.
+
 ## Online orders (built 2026-12-12; see docs/ORDERS.md)
 
 * Pages: `/order` (6-step form; `src/order/OrderPage.tsx`), `/order/success`, `/order/track`, `/admin`

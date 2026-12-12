@@ -4,6 +4,7 @@ import { cx } from '../lib/util';
 import { Card, CopyBtn, Empty, Loading, PageHead, Stat, StatusPill, Toggle, day, monthName, rm, useApi, useSend, when } from './kit';
 import { paymentReminder } from './Orders';
 import PushCard from './Push';
+import { ChecklistCard } from './Checklist';
 import { threadsUrl } from '../order/shared';
 import type { Notice } from './types';
 
@@ -50,6 +51,8 @@ export default function Overview({ go }: { go: Go }) {
     <>
       <PageHead title={`${hello} ✿`} sub={new Date().toLocaleDateString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
         actions={<><button type="button" className="sm-btn sm-btn-line" onClick={() => go('catalogue')}>+ Add design</button><button type="button" className="sm-btn sm-btn-primary" onClick={() => go('promotions')}>Promotions</button></>} />
+
+      <ChecklistCard go={go} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="overview-stats">
         <Stat label="New orders" value={c.newOrders} tone={c.newOrders ? 'warn' : undefined} onClick={() => go('orders', { f: 'new' })} hint="Not opened yet" />

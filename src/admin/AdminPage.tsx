@@ -20,10 +20,11 @@ const Calendar = lazy(() => import('./Calendar'));
 const Finance = lazy(() => import('./Finance'));
 const Activity = lazy(() => import('./Activity'));
 const Messages = lazy(() => import('./Messages'));
+const Checklist = lazy(() => import('./Checklist'));
 
-type View = 'overview' | 'orders' | 'payments' | 'requests' | 'customers' | 'calendar' | 'catalogue' | 'pricing' | 'promotions' | 'finance' | 'activity' | 'messages';
+type View = 'overview' | 'checklist' | 'orders' | 'payments' | 'requests' | 'customers' | 'calendar' | 'catalogue' | 'pricing' | 'promotions' | 'finance' | 'activity' | 'messages';
 const NAV: { group: string; items: [View, string, string][] }[] = [
-  { group: '', items: [['overview', 'Overview', '⌂']] },
+  { group: '', items: [['overview', 'Overview', '⌂'], ['checklist', 'My Checklist', '☑']] },
   { group: 'Website', items: [['catalogue', 'Catalogue Management', '❀'], ['pricing', 'Prices', '¤'], ['promotions', 'Promotions & Discounts', '✦']] },
   { group: 'Business', items: [['orders', 'Orders', '▤'], ['payments', 'Payments', '◈'], ['requests', 'Custom Requests', '✎'], ['customers', 'Customers', '☺'], ['calendar', 'Calendar', '▦']] },
   { group: 'Insights', items: [['finance', 'Finance', '∑'], ['activity', 'Notifications & Activity', '◉'], ['messages', 'Message Templates', '✉']] },
@@ -108,7 +109,7 @@ function Shell({ onOut }: { onOut: () => void }) {
   useEffect(() => { reload(); window.scrollTo(0, 0); }, [view, reload]);
   const go = useCallback((v: View, extra: Record<string, string> = {}) => { setParams({ view: v, ...extra }); setMenu(false); }, [setParams]);
   const counts: Partial<Record<View, number>> = badge ? {
-    orders: badge.counts.newOrders, payments: badge.counts.pendingVerification, requests: badge.counts.customRequests,
+    checklist: badge.counts.checklist, orders: badge.counts.newOrders, payments: badge.counts.pendingVerification, requests: badge.counts.customRequests,
     activity: badge.notifications.filter((n) => n.tone !== 'info').length,
   } : {};
 
@@ -147,7 +148,7 @@ function Shell({ onOut }: { onOut: () => void }) {
   );
 
   const pages: Record<View, ReactNode> = {
-    overview: <Overview go={go} />, orders: <Orders />, catalogue: <Catalogue />, pricing: <Pricing />, promotions: <Promotions />,
+    overview: <Overview go={go} />, checklist: <Checklist go={go} />, orders: <Orders />, catalogue: <Catalogue />, pricing: <Pricing />, promotions: <Promotions />,
     customers: <Customers />, payments: <Payments />, requests: <Requests />, calendar: <Calendar />, finance: <Finance />, activity: <Activity />, messages: <Messages />,
   };
 

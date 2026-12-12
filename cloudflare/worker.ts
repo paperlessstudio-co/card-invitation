@@ -6,6 +6,7 @@
 import { serveVideo } from './video';
 import { HttpError, addEvent, checkSameSite, ensureSchema, errorResponse, json, logActivity, type Env } from './lib';
 import { approveQuote, saveDraft, submit, track, trackReceipt, upload } from './orders';
+import { addTask, listTasks, taskAction } from './checklist';
 import { notifyStudio, pushInfo, pushSubscribe, pushTest, pushUnsubscribe } from './push';
 import {
   activity, addExpense, autoCancelUnpaid, backupNow, downloadBackup, listBackups, monthlyBackup, morningSummary, setAutoCancel, approveQuoteAsAdmin, deleteExpense, exportCsv, file, finance, getTemplates, listCustomers, listOrders, logMessage, login, logout,
@@ -54,6 +55,8 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
     if (m === 'POST' && p === '/api/admin/push/unsubscribe') return pushUnsubscribe(req, env);
     if (m === 'POST' && p === '/api/admin/push/test') return pushTest(env);
     if (m === 'POST' && p === '/api/admin/settings/auto-cancel') return setAutoCancel(req, env);
+    if (m === 'GET' && p === '/api/admin/checklist') return listTasks(env);
+    if (m === 'POST' && p === '/api/admin/checklist') return addTask(req, env);
     // Backups
     if (m === 'GET' && p === '/api/admin/backups') return listBackups(env);
     if (m === 'POST' && p === '/api/admin/backups') return backupNow(env);
@@ -68,6 +71,7 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
     if (m === 'POST' && p === '/api/admin/categories/order') return orderCategories(req, env);
     if (m === 'POST' && p === '/api/admin/promotions') return savePromotion(req, env, null);
     let r: RegExpExecArray | null;
+    if (m === 'POST' && (r = /^\/api\/admin\/checklist\/(\d{1,10})$/.exec(p))) return taskAction(req, env, r[1]);
     if (m === 'POST' && (r = /^\/api\/admin\/designs\/([A-Z]{1,3}\d{2,3})\/sub$/.exec(p))) return setDesignSub(req, env, r[1]);
     if (m === 'POST' && (r = /^\/api\/admin\/designs\/([A-Z]{1,3}\d{2,3})(?:\/(status))?$/.exec(p))) return r[2] ? setDesignStatus(req, env, r[1]) : saveDesign(req, env, r[1]);
     if (m === 'POST' && (r = /^\/api\/admin\/categories\/([a-z0-9-]{1,80})\/subs$/.exec(p))) return saveSubs(req, env, r[1]);

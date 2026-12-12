@@ -3,6 +3,7 @@
 // in worker.ts). Catalogue, prices and promotions are in catalogue.ts.
 import { EVENT_TYPES, INCLUDED_REVISIONS, PAYMENT, PROGRESS, REF_PATTERN, REQUEST_STATUSES, isCoupleEvent, normalisePhone, packageLabel, todayInMalaysia } from '../src/order/shared';
 import { DEFAULT_TEMPLATES, type Template } from '../src/order/templates';
+import { addOrderTask, openTaskCount } from './checklist';
 import { customPricing } from '../src/data/catalogue';
 import { HttpError, addEvent, cleanFileName, extFor, json, logActivity, nowIso, randomId, rateLimit, readJson, safeEqual, sha256, sniffType, visitorKey, type Env } from './lib';
 
@@ -197,6 +198,8 @@ export async function setPayment(req: Request, env: Env, ref: string) {
   await addEvent(env, ref, 'admin', 'payment', `${status}${amt}${n ? ' · ' + n : ''}`, status);
   if (progress !== o.progress) await addEvent(env, ref, 'admin', 'progress', `${o.progress} → ${progress}`, progress);
   await logActivity(env, 'payments', `${ref}: ${status}${amt}`, ref);
+  // Payment confirmed: "Draft" for this order goes on the studio's checklist for today (only once per order).
+  if (key === 'confirmed' && o.progress !== 'Cancelled') await addOrderTask(env, ref, 'draft');
   return orderDetail(env, ref);
 }
 
@@ -690,8 +693,9 @@ export async function autoCancelUnpaid(env: Env) {
 /** The morning notification (about 8.30 am Malaysia time): today's checklist in one line. Nothing is sent on a quiet day. */
 export async function morningSummary(env: Env) {
   const os = (await env.DB.prepare(`SELECT ${LIST_COLS} FROM orders WHERE state = 'submitted' AND progress != 'Cancelled' ORDER BY submitted_at DESC LIMIT 3000`).all<Row>()).results;
-  const t = todayList(os), unpaid = unpaidList(os).length, fresh = os.filter((o) => o.is_new).length;
+  const t = todayList(os), unpaid = unpaidList(os).length, fresh = os.filter((o) => o.is_new).length, tasks = await openTaskCount(env);
   const parts = [
+    [tasks, 'task on your checklist', 'tasks on your checklist'],
     [fresh, 'new order', 'new orders'], [t.receipts.length, 'receipt to verify', 'receipts to verify'], [t.drafts.length, 'draft due', 'drafts due'],
     [t.deliveries.length, 'order due', 'orders due'], [unpaid, 'unpaid order to follow up', 'unpaid orders to follow up'], [t.reminders.length, 'download reminder', 'download reminders'],
     [t.filesToRemove.length, 'Drive folder to clear', 'Drive folders to clear'], [t.quotes.length, 'quotation expiring', 'quotations expiring'],
@@ -739,6 +743,7 @@ export async function overview(env: Env) {
       cancelled: count((o) => o.progress === 'Cancelled'),
       customRequests: count((o) => o.type === 'custom' && !['Converted to Order', 'Rejected'].includes(o.request_status ?? '') && o.progress !== 'Cancelled'),
       overdue: count((o) => !DONE.includes(o.progress) && !!(o.deadline || o.need_by) && (o.deadline || o.need_by) < today),
+      checklist: await openTaskCount(env),
     },
     money: { revenue, pendingAmount, thisMonth: r2(paid.results.find((r) => r.month === month)?.amount ?? 0) },
     statusCounts, monthly, upcoming, recent,

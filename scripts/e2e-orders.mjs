@@ -222,6 +222,44 @@ try {
   const csv = await page.evaluate(async () => (await fetch('/api/admin/export.csv')).text());
   ok(csv.includes(ref) && csv.includes('Client wants gold font'), 'CSV export has the order');
 
+  /* ---------- my checklist (draft → finalize → deliver after the payment is confirmed) ---------- */
+  console.log('My Checklist');
+  await page.goto(BASE + '/admin?view=checklist', { waitUntil: 'networkidle' });
+  const open = page.getByTestId('checklist-open');
+  const task = (kind) => open.locator(`li[data-ref="${ref}"][data-task="${kind}"]`);
+  const tick = async (kind, toast) => { await task(kind).getByRole('checkbox').click(); await page.getByText(toast, { exact: true }).waitFor(); };
+  ok(await seen(task('draft')), 'confirming the payment put "Draft" for the order on today’s checklist');
+  ok((await task('draft').innerText()).includes('Step 1 of 3') && (await task('draft').innerText()).includes('Aina'), 'Draft shows the order number, step and customer');
+  await tick('draft', 'Draft done ✓ Finalize is next.');
+  ok(await seen(task('finalize')), 'ticking Draft adds Finalize');
+  ok(await page.getByTestId('checklist-done').locator(`li[data-ref="${ref}"][data-task="draft"]`).isVisible(), 'Draft is under Done today');
+  await page.getByTestId('checklist-done').locator(`li[data-ref="${ref}"][data-task="draft"]`).getByRole('checkbox').click();
+  await page.getByText('Unticked.', { exact: true }).waitFor();
+  ok(await seen(task('draft')) && (await task('finalize').count()) === 0, 'unticking Draft takes Finalize back off');
+  await tick('draft', 'Draft done ✓ Finalize is next.');
+  await tick('finalize', 'Finalized ✓ Deliver is next.');
+  ok(await seen(task('deliver')) && (await task('deliver').innerText()).includes('Deliver Google Drive link to customer'), 'ticking Finalize adds "Deliver Google Drive link to customer"');
+  await tick('deliver', 'Done ✓');
+  ok((await open.locator(`li[data-ref="${ref}"]`).count()) === 0, 'all three steps done: nothing left open for the order');
+  // Own tasks: add, carried over to the next days until ticked, delete.
+  await page.getByTestId('task-input').fill('Order new font licence');
+  await page.getByTestId('task-add').click();
+  await page.getByText('Added to today ✓', { exact: true }).waitFor();
+  ok(await open.locator('li[data-task="own"]', { hasText: 'Order new font licence' }).isVisible(), 'own task added to today');
+  const sql = (command) => new Promise((res) => { const c = spawn('npx', ['wrangler', 'd1', 'execute', 'paperless-orders', '--local', '--persist-to', state, '--command', command], { cwd: root, stdio: 'ignore' }); c.on('exit', res); });
+  const myt2 = new Date(Date.now() + 8 * 3600_000 - 2 * 86400_000).toISOString().slice(0, 10); // 2 days ago, Malaysia time
+  await sql(`UPDATE tasks SET due = '${myt2}' WHERE title = 'Order new font licence'`);
+  await page.getByTestId('refresh').first().click();
+  await seen(open.getByText(/Carried over from .* · 2 days/));
+  ok(await open.locator('li[data-task="own"]', { hasText: 'Order new font licence' }).getByText(/Carried over from .* · 2 days/).isVisible(), 'not ticked 2 days ago: still on today’s list, marked "Carried over · 2 days"');
+  const badge = await page.evaluate(async () => (await (await fetch('/api/admin/overview')).json()).counts.checklist);
+  ok(badge === 1, `dashboard counts 1 open task (${badge})`);
+  await open.locator('li[data-task="own"]', { hasText: 'Order new font licence' }).getByRole('button', { name: 'Delete' }).click();
+  await page.getByText('Deleted.', { exact: true }).waitFor();
+  ok(await seen(page.getByText('All done for today ✿').first()), 'own task deleted: all done for today');
+  await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+  ok(await page.getByTestId('checklist').first().isVisible(), 'the checklist is on the dashboard');
+
   /* ---------- custom request ---------- */
   console.log('Custom request');
   const cpage = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();

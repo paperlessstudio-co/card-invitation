@@ -18,6 +18,17 @@ nothing to update. Links to the website (like "Preview on website") open in a sm
 
 ## Quick guide
 
+### My Checklist (your daily to-do list)
+It's at the top of **Overview**, and on its own page under **My Checklist** in the menu.
+- When you **confirm a payment**, **Draft · PS-XXXXXX** is added for today by itself.
+- Tick **Draft** → **Finalize** comes next. Tick **Finalize** → **Deliver Google Drive link to customer** comes next
+  (with **Copy Drive link** and **Threads ↗** if the order has them).
+- Anything you don't tick stays on the list the next day (it says "Carried over from …"), until you tick it.
+- Ticked by mistake? Tap the tick again to untick it.
+- **Add a task for myself…**: type it, pick the day (today is already chosen), tap **Add**. Your own tasks have
+  **Next day →** and **Delete**.
+- Ticking only marks your list. It doesn't change the order's status or message the customer.
+
 ### Add a new design
 1. **Catalogue Management → + Add New Design**.
 2. Choose the **Category**. The **design code** is filled in for you (e.g. W07). You can change it until the

@@ -91,6 +91,13 @@ const SCHEMA_V2 = [
   // Phones that get Studio Manager notifications (see push.ts). Only the push service address and the phone's
   // public encryption keys: nothing that could be used to sign in.
   `CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, label TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)`,
+  // The studio's checklist (checklist.ts): order steps (draft → finalize → deliver, one of each per order) and own
+  // tasks. `due` = the day it is for (YYYY-MM-DD, Malaysia); not ticked = shown every day after that until ticked.
+  `CREATE TABLE IF NOT EXISTS tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, ref TEXT, title TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+    due TEXT NOT NULL, done_at TEXT, done_on TEXT, created_at TEXT NOT NULL)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS tasks_step ON tasks (ref, kind) WHERE ref IS NOT NULL`,
+  `CREATE INDEX IF NOT EXISTS tasks_open ON tasks (done_at, due)`,
 ];
 
 /** Columns added to orders in schema version 2 (all optional or with a default, so old orders stay valid). */
