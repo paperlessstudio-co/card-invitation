@@ -1,11 +1,20 @@
 /// <reference types="@cloudflare/workers-types" />
 // paperless.co Cloudflare Worker.
-// Runs only for /api/* (the order system) and the preview videos (see "run_worker_first" in wrangler.jsonc).
-// Every page, picture and font is served directly by Cloudflare as a static file, as before.
+// Runs for the website's pages (to put the live catalogue in them), /api/* (orders, catalogue, Studio Manager),
+// /media/* (uploaded design pictures and videos) and preview videos (see "run_worker_first" in wrangler.jsonc).
+// Pictures, fonts and code files are served directly by Cloudflare as static files, as before.
 import { serveVideo } from './video';
 import { HttpError, checkSameSite, ensureSchema, errorResponse, json, type Env } from './lib';
 import { approveQuote, saveDraft, submit, track, trackReceipt, upload } from './orders';
-import { approveQuoteAsAdmin, exportCsv, file, listOrders, login, logout, orderDetail, requireAdmin, setNotes, setPayment, setProgress, setQuote } from './admin';
+import {
+  activity, addExpense, approveQuoteAsAdmin, deleteExpense, exportCsv, file, finance, getTemplates, listCustomers, listOrders, logMessage, login, logout,
+  orderDetail, overview, requireAdmin, saveCustomer, saveTemplates, setDelivery, setDetails, setNotes, setPayment, setProgress, setQuote, setRequestStatus,
+  setRevision, uploadOrderFile,
+} from './admin';
+import {
+  adminCatalogue, catalogueApi, expirePromotions, orderCategories, orderDesigns, previewCatalogue, promotionAction, saveCategory, saveDesign,
+  savePricing, savePromotion, serveMedia, servePage, setCategoryStatus, setDesignStatus, sitemap, uploadMedia,
+} from './catalogue';
 
 async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Promise<Response> {
   const p = url.pathname, m = req.method;
@@ -14,6 +23,7 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
   await ensureSchema(env);
 
   // Customer
+  if (m === 'GET' && p === '/api/catalogue') return catalogueApi(env);
   if (m === 'POST' && p === '/api/uploads') return upload(req, env, url);
   if (m === 'POST' && p === '/api/orders/draft') return saveDraft(req, env);
   if (m === 'POST' && p === '/api/orders/submit') return submit(req, env, url, ctx);
@@ -28,9 +38,31 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
     await requireAdmin(req, env);
     if (m === 'GET' && p === '/api/admin/session') return json({ ok: true });
     if (m === 'POST' && p === '/api/admin/logout-everywhere') return logout(req, env, true);
+    if (m === 'GET' && p === '/api/admin/overview') return overview(env);
     if (m === 'GET' && p === '/api/admin/orders') return listOrders(env);
     if (m === 'GET' && p === '/api/admin/export.csv') return exportCsv(env);
+    if (m === 'GET' && p === '/api/admin/customers') return listCustomers(env);
+    if (m === 'GET' && p === '/api/admin/finance') return finance(env);
+    if (m === 'POST' && p === '/api/admin/expenses') return addExpense(req, env);
+    if (m === 'GET' && p === '/api/admin/activity') return activity(env, url);
+    if (m === 'GET' && p === '/api/admin/templates') return getTemplates(env);
+    if (m === 'POST' && p === '/api/admin/templates') return saveTemplates(req, env);
+    // Catalogue, prices, promotions
+    if (m === 'GET' && p === '/api/admin/catalogue') return adminCatalogue(env);
+    if (m === 'GET' && p === '/api/admin/catalogue/preview') return previewCatalogue(env);
+    if (m === 'POST' && p === '/api/admin/media') return uploadMedia(req, env, url);
+    if (m === 'POST' && p === '/api/admin/pricing') return savePricing(req, env);
+    if (m === 'POST' && p === '/api/admin/designs') return saveDesign(req, env, null);
+    if (m === 'POST' && p === '/api/admin/designs/order') return orderDesigns(req, env);
+    if (m === 'POST' && p === '/api/admin/categories') return saveCategory(req, env, null);
+    if (m === 'POST' && p === '/api/admin/categories/order') return orderCategories(req, env);
+    if (m === 'POST' && p === '/api/admin/promotions') return savePromotion(req, env, null);
     let r: RegExpExecArray | null;
+    if (m === 'POST' && (r = /^\/api\/admin\/designs\/([A-Z]{1,3}\d{2,3})(?:\/(status))?$/.exec(p))) return r[2] ? setDesignStatus(req, env, r[1]) : saveDesign(req, env, r[1]);
+    if (m === 'POST' && (r = /^\/api\/admin\/categories\/([a-z0-9-]{1,80})(?:\/(status))?$/.exec(p))) return r[2] ? setCategoryStatus(req, env, r[1]) : saveCategory(req, env, r[1]);
+    if (m === 'POST' && (r = /^\/api\/admin\/promotions\/([a-z0-9-]{1,60})(?:\/(state))?$/.exec(p))) return r[2] ? promotionAction(req, env, r[1]) : savePromotion(req, env, r[1]);
+    if (m === 'POST' && (r = /^\/api\/admin\/expenses\/(\d+)\/delete$/.exec(p))) return deleteExpense(env, r[1]);
+    if (m === 'POST' && (r = /^\/api\/admin\/customers\/([0-9+]{9,14})$/.exec(p))) return saveCustomer(req, env, r[1]);
     if (m === 'GET' && (r = /^\/api\/admin\/files\/([^/]+)$/.exec(p))) return file(env, r[1], url);
     if ((r = /^\/api\/admin\/orders\/([^/]+)(?:\/([a-z-]+))?$/.exec(p))) {
       const [, ref, action] = r;
@@ -38,6 +70,12 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
       if (m === 'POST' && action === 'payment') return setPayment(req, env, ref);
       if (m === 'POST' && action === 'progress') return setProgress(req, env, ref);
       if (m === 'POST' && action === 'notes') return setNotes(req, env, ref);
+      if (m === 'POST' && action === 'details') return setDetails(req, env, ref);
+      if (m === 'POST' && action === 'revision') return setRevision(req, env, ref);
+      if (m === 'POST' && action === 'delivery') return setDelivery(req, env, ref);
+      if (m === 'POST' && action === 'message') return logMessage(req, env, ref);
+      if (m === 'POST' && action === 'request-status') return setRequestStatus(req, env, ref);
+      if (m === 'POST' && action === 'files') return uploadOrderFile(req, env, ref, url);
       if (m === 'POST' && action === 'quote') return setQuote(req, env, ref);
       if (m === 'POST' && action === 'quote-approve') return approveQuoteAsAdmin(env, ref);
     }
@@ -71,10 +109,20 @@ export default {
     if (url.pathname.startsWith('/api/')) {
       try { return await api(req, env, url, ctx); } catch (e) { return errorResponse(e); }
     }
-    if (url.pathname.startsWith('/portfolio/') && url.pathname.endsWith('/preview.mp4')) return serveVideo(req, env);
-    return env.ASSETS.fetch(req);
+    if (url.pathname.startsWith('/media/')) return serveMedia(req, env, url);
+    if (url.pathname.endsWith('.mp4')) return serveVideo(req, env);
+    try {
+      if (url.pathname === '/sitemap.xml' && env.DB) { await ensureSchema(env); return await sitemap(env, url); }
+      if (env.DB) await ensureSchema(env);
+    } catch (e) { console.error('database unavailable', e); return env.ASSETS.fetch(req); }
+    return servePage(req, env, url);
   },
-  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
-    ctx.waitUntil(cleanup(env));
+  /** Every hour: switch off promotions that reached their end date. Once a day (3 am Malaysia time): clean-up. */
+  async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil((async () => {
+      await ensureSchema(env);
+      await expirePromotions(env);
+      if (new Date(event.scheduledTime).getUTCHours() === 19) await cleanup(env);
+    })());
   },
 } satisfies ExportedHandler<Env>;

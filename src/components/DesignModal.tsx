@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { site } from '../config/site';
-import { addonFits, addonPrice, addons, byCode, onPromo, colourOptions, colourPages, designPath, fittingAddons, formatNames, labelText, money, packagePrice, packages, priceFrom, rsvpAddon, selectionLabel, similarDesigns, totalPrice, type ColourOption, type Design } from '../data/catalogue';
+import { addonFits, addonPrice, addons, byCode, designPackages, onPromo, colourOptions, colourPages, designPath, fittingAddons, formatNames, labelText, money, packagePrice, packages, priceFrom, rsvpAddon, selectionLabel, similarDesigns, totalPrice, type ColourOption, type Design, customPricing } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, copyText, cx, lockScroll, orderMessage, orderLink, customOrderLink } from '../lib/util';
 import { OrderButton } from './Order';
-import { Icon, PackagePrice, PromoTag } from './ui';
+import { DesignNotes, Icon, PackagePrice, PromoNote, PromoTag } from './ui';
 
 /*
  * Design Details Modal.
@@ -268,7 +268,7 @@ export function ColourThemePicker({ d, value, onChange }: { d: Design; value: st
           <span>{opts[0].name} <span className="text-[0.6rem] uppercase tracking-[0.16em] text-ink-soft">· As shown</span></span>
         </p>
         <p className="mt-2.5 text-[0.78rem] text-ink-soft">
-          This design comes in the colours shown. Want different colours? Choose a <Link to="/custom-design" className="underline underline-offset-2">Custom Design</Link> (from {money(site.pricing.custom.from)}).
+          This design comes in the colours shown. Want different colours? Choose a <Link to="/custom-design" className="underline underline-offset-2">Custom Design</Link> (from {money(customPricing.from)}).
         </p>
       </div>
     );
@@ -293,7 +293,7 @@ export function ColourThemePicker({ d, value, onChange }: { d: Design; value: st
         ))}
       </div>
       <p className="mt-2.5 text-[0.78rem] text-ink-soft">
-        The pictures are colour previews of this same design, only the colours change. All colour themes are the same price. Want different colours? Choose a <Link to="/custom-design" className="underline underline-offset-2">Custom Design</Link> (from {money(site.pricing.custom.from)}).
+        The pictures are colour previews of this same design, only the colours change. All colour themes are the same price. Want different colours? Choose a <Link to="/custom-design" className="underline underline-offset-2">Custom Design</Link> (from {money(customPricing.from)}).
       </p>
     </fieldset>
   );
@@ -302,20 +302,22 @@ export function ColourThemePicker({ d, value, onChange }: { d: Design; value: st
 /** Everything inside the modal for one design. */
 function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => void }) {
   const coll = collectionBySlug(d.collection);
-  const [pkg, setPkg] = useState<string>(packages[0].id);
+  const offered = designPackages(d);
+  const firstPkg = (offered[0] ?? packages[0]).id;
+  const [pkg, setPkg] = useState<string>(firstPkg);
   const [extras, setExtras] = useState<string[]>([]);
   const [colour, setColour] = useState(() => colourOptions(d)[0].name);
-  const [text, setText] = useState(() => orderMessage(d, { pkg: packages[0].id }));
+  const [text, setText] = useState(() => orderMessage(d, { pkg: firstPkg }));
   const [copied, setCopied] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
-  const selected = packages.find((p) => p.id === pkg) ?? packages[0];
+  const selected = offered.find((p) => p.id === pkg) ?? offered[0] ?? packages[0];
   const price = totalPrice(d, selected.id, extras);
   const similar = similarDesigns(d, 4);
   const cw = d.colourways[0];
   const chosen = colourOptions(d).find((o) => o.name === colour);
   const choose = (id: string, withExtras = extras, withColour = colour) => {
     // An add-on that doesn't fit the new package (the PDF needs a video) is dropped.
-    const fit = fittingAddons(id, withExtras);
+    const fit = fittingAddons(id, withExtras, d);
     setPkg(id); setExtras(fit); setColour(withColour);
     setText(orderMessage(d, { pkg: id, addons: fit, colour: withColour }));
     setCopied(false);
@@ -340,7 +342,9 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
             <CopyCodeButton code={d.code} />
             <ShareButton d={d} />
           </div>
-          {d.description && <p id="dm-desc" className="mt-5 text-[0.98rem] text-ink-soft">{d.description}</p>}
+          {d.description && <p id="dm-desc" className="mt-5 whitespace-pre-line text-[0.98rem] text-ink-soft">{d.description}</p>}
+          <PromoNote d={d} ids={offered.map((p) => p.id)} className="mt-5" />
+          <DesignNotes d={d} className="mt-5" />
 
           <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5 text-[0.86rem]">
             <div><dt className="eyebrow !text-[0.6rem]">Occasion</dt><dd className="mt-1">{coll?.name} · {d.occasion}</dd></div>
@@ -363,7 +367,7 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
           <fieldset className="mt-6 border-t border-line pt-5">
             <legend className="eyebrow float-left mb-3 w-full">Choose your package</legend>
             <div className="clear-both grid gap-2">
-              {packages.map((p) => {
+              {offered.map((p) => {
                 const pr = packagePrice(d, p.id);
                 return (
                   <label key={p.id}
@@ -372,7 +376,7 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
                     <input type="radio" name={`pkg-${d.code}`} value={p.id} checked={pkg === p.id} onChange={() => choose(p.id)} className="sr-only" />
                     <span className="flex items-center gap-3">
                       <span aria-hidden className={cx('grid size-4 shrink-0 place-items-center rounded-full border', pkg === p.id ? 'border-paper' : 'border-ink/40')}>{pkg === p.id && <span className="size-2 rounded-full bg-paper" />}</span>
-                      <span className="text-[0.74rem] uppercase leading-snug tracking-[0.12em]">{p.label}{onPromo(d, p.id) && <PromoTag />}</span>
+                      <span className="text-[0.74rem] uppercase leading-snug tracking-[0.12em]">{p.label}{onPromo(d, p.id) && <PromoTag d={d} id={p.id} />}</span>
                     </span>
                     {pr !== null && <PackagePrice d={d} id={p.id} className="font-serif text-[1.3rem] leading-none" />}
                   </label>
@@ -380,8 +384,8 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
               })}
             </div>
             <p className="mt-2.5 text-[0.82rem] text-ink-soft">{selected.text}</p>
-            {addons.map((a, i) => {
-              const fits = addonFits(a.id, pkg);
+            {addons.filter((a) => addonPrice(d, a.id) !== null).map((a, i) => {
+              const fits = addonFits(a.id, pkg, d);
               const pr = addonPrice(d, a.id);
               return (
                 <label key={a.id} className={cx('flex items-center justify-between gap-3 border border-dashed border-ink/30 px-4 py-3 transition-colors has-[:checked]:border-solid has-[:checked]:border-ink has-[:checked]:bg-ivory has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-mocha', i === 0 ? 'mt-4' : 'mt-2', fits ? 'cursor-pointer hover:border-ink/60' : 'cursor-not-allowed opacity-55')}>
@@ -399,7 +403,7 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
           </fieldset>
 
           <div className="mt-5 flex items-baseline justify-between gap-4 bg-ivory px-4 py-3.5" aria-live="polite">
-            <p className="text-[0.82rem] text-ink-soft">Selected: <strong className="font-medium text-ink">{selectionLabel(selected.id, extras)}</strong><span className="block">Colour theme: <strong className="font-medium text-ink">{colour}</strong></span></p>
+            <p className="text-[0.82rem] text-ink-soft">Selected: <strong className="font-medium text-ink">{selectionLabel(selected.id, extras, d)}</strong><span className="block">Colour theme: <strong className="font-medium text-ink">{colour}</strong></span></p>
             {price !== null && <p className="font-serif text-[1.6rem] leading-none">{money(price)}</p>}
           </div>
 
@@ -422,7 +426,7 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
               <Link to={customOrderLink(d)} className="btn btn-ghost w-full">Request Custom Design</Link>
             </div>
             <p className="mt-3 text-[0.76rem] text-ink-soft">
-              Enquire via Threads opens our {site.ordering.channelName} profile {site.ordering.handle} and copies your message. Nothing is sent automatically. Tap <strong className="font-medium text-ink">Message</strong>, paste and send. Custom designs start from {money(site.pricing.custom.from)} by quotation (RSVP not included; add RSVP for +{money(rsvpAddon.price)}).
+              Enquire via Threads opens our {site.ordering.channelName} profile {site.ordering.handle} and copies your message. Nothing is sent automatically. Tap <strong className="font-medium text-ink">Message</strong>, paste and send. Custom designs start from {money(customPricing.from)} by quotation (RSVP not included; add RSVP for +{money(rsvpAddon.price)}).
             </p>
           </div>
 

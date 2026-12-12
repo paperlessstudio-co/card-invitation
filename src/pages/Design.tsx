@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { site } from '../config/site';
-import { addonFits, addonPrice, addons, onPromo, colourOptions, colourPages, coverImage, designPath, designs, findDesign, fittingAddons, isPortfolio, labelText, money, packagePrice, packages, selectionLabel, similarDesigns, totalPrice } from '../data/catalogue';
+import { addonFits, addonPrice, addons, designPackages, onPromo, colourOptions, colourPages, coverImage, designPath, designs, findDesign, fittingAddons, isPortfolio, labelText, money, packagePrice, packages, selectionLabel, similarDesigns, totalPrice } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, cx, orderMessage, orderLink, customOrderLink } from '../lib/util';
 import { OrderButton } from '../components/Order';
@@ -10,7 +10,7 @@ import { ProductCard } from '../components/Cards';
 import { VideoPreview } from '../components/Media';
 import { PriceList } from '../components/Sections';
 import { ColourThemePicker, CopyCodeButton, ShareButton } from '../components/DesignModal';
-import { Icon, PackagePrice, PromoTag, Reveal } from '../components/ui';
+import { DesignNotes, Icon, PackagePrice, PromoNote, PromoTag, Reveal } from '../components/ui';
 import NotFound from './NotFound';
 
 type Slide = { kind: 'image'; src: string; thumb: string; alt: string } | { kind: 'video'; src: string; poster: string };
@@ -20,7 +20,7 @@ export default function DesignPage() {
   const d = findDesign(param);
   const [cw, setCw] = useState(0);
   const [slide, setSlide] = useState(0);
-  const [pkg, setPkg] = useState<string>(packages[0].id);
+  const [pkg, setPkg] = useState<string>(() => (d ? designPackages(d)[0]?.id : undefined) ?? packages[0].id);
   const [extras, setExtras] = useState<string[]>([]);
   const [colourName, setColourName] = useState(() => (d ? colourOptions(d)[0].name : ''));
   const [zoom, setZoom] = useState(false);
@@ -68,10 +68,11 @@ export default function DesignPage() {
   const next = designs[(idx + 1) % designs.length];
   const related = similarDesigns(d, 4);
   const current = slides[slide];
-  const selected = packages.find((p) => p.id === pkg) ?? packages[0];
+  const offered = designPackages(d);
+  const selected = offered.find((p) => p.id === pkg) ?? offered[0] ?? packages[0];
   const selectedPrice = totalPrice(d, selected.id, extras);
   // An add-on that doesn't fit the new package (the PDF needs a video) is dropped.
-  const choosePkg = (id: string) => { setPkg(id); setExtras((x) => fittingAddons(id, x)); };
+  const choosePkg = (id: string) => { setPkg(id); setExtras((x) => fittingAddons(id, x, d)); };
   // Every colour option with artwork switches the gallery: a colourway, or a colour theme's colour preview.
   // The same page stays open; from the video or a mockup it jumps to the invitation in the new colours.
   const artIndex = d.mockups.length ? 1 : 0;
@@ -134,7 +135,9 @@ export default function DesignPage() {
               <CopyCodeButton code={d.code} />
               <ShareButton d={d} />
             </div>
-            {d.description && <p className="mt-6 text-[1.04rem] text-ink-soft">{d.description}</p>}
+            {d.description && <p className="mt-6 whitespace-pre-line text-[1.04rem] text-ink-soft">{d.description}</p>}
+            <PromoNote d={d} ids={offered.map((p) => p.id)} className="mt-6" />
+            <DesignNotes d={d} className="mt-6" />
 
             <div className="mt-8 border-t border-line pt-6">
               <ColourThemePicker d={d} value={colourName} onChange={pickColour} />
@@ -143,19 +146,19 @@ export default function DesignPage() {
             <div className="mt-6 border-t border-line pt-6">
               <p className="eyebrow mb-3">Package</p>
               <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Package">
-                {packages.map((p) => {
+                {offered.map((p) => {
                   const pr = packagePrice(d, p.id);
                   return (
                     <button key={p.id} type="button" role="radio" aria-checked={pkg === p.id} onClick={() => choosePkg(p.id)}
                       className={cx('flex items-center justify-between gap-2 border px-3.5 py-3 text-left transition last:odd:col-span-2', pkg === p.id ? 'border-ink bg-ink text-paper' : 'border-line hover:border-ink/50')}>
-                      <span className="text-[0.72rem] uppercase leading-snug tracking-[0.12em]">{p.short}{onPromo(d, p.id) && <PromoTag />}</span>
+                      <span className="text-[0.72rem] uppercase leading-snug tracking-[0.12em]">{p.short}{onPromo(d, p.id) && <PromoTag d={d} id={p.id} />}</span>
                       {pr !== null && <PackagePrice d={d} id={p.id} className="font-serif text-[1.25rem] leading-none" />}
                     </button>
                   );
                 })}
               </div>
-              {addons.map((a) => {
-                const fits = addonFits(a.id, pkg);
+              {addons.filter((a) => addonPrice(d, a.id) !== null).map((a) => {
+                const fits = addonFits(a.id, pkg, d);
                 const pr = addonPrice(d, a.id);
                 return (
                   <label key={a.id} className={cx('mt-2 flex items-center justify-between gap-3 border border-dashed border-ink/30 px-3.5 py-3 transition-colors has-[:checked]:border-solid has-[:checked]:border-ink has-[:checked]:bg-ivory has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-mocha', fits ? 'cursor-pointer hover:border-ink/60' : 'cursor-not-allowed opacity-55')}>
@@ -179,11 +182,11 @@ export default function DesignPage() {
             </div>
 
             <div className="mt-7">
-              <p className="mb-3 flex items-baseline justify-between gap-4 bg-ivory px-4 py-3 text-[0.82rem] text-ink-soft" aria-live="polite">Selected: <span><strong className="font-medium text-ink">{selectionLabel(selected.id, extras)}</strong><span className="block">Colour theme: <strong className="font-medium text-ink">{colourName}</strong></span></span>{selectedPrice !== null && <span className="ml-auto font-serif text-[1.4rem] leading-none text-ink">{money(selectedPrice)}</span>}</p>
+              <p className="mb-3 flex items-baseline justify-between gap-4 bg-ivory px-4 py-3 text-[0.82rem] text-ink-soft" aria-live="polite">Selected: <span><strong className="font-medium text-ink">{selectionLabel(selected.id, extras, d)}</strong><span className="block">Colour theme: <strong className="font-medium text-ink">{colourName}</strong></span></span>{selectedPrice !== null && <span className="ml-auto font-serif text-[1.4rem] leading-none text-ink">{money(selectedPrice)}</span>}</p>
               <Link to={orderLink(d, { pkg, addons: extras, colour: colourName })} className="btn btn-solid w-full !py-4">Order This Design{selectedPrice !== null ? ` · ${money(selectedPrice)}` : ''}</Link>
               <OrderButton title={`Enquire about ${d.code}`} message={orderMessage(d, { pkg, addons: extras, colour: colourName })} className="btn btn-outline mt-3 w-full"><Icon.threads />Enquire via Threads</OrderButton>
               <Link to={customOrderLink(d)} className="btn btn-ghost mt-2 w-full">Request Custom Design</Link>
-              <p className="mt-3 text-[0.78rem] text-ink-soft">Order This Design opens our order form with “{d.code} · {selectionLabel(selected.id, extras)} · {colourName}” filled in. You pay by DuitNow QR and upload your receipt; your order is confirmed after we verify the payment. Questions first? Enquire via Threads ({site.ordering.handle}) copies your enquiry; nothing is sent automatically. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
+              <p className="mt-3 text-[0.78rem] text-ink-soft">Order This Design opens our order form with “{d.code} · {selectionLabel(selected.id, extras, d)} · {colourName}” filled in. You pay by DuitNow QR and upload your receipt; your order is confirmed after we verify the payment. Questions first? Enquire via Threads ({site.ordering.handle}) copies your enquiry; nothing is sent automatically. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
             </div>
 
             <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-[0.88rem]">

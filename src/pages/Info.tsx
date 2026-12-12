@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
-import { designs, money, pick } from '../data/catalogue';
+import { designs, money, pick, customPricing, rsvpAddon } from '../data/catalogue';
 import { ArtFan } from '../components/Cards';
 import { asset, customMessage, customOrderLink, helloMessage } from '../lib/util';
 import { OrderButton } from '../components/Order';
@@ -63,7 +63,7 @@ export function HowToOrder() {
     ['How do I pay?', 'Place your order with the Order Now form. At the end you’ll see the exact amount and our DuitNow QR code: scan it with your banking or e-wallet app, pay, then upload your receipt. Your order is confirmed once we verify the payment. Full payment is required before the design process begins.'],
     ['How do I track my order?', 'Open Track Order (link at the bottom of every page) and enter your order number (PS-XXXXXX) and the phone number you used.'],
     ['What do I need to send?', 'The order form asks for everything: design, package, colour theme and your event details. See “What to prepare” above to have it ready.'],
-    ['How much is a custom design?', `Custom designs start from ${money(site.pricing.custom.packages.image)} (Static), ${money(site.pricing.custom.packages.video)} (Video) or ${money(site.pricing.custom.packages['video-image'])} (Combo). ${site.pricing.custom.rsvpNote} ${site.pricing.custom.rsvpHelp} Send a free request and we reply with a quotation; you pay only after you approve it.`],
+    ['How much is a custom design?', `Custom designs start from ${money(customPricing.packages.image)} (Static), ${money(customPricing.packages.video)} (Video) or ${money(customPricing.packages['video-image'])} (Combo). ${site.pricing.custom.rsvpNote} RSVP can be added for +${money(rsvpAddon.price)}. Send a free request and we reply with a quotation; you pay only after you approve it.`],
     ['How long does it take?', `Estimated completion is ${site.processingTime}.`],
     ['Can I change the wording or language?', 'Yes. Designs can be written in Bahasa Melayu, English or a mix of both, and the wording is fully customisable.'],
     ['How many revisions are included?', site.revisions],
@@ -115,17 +115,17 @@ export function CustomDesign() {
           </ul>
           <Reveal className="mt-10 border border-line bg-ivory p-6 sm:p-7">
             <p className="eyebrow">Custom invitations</p>
-            <p className="mt-3 font-serif text-[2rem] leading-none">Starting from {money(site.pricing.custom.from)}</p>
+            <p className="mt-3 font-serif text-[2rem] leading-none">Starting from {money(customPricing.from)}</p>
             <p className="mt-3 text-[0.95rem] text-ink-soft">Create something unique for your special occasion.</p>
             <ul className="mt-4 space-y-1.5 text-[0.95rem]">
               {site.pricing.custom.features.map((f) => <li key={f} className="flex gap-2.5"><span className="mt-[0.65em] size-1 shrink-0 rounded-full bg-rose" />{f}</li>)}
             </ul>
             <dl className="mt-5 grid grid-cols-3 gap-px border border-line bg-line text-center">
               {[['Static', 'image'], ['Video', 'video'], ['Combo', 'video-image']].map(([label, id]) => (
-                <div key={id} className="bg-paper px-2 py-3"><dt className="text-[0.66rem] uppercase tracking-[0.16em] text-ink-soft">{label}</dt><dd className="mt-1 font-serif text-[1.4rem] leading-none">from {money(site.pricing.custom.packages[id])}</dd></div>
+                <div key={id} className="bg-paper px-2 py-3"><dt className="text-[0.66rem] uppercase tracking-[0.16em] text-ink-soft">{label}</dt><dd className="mt-1 font-serif text-[1.4rem] leading-none">from {money(customPricing.packages[id])}</dd></div>
               ))}
             </dl>
-            <p className="mt-5 border-l-2 border-rose pl-4 text-[0.9rem] text-ink-soft"><strong className="font-medium text-ink">{site.pricing.custom.rsvpNote}</strong> {site.pricing.custom.rsvpHelp}</p>
+            <p className="mt-5 border-l-2 border-rose pl-4 text-[0.9rem] text-ink-soft"><strong className="font-medium text-ink">{site.pricing.custom.rsvpNote}</strong> {`RSVP can be added for +${money(rsvpAddon.price)}.`}</p>
           </Reveal>
           <Reveal className="mt-8 border-l-2 border-rose pl-5 text-ink-soft">Have a design reference? Feel free to share it with us. We also welcome personalised design requests.</Reveal>
           <Reveal className="mt-9 flex flex-col gap-3 sm:flex-row"><Link to={customOrderLink()} className="btn btn-solid w-full sm:w-auto">Request Custom Design</Link><OrderButton title="Ask about a custom design" message={customMessage()} className="btn btn-outline w-full sm:w-auto"><Icon.threads />Ask on Threads</OrderButton></Reveal>

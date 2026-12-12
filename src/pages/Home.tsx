@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
-import { designs, pick, portfolio } from '../data/catalogue';
+import { designs, featured, homepageDesigns, pick, portfolio } from '../data/catalogue';
 import { collections } from '../data/collections';
 import { asset } from '../lib/util';
 import { useSeo } from '../lib/seo';
@@ -11,8 +11,10 @@ import { Icon, Reveal, SectionHeading } from '../components/ui';
 
 function Hero() {
   // Your own designs lead the homepage; falls back to whatever portfolio pieces exist.
-  const hero = [...pick('W01', 'E04', 'E01'), ...portfolio].filter((d, i, all) => all.indexOf(d) === i);
-  const heroVideo = pick('E04')[0] ?? portfolio.find((d) => d.video);
+  // Chosen in Studio Manager ("Show on homepage"); falls back to the original choice, then any design.
+  const chosen = homepageDesigns();
+  const hero = [...(chosen.length ? chosen : pick('W01', 'E04', 'E01')), ...featured, ...portfolio].filter((d, i, all) => all.indexOf(d) === i);
+  const heroVideo = hero.slice(0, 3).find((d) => d.video && d.code === 'E04') ?? hero.slice(0, 3).find((d) => d.video) ?? portfolio.find((d) => d.video);
   return (
     <section className="relative overflow-hidden">
       <div className="container-x grid gap-12 pb-20 pt-8 lg:grid-cols-12 lg:gap-8 lg:pb-28 lg:pt-14">
@@ -80,7 +82,7 @@ function Portfolio() {
         <Reveal><Link to="/collections?type=portfolio" className="btn btn-ghost">View the portfolio <Icon.arrow /></Link></Reveal>
       </div>
       <div className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 sm:gap-x-6">
-        {portfolio.map((d, i) => <ProductCard key={d.code} d={d} delay={(i % 3) * 80} />)}
+        {[...featured, ...portfolio.filter((d) => !d.featured)].map((d, i) => <ProductCard key={d.code} d={d} delay={(i % 3) * 80} />)}
       </div>
     </section>
   );

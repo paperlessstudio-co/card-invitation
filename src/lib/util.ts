@@ -1,4 +1,4 @@
-import { addonPrice, addons, colourOptions, fittingAddons, money, packages, totalPrice, type Design } from '../data/catalogue';
+import { addonPrice, addons, colourOptions, designPackages, fittingAddons, money, packages, totalPrice, type Design } from '../data/catalogue';
 
 /** Prefix a public asset path with the deploy base (works on root and sub-path hosting). */
 export const asset = (p: string) => `${import.meta.env.BASE_URL}${p.replace(/^\//, '')}`;
@@ -9,10 +9,10 @@ export const asset = (p: string) => `${import.meta.env.BASE_URL}${p.replace(/^\/
  */
 export function orderMessage(d: Design, opts: { pkg?: string; addons?: string[]; colour?: string } = {}) {
   const colour = colourOptions(d).find((c) => c.name === opts.colour) ?? colourOptions(d)[0];
-  const pkg = packages.find((p) => p.id === opts.pkg) ?? packages[0];
+  const pkg = designPackages(d).find((p) => p.id === opts.pkg) ?? designPackages(d)[0] ?? packages[0];
   const price = totalPrice(d, pkg.id, opts.addons);
   // "Combo Package (Video + Static Image) + RSVP add-on (+RM15) + PDF of Video Invitation add-on (+RM2)"
-  const extras = fittingAddons(pkg.id, opts.addons).map((id) => {
+  const extras = fittingAddons(pkg.id, opts.addons, d).map((id) => {
     const add = addonPrice(d, id);
     return ` + ${addons.find((a) => a.id === id)!.label} add-on${add !== null ? ` (+${money(add)})` : ''}`;
   });

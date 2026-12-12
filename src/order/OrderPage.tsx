@@ -6,7 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { site } from '../config/site';
 import { PackagePrice } from '../components/ui';
 import { collections } from '../data/collections';
-import { addonFits, addonPrice, addons, byCode, onPromo, colourOptions, designs, money, packagePrice, packages, priceFrom, type Design } from '../data/catalogue';
+import { addonFits, addonPrice, addons, byCode, customPricing, designPackages, onPromo, colourOptions, designs, money, packagePrice, packages, priceFrom, promoFor, type Design } from '../data/catalogue';
 import { useSeo } from '../lib/seo';
 import { asset, cx } from '../lib/util';
 import { ApiError, checkFile, post, uploadFile, type UploadKind } from './api';
@@ -16,7 +16,7 @@ import { Alert, Choice, Field, Note, PaymentBox, Uploader, focusFirstError, loca
 const STORE = 'ps-order-v1';
 export const LAST_ORDER = 'ps-last-order';
 
-interface Draft { ref: string; token: string; total: number; lines: PriceLine[]; estimate: boolean }
+interface Draft { ref: string; token: string; total: number; lines: PriceLine[]; estimate: boolean; original?: number; discount?: number }
 interface State { step: number; order: OrderInput; refs: UploadItem[]; receipt: UploadItem | null; terms: boolean; draft: Draft | null; reviewed: boolean; picking: boolean; from: string }
 const fresh = (): State => ({ step: 1, order: emptyOrder(), refs: [], receipt: null, terms: false, draft: null, reviewed: false, picking: false, from: '' });
 
@@ -33,9 +33,10 @@ function fromLink(q: URLSearchParams): State | null {
   const code = (q.get('code') || '').toUpperCase();
   const d = code ? byCode(code) : undefined;
   if (d) {
-    const pkg = packages.some((p) => p.id === q.get('package')) ? q.get('package')! : 'video-image';
+    const offered = designPackages(d);
+    const pkg = offered.some((p) => p.id === q.get('package')) ? q.get('package')! : (offered.find((p) => p.id === 'video-image') ?? offered[0]).id;
     const colour = colourOptions(d).find((c) => c.name === q.get('colour'))?.name ?? colourOptions(d)[0].name;
-    s.order = { ...s.order, type: 'catalogue', design: { code: d.code, colour }, pkg, addons: (q.get('addons') || '').split(',').filter((id) => addons.some((a) => a.id === id) && addonFits(id, pkg)) };
+    s.order = { ...s.order, type: 'catalogue', design: { code: d.code, colour }, pkg, addons: (q.get('addons') || '').split(',').filter((id) => addons.some((a) => a.id === id) && addonFits(id, pkg, d)) };
     s.from = d.code;
     return s;
   }
@@ -255,7 +256,7 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
         <legend className="sr-only">Order type</legend>
         <div className="grid gap-2.5">
           <Choice name="type" checked={o.type === 'catalogue'} onSelect={() => setType('catalogue')} title="Existing catalogue design" text="Choose one of our designs and personalise it." />
-          <Choice name="type" checked={o.type === 'custom'} onSelect={() => setType('custom')} title="Custom invitation design" text={`Designed from your idea. From ${money(site.pricing.custom.from)}, price confirmed by quotation.`} />
+          <Choice name="type" checked={o.type === 'custom'} onSelect={() => setType('custom')} title="Custom invitation design" text={`Designed from your idea. From ${money(customPricing.from)}, price confirmed by quotation.`} />
         </div>
       </fieldset>
 
@@ -313,7 +314,7 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
 
       {o.type === 'custom' && (
         <>
-          <Note>Custom invitations start from <strong className="font-medium text-ink">{money(site.pricing.custom.from)}</strong>. <strong className="font-medium text-ink">{site.pricing.custom.rsvpNote}</strong> We send you a quotation first; you pay only after you approve it.</Note>
+          <Note>Custom invitations start from <strong className="font-medium text-ink">{money(customPricing.from)}</strong>. <strong className="font-medium text-ink">{site.pricing.custom.rsvpNote}</strong> We send you a quotation first; you pay only after you approve it.</Note>
           <Field label="Describe the design you’d like" required area rows={5} placeholder="e.g. a soft garden arch with roses, our photo in the middle…" {...field('custom', 'desc')} />
           <Field label="Preferred theme" placeholder="e.g. garden, songket, fairytale" {...field('custom', 'theme')} />
           <Field label="Colour palette" placeholder="e.g. sage green, ivory and gold" {...field('custom', 'palette')} />
@@ -329,17 +330,17 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
 
 function StepPackage({ s, d, edit }: { s: State; d?: Design; edit: (fn: (o: OrderInput) => OrderInput) => void }) {
   const o = s.order, custom = o.type === 'custom';
-  const choose = (pkg: string) => edit((ord) => ({ ...ord, pkg, addons: ord.addons.filter((id) => addonFits(id, pkg)) }));
+  const choose = (pkg: string) => edit((ord) => ({ ...ord, pkg, addons: ord.addons.filter((id) => addonFits(id, pkg, custom ? undefined : d)) }));
   const toggle = (id: string) => edit((ord) => ({ ...ord, addons: ord.addons.includes(id) ? ord.addons.filter((x) => x !== id) : [...ord.addons, id] }));
   return (
     <>
       <fieldset className="mt-6">
         <legend className="sr-only">Package</legend>
         <div className="grid gap-2.5">
-          {packages.map((p) => {
-            const price = custom ? site.pricing.custom.packages[p.id] : d ? packagePrice(d, p.id) : null;
+          {(custom || !d ? packages : designPackages(d)).map((p) => {
+            const price = custom ? customPricing.packages[p.id] : d ? packagePrice(d, p.id) : null;
             const promo = !custom && d && onPromo(d, p.id);
-            return <Choice key={p.id} name="pkg" checked={o.pkg === p.id} onSelect={() => choose(p.id)} title={promo ? `${p.label} · ${site.pricing.promo.label}` : p.label} text={p.text}
+            return <Choice key={p.id} name="pkg" checked={o.pkg === p.id} onSelect={() => choose(p.id)} title={promo ? `${p.label} · ${promoFor(d!, p.id)?.badge ?? 'Promo'}` : p.label} text={p.text}
               price={price != null ? (promo ? <PackagePrice d={d!} id={p.id} /> : <>{custom && <span className="mr-1 font-sans text-[0.75rem]">from</span>}{money(price)}</>) : null} />;
           })}
         </div>
@@ -347,8 +348,8 @@ function StepPackage({ s, d, edit }: { s: State; d?: Design; edit: (fn: (o: Orde
       <fieldset className="mt-7">
         <legend className="text-[0.92rem]">Add-ons</legend>
         <div className="mt-2 grid gap-2.5">
-          {addons.map((a) => {
-            const fits = addonFits(a.id, o.pkg);
+          {addons.filter((a) => custom || !d || addonPrice(d, a.id) !== null).map((a) => {
+            const fits = addonFits(a.id, o.pkg, custom ? undefined : d);
             const price = custom ? a.price : d ? addonPrice(d, a.id) : null;
             return <Choice key={a.id} kind="checkbox" name={`addon-${a.id}`} checked={fits && o.addons.includes(a.id)} disabled={!fits} onSelect={() => toggle(a.id)}
               title={`Add ${a.label}`} text={fits ? a.text : 'Available with the Video or Combo package.'} price={price != null ? `+${money(price)}` : null} />;
@@ -409,7 +410,7 @@ function Section({ title, onEdit, children }: { title: string; onEdit: () => voi
 
 function StepReview({ s, d, goto, setTerms, error }: { s: State; d?: Design; goto: (n: number) => void; setTerms: (v: boolean) => void; error?: string }) {
   const o = s.order, custom = o.type === 'custom', ev = o.ev, draft = s.draft!;
-  const extras = addons.filter((a) => o.addons.includes(a.id) && addonFits(a.id, o.pkg));
+  const extras = addons.filter((a) => o.addons.includes(a.id) && addonFits(a.id, o.pkg, custom ? undefined : d));
   return (
     <>
       <Section title="You" onEdit={() => goto(1)}><Rows rows={[['Name', o.you.name], ['Contact number', o.you.phone], ['Email', o.you.email], ['Threads', o.you.threads]]} /></Section>
@@ -425,6 +426,9 @@ function StepReview({ s, d, goto, setTerms, error }: { s: State; d?: Design; got
 
       <div className="mt-7 border border-line bg-white p-5">
         {draft.lines.map((l) => <p key={l.label} className="flex justify-between gap-4 text-[0.92rem] text-ink-soft"><span>{l.label}</span><span>{money(l.amount)}</span></p>)}
+        {!custom && !!draft.discount && draft.original != null && (
+          <p className="mt-2 flex justify-between gap-4 text-[0.9rem]" data-testid="review-saving"><span className="text-ink-soft">Normal price <s>{money(draft.original)}</s></span><span className="text-mocha">You save {money(draft.discount)}</span></p>
+        )}
         <p className="mt-3 flex items-baseline justify-between gap-4 border-t border-line pt-3"><span>{custom ? 'Price' : 'Total to pay'}</span>
           <span className={cx('font-serif leading-none', custom ? 'text-[1.8rem]' : 'text-[2.6rem]')} data-testid="review-total">{custom ? 'Quotation Pending' : money(draft.total)}</span></p>
         {custom && <p className="mt-2 text-[0.86rem] text-ink-soft">Starting from {money(draft.total)} for what you chose. We’ll send your quotation; you pay only after you approve it.</p>}

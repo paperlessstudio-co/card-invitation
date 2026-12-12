@@ -69,3 +69,19 @@ function acceptRanges(res: Response) {
   h.set('Accept-Ranges', 'bytes');
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
 }
+
+/** Answers a request for a file held in memory, honouring a single "Range: bytes=…" (iPhone video playback). */
+export function bufferResponse(buf: ArrayBuffer, headers: Headers, range: string | null, method = 'GET') {
+  headers.set('Accept-Ranges', 'bytes');
+  const size = buf.byteLength;
+  const m = range ? /^bytes=(\d*)-(\d*)$/.exec(range.trim()) : null;
+  if (!m || (!m[1] && !m[2])) {
+    headers.set('Content-Length', String(size));
+    return new Response(method === 'HEAD' ? null : buf, { status: 200, headers });
+  }
+  const r = parse(m, size);
+  if (!r) { headers.set('Content-Range', `bytes */${size}`); return new Response(null, { status: 416, headers }); }
+  headers.set('Content-Range', `bytes ${r.start}-${r.end}/${size}`);
+  headers.set('Content-Length', String(r.end - r.start + 1));
+  return new Response(method === 'HEAD' ? null : buf.slice(r.start, r.end + 1), { status: 206, headers });
+}

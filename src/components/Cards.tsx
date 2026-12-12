@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
-import { designPath, designsIn, labelText, money, onPromo, packagePrice, packages, priceFrom, type Design } from '../data/catalogue';
+import { designPackages, designPath, designsIn, labelText, money, onPromo, packagePrice, priceFrom, promoFor, type Design } from '../data/catalogue';
 import { collectionBySlug, type Collection } from '../data/collections';
-import { site } from '../config/site';
 import { asset, cx } from '../lib/util';
 import { Icon, Reveal } from './ui';
 import { plainClick, useDesignModal } from './DesignModal';
@@ -33,7 +32,8 @@ export function ProductCard({ d, delay = 0, priority = false }: { d: Design; del
           )}
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
             {d.labels?.map((l) => <span key={l} className="tag tag-label">{labelText[l]}</span>)}
-            {packages.filter((p) => onPromo(d, p.id)).map((p) => <span key={p.id} className="tag tag-promo">{site.pricing.promo.label} · Combo {money(packagePrice(d, p.id)!)}</span>)}
+            {designPackages(d).filter((p) => onPromo(d, p.id)).slice(0, 2).map((p) => <span key={p.id} className="tag tag-promo" data-testid="card-promo">{promoFor(d, p.id)!.badge} · {p.short.split(' · ')[0]} {money(packagePrice(d, p.id)!)}</span>)}
+            {d.featured && <span className="tag tag-label">Featured</span>}
             {d.formats.includes('video') && <span className="tag inline-flex items-center gap-1"><Icon.film />Video</span>}
           </div>
           {d.kind !== 'portfolio' && <span className="absolute right-3 top-3 tag">Sample</span>}
@@ -44,7 +44,7 @@ export function ProductCard({ d, delay = 0, priority = false }: { d: Design; del
         <div className="mt-3.5 sm:mt-4">
           <p className="flex justify-between gap-2 text-[0.64rem] tracking-[0.2em] text-ink-soft"><span>{d.code}</span>{price !== null && <span className="tracking-normal text-[0.78rem] text-ink">from {money(price)}</span>}</p>
           <h3 className="mt-1 font-serif text-[1.25rem] leading-tight sm:text-[1.45rem]">{d.name}</h3>
-          <p className="mt-0.5 text-[0.78rem] text-ink-soft leading-snug">{d.occasion}</p>
+          <p className="mt-0.5 text-[0.78rem] text-ink-soft leading-snug">{d.summary || d.occasion}</p>
           <span className="mt-2.5 inline-flex items-center gap-1.5 border-b border-ink/30 pb-0.5 text-[0.64rem] uppercase tracking-[0.2em] transition-colors group-hover:border-ink">View Details <Icon.arrow className="size-3" /></span>
         </div>
         <p className="sr-only">{coll?.name}.{d.description ? ` ${d.description}` : ''}</p>
@@ -76,6 +76,7 @@ export function ArtFan({ items, className = '', eager = false, top = false }: { 
 /** Cover visual for a collection: its cover mockup photo, or a fan of its portfolio cards. */
 export function CollectionArt({ c, mockup = 0, className = '', eager = false, top = false }: { c: Collection; mockup?: number; className?: string; eager?: boolean; top?: boolean }) {
   const list = designsIn(c.slug);
+  if (c.coverImage) return <div className={cx('overflow-hidden bg-cream', className)}><img src={asset(c.coverImage)} alt={`${c.name} collection`} loading={eager ? 'eager' : 'lazy'} decoding="async" className="size-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-soft)] group-hover:scale-[1.04]" /></div>;
   const cover = list.find((d) => d.code === c.cover) ?? list[0];
   if (!cover) return <div className={cx('bg-cream', className)} />;
   const m = cover.mockups[mockup] ?? cover.mockups[0];

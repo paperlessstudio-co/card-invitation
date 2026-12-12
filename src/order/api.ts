@@ -2,7 +2,7 @@
 import { LIMITS } from './shared';
 
 export class ApiError extends Error {
-  constructor(message: string, public status = 0, public fields: Record<string, string> = {}) { super(message); }
+  constructor(message: string, public status = 0, public fields: Record<string, string> = {}, public data: any = null) { super(message); }
 }
 
 const OFFLINE = 'We couldn’t reach our server. Please check your connection and try again.';
@@ -10,7 +10,7 @@ const OFFLINE = 'We couldn’t reach our server. Please check your connection an
 async function parse(r: Response) {
   let data: any = null;
   try { data = await r.json(); } catch { /* not JSON */ }
-  if (!r.ok) throw new ApiError(data?.error || (r.status === 404 ? 'Online ordering isn’t available here yet.' : 'Something went wrong. Please try again.'), r.status, data?.fields || {});
+  if (!r.ok) throw new ApiError(data?.error || data?.message || (r.status === 404 ? 'Online ordering isn’t available here yet.' : 'Something went wrong. Please try again.'), r.status, data?.fields || {}, data);
   return data;
 }
 

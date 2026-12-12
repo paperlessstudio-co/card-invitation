@@ -1,0 +1,672 @@
+/// <reference types="@cloudflare/workers-types" />
+// The catalogue on the server: designs, categories, prices and promotions live in the D1 database (the single
+// source of truth for the website, the order form and the admin). This file:
+//   • fills the database from the original catalogue files the first time (nothing is lost or changed);
+//   • puts the live catalogue into every page of the website (so admin changes show at once);
+//   • serves uploaded design pictures and videos (/media/…);
+//   • handles the admin's catalogue, price and promotion changes, with checks on every field.
+import {
+  CODE_PATTERN, applyCatalogue, comboSpecialSeed, seedCatalogue, type AddonDef, type CatalogueData, type CustomPricing, type Design, type DesignStatus,
+  type PackageDef, type Promotion,
+} from '../src/data/catalogue';
+import type { Collection } from '../src/data/collections';
+import { HttpError, cleanFileName, extFor, json, logActivity, nowIso, randomId, readJson, sniffType, type Env } from './lib';
+import { bufferResponse } from './video';
+
+type Row = Record<string, any>;
+export type PromoState = 'active' | 'scheduled' | 'inactive' | 'expired' | 'archived';
+export interface AdminPromotion extends Promotion { enabled: boolean; archived: boolean; state: PromoState; createdAt: string; updatedAt: string }
+export interface Pricing { packages: PackageDef[]; addons: AddonDef[]; custom: CustomPricing }
+
+/* ================= first run: move the catalogue into the database ================= */
+
+let seeded = false;
+async function ensureSeeded(env: Env) {
+  if (seeded) return;
+  if (!(await env.DB.prepare(`SELECT 1 FROM meta WHERE key = 'catalogue_seeded'`).first())) {
+    const s = seedCatalogue(), now = nowIso();
+    const { enabled, ...promoData } = comboSpecialSeed();
+    await env.DB.batch([
+      ...s.categories.map((c) => { const { slug, code, name, status, sort, ...data } = c; return env.DB.prepare(
+        `INSERT OR IGNORE INTO categories (slug, code, name, status, sort, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+        .bind(slug, code, name, status ?? 'published', sort ?? 0, JSON.stringify(data), now, now); }),
+      ...s.designs.map((d) => env.DB.prepare(
+        `INSERT OR IGNORE INTO designs (code, category, status, sort, data, created_at, updated_at, published_at) VALUES (?, ?, 'published', ?, ?, ?, ?, ?)`)
+        .bind(d.code, d.collection, d.order ?? 0, JSON.stringify(stripColumns(d)), (d.added || now.slice(0, 10)) + 'T00:00:00.000Z', now, now)),
+      env.DB.prepare(`INSERT OR IGNORE INTO settings (key, value, updated_at) VALUES ('pricing', ?, ?)`).bind(JSON.stringify(s.pricing), now),
+      env.DB.prepare(`INSERT OR IGNORE INTO promotions (id, enabled, archived, data, created_at, updated_at) VALUES (?, ?, 0, ?, ?, ?)`)
+        .bind(promoData.id, enabled ? 1 : 0, JSON.stringify(promoData), now, now),
+      env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('catalogue_seeded', ?)`).bind(now),
+      env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('catalogue_version', ?)`).bind(Date.now().toString(36)),
+    ]);
+    await logActivity(env, 'catalogue', `Catalogue moved into the Studio Manager: ${s.designs.length} designs, ${s.categories.length} categories, standard prices and the Combo Special promotion (${enabled ? 'ON' : 'OFF'}), exactly as on the website.`);
+  }
+  seeded = true;
+}
+
+/** Database columns that are stored outside the design's JSON. */
+const stripColumns = (d: Design) => { const { status: _s, order: _o, ...rest } = d; return rest; };
+
+/* ================= reading the catalogue ================= */
+
+const promoState = (p: Promotion, enabled: boolean, archived: boolean, now = Date.now()): PromoState =>
+  archived ? 'archived'
+    : p.endAt && Date.parse(p.endAt) <= now ? 'expired'
+    : !enabled ? 'inactive'
+    : p.startAt && Date.parse(p.startAt) > now ? 'scheduled'
+    : 'active';
+
+const toCategory = (r: Row): Collection => ({ ...JSON.parse(r.data), slug: r.slug, code: r.code, name: r.name, status: r.status, sort: r.sort });
+const toDesign = (r: Row): Design => ({ ...JSON.parse(r.data), code: r.code, collection: r.category, status: r.status, order: r.sort });
+const toPromotion = (r: Row, now = Date.now()): AdminPromotion => {
+  const p = JSON.parse(r.data) as Promotion;
+  return { ...p, id: r.id, enabled: !!r.enabled, archived: !!r.archived, state: promoState(p, !!r.enabled, !!r.archived, now), createdAt: r.created_at, updatedAt: r.updated_at };
+};
+
+async function readAll(env: Env) {
+  await ensureSeeded(env);
+  const [cats, des, set, promos, ver] = await env.DB.batch([
+    env.DB.prepare('SELECT * FROM categories ORDER BY sort, name'),
+    env.DB.prepare('SELECT * FROM designs ORDER BY sort, code'),
+    env.DB.prepare(`SELECT value FROM settings WHERE key = 'pricing'`),
+    env.DB.prepare('SELECT * FROM promotions ORDER BY created_at'),
+    env.DB.prepare(`SELECT value FROM meta WHERE key = 'catalogue_version'`),
+  ]);
+  const now = Date.now();
+  return {
+    categories: (cats.results as Row[]).map(toCategory),
+    designs: (des.results as Row[]).map((r) => ({ ...toDesign(r), _created: r.created_at, _updated: r.updated_at, _published: r.published_at })),
+    pricing: JSON.parse((set.results[0] as Row)?.value ?? JSON.stringify(seedCatalogue().pricing)) as Pricing,
+    promotions: (promos.results as Row[]).map((r) => toPromotion(r, now)),
+    version: String((ver.results[0] as Row)?.value ?? 'v'),
+  };
+}
+
+const publicDesign = (d: Design & Row): Design => {
+  const { source: _src, _created, _updated, _published, ...rest } = d;
+  return rest as Design;
+};
+const publicPromotion = (p: AdminPromotion): Promotion => {
+  const { enabled: _e, archived: _a, state: _s, createdAt: _c, updatedAt: _u, ...rest } = p;
+  return rest;
+};
+
+/**
+ * The catalogue as the website sees it: published designs in published categories, and the promotions that
+ * are switched on and inside their dates right now. `preview` (admin only) adds drafts and hidden categories.
+ */
+export async function loadCatalogue(env: Env, preview = false): Promise<CatalogueData> {
+  const a = await readAll(env);
+  const cats = a.categories.filter((c) => (preview ? c.status !== 'archived' : c.status === 'published'));
+  const slugs = new Set(cats.map((c) => c.slug));
+  return {
+    version: a.version,
+    now: nowIso(),
+    categories: cats,
+    designs: a.designs.filter((d) => slugs.has(d.collection) && (preview ? d.status !== 'archived' : d.status === 'published')).map(publicDesign),
+    pricing: a.pricing,
+    promotions: a.promotions.filter((p) => p.state === 'active').map(publicPromotion),
+    ...(preview ? { preview: true } : {}),
+  };
+}
+
+// The website's copy is kept for a few seconds per server copy, and dropped whenever the admin changes something.
+let cache: { at: number; data: CatalogueData } | null = null;
+export async function publicCatalogue(env: Env) {
+  if (cache && Date.now() - cache.at < 10_000) return cache.data;
+  const data = await loadCatalogue(env);
+  cache = { at: Date.now(), data };
+  return data;
+}
+
+/** Loads the live catalogue and makes it the one the price functions use (call right before pricing). */
+export async function useLiveCatalogue(env: Env) {
+  const data = await loadCatalogue(env);
+  applyCatalogue(data);
+  return data;
+}
+
+/** Marks the catalogue as changed: pages get the new version straight away. */
+async function changed(env: Env) {
+  cache = null;
+  await env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('catalogue_version', ?)`).bind(Date.now().toString(36)).run();
+}
+
+/** GET /api/catalogue — the website's live catalogue (also inside every page). */
+export async function catalogueApi(env: Env) {
+  return json(await publicCatalogue(env), 200, { 'cache-control': 'no-cache' });
+}
+
+/* ================= pages: put the live catalogue into the HTML ================= */
+
+const safeJson = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** 200 if the address is a live design or category page, 404 if it is one that is not on the website (any more). */
+function routeStatus(path: string, data: CatalogueData): { status: 200 | 404 | null; design?: Design; category?: Collection } {
+  let m = /^\/designs\/([^/]+)\/?$/.exec(path);
+  if (m) {
+    const p = decodeURIComponent(m[1]).toUpperCase();
+    const design = data.designs.find((d) => p === d.code || p.startsWith(d.code + '-'));
+    return design ? { status: 200, design } : { status: 404 };
+  }
+  m = /^\/collections\/([^/]+)\/?$/.exec(path);
+  if (m) {
+    const category = data.categories.find((c) => c.slug === m![1]);
+    return category ? { status: 200, category } : { status: 404 };
+  }
+  return { status: null };
+}
+
+/**
+ * Serves a website page with the live catalogue inside it. Pages were pre-rendered when the site was built; a
+ * design or category added later has no pre-rendered page, so it gets the app's empty page and is drawn in the
+ * browser. If the database can't be reached, the pre-rendered page is served unchanged (the site keeps working).
+ */
+export async function servePage(req: Request, env: Env, url: URL): Promise<Response> {
+  const res = await env.ASSETS.fetch(req);
+  if ((req.method !== 'GET' && req.method !== 'HEAD') || !env.DB) return res;
+  const html = (res.headers.get('content-type') || '').includes('text/html');
+  if (!html && res.status !== 404) return res;
+  let data: CatalogueData;
+  try { data = await publicCatalogue(env); } catch (e) { console.error('catalogue unavailable, serving the static page', e); return res; }
+  const route = routeStatus(url.pathname, data);
+  let base = res, status = res.status;
+  if (res.status === 404 && route.status === 200) {
+    base = await env.ASSETS.fetch(new Request(new URL('/404', url), { headers: req.headers }));
+    status = 200;
+  } else if (res.status === 200 && route.status === 404) status = 404;
+  if (!(base.headers.get('content-type') || '').includes('text/html')) return res;
+
+  const headers = new Headers(base.headers);
+  headers.delete('etag'); headers.delete('content-length');
+  headers.set('cache-control', 'no-cache');
+  let rw = new HTMLRewriter().on('head', { element(el) { el.append(`<script id="ps-catalogue" type="application/json">${safeJson(data)}</script>`, { html: true }); } });
+  // Pages drawn in the browser get their own title for link previews and search engines.
+  if (base !== res && route.design) {
+    const d = route.design, title = `${d.name} · ${d.code} — paperless.co`, desc = d.summary || d.description || d.occasion;
+    rw = rw.on('title', { element(el) { el.setInnerContent(title); } })
+      .on('meta[name="description"]', { element(el) { el.setAttribute('content', desc); } })
+      .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', title); } });
+  } else if (base !== res && route.category) {
+    const c = route.category;
+    rw = rw.on('title', { element(el) { el.setInnerContent(`${c.name} Invitations — paperless.co`); } })
+      .on('meta[name="description"]', { element(el) { el.setAttribute('content', c.intro || c.short); } });
+  }
+  return new Response(rw.transform(new Response(base.body, base)).body, { status, headers });
+}
+
+/** /sitemap.xml with every live design and category (new ones included). */
+export async function sitemap(env: Env, url: URL) {
+  const data = await publicCatalogue(env);
+  const pages = ['/', '/collections', '/about', '/how-to-order', '/custom-design', '/contact', '/terms', '/order', '/order/track',
+    ...data.categories.map((c) => `/collections/${c.slug}`), ...data.designs.map((d) => `/designs/${d.code.toLowerCase()}-${d.slug}`)];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${escHtml(url.origin + p)}</loc></url>`).join('\n')}\n</urlset>\n`;
+  return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=600' } });
+}
+
+/* ================= media (public design pictures and videos) ================= */
+
+const MEDIA_NAME = /^[A-Za-z0-9_-]{16,40}\.(webp|jpg|png|mp4)$/;
+export const MEDIA_LIMITS = { image: 10 * 1024 * 1024, video: 25 * 1024 * 1024 } as const;
+
+/** GET /media/<id>.<ext> — an uploaded design picture or video. File names never change, so browsers keep them. */
+export async function serveMedia(req: Request, env: Env, url: URL) {
+  const name = url.pathname.slice('/media/'.length);
+  if (!MEDIA_NAME.test(name) || !env.FILES) return new Response('Not found', { status: 404 });
+  const { value, metadata } = await env.FILES.getWithMetadata<{ mime: string }>(`media/${name}`, 'arrayBuffer');
+  if (!value) return new Response('Not found', { status: 404 });
+  const headers = new Headers({
+    'content-type': metadata?.mime || 'application/octet-stream',
+    'cache-control': 'public, max-age=31536000, immutable',
+    'x-content-type-options': 'nosniff',
+  });
+  return bufferResponse(value, headers, req.headers.get('Range'), req.method);
+}
+
+/** POST /api/admin/media?kind=image|video — body is the file. The browser has already resized pictures. */
+export async function uploadMedia(req: Request, env: Env, url: URL) {
+  const kind = url.searchParams.get('kind');
+  if (kind !== 'image' && kind !== 'video') throw new HttpError(400, 'Unknown upload type.');
+  const max = MEDIA_LIMITS[kind];
+  if (Number(req.headers.get('content-length') || 0) > max) throw new HttpError(413, `This file is larger than ${max / 1048576} MB.`);
+  const buf = new Uint8Array(await req.arrayBuffer());
+  if (!buf.length) throw new HttpError(400, 'This file is empty.');
+  if (buf.length > max) throw new HttpError(413, `This file is larger than ${max / 1048576} MB.`);
+  const mime = sniffType(buf);
+  const ok = kind === 'image' ? ['image/jpeg', 'image/png', 'image/webp'] : ['video/mp4'];
+  if (!mime || !ok.includes(mime)) throw new HttpError(415, kind === 'image' ? 'Please upload a JPG, PNG or WebP picture.' : 'Please upload an MP4 video.');
+  const id = randomId(15), file = `${id}.${extFor(mime)}`;
+  const w = Number(req.headers.get('x-width')) || null, h = Number(req.headers.get('x-height')) || null;
+  await env.FILES.put(`media/${file}`, buf, { metadata: { mime } });
+  await env.DB.prepare('INSERT INTO media (id, file_key, mime, size, width, height, name, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(id, `media/${file}`, mime, buf.length, w, h, cleanFileName(req.headers.get('x-file-name'), mime), nowIso()).run();
+  return json({ id, src: `media/${file}`, mime, size: buf.length, width: w, height: h }, 201);
+}
+
+/* ================= admin: reading ================= */
+
+/** GET /api/admin/catalogue — everything, archived items and every promotion included. */
+export async function adminCatalogue(env: Env) {
+  await expirePromotions(env);
+  const a = await readAll(env);
+  return json({ ...a, now: nowIso(), codes: a.designs.map((d) => d.code) });
+}
+
+/** GET /api/admin/catalogue/preview — the website's catalogue with drafts, for "Preview on website". */
+export async function previewCatalogue(env: Env) {
+  return json(await loadCatalogue(env, true));
+}
+
+/* ================= checks on what the admin sends ================= */
+
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+$/g, '').replace(/^\s+/, '').slice(0, max) : '');
+const bool = (v: unknown) => v === true;
+const list = (v: unknown, max: number, each = 60) => (Array.isArray(v) ? v.map((x) => str(x, each)).filter(Boolean).slice(0, max) : []);
+const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+const MEDIA_PATH = /^(portfolio|media)\/[A-Za-z0-9._/-]+\.(webp|jpg|jpeg|png|mp4)$/;
+const mediaPath = (v: unknown, field: string, errors: Record<string, string>) => {
+  const s = str(v, 200);
+  if (s && (!MEDIA_PATH.test(s) || s.includes('..'))) errors[field] = 'This picture or video could not be used. Please upload it again.';
+  return MEDIA_PATH.test(s) && !s.includes('..') ? s : '';
+};
+
+/** A price in RM: 0–100000 with at most 2 decimals, or null if empty. Throws a field error if it isn't valid. */
+function price(v: unknown, field: string, errors: Record<string, string>): number | null {
+  if (v === '' || v === null || v === undefined) return null;
+  const n = typeof v === 'number' ? v : Number(String(v).replace(/^RM/i, '').trim());
+  if (!Number.isFinite(n) || n < 0 || n > 100000 || Math.round(n * 100) !== n * 100) { errors[field] = 'Enter a price in RM, e.g. 12 or 9.90.'; return null; }
+  return n;
+}
+
+function fail(errors: Record<string, string>) {
+  if (Object.keys(errors).length) throw new HttpError(422, Object.values(errors)[0], errors);
+}
+
+/** Builds a clean design from what the admin sent, keeping everything the admin page doesn't edit (colour themes…). */
+function cleanDesign(r: Row, prev: Design | null, cats: Collection[], pricing: Pricing, errors: Record<string, string>): Design {
+  const code = str(r.code, 6).toUpperCase();
+  if (!CODE_PATTERN.test(code)) errors.code = 'Design codes are 1–3 letters and 2–3 digits, e.g. W07.';
+  const name = str(r.name, 120);
+  if (name.length < 2) errors.name = 'Please enter the design name.';
+  const cat = cats.find((c) => c.slug === r.collection && c.status !== 'archived');
+  if (!cat) errors.collection = 'Please choose a category.';
+
+  const pkgIds = pricing.packages.map((p) => p.id), addonIds = pricing.addons.map((a) => a.id);
+  const disabled = list(r.disabledPackages, 10).filter((id) => pkgIds.includes(id));
+  if (disabled.length >= pkgIds.length) errors.disabledPackages = 'Keep at least one package available.';
+  let own: Record<string, number> | undefined;
+  if (r.price && typeof r.price === 'object' && Object.keys(r.price).length) {
+    own = {};
+    for (const id of [...pkgIds, ...addonIds]) {
+      const v = price(r.price[id], `price.${id}`, errors);
+      if (v !== null) own[id] = v;
+    }
+    if (!Object.keys(own).length) own = undefined;
+  }
+  const fromPrice = price(r.fromPrice, 'fromPrice', errors);
+
+  const swatches = list(r.swatches, 8, 9).filter((h) => /^#[0-9a-fA-F]{6}$/.test(h));
+  const cover = { image: mediaPath(r.cover?.image, 'cover', errors), thumb: mediaPath(r.cover?.thumb || r.cover?.image, 'cover', errors) };
+  const pages = (Array.isArray(r.pages) ? r.pages : []).slice(0, 12).map((p: Row, i: number) => ({
+    image: mediaPath(p?.image, `pages.${i}`, errors), thumb: mediaPath(p?.thumb || p?.image, `pages.${i}`, errors), alt: str(p?.alt, 160) || `${name} · page ${i + 2}`,
+  })).filter((p: Row) => p.image);
+  const videoSrc = mediaPath(r.video?.src, 'video', errors);
+  const video = videoSrc ? {
+    ...(prev?.video?.src === videoSrc ? prev.video : {}),
+    src: videoSrc, poster: mediaPath(r.video?.poster, 'video', errors) || cover.image, aspect: str(r.video?.aspect, 8) || prev?.video?.aspect || '9/16',
+  } : undefined;
+  const labels = list(r.labels, 2).filter((l): l is 'new' | 'bestseller' => l === 'new' || l === 'bestseller');
+  const enabled = pkgIds.filter((id) => !disabled.includes(id));
+  const formats: Design['formats'] = [];
+  if (enabled.some((id) => id !== 'video')) formats.push('static');
+  if (enabled.some((id) => id !== 'image')) formats.push('video');
+
+  const firstCw = prev?.colourways[0];
+  return {
+    ...(prev ?? {}),
+    code, catalogueCode: code, category: cat?.code ?? prev?.category, kind: prev?.kind ?? 'portfolio',
+    slug: slugify(str(r.slug, 80) || name.replace(new RegExp(`^${cat?.name ?? ''}\\s+`, 'i'), '')) || code.toLowerCase(),
+    name, collection: cat?.slug ?? '',
+    occasion: str(r.occasion, 160), summary: str(r.summary, 220), description: str(r.description, 4000),
+    theme: str(r.theme, 160), palette: str(r.palette, 80) || firstCw?.palette || '',
+    styles: list(r.styles, 12, 40), language: str(r.language, 60) || prev?.language || 'Bahasa Melayu',
+    notes: str(r.notes, 1500), packageInfo: str(r.packageInfo, 1500), promoText: str(r.promoText, 300),
+    labels, featured: bool(r.featured), homepage: bool(r.homepage),
+    formats, added: prev?.added ?? nowIso().slice(0, 10), order: prev?.order ?? 0,
+    colourways: [
+      { name: str(r.colourName, 80) || firstCw?.name || 'As shown', palette: str(r.palette, 80) || firstCw?.palette || '', swatches: swatches.length ? swatches : firstCw?.swatches ?? [], image: cover.image, thumb: cover.thumb },
+      ...(prev?.colourways.slice(1) ?? []),
+    ],
+    mockups: prev?.mockups ?? [],
+    pages,
+    video,
+    price: own,
+    disabledPackages: disabled.length ? disabled : undefined,
+    rsvp: r.rsvp === false ? false : undefined,
+    fromPrice: fromPrice ?? undefined,
+  };
+}
+
+/** What a design needs before it can go on the website. */
+function publishProblems(d: Design, pricing: Pricing): string | null {
+  if (!d.colourways[0]?.image) return 'Add a cover picture before publishing.';
+  if (!d.collection) return 'Choose a category before publishing.';
+  const available = pricing.packages.filter((p) => !d.disabledPackages?.includes(p.id) && (d.price?.[p.id] ?? p.price) != null);
+  if (!available.length) return 'Set at least one package price before publishing.';
+  return null;
+}
+
+/** Human list of price changes, e.g. ["Combo: RM20 → RM18"]. */
+function priceChanges(before: Design, after: Design, pricing: Pricing) {
+  const out: string[] = [];
+  const label = (id: string) => pricing.packages.find((p) => p.id === id)?.short ?? pricing.addons.find((a) => a.id === id)?.label ?? id;
+  const eff = (d: Design, id: string) => {
+    if (d.disabledPackages?.includes(id) || (id === 'rsvp' && d.rsvp === false)) return 'off';
+    const v = d.price?.[id] ?? pricing.packages.find((p) => p.id === id)?.price ?? pricing.addons.find((a) => a.id === id)?.price;
+    return v == null ? '—' : `RM${v}`;
+  };
+  for (const id of [...pricing.packages.map((p) => p.id), ...pricing.addons.map((a) => a.id)]) {
+    const a = eff(before, id), b = eff(after, id);
+    if (a !== b) out.push(`${label(id)}: ${a} → ${b}`);
+  }
+  if ((before.fromPrice ?? null) !== (after.fromPrice ?? null)) out.push(`Starting price: ${before.fromPrice != null ? 'RM' + before.fromPrice : 'automatic'} → ${after.fromPrice != null ? 'RM' + after.fromPrice : 'automatic'}`);
+  return out;
+}
+
+const STATUS: DesignStatus[] = ['draft', 'published', 'unpublished', 'archived'];
+
+/* ================= admin: designs ================= */
+
+/** POST /api/admin/designs (new) or /api/admin/designs/:code (edit) { design, status?, confirmPrices? } */
+export async function saveDesign(req: Request, env: Env, code: string | null) {
+  const body = await readJson(req, 256 * 1024);
+  const a = await readAll(env);
+  const prevRow = code ? a.designs.find((d) => d.code === code) : null;
+  if (code && !prevRow) throw new HttpError(404, 'Design not found.');
+  const errors: Record<string, string> = {};
+  const d = cleanDesign(body.design ?? {}, prevRow ? publicDesign(prevRow) : null, a.categories, a.pricing, errors);
+  fail(errors);
+
+  const renamed = !!prevRow && d.code !== prevRow.code;
+  if (!prevRow || renamed) {
+    if (a.designs.some((x) => x.code === d.code)) throw new HttpError(409, `${d.code} is already used by another design. Codes are never reused.`, { code: `${d.code} is already used.` });
+    if (renamed && (prevRow!.status !== 'draft' || prevRow!._published)) throw new HttpError(409, 'The code of a design that has been on the website can’t change (existing orders and links use it).', { code: 'This code can’t change any more.' });
+  }
+  let status: DesignStatus = STATUS.includes(body.status) ? body.status : prevRow?.status ?? 'draft';
+  if (status === 'published') { const p = publishProblems(d, a.pricing); if (p) throw new HttpError(422, p); }
+
+  // Price changes on a design that customers can already see need a yes from the studio first.
+  const changes = prevRow ? priceChanges(publicDesign(prevRow), d, a.pricing) : [];
+  if (changes.length && prevRow?.status === 'published' && body.confirmPrices !== true) {
+    return json({ confirm: true, changes, message: `Change the prices of ${d.code}? Existing orders keep the price they were placed at.` }, 409);
+  }
+
+  const now = nowIso();
+  const sort = prevRow ? prevRow.order : Math.max(0, ...a.designs.filter((x) => x.collection === d.collection).map((x) => x.order ?? 0)) + 10;
+  const publishedAt = status === 'published' ? prevRow?._published ?? now : prevRow?._published ?? null;
+  const data = JSON.stringify(stripColumns({ ...d, order: sort }));
+  const stmts = [];
+  if (renamed) stmts.push(env.DB.prepare('DELETE FROM designs WHERE code = ?').bind(prevRow!.code));
+  if (prevRow && !renamed) {
+    stmts.push(env.DB.prepare('UPDATE designs SET category = ?, status = ?, data = ?, updated_at = ?, published_at = ? WHERE code = ?')
+      .bind(d.collection, status, data, now, publishedAt, d.code));
+  } else {
+    stmts.push(env.DB.prepare('INSERT INTO designs (code, category, status, sort, data, created_at, updated_at, published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(d.code, d.collection, status, sort, data, prevRow?._created ?? now, now, publishedAt));
+  }
+  await env.DB.batch(stmts);
+  await changed(env);
+  if (!prevRow) await logActivity(env, 'catalogue', `Design ${d.code} ${d.name} created (${status})`, d.code);
+  else {
+    await logActivity(env, 'catalogue', `Design ${d.code} ${d.name} edited${renamed ? ` (code was ${prevRow.code})` : ''}${status !== prevRow.status ? ` · ${prevRow.status} → ${status}` : ''}`, d.code);
+    if (changes.length) await logActivity(env, 'prices', `${d.code} prices changed: ${changes.join(', ')}`, d.code);
+  }
+  return json({ ok: true, code: d.code, status });
+}
+
+/** POST /api/admin/designs/:code/status { status } — publish, unpublish, archive or restore (as a draft). */
+export async function setDesignStatus(req: Request, env: Env, code: string) {
+  const body = await readJson(req);
+  if (!STATUS.includes(body.status)) throw new HttpError(400, 'Unknown status.');
+  const a = await readAll(env);
+  const d = a.designs.find((x) => x.code === code);
+  if (!d) throw new HttpError(404, 'Design not found.');
+  if (body.status === 'published') {
+    const p = publishProblems(d, a.pricing);
+    if (p) throw new HttpError(422, p);
+    if (!a.categories.find((c) => c.slug === d.collection && c.status === 'published')) throw new HttpError(422, 'Its category is hidden or archived. Publish the category first.');
+  }
+  const now = nowIso();
+  await env.DB.prepare('UPDATE designs SET status = ?, updated_at = ?, published_at = COALESCE(published_at, ?) WHERE code = ?')
+    .bind(body.status, now, body.status === 'published' ? now : null, code).run();
+  await changed(env);
+  const words: Record<string, string> = { published: 'published on the website', unpublished: 'unpublished (hidden from the website)', archived: 'archived', draft: 'restored as a draft' };
+  await logActivity(env, 'catalogue', `Design ${code} ${d.name} ${words[body.status]}`, code);
+  return json({ ok: true });
+}
+
+/** POST /api/admin/designs/order { codes } — display order (the codes in the new order). */
+export async function orderDesigns(req: Request, env: Env) {
+  const body = await readJson(req);
+  const codes = list(body.codes, 500, 6);
+  if (!codes.length) throw new HttpError(400, 'Nothing to reorder.');
+  await env.DB.batch(codes.map((c, i) => env.DB.prepare('UPDATE designs SET sort = ? WHERE code = ?').bind((i + 1) * 10, c)));
+  await changed(env);
+  await logActivity(env, 'catalogue', `Display order changed: ${codes.slice(0, 12).join(', ')}${codes.length > 12 ? '…' : ''}`);
+  return json({ ok: true });
+}
+
+/* ================= admin: categories ================= */
+
+/** POST /api/admin/categories (new) or /api/admin/categories/:slug { category } */
+export async function saveCategory(req: Request, env: Env, slug: string | null) {
+  const body = await readJson(req);
+  const r = body.category ?? {};
+  const a = await readAll(env);
+  const prev = slug ? a.categories.find((c) => c.slug === slug) : null;
+  if (slug && !prev) throw new HttpError(404, 'Category not found.');
+  const errors: Record<string, string> = {};
+  const name = str(r.name, 60);
+  if (name.length < 2) errors.name = 'Please enter the category name.';
+  const code = str(r.code, 3).toUpperCase();
+  if (!/^[A-Z]{1,3}$/.test(code)) errors.code = 'Use 1–3 letters, e.g. Q for Aqiqah.';
+  else if (a.categories.some((c) => c.code === code && c.slug !== prev?.slug)) errors.code = `${code} is already used by another category.`;
+  const lower = name.toLowerCase();
+  if (a.categories.some((c) => c.name.toLowerCase() === lower && c.slug !== prev?.slug)) errors.name = `There is already a category called ${name}.`;
+  const status = ['published', 'hidden', 'archived'].includes(r.status) ? r.status : prev?.status ?? 'hidden';
+  const coverImage = mediaPath(r.coverImage, 'coverImage', errors);
+  fail(errors);
+  const newSlug = prev?.slug ?? (slugify(name) || code.toLowerCase());
+  if (!prev && a.categories.some((c) => c.slug === newSlug)) throw new HttpError(409, `There is already a category at /collections/${newSlug}.`);
+  const data = {
+    short: str(r.short, 160), intro: str(r.intro, 800), cover: str(r.cover, 6).toUpperCase(), covers: list(r.covers, 8, 40),
+    ...(coverImage ? { coverImage } : {}),
+  };
+  const now = nowIso();
+  if (prev) {
+    await env.DB.prepare('UPDATE categories SET code = ?, name = ?, status = ?, data = ?, updated_at = ? WHERE slug = ?').bind(code, name, status, JSON.stringify(data), now, prev.slug).run();
+  } else {
+    const sort = Math.max(0, ...a.categories.map((c) => c.sort ?? 0)) + 10;
+    await env.DB.prepare('INSERT INTO categories (slug, code, name, status, sort, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(newSlug, code, name, status, sort, JSON.stringify(data), now, now).run();
+  }
+  await changed(env);
+  await logActivity(env, 'catalogue', prev ? `Category ${name} edited${status !== prev.status ? ` · ${prev.status} → ${status}` : ''}` : `Category ${name} (${code}) created (${status})`);
+  return json({ ok: true, slug: newSlug });
+}
+
+/** POST /api/admin/categories/:slug/status { status } */
+export async function setCategoryStatus(req: Request, env: Env, slug: string) {
+  const body = await readJson(req);
+  if (!['published', 'hidden', 'archived'].includes(body.status)) throw new HttpError(400, 'Unknown status.');
+  const row = await env.DB.prepare('SELECT name, status FROM categories WHERE slug = ?').bind(slug).first<Row>();
+  if (!row) throw new HttpError(404, 'Category not found.');
+  await env.DB.prepare('UPDATE categories SET status = ?, updated_at = ? WHERE slug = ?').bind(body.status, nowIso(), slug).run();
+  await changed(env);
+  await logActivity(env, 'catalogue', `Category ${row.name}: ${row.status} → ${body.status}`);
+  return json({ ok: true });
+}
+
+/** POST /api/admin/categories/order { slugs } */
+export async function orderCategories(req: Request, env: Env) {
+  const body = await readJson(req);
+  const slugs = list(body.slugs, 100, 80);
+  await env.DB.batch(slugs.map((s, i) => env.DB.prepare('UPDATE categories SET sort = ? WHERE slug = ?').bind((i + 1) * 10, s)));
+  await changed(env);
+  await logActivity(env, 'catalogue', `Category order changed: ${slugs.join(', ')}`);
+  return json({ ok: true });
+}
+
+/* ================= admin: standard prices ================= */
+
+/** POST /api/admin/pricing { packages: {id: price}, addons: {id: price}, custom: {id: price}, customFrom, confirmPrices } */
+export async function savePricing(req: Request, env: Env) {
+  const body = await readJson(req);
+  const a = await readAll(env);
+  const errors: Record<string, string> = {};
+  const next: Pricing = JSON.parse(JSON.stringify(a.pricing));
+  const changes: string[] = [];
+  for (const p of next.packages) {
+    const v = price(body.packages?.[p.id], `packages.${p.id}`, errors);
+    if (v === null) errors[`packages.${p.id}`] ??= 'Enter a price.';
+    else if (v !== p.price) { changes.push(`${p.short}: RM${p.price} → RM${v}`); p.price = v; }
+  }
+  for (const ad of next.addons) {
+    const v = price(body.addons?.[ad.id], `addons.${ad.id}`, errors);
+    if (v === null) errors[`addons.${ad.id}`] ??= 'Enter a price.';
+    else if (v !== ad.price) { changes.push(`${ad.label} add-on: RM${ad.price} → RM${v}`); ad.price = v; }
+  }
+  for (const id of Object.keys(next.custom.packages)) {
+    const v = price(body.custom?.[id], `custom.${id}`, errors);
+    if (v !== null && v !== next.custom.packages[id]) { changes.push(`Custom ${id}: RM${next.custom.packages[id]} → RM${v}`); next.custom.packages[id] = v; }
+  }
+  const from = price(body.customFrom, 'customFrom', errors);
+  if (from !== null && from !== next.custom.from) { changes.push(`Custom "starting from": RM${next.custom.from} → RM${from}`); next.custom.from = from; }
+  fail(errors);
+  if (!changes.length) return json({ ok: true, changes });
+  if (body.confirmPrices !== true) return json({ confirm: true, changes, message: 'Change the standard prices? Every design that uses standard prices changes too. Existing orders keep their prices.' }, 409);
+  await env.DB.prepare(`INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES ('pricing', ?, ?)`).bind(JSON.stringify(next), nowIso()).run();
+  await changed(env);
+  await logActivity(env, 'prices', `Standard prices changed: ${changes.join(', ')}`);
+  return json({ ok: true, changes });
+}
+
+/* ================= admin: promotions ================= */
+
+function cleanPromotion(r: Row, a: Awaited<ReturnType<typeof readAll>>, errors: Record<string, string>): Omit<Promotion, 'id'> {
+  const name = str(r.name, 80);
+  if (name.length < 2) errors.name = 'Please name the promotion.';
+  const type: Promotion['type'] = ['price', 'percent', 'amount'].includes(r.type) ? r.type : 'price';
+  const value = Number(r.value);
+  if (!Number.isFinite(value) || value <= 0 || Math.round(value * 100) !== value * 100) errors.value = 'Enter the discount, e.g. 10.';
+  else if (type === 'percent' && value > 100) errors.value = 'A percentage can be at most 100.';
+  else if (value > 100000) errors.value = 'That amount is too large.';
+  const scope: Promotion['scope'] = ['all', 'categories', 'designs'].includes(r.scope) ? r.scope : 'all';
+  const categories = list(r.categories, 50, 80).filter((s) => a.categories.some((c) => c.slug === s));
+  const designs = list(r.designs, 500, 6).filter((c) => a.designs.some((d) => d.code === c));
+  if (scope === 'categories' && !categories.length) errors.categories = 'Choose at least one category.';
+  if (scope === 'designs' && !designs.length) errors.designs = 'Choose at least one design.';
+  const packages = list(r.packages, 10).filter((id) => a.pricing.packages.some((p) => p.id === id));
+  const iso = (v: unknown, field: string) => {
+    if (!v) return null;
+    const t = Date.parse(String(v));
+    if (!Number.isFinite(t)) { errors[field] = 'This date isn’t valid.'; return null; }
+    return new Date(t).toISOString();
+  };
+  const startAt = iso(r.startAt, 'startAt'), endAt = iso(r.endAt, 'endAt');
+  if (startAt && endAt && endAt <= startAt) errors.endAt = 'The end must be after the start.';
+  const errs: Record<string, string> = {};
+  const image = mediaPath(r.image, 'image', errs);
+  return {
+    name, description: str(r.description, 600), badge: str(r.badge, 30) || name.slice(0, 30),
+    scope, categories: scope === 'categories' ? categories : [], designs: scope === 'designs' ? designs : [], packages,
+    type, value: Number.isFinite(value) ? value : 0, stackable: bool(r.stackable),
+    startAt, endAt, showExpiry: r.showExpiry !== false, banner: str(r.banner, 160), image: image || undefined,
+  };
+}
+
+const describePromo = (p: Promotion) => `${p.type === 'price' ? `RM${p.value}` : p.type === 'percent' ? `${p.value}% off` : `RM${p.value} off`}`;
+
+/** POST /api/admin/promotions (new) or /api/admin/promotions/:id { promotion, enabled? } */
+export async function savePromotion(req: Request, env: Env, id: string | null) {
+  const body = await readJson(req);
+  const a = await readAll(env);
+  const prev = id ? a.promotions.find((p) => p.id === id) : null;
+  if (id && !prev) throw new HttpError(404, 'Promotion not found.');
+  const errors: Record<string, string> = {};
+  const p = cleanPromotion(body.promotion ?? {}, a, errors);
+  fail(errors);
+  const enabled = typeof body.enabled === 'boolean' ? body.enabled : prev?.enabled ?? false;
+  if (enabled && p.endAt && Date.parse(p.endAt) <= Date.now()) throw new HttpError(422, 'The end date has already passed. Change or clear it to switch this promotion on.', { endAt: 'This end date has passed.' });
+  const now = nowIso();
+  const newId = prev?.id ?? (slugify(p.name).slice(0, 30) || 'promo') + '-' + randomId(4).toLowerCase().replace(/[^a-z0-9]/g, 'x');
+  if (prev) {
+    await env.DB.prepare('UPDATE promotions SET enabled = ?, data = ?, updated_at = ? WHERE id = ?').bind(enabled ? 1 : 0, JSON.stringify({ ...p, id: newId }), now, newId).run();
+  } else {
+    await env.DB.prepare('INSERT INTO promotions (id, enabled, archived, data, created_at, updated_at) VALUES (?, ?, 0, ?, ?, ?)').bind(newId, enabled ? 1 : 0, JSON.stringify({ ...p, id: newId }), now, now).run();
+  }
+  await changed(env);
+  await logActivity(env, 'promotions', prev
+    ? `Promotion “${p.name}” edited (${describePromo(p as Promotion)})${enabled !== prev.enabled ? ` · switched ${enabled ? 'ON' : 'OFF'}` : ''}`
+    : `Promotion “${p.name}” created (${describePromo(p as Promotion)}, ${enabled ? 'ON' : 'OFF'})`, newId);
+  return json({ ok: true, id: newId });
+}
+
+/** POST /api/admin/promotions/:id/state { action: on | off | archive | restore | duplicate } */
+export async function promotionAction(req: Request, env: Env, id: string) {
+  const body = await readJson(req);
+  const a = await readAll(env);
+  const p = a.promotions.find((x) => x.id === id);
+  if (!p) throw new HttpError(404, 'Promotion not found.');
+  const now = nowIso();
+  const set = (enabled: number, archived: number) => env.DB.prepare('UPDATE promotions SET enabled = ?, archived = ?, updated_at = ? WHERE id = ?').bind(enabled, archived, now, id).run();
+  switch (body.action) {
+    case 'on':
+      if (p.archived) throw new HttpError(409, 'Restore this promotion first.');
+      if (p.endAt && Date.parse(p.endAt) <= Date.now()) throw new HttpError(422, 'This promotion’s end date has passed. Edit it to change or clear the end date, then switch it on.');
+      await set(1, 0);
+      await logActivity(env, 'promotions', `Promotion “${p.name}” switched ON${p.startAt && Date.parse(p.startAt) > Date.now() ? ' (scheduled to start ' + p.startAt + ')' : ''}`, id);
+      break;
+    case 'off':
+      await set(0, p.archived ? 1 : 0);
+      await logActivity(env, 'promotions', `Promotion “${p.name}” switched OFF · normal prices are back`, id);
+      break;
+    case 'archive':
+      await set(0, 1);
+      await logActivity(env, 'promotions', `Promotion “${p.name}” archived`, id);
+      break;
+    case 'restore':
+      await set(0, 0);
+      await logActivity(env, 'promotions', `Promotion “${p.name}” restored (OFF)`, id);
+      break;
+    case 'duplicate': {
+      const newId = (slugify(p.name).slice(0, 26) || 'promo') + '-' + randomId(4).toLowerCase().replace(/[^a-z0-9]/g, 'x');
+      const copy = publicPromotion(p);
+      await env.DB.prepare('INSERT INTO promotions (id, enabled, archived, data, created_at, updated_at) VALUES (?, 0, 0, ?, ?, ?)')
+        .bind(newId, JSON.stringify({ ...copy, id: newId, name: `${p.name} (copy)`, startAt: null, endAt: null }), now, now).run();
+      await logActivity(env, 'promotions', `Promotion “${p.name}” duplicated (copy is OFF)`, newId);
+      await changed(env);
+      return json({ ok: true, id: newId });
+    }
+    default: throw new HttpError(400, 'Unknown action.');
+  }
+  await changed(env);
+  return json({ ok: true });
+}
+
+/**
+ * Switches off promotions whose end date has passed and records it (prices already stop using them at the exact
+ * end time; this keeps the switch and the log honest). Runs every hour and whenever the admin opens promotions.
+ */
+export async function expirePromotions(env: Env) {
+  await ensureSeeded(env);
+  const rows = await env.DB.prepare('SELECT id, data FROM promotions WHERE enabled = 1 AND archived = 0').all<Row>();
+  const now = Date.now();
+  const ended = rows.results.filter((r) => { const p = JSON.parse(r.data) as Promotion; return p.endAt && Date.parse(p.endAt) <= now; });
+  if (!ended.length) return 0;
+  await env.DB.batch(ended.map((r) => env.DB.prepare('UPDATE promotions SET enabled = 0, updated_at = ? WHERE id = ?').bind(nowIso(), r.id)));
+  for (const r of ended) await logActivity(env, 'promotions', `Promotion “${JSON.parse(r.data).name}” ended automatically at its end date · normal prices are back`, r.id);
+  await changed(env);
+  return ended.length;
+}

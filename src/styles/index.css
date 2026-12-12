@@ -115,3 +115,30 @@
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .reveal, .reveal-img, .hero-seq > * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
 }
+
+/* ============================================================
+   Studio Manager (/admin) — soft, practical, a little cute
+   ============================================================ */
+@layer components {
+  .sm-card { @apply rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(51,37,29,.04),0_8px_24px_-18px_rgba(51,37,29,.25)]; }
+  .sm-btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-[0.9rem] font-medium transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50; }
+  .sm-btn-sm { @apply min-h-9 rounded-lg px-3 text-[0.82rem]; }
+  .sm-btn-primary { @apply bg-ink text-paper hover:bg-mocha; }
+  .sm-btn-soft { @apply bg-ivory text-ink hover:bg-cream; }
+  .sm-btn-line { @apply border border-line bg-white text-ink hover:border-taupe; }
+  .sm-btn-danger { @apply border border-[#ecd0c5] bg-[#fbf1ec] text-[#8a3a1e] hover:bg-[#f6e1d8]; }
+  .sm-input { @apply min-h-11 w-full rounded-xl border border-line bg-white px-3 text-base text-ink placeholder:text-taupe focus:border-mocha focus:outline-none; }
+  textarea.sm-input { @apply py-2.5 leading-relaxed; }
+  .sm-label { @apply mb-1 block text-[0.82rem] text-ink-soft; }
+  .sm-pill { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.72rem] font-medium; }
+  .sm-tone-good { @apply bg-[#e7eee0] text-[#44583a]; }
+  .sm-tone-warn { @apply bg-[#f7ebd2] text-[#765512]; }
+  .sm-tone-bad { @apply bg-[#f5e0d7] text-[#8a3a1e]; }
+  .sm-tone-info { @apply bg-[#e8e9f2] text-[#3f4868]; }
+  .sm-tone-plain { @apply bg-ivory text-ink-soft; }
+  .sm-tone-dark { @apply bg-ink text-paper; }
+  .sm-h1 { @apply font-serif text-[2rem] leading-none sm:text-[2.4rem]; }
+  .sm-h2 { @apply font-serif text-[1.35rem] leading-tight; }
+  .sm-tab { @apply min-h-10 rounded-lg px-3 text-[0.86rem] text-ink-soft; }
+  .sm-tab[aria-pressed='true'] { @apply bg-white text-ink shadow-[0_1px_3px_rgba(51,37,29,.12)]; }
+}

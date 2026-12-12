@@ -1,0 +1,137 @@
+// Overview: today's numbers, money, what needs attention, deadlines and recent activity. Real data only.
+import { useState } from 'react';
+import { cx } from '../lib/util';
+import { Card, Empty, Loading, PageHead, Stat, StatusPill, day, monthName, rm, useApi, when } from './kit';
+import type { Notice } from './types';
+
+type Go = (v: any, extra?: Record<string, string>) => void;
+interface OverviewData {
+  counts: Record<'total' | 'newOrders' | 'pendingVerification' | 'inProgress' | 'awaitingApproval' | 'completed' | 'cancelled' | 'customRequests' | 'overdue', number>;
+  money: { revenue: number; pendingAmount: number; thisMonth: number };
+  statusCounts: Record<string, number>;
+  monthly: { month: string; amount: number; orders: number }[];
+  upcoming: { ref: string; name: string; design: string; deadline: string; progress: string; event_date: string }[];
+  recent: { at: string; ref: string | null; text: string; who: string }[];
+  notifications: Notice[];
+}
+
+const ORDER = ['New Order', 'Quotation Pending', 'Quotation Sent', 'Quotation Approved', 'Awaiting Payment Verification', 'Payment Confirmed', 'In Design', 'Draft Sent', 'Awaiting Customer Approval', 'Revision', 'Completed', 'Delivered', 'Cancelled'];
+
+export default function Overview({ go }: { go: Go }) {
+  const { data, error } = useApi<OverviewData>('/api/admin/overview');
+  const hour = Number(new Date().toLocaleString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: 'numeric', hour12: false }));
+  const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  if (!data) return <><PageHead title={hello} /><Loading error={error} /></>;
+  const c = data.counts, m = data.money;
+  const open = (ref?: string | null) => ref && /^PS-/.test(ref) ? go('orders', { order: ref }) : undefined;
+  const urgent = data.notifications.filter((n) => n.tone !== 'info');
+  return (
+    <>
+      <PageHead title={`${hello} ✿`} sub={new Date().toLocaleDateString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+        actions={<><button type="button" className="sm-btn sm-btn-line" onClick={() => go('catalogue')}>+ Add design</button><button type="button" className="sm-btn sm-btn-primary" onClick={() => go('promotions')}>Promotions</button></>} />
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="overview-stats">
+        <Stat label="New orders" value={c.newOrders} tone={c.newOrders ? 'warn' : undefined} onClick={() => go('orders', { f: 'new' })} hint="Not opened yet" />
+        <Stat label="Receipts to verify" value={c.pendingVerification} tone={c.pendingVerification ? 'warn' : undefined} onClick={() => go('payments')} hint={rm(m.pendingAmount) + ' waiting'} />
+        <Stat label="In progress" value={c.inProgress} onClick={() => go('orders', { f: 'work' })} hint="Paid, being designed" />
+        <Stat label="Awaiting approval" value={c.awaitingApproval} onClick={() => go('orders', { f: 'approval' })} hint="Draft sent to customer" />
+        <Stat label="Completed / delivered" value={c.completed} onClick={() => go('orders', { f: 'done' })} />
+        <Stat label="Custom requests" value={c.customRequests} onClick={() => go('requests')} hint="Open" />
+        <Stat label="Overdue" value={c.overdue} tone={c.overdue ? 'bad' : undefined} onClick={() => go('calendar')} />
+        <Stat label="All orders" value={c.total} onClick={() => go('orders')} hint={c.cancelled ? `${c.cancelled} cancelled` : undefined} />
+      </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <Card title="Money received" action={<button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => go('finance')}>Finance</button>}>
+          <div className="flex flex-wrap gap-x-8 gap-y-2">
+            <p><span className="block text-[0.74rem] uppercase tracking-[0.12em] text-ink-soft">This month</span><span className="font-serif text-[1.9rem]">{rm(m.thisMonth)}</span></p>
+            <p><span className="block text-[0.74rem] uppercase tracking-[0.12em] text-ink-soft">All time (confirmed)</span><span className="font-serif text-[1.9rem]">{rm(m.revenue)}</span></p>
+            <p><span className="block text-[0.74rem] uppercase tracking-[0.12em] text-ink-soft">Not verified yet</span><span className="font-serif text-[1.9rem] text-ink-soft">{rm(m.pendingAmount)}</span></p>
+          </div>
+          <Bars data={data.monthly} />
+          <p className="mt-2 text-[0.78rem] text-ink-soft">Only payments you confirmed count. Receipts waiting for checking are not money received.</p>
+        </Card>
+        <Card title="Needs attention" action={<button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => go('activity')}>All</button>}>
+          {urgent.length ? (
+            <ul className="grid gap-1.5" data-testid="urgent">
+              {urgent.slice(0, 8).map((n, i) => (
+                <li key={i}><button type="button" onClick={() => (n.kind === 'promotion' ? go('promotions') : open(n.ref))} className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-[0.9rem] hover:bg-ivory">
+                  <span aria-hidden className={cx('mt-1.5 size-2 shrink-0 rounded-full', n.tone === 'urgent' ? 'bg-[#b0532f]' : 'bg-[#c9973a]')} />
+                  <span><span className="sr-only">{n.tone === 'urgent' ? 'Urgent: ' : 'Soon: '}</span>{n.text}</span>
+                </button></li>
+              ))}
+            </ul>
+          ) : <Empty>Nothing urgent. All caught up ✿</Empty>}
+        </Card>
+      </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-3">
+        <Card title="Upcoming deadlines">
+          {data.upcoming.length ? (
+            <ul className="grid gap-1">{data.upcoming.map((u) => (
+              <li key={u.ref}><button type="button" onClick={() => open(u.ref)} className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-ivory">
+                <span className="min-w-0"><span className="block truncate text-[0.92rem]">{u.name} · {u.design}</span><span className="block text-[0.78rem] text-ink-soft">{u.progress}</span></span>
+                <span className="shrink-0 text-[0.84rem]">{day(u.deadline)}</span>
+              </button></li>))}
+            </ul>
+          ) : <Empty>No upcoming deadlines.</Empty>}
+        </Card>
+        <Card title="Orders by status">
+          {Object.keys(data.statusCounts).length ? (
+            <ul className="grid gap-1.5">
+              {ORDER.filter((s) => data.statusCounts[s]).concat(Object.keys(data.statusCounts).filter((s) => !ORDER.includes(s))).map((s) => {
+                const n = data.statusCounts[s], max = Math.max(...Object.values(data.statusCounts));
+                return (
+                  <li key={s} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3">
+                    <span className="flex items-center gap-2"><StatusPill s={s} /></span><span className="text-[0.9rem] tabular-nums">{n}</span>
+                    <span className="col-span-2 mt-0.5 h-1.5 rounded-full bg-ivory"><span className="block h-full rounded-full bg-[#b0643a]/70" style={{ width: `${(n / max) * 100}%` }} /></span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : <Empty>No orders yet.</Empty>}
+        </Card>
+        <Card title="Recent activity">
+          {data.recent.length ? (
+            <ul className="grid gap-2">{data.recent.slice(0, 10).map((r, i) => (
+              <li key={i} className="text-[0.86rem]"><button type="button" onClick={() => open(r.ref)} className="text-left hover:underline" disabled={!r.ref}>
+                <span className={cx('mr-1.5 text-[0.7rem] uppercase tracking-wider', r.who === 'customer' ? 'text-[#3f4868]' : 'text-taupe')}>{r.who === 'customer' ? 'Customer' : 'You'}</span>{r.text}</button>
+                <span className="block text-[0.74rem] text-ink-soft">{when(r.at)}</span></li>))}
+            </ul>
+          ) : <Empty>Nothing yet.</Empty>}
+        </Card>
+      </div>
+    </>
+  );
+}
+
+/** Confirmed money per month (last 6 months): single-series bars, values on hover/tap, a table for screen readers. */
+function Bars({ data }: { data: OverviewData['monthly'] }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const max = Math.max(...data.map((d) => d.amount), 1);
+  const W = 600, H = 170, top = 22, bottom = 24, gap = 18, bw = (W - gap * (data.length + 1)) / data.length;
+  const peak = data.reduce((b, d, i) => (d.amount > data[b].amount ? i : b), 0);
+  return (
+    <figure className="mt-4">
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Confirmed payments per month, last 6 months" onMouseLeave={() => setHover(null)}>
+        <line x1={0} x2={W} y1={H - bottom} y2={H - bottom} stroke="#e6dccf" strokeWidth={1} />
+        {data.map((d, i) => {
+          const h = d.amount ? Math.max(4, ((H - top - bottom) * d.amount) / max) : 0;
+          const x = gap + i * (bw + gap), y = H - bottom - h;
+          const show = hover === i || (hover === null && (i === peak || i === data.length - 1) && d.amount > 0);
+          return (
+            <g key={d.month} onMouseEnter={() => setHover(i)} onClick={() => setHover(i)}>
+              <rect x={x - gap / 2} y={0} width={bw + gap} height={H} fill="transparent" />
+              {h > 0 && <path d={`M${x},${H - bottom} V${y + 4} a4,4 0 0 1 4,-4 H${x + bw - 4} a4,4 0 0 1 4,4 V${H - bottom} Z`} fill="#b0643a" opacity={hover === null || hover === i ? 1 : 0.45} />}
+              {show && <text x={x + bw / 2} y={y - 6} textAnchor="middle" fontSize="13" fill="#33251d">{`RM${d.amount}`}</text>}
+              <text x={x + bw / 2} y={H - 6} textAnchor="middle" fontSize="12" fill="#7a685b">{monthName(d.month).slice(0, 3)}</text>
+            </g>
+          );
+        })}
+      </svg>
+      {hover !== null && <p className="text-center text-[0.8rem] text-ink-soft" aria-live="polite">{monthName(data[hover].month)}: {rm(data[hover].amount)} received · {data[hover].orders} order{data[hover].orders === 1 ? '' : 's'} placed</p>}
+      <table className="sr-only"><caption>Confirmed payments per month</caption><thead><tr><th>Month</th><th>Received</th><th>Orders</th></tr></thead>
+        <tbody>{data.map((d) => <tr key={d.month}><td>{monthName(d.month)}</td><td>{rm(d.amount)}</td><td>{d.orders}</td></tr>)}</tbody></table>
+    </figure>
+  );
+}
