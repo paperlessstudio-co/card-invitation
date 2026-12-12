@@ -49,7 +49,7 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
   page.on('dialog', (d) => d.accept());
-  const cont = () => page.getByRole('button', { name: /^(Continue|Review order|I’ve paid · upload receipt)$/ }).click();
+  const cont = () => page.getByRole('button', { name: /^(Continue|Review order)$/ }).click();
   const noSideScroll = async (label) => ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${label}: no sideways scroll at 390px`);
 
   /* ---------- catalogue order from a design link ---------- */
@@ -95,8 +95,7 @@ try {
   ok(await page.getByText('Please agree to the Terms').isVisible(), 'terms must be ticked');
   await page.locator('#o-terms').check();
   await cont();
-  await page.getByRole('button', { name: 'Submit order' }).click();
-  ok(await page.getByText('Please upload your payment receipt.').isVisible(), 'cannot submit without a receipt');
+  ok(await page.getByRole('button', { name: 'Submit · pay later' }).isVisible(), 'without a receipt the button offers to pay later');
   await page.locator('input[type=file]').setInputFiles({ name: 'receipt.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
   ok(await page.getByText(/JPG, PNG or PDF/).count() > 0, 'wrong file type explained');
   await page.locator('input[type=file]').setInputFiles({ name: 'receipt.png', mimeType: 'image/png', buffer: PNG });
@@ -122,6 +121,35 @@ try {
   const leaked = ['name', 'phone', 'email', 'venue', 'event', 'notes', 'files'].filter((k) => k in pub);
   ok(leaked.length === 0 && !JSON.stringify(pub).includes('Dewan Seri'), 'tracking shows no private details');
 
+  /* ---------- order without a receipt: pay later on Track Order ---------- */
+  console.log('Pay later (no receipt at submit)');
+  await page.goto(BASE + '/order?code=W01&package=image', { waitUntil: 'networkidle' });
+  await page.fill('#o-you-name', 'Nurul Later'); await page.fill('#o-you-phone', '0172223333');
+  await cont(); await cont(); await cont();
+  await page.selectOption('#o-ev-type', 'Aqiqah');
+  await page.fill('#o-ev-main', 'Baby Aisyah'); await page.fill('#o-ev-date', inDays(45)); await page.fill('#o-ev-time', '10 am');
+  await page.fill('#o-ev-venue', 'Rumah, Kajang'); await page.fill('#o-ev-need', inDays(25));
+  await cont();
+  await page.getByTestId('review-total').waitFor();
+  const laterTotal = (await page.getByTestId('review-total').textContent()).trim();
+  await page.locator('#o-terms').check();
+  await cont();
+  await page.getByRole('button', { name: 'Submit · pay later' }).click();
+  await page.waitForURL('**/order/success');
+  const lref = (await page.getByTestId('success-ref').textContent()).trim();
+  ok(await page.getByText('Awaiting Payment').first().isVisible(), `order ${lref} submitted without a receipt: Awaiting Payment`);
+  await page.getByRole('link', { name: 'Pay & upload receipt' }).click();
+  await page.waitForURL('**/order/track**');
+  await page.getByRole('button', { name: 'Track order' }).click();
+  await page.getByTestId('track-stage').waitFor();
+  ok((await page.getByTestId('track-stage').textContent()) === 'Awaiting Payment', 'Track Order shows Awaiting Payment');
+  ok((await page.getByTestId('pay-amount').textContent()) === laterTotal, `Track Order shows the QR and amount ${laterTotal}`);
+  await page.locator('input[type=file]').setInputFiles({ name: 'later.png', mimeType: 'image/png', buffer: PNG });
+  await page.getByText('✓ Uploaded').waitFor();
+  await page.getByRole('button', { name: 'Submit receipt' }).click();
+  await page.getByText('Receipt received.').waitFor();
+  ok((await page.getByTestId('track-payment').textContent()) === 'Pending Verification', 'receipt uploaded later: Pending Verification');
+
   /* ---------- privacy and access ---------- */
   console.log('Access');
   ok((await fetch(BASE + '/api/admin/orders')).status === 401, 'order list needs the admin login');
@@ -139,7 +167,7 @@ try {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.getByTestId('order-list').waitFor();
   ok(await page.getByTestId('order-list').getByText(ref).isVisible(), 'new order in the list');
-  ok(await page.getByTestId('order-list').getByText('New', { exact: true }).isVisible(), 'marked New');
+  ok(await page.getByTestId('order-list').locator('li', { hasText: ref }).getByText('New', { exact: true }).isVisible(), 'marked New');
   await page.getByTestId('order-list').getByText(ref).click();
   await page.getByTestId('detail-ref').waitFor();
   ok(await page.getByText('Dewan Seri').isVisible(), 'admin sees the full details');

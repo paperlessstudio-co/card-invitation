@@ -106,29 +106,33 @@ export async function submit(req: Request, env: Env, url: URL, ctx: ExecutionCon
   if (typeof body.ref !== 'string' || typeof body.token !== 'string' || !REF_PATTERN.test(body.ref)) throw new HttpError(400, 'Your order could not be found. Please go back one step and try again.');
   const o = await env.DB.prepare('SELECT * FROM orders WHERE ref = ?').bind(body.ref).first<Row>();
   if (!o || o.token_hash !== (await sha256(body.token))) throw new HttpError(404, 'Your order could not be found. Please go back one step and try again.');
-  if (o.state === 'submitted') return json({ ref: o.ref, type: o.type, already: true }); // a second tap on Submit
+  if (o.state === 'submitted') return json({ ref: o.ref, type: o.type, payment: o.payment_status, already: true }); // a second tap on Submit
   if (body.terms !== true) throw new HttpError(422, 'Please agree to the Terms & Conditions.', { terms: 'Please agree to the Terms & Conditions to continue.' });
 
   const now = nowIso();
   const stmts: D1PreparedStatement[] = [];
-  if (o.type === 'catalogue') {
-    const f = typeof body.receipt === 'string' ? await env.DB.prepare(`SELECT id, ref FROM files WHERE id = ? AND kind = 'receipt'`).bind(body.receipt).first<Row>() : null;
-    if (!f || (f.ref !== null && f.ref !== o.ref)) throw new HttpError(422, 'Please upload your payment receipt.', { receipt: 'Please upload your payment receipt.' });
+  // A catalogue order may come with its receipt, or without one (Awaiting Payment; the receipt is uploaded later
+  // on Track Order).
+  let hasReceipt = false;
+  if (o.type === 'catalogue' && typeof body.receipt === 'string' && body.receipt) {
+    const f = await env.DB.prepare(`SELECT id, ref FROM files WHERE id = ? AND kind = 'receipt'`).bind(body.receipt).first<Row>();
+    if (!f || (f.ref !== null && f.ref !== o.ref)) throw new HttpError(422, 'Please upload your payment receipt again.', { receipt: 'Please upload your payment receipt again.' });
     stmts.push(env.DB.prepare('UPDATE files SET ref = ? WHERE id = ?').bind(o.ref, f.id));
+    hasReceipt = true;
   }
-  const payment = o.type === 'custom' ? PAYMENT.notRequired : PAYMENT.pending;
-  const progress = o.type === 'custom' ? 'Quotation Pending' : 'Awaiting Payment Verification';
+  const payment = o.type === 'custom' ? PAYMENT.notRequired : hasReceipt ? PAYMENT.pending : PAYMENT.awaiting;
+  const progress = o.type === 'custom' ? 'Quotation Pending' : hasReceipt ? 'Awaiting Payment Verification' : 'Awaiting Payment';
   stmts.push(env.DB.prepare(`UPDATE orders SET state = 'submitted', submitted_at = ?, updated_at = ?, payment_status = ?, progress = ?, is_new = 1 WHERE ref = ? AND state = 'draft'`)
     .bind(now, now, payment, progress, o.ref));
   await env.DB.batch(stmts);
-  await addEvent(env, o.ref, 'customer', 'progress', o.type === 'custom' ? 'Custom request submitted' : 'Order submitted with payment receipt', progress);
-  if (o.type === 'catalogue') await addEvent(env, o.ref, 'customer', 'payment', 'Payment receipt uploaded · Pending Verification', payment);
+  await addEvent(env, o.ref, 'customer', 'progress', o.type === 'custom' ? 'Custom request submitted' : hasReceipt ? 'Order submitted with payment receipt' : 'Order submitted without receipt · Awaiting Payment', progress);
+  if (hasReceipt) await addEvent(env, o.ref, 'customer', 'payment', 'Payment receipt uploaded · Pending Verification', payment);
 
   const what = o.type === 'custom' ? `Custom request · ${packageLabel(o.package)} · from RM${o.estimate}` : `${o.design_code} ${o.design_name} · ${packageLabel(o.package)} · RM${o.total}`;
-  ctx.waitUntil(alert(env, o.ref, `${o.type === 'custom' ? 'New custom request' : 'New order'} ${o.ref} · ${o.type === 'custom' ? 'quotation needed' : 'RM' + o.total}`,
-    [`${o.type === 'custom' ? 'New custom design request' : 'New order — payment receipt to verify'}`, '', `Order: ${o.ref}`, what, `Customer: ${o.name} · ${o.phone}${o.threads ? ' · Threads ' + o.threads : ''}`,
+  ctx.waitUntil(alert(env, o.ref, `${o.type === 'custom' ? 'New custom request' : 'New order'} ${o.ref} · ${o.type === 'custom' ? 'quotation needed' : 'RM' + o.total + (hasReceipt ? '' : ' · not paid yet')}`,
+    [`${o.type === 'custom' ? 'New custom design request' : hasReceipt ? 'New order — payment receipt to verify' : 'New order — no receipt yet (Awaiting Payment)'}`, '', `Order: ${o.ref}`, what, `Customer: ${o.name} · ${o.phone}${o.threads ? ' · Threads ' + o.threads : ''}`,
       `Event date: ${JSON.parse(o.event).date} · needed by ${o.need_by}`, '', `Open it: ${url.origin}/admin?order=${o.ref}`].join('\n')));
-  return json({ ref: o.ref, type: o.type });
+  return json({ ref: o.ref, type: o.type, payment });
 }
 
 async function alert(env: Env, ref: string, subject: string, text: string) {
@@ -161,7 +165,7 @@ async function publicView(env: Env, o: Row) {
   const canApprove = o.type === 'custom' && o.quote_status === 'sent' && !quoteExpired(o);
   const amountDue = o.type === 'custom' ? (o.quote_status === 'approved' ? o.quote_amount : null) : o.total;
   const canUpload = o.progress !== 'Cancelled' && ((o.type === 'custom' && o.quote_status === 'approved' && (o.payment_status === PAYMENT.awaiting || o.payment_status === PAYMENT.issue))
-    || (o.type === 'catalogue' && o.payment_status === PAYMENT.issue));
+    || (o.type === 'catalogue' && (o.payment_status === PAYMENT.awaiting || o.payment_status === PAYMENT.issue)));
   return {
     ref: o.ref, type: o.type, submittedAt: o.submitted_at,
     design: o.design_code ? { code: o.design_code, name: o.design_name, colour: o.colour } : null,

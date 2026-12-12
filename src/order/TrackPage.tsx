@@ -131,6 +131,7 @@ function Result({ view: v, phone, onChange, onBack }: { view: View; phone: strin
       {v.canUpload && v.amountDue != null && (
         <>
           {v.payment === 'Payment Issue' && <Alert>There was a problem with your payment. Please check our message on Threads, then upload a new receipt here.</Alert>}
+          {v.payment === 'Awaiting Payment' && v.type === 'catalogue' && <p className="mt-6 text-ink-soft">Your order is waiting for payment. Please pay with the QR below, then upload your receipt here.</p>}
           <PaymentBox amount={v.amountDue} orderRef={v.ref} />
           <section className="mt-8" aria-labelledby="r-title">
             <h2 id="r-title" className="font-serif text-[1.7rem]">Upload payment receipt</h2>

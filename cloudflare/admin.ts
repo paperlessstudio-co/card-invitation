@@ -99,10 +99,10 @@ export async function setPayment(req: Request, env: Env, ref: string) {
   const o = await getOrder(env, ref);
   const body = await readJson(req);
   if (body.status !== PAYMENT.confirmed && body.status !== PAYMENT.issue) throw new HttpError(400, 'Choose Payment Confirmed or Payment Issue.');
-  const hasReceipt = await env.DB.prepare(`SELECT 1 FROM files WHERE ref = ? AND kind = 'receipt'`).bind(ref).first();
-  if (!hasReceipt) throw new HttpError(409, 'There is no payment receipt on this order yet.');
+  // No receipt is needed here: the studio may have checked the payment some other way (e.g. a receipt sent on Threads).
+  if (o.payment_status === PAYMENT.notRequired) throw new HttpError(409, 'The customer hasn’t approved a quotation yet.');
   const n = note(body.note);
-  const progress = body.status === PAYMENT.confirmed && ['Awaiting Payment Verification', 'Quotation Approved'].includes(o.progress) ? 'Payment Confirmed' : o.progress;
+  const progress = body.status === PAYMENT.confirmed && ['Awaiting Payment', 'Awaiting Payment Verification', 'Quotation Approved'].includes(o.progress) ? 'Payment Confirmed' : o.progress;
   await env.DB.prepare('UPDATE orders SET payment_status = ?, progress = ?, updated_at = ? WHERE ref = ?').bind(body.status, progress, nowIso(), ref).run();
   await addEvent(env, ref, 'admin', 'payment', `${body.status}${n ? ' · ' + n : ''}`, body.status);
   if (progress !== o.progress) await addEvent(env, ref, 'admin', 'progress', `${o.progress} → ${progress}`, progress);

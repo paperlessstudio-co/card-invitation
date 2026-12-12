@@ -6,7 +6,7 @@ import { useSeo } from '../lib/seo';
 import { LAST_ORDER } from './OrderPage';
 import { CopyButton } from './parts';
 
-interface Last { ref: string; type: 'catalogue' | 'custom'; total?: number }
+interface Last { ref: string; type: 'catalogue' | 'custom'; payment?: string; total?: number }
 
 export default function SuccessPage() {
   useSeo({ title: 'Order received', description: 'Your order has been received.', path: '/order/success', noindex: true });
@@ -37,6 +37,11 @@ export default function SuccessPage() {
             <p>We’ve received your custom design request. We’ll review it and send your <strong className="font-medium">quotation</strong>, usually within 1–2 working days.</p>
             <p>When it’s ready, open <strong className="font-medium">Track Order</strong> to see the price and approve it. You only pay after you approve. The quotation is valid for {site.pricing.custom.quoteValidDays} days.</p>
           </>
+        ) : last.payment === 'Awaiting Payment' ? (
+          <>
+            <p>We’ve received your order. Your payment status is <strong className="font-medium">Awaiting Payment</strong>.</p>
+            <p>Please pay <strong className="font-medium">RM{last.total}</strong> with our DuitNow QR, then upload your receipt on <strong className="font-medium">Track Order</strong> (button below). We start your invitation after your payment is verified; it’s usually ready in {site.processingTime}.</p>
+          </>
         ) : (
           <>
             <p>We’ve received your order and payment receipt. Your payment status is <strong className="font-medium">Pending Verification</strong> until we check it.</p>
@@ -46,7 +51,7 @@ export default function SuccessPage() {
         <p>Questions? Message us on Threads <a href={site.ordering.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{site.ordering.handle}</a> with your order number.</p>
       </div>
       <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-        <Link to={track} className="btn btn-solid w-full sm:w-auto">Track your order</Link>
+        <Link to={track} className="btn btn-solid w-full sm:w-auto">{last.payment === 'Awaiting Payment' ? 'Pay & upload receipt' : 'Track your order'}</Link>
         <Link to="/" className="btn btn-outline w-full sm:w-auto">Back to home</Link>
       </div>
     </div>

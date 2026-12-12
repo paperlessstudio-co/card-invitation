@@ -30,6 +30,7 @@ const FILTERS: { id: string; label: string; test: (o: ListRow) => boolean }[] = 
   { id: 'all', label: 'All', test: () => true },
   { id: 'new', label: 'New', test: (o) => o.is_new },
   { id: 'verify', label: 'Payment to verify', test: (o) => o.payment_status === PAYMENT.pending },
+  { id: 'unpaid', label: 'Awaiting payment', test: (o) => o.payment_status === PAYMENT.awaiting && o.progress !== 'Cancelled' },
   { id: 'quote', label: 'Quotation needed', test: (o) => o.type === 'custom' && o.progress === 'Quotation Pending' },
   { id: 'custom', label: 'Custom requests', test: (o) => o.type === 'custom' },
   { id: 'work', label: 'In progress', test: (o) => IN_WORK.includes(o.progress) },
@@ -131,14 +132,14 @@ function Dashboard({ onOut }: { onOut: () => void }) {
   const count = (id: string) => (orders ?? []).filter(FILTERS.find((x) => x.id === id)!.test).length;
   const confirmed = (orders ?? []).filter((o) => o.payment_status === PAYMENT.confirmed && o.progress !== 'Cancelled').reduce((s, o) => s + o.total, 0);
   const stats: [string, string | number, string][] = [
-    ['New', count('new'), 'new'], ['Payment to verify', count('verify'), 'verify'], ['Quotation needed', count('quote'), 'quote'],
+    ['New', count('new'), 'new'], ['Payment to verify', count('verify'), 'verify'], ['Awaiting payment', count('unpaid'), 'unpaid'], ['Quotation needed', count('quote'), 'quote'],
     ['In progress', count('work'), 'work'], ['Completed', count('done'), 'done'], ['Total orders', orders?.length ?? 0, 'all'],
   ];
   return (
     <main className="mx-auto max-w-[1100px] px-4 pb-20 pt-6">
       <h1 className="font-serif text-[2.2rem] leading-none">Orders</h1>
       {err && <Alert>{err}</Alert>}
-      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
         {stats.map(([label, n, id]) => (
           <button key={label} type="button" onClick={() => setFilter(id)} className={cx('border bg-white p-3 text-left', filter === id ? 'border-ink' : 'border-line hover:border-taupe')}>
             <span className="block text-[0.7rem] uppercase tracking-[0.14em] text-ink-soft">{label}</span>
@@ -330,18 +331,23 @@ function PaymentCard({ d, busy, act, hello }: { d: Detail; busy: string; act: Ac
     <Card title="Payment">
       <p className="text-[0.94rem]">Status: <Badge className={payTone(o.payment_status)}>{o.payment_status}</Badge></p>
       {amount != null && <p className="mt-1 text-[0.94rem]">Amount due: <strong className="font-medium">{money(amount)}</strong></p>}
-      {hasReceipt ? (
+      {o.payment_status === PAYMENT.notRequired ? (
+        <p className="mt-2 text-[0.88rem] text-ink-soft">No payment yet. The customer pays after approving the quotation.</p>
+      ) : (
         <>
-          <Note className="!mt-3">A receipt is not proof of payment. Check that <strong className="font-medium text-ink">{amount != null ? money(amount) : 'the amount'}</strong> actually reached your account before confirming.</Note>
+          {hasReceipt
+            ? <Note className="!mt-3">A receipt is not proof of payment. Check that <strong className="font-medium text-ink">{amount != null ? money(amount) : 'the amount'}</strong> actually reached your account before confirming.</Note>
+            : <Note className="!mt-3"><strong className="font-medium text-ink">No receipt uploaded yet.</strong> The customer can upload it on Track Order. Only confirm if you’ve checked that {amount != null ? money(amount) : 'the payment'} reached your account (for example, they sent the receipt on Threads).</Note>}
           <label htmlFor="p-note" className="mt-3 block text-[0.88rem]">Note (optional; for an issue, say what’s wrong)</label>
           <input id="p-note" value={note} onChange={(e) => setNote(e.target.value)} className="field mt-1 min-h-11 !text-base" />
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button type="button" disabled={!!busy || o.payment_status === PAYMENT.confirmed} onClick={() => window.confirm(`Confirm you received ${amount != null ? money(amount) : 'the payment'} for ${o.ref}?`) && act('pay', 'payment', { status: PAYMENT.confirmed, note }, 'Payment confirmed.').then((ok) => ok && setNote(''))} className="btn btn-solid !px-2">Confirm payment</button>
             <button type="button" disabled={!!busy} onClick={() => act('pay', 'payment', { status: PAYMENT.issue, note }, 'Marked as Payment Issue. Tell the customer what’s wrong; they can upload a new receipt on Track Order.').then((ok) => ok && setNote(''))} className="btn btn-outline !px-2">Payment issue</button>
           </div>
+          {o.payment_status === PAYMENT.awaiting && <CopyButton className="mt-3" label="Copy payment reminder" text={`${hello} Your order ${o.ref} is waiting for payment of ${money(amount ?? 0)}. Please pay with our DuitNow QR and upload your receipt on Track Order:\n${trackLink(o.ref)}`} />}
           {o.payment_status === PAYMENT.issue && <CopyButton className="mt-3" label="Copy payment issue message" text={`${hello} We couldn't verify your payment for order ${o.ref}. Please check the amount (${money(amount ?? 0)}) and upload a new receipt on Track Order:\n${trackLink(o.ref)}`} />}
         </>
-      ) : <p className="mt-2 text-[0.88rem] text-ink-soft">{o.type === 'custom' ? 'No receipt yet. The customer pays after approving the quotation.' : 'No receipt on this order.'}</p>}
+      )}
     </Card>
   );
 }

@@ -7,7 +7,7 @@ The website takes orders at **/order**. Customers track them at **/order/track**
 **Catalogue order:**
 1. The customer fills in the form.
 2. They see the exact amount and your DuitNow QR.
-3. They pay and upload the receipt.
+3. They pay and upload the receipt. Or they submit without a receipt: the order is saved as **Awaiting Payment**, and they pay and upload the receipt later on Track Order. The **Copy payment reminder** button in /admin helps you follow up.
 4. You check that the money arrived, then tap **Confirm payment**.
 
 **Custom request:**
@@ -17,7 +17,7 @@ The website takes orders at **/order**. Customers track them at **/order/track**
 4. You confirm the payment.
 
 **What the website never does:**
-- It never confirms a payment by itself. A receipt only means **Pending Verification**.
+- It never confirms a payment by itself. A receipt only means **Pending Verification**. You can also confirm an order with no receipt in the system (for example, one sent on Threads) after checking your account.
 - It never shows receipts or customer details to anyone but you, signed in at /admin.
 - It never sends messages to customers. You send updates on Threads with the **Copy … message** buttons.
 

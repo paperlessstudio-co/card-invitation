@@ -19,7 +19,7 @@ interface Draft { ref: string; token: string; total: number; lines: PriceLine[];
 interface State { step: number; order: OrderInput; refs: UploadItem[]; receipt: UploadItem | null; terms: boolean; draft: Draft | null; reviewed: boolean; picking: boolean; from: string }
 const fresh = (): State => ({ step: 1, order: emptyOrder(), refs: [], receipt: null, terms: false, draft: null, reviewed: false, picking: false, from: '' });
 
-const TITLES = ['Tell us about you', 'What would you like to order?', 'Choose your package', 'Your invitation details', 'Review & payment', 'Upload payment receipt'];
+const TITLES = ['Tell us about you', 'What would you like to order?', 'Choose your package', 'Your invitation details', 'Review & payment', 'Payment receipt'];
 const stepsFor = (custom: boolean) => custom ? ['Your details', 'Design', 'Package', 'Invitation details', 'Review & submit'] : ['Your details', 'Design', 'Package', 'Invitation details', 'Review & pay', 'Payment receipt'];
 /** Which step a field belongs to, to send the customer back to the right place if the server finds a problem. */
 const stepOf = (key: string) => (key.startsWith('you.') ? 1 : key.startsWith('design.') || key.startsWith('custom.') || key === 'refs' ? 2 : key === 'pkg' ? 3 : key.startsWith('ev.') ? 4 : 5);
@@ -143,15 +143,16 @@ export default function OrderPage() {
     setFormError('');
     if (!s.terms) { if (custom) return showErrors({ terms: 'Please agree to the Terms & Conditions to continue.' }); return goto(5); }
     if (!custom) {
+      // The receipt is optional: without one the order is saved as Awaiting Payment and the receipt can be
+      // uploaded later on Track Order.
       if (s.receipt && !s.receipt.id && !s.receipt.error) return showErrors({ receipt: 'Please wait for your receipt to finish uploading.' });
-      if (!s.receipt?.id) return showErrors({ receipt: 'Please upload your payment receipt.' });
     }
     if (!s.draft) return toReview();
     setBusy(true);
     try {
-      const res = await post<{ ref: string; type: string }>('/api/orders/submit', { ref: s.draft.ref, token: s.draft.token, receipt: s.receipt?.id, terms: true });
+      const res = await post<{ ref: string; type: string; payment: string }>('/api/orders/submit', { ref: s.draft.ref, token: s.draft.token, receipt: s.receipt?.id, terms: true });
       try {
-        sessionStorage.setItem(LAST_ORDER, JSON.stringify({ ref: res.ref, type: res.type, total: s.draft.total, phone: o.you.phone }));
+        sessionStorage.setItem(LAST_ORDER, JSON.stringify({ ref: res.ref, type: res.type, payment: res.payment, total: s.draft.total, phone: o.you.phone }));
         sessionStorage.removeItem(STORE);
       } catch { /* private mode */ }
       nav('/order/success');
@@ -186,10 +187,13 @@ export default function OrderPage() {
             {s.step === 6 && s.draft && (
               <>
                 <p className="mt-6 text-ink-soft">Upload the receipt or screenshot of your <strong className="font-medium text-ink">RM{s.draft.total}</strong> payment for order <strong className="font-medium text-ink">{s.draft.ref}</strong>.</p>
+                <p className="mt-2 text-[0.92rem] text-ink-soft">Haven’t paid yet? You can still submit your order now, then pay and upload the receipt later on <strong className="font-medium text-ink">Track Order</strong>.</p>
                 <div className="mt-5" data-error={errors.receipt ? 'true' : undefined} tabIndex={-1}>
                   <Uploader kind="receipt" label="Tap to choose your receipt" items={s.receipt ? [s.receipt] : []} onAdd={(f) => addFiles('receipt', f)} onRemove={(k) => removeFile('receipt', k)} error={errors.receipt || upErr.receipt} />
                 </div>
-                <Note>Your payment status will be <strong className="font-medium text-ink">Pending Verification</strong> until we check it. Uploading a receipt doesn’t confirm the payment by itself.</Note>
+                <Note>{s.receipt?.id
+                  ? <>Your payment status will be <strong className="font-medium text-ink">Pending Verification</strong> until we check it. Uploading a receipt doesn’t confirm the payment by itself.</>
+                  : <>Without a receipt, your order is saved as <strong className="font-medium text-ink">Awaiting Payment</strong>. We start your invitation after your payment is verified.</>}</Note>
               </>
             )}
             {s.reviewed && s.step < 5 && (
@@ -207,8 +211,8 @@ export default function OrderPage() {
             <span className="font-serif text-[1.9rem] leading-none" data-testid="order-total">{total != null ? money(total) : '—'}</span>
           </div>
           {last
-            ? <button type="button" onClick={submit} disabled={busy || !ready} className="btn btn-solid !min-h-12">{busy ? 'Submitting…' : custom ? 'Submit request' : 'Submit order'}</button>
-            : <button type="button" onClick={next} disabled={busy || !ready} className="btn btn-solid !min-h-12">{busy ? 'Saving…' : s.step === 5 ? 'I’ve paid · upload receipt' : s.step === 4 ? 'Review order' : 'Continue'}</button>}
+            ? <button type="button" onClick={submit} disabled={busy || !ready} className="btn btn-solid !min-h-12">{busy ? 'Submitting…' : custom ? 'Submit request' : s.receipt?.id ? 'Submit order' : 'Submit · pay later'}</button>
+            : <button type="button" onClick={next} disabled={busy || !ready} className="btn btn-solid !min-h-12">{busy ? 'Saving…' : s.step === 5 ? 'Continue' : s.step === 4 ? 'Review order' : 'Continue'}</button>}
         </div>
       </div>
     </div>

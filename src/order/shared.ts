@@ -19,8 +19,11 @@ export const PAYMENT = {
 } as const;
 export const PAYMENT_STATUSES = Object.values(PAYMENT);
 
-/** Order progress, set by the admin by hand (the first three are for custom requests only). */
-export const PROGRESS = ['Quotation Pending', 'Quotation Sent', 'Quotation Approved', 'Awaiting Payment Verification', 'Payment Confirmed',
+/**
+ * Order progress, set by the admin by hand (the first three are for custom requests only). 'Awaiting Payment' is a
+ * catalogue order submitted without a receipt (the customer pays and uploads it later on Track Order).
+ */
+export const PROGRESS = ['Quotation Pending', 'Quotation Sent', 'Quotation Approved', 'Awaiting Payment', 'Awaiting Payment Verification', 'Payment Confirmed',
   'In Design', 'Draft Sent', 'Awaiting Customer Approval', 'Revision', 'Completed', 'Delivered', 'Cancelled'] as const;
 export type Progress = (typeof PROGRESS)[number];
 
@@ -29,6 +32,7 @@ export const CUSTOMER_STAGE: Record<Progress, string> = {
   'Quotation Pending': 'Request Received',
   'Quotation Sent': 'Quotation Ready',
   'Quotation Approved': 'Awaiting Payment',
+  'Awaiting Payment': 'Awaiting Payment',
   'Awaiting Payment Verification': 'Payment Verification',
   'Payment Confirmed': 'Payment Confirmed',
   'In Design': 'In Design',
@@ -41,7 +45,7 @@ export const CUSTOMER_STAGE: Record<Progress, string> = {
 };
 /** The customer's timeline, in order. Revision is shown only while an order is in revision. */
 export const customerSteps = (type: OrderType, current: string) => [
-  ...(type === 'custom' ? ['Request Received', 'Quotation Ready', 'Awaiting Payment'] : ['Order Received']),
+  ...(type === 'custom' ? ['Request Received', 'Quotation Ready', 'Awaiting Payment'] : ['Order Received', ...(current === 'Awaiting Payment' ? ['Awaiting Payment'] : [])]),
   'Payment Verification', 'Payment Confirmed', 'In Design', 'Draft Sent', 'Awaiting Approval',
   ...(current === 'Revision' ? ['Revision'] : []), 'Completed', 'Delivered',
 ];
