@@ -65,6 +65,12 @@ try {
   await page.fill('#o-you-phone', '012-345 6789');
   await noSideScroll('step 1');
   await cont();
+  ok(await page.locator('#o-you-threads[aria-invalid="true"]').count() === 1, 'Threads username is required');
+  await page.fill('#o-you-threads', 'aina test!');
+  await cont();
+  ok(await page.locator('#o-you-threads[aria-invalid="true"]').count() === 1, 'a Threads username with spaces is refused');
+  await page.fill('#o-you-threads', 'https://www.threads.com/@Aina.Test_?igshid=x');
+  await cont();
   ok(await page.getByText('E05 ·').first().isVisible(), 'step 2 shows the selected design');
   await cont();
   ok(await page.locator('input[name="addon-pdf"]').isChecked(), 'PDF add-on carried from the link');
@@ -126,7 +132,7 @@ try {
   /* ---------- order without a receipt: sent on Threads or uploaded later on Track Order ---------- */
   console.log('Submit without receipt');
   await page.goto(BASE + '/order?code=W01&package=image', { waitUntil: 'networkidle' });
-  await page.fill('#o-you-name', 'Nurul Later'); await page.fill('#o-you-phone', '0172223333');
+  await page.fill('#o-you-name', 'Nurul Later'); await page.fill('#o-you-phone', '0172223333'); await page.fill('#o-you-threads', '@nurul.later');
   await cont(); await cont(); await cont();
   await page.selectOption('#o-ev-type', 'Aqiqah');
   await page.fill('#o-ev-main', 'Baby Aisyah'); await page.fill('#o-ev-date', inDays(45)); await page.fill('#o-ev-time', '10 am');
@@ -173,6 +179,7 @@ try {
   await page.getByTestId('order-list').getByText(ref).click();
   await page.getByTestId('detail-ref').waitFor();
   ok(await page.getByText('Dewan Seri').isVisible(), 'admin sees the full details');
+  ok(await page.locator('a[href="https://www.threads.com/@aina.test_"]').first().isVisible(), 'pasted Threads link saved as @aina.test_ and linked for the admin');
   const img = page.locator('img[src^="/api/admin/files/"]').first();
   await img.waitFor();
   ok(await img.evaluate((el) => el.complete && el.naturalWidth > 0), 'receipt picture loads for the admin');
@@ -200,7 +207,7 @@ try {
   // The admin has the order list open while the request comes in.
   await page.goto(BASE + '/admin?view=orders', { waitUntil: 'networkidle' });
   await cpage.goto(BASE + '/order?type=custom', { waitUntil: 'networkidle' });
-  await cpage.fill('#o-you-name', 'Siti Custom'); await cpage.fill('#o-you-phone', '0111234567');
+  await cpage.fill('#o-you-name', 'Siti Custom'); await cpage.fill('#o-you-phone', '0111234567'); await cpage.fill('#o-you-threads', 'siti_custom');
   await ccont();
   ok(await cpage.getByText('RSVP is not included in the starting price.').isVisible(), 'custom: RSVP note shown');
   await ccont();

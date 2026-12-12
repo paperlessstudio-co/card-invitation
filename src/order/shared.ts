@@ -99,6 +99,7 @@ export function cleanOrder(raw: unknown): OrderInput {
   const o = emptyOrder();
   o.type = r.type === 'custom' ? 'custom' : 'catalogue';
   for (const k of Object.keys(o.you) as (keyof OrderInput['you'])[]) o.you[k] = str(r.you?.[k], MAX[k]);
+  o.you.threads = normaliseThreads(o.you.threads);
   o.design = { code: str(r.design?.code, 10).toUpperCase(), colour: str(r.design?.colour, 120) };
   o.pkg = packages.some((p) => p.id === r.pkg) ? r.pkg : '';
   o.addons = Array.isArray(r.addons) ? addons.filter((a) => r.addons.includes(a.id)).map((a) => a.id) : [];
@@ -108,6 +109,18 @@ export function cleanOrder(raw: unknown): OrderInput {
   if (o.type === 'custom') o.design = { code: '', colour: '' };
   return o;
 }
+
+/**
+ * Threads username → "@name". Also accepts a pasted profile link (threads.net/@name or threads.com/@name).
+ * Returns the text unchanged (trimmed) when it isn't a valid username, so the form can say what's wrong.
+ */
+export function normaliseThreads(raw: string) {
+  const t = raw.trim();
+  const m = /^(?:https?:\/\/)?(?:www\.)?threads\.(?:net|com)\/@?([A-Za-z0-9._]+)\/?(?:[?#].*)?$/i.exec(t) ?? /^@*([A-Za-z0-9._]+)$/.exec(t);
+  return m && m[1].length <= 30 ? '@' + m[1].toLowerCase() : t;
+}
+export const isThreadsName = (s: string) => /^@[a-z0-9._]{1,30}$/.test(s);
+export const threadsUrl = (s: string) => `https://www.threads.com/@${s.replace(/^@/, '')}`;
 
 /** Malaysian mobile number → 01XXXXXXXX (digits only), or '' if it doesn't look like one. */
 export function normalisePhone(p: string) {
@@ -133,6 +146,8 @@ export function validateOrder(o: OrderInput, today: string, step?: number): Reco
     if (o.you.name.length < 2) e['you.name'] = 'Please enter your full name.';
     if (!normalisePhone(o.you.phone)) e['you.phone'] = 'Please enter a Malaysian mobile number, e.g. 012-345 6789.';
     if (o.you.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.you.email)) e['you.email'] = 'This email address doesn’t look right.';
+    if (!o.you.threads) e['you.threads'] = 'Please enter your Threads username, so we can message you about your order.';
+    else if (!isThreadsName(normaliseThreads(o.you.threads))) e['you.threads'] = 'Please enter your Threads username, e.g. @yourname (letters, numbers, . and _ only).';
   }
   if (all || step === 2) {
     if (o.type === 'catalogue') {

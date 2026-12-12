@@ -1,5 +1,6 @@
 // Customers: one profile per phone number (no duplicates), built from their orders, with the studio's own notes.
 import { useState } from 'react';
+import { threadsUrl } from '../order/shared';
 import { useSearchParams } from 'react-router-dom';
 import { Card, Empty, Input, Loading, PageHead, Sheet, TextArea, day, rm, useApi, useSend } from './kit';
 
@@ -48,6 +49,7 @@ function CustomerSheet({ c, onClose, onSaved }: { c: Customer; onClose: () => vo
         <div><p className="sm-label">Phone</p><p className="rounded-xl bg-ivory px-3 py-2.5">{c.phone}</p><p className="mt-1 text-[0.8rem] text-ink-soft">The phone number identifies the customer. If it was typed wrongly, correct it on the order.</p></div>
         <Input label="Email" value={f.email} onChange={(v) => setF({ ...f, email: v })} inputMode="email" />
         <Input label="Threads username" value={f.threads} onChange={(v) => setF({ ...f, threads: v })} />
+        {c.threads && <a href={threadsUrl(c.threads)} target="_blank" rel="noopener noreferrer" className="sm-btn sm-btn-soft sm-btn-sm justify-self-start">Open {c.threads} on Threads ↗</a>}
         <TextArea label="Notes (private)" value={f.notes} onChange={(v) => setF({ ...f, notes: v })} rows={4} />
       </div>
       <Card title="Orders" className="mt-5">

@@ -4,6 +4,7 @@ import { cx } from '../lib/util';
 import { Card, CopyBtn, Empty, Loading, PageHead, Stat, StatusPill, Toggle, day, monthName, rm, useApi, useSend, when } from './kit';
 import { paymentReminder } from './Orders';
 import PushCard from './Push';
+import { threadsUrl } from '../order/shared';
 import type { Notice } from './types';
 
 type Go = (v: any, extra?: Record<string, string>) => void;
@@ -91,7 +92,10 @@ export default function Overview({ go }: { go: Go }) {
                   <span className="block truncate text-[0.92rem]">{u.name} · {rm(u.amount)}</span>
                   <span className="block text-[0.78rem] text-ink-soft">{u.ref} · waiting {age(u.hours)}{u.threads ? ` · Threads ${u.threads}` : ''}</span>
                 </button>
-                <CopyBtn label="Copy reminder" text={paymentReminder(u.name, u.ref, u.amount)} />
+                <span className="flex gap-2">
+                  <CopyBtn label="Copy reminder" text={paymentReminder(u.name, u.ref, u.amount)} />
+                  {u.threads && <a href={threadsUrl(u.threads)} target="_blank" rel="noopener noreferrer" className="sm-btn sm-btn-soft sm-btn-sm">Threads ↗</a>}
+                </span>
               </li>))}
               {data.unpaid.length > 10 && <li className="text-[0.8rem] text-ink-soft"><button type="button" className="underline underline-offset-4" onClick={() => go('orders', { f: 'unpaid' })}>See all {data.unpaid.length}</button></li>}
             </ul>

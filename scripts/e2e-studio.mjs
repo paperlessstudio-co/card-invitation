@@ -166,7 +166,7 @@ try {
   ok(sitemap.includes('/designs/aq01-test-bloom') && sitemap.includes('/collections/aqiqah'), 'sitemap includes the new design and category');
 
   // Ordering it: the server prices it from the live catalogue.
-  const draft = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Test Buyer', phone: '0123456780' }, design: { code: 'AQ01' }, pkg: 'video-image', addons: [],
+  const draft = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Test Buyer', phone: '0123456780', threads: '@test.buyer' }, design: { code: 'AQ01' }, pkg: 'video-image', addons: [],
     ev: { type: 'Aqiqah', main: 'Baby Aisyah', date: inDays(40), time: '11 am', venue: 'Rumah, Shah Alam', need: inDays(20) } } });
   ok(draft.status === 200 && draft.data.total === 10 && draft.data.original === 18 && draft.data.discount === 8, `order form total RM10 (normal RM18, saving RM8): got ${JSON.stringify([draft.data.total, draft.data.original, draft.data.discount])}`);
 
@@ -175,7 +175,7 @@ try {
   await toast('unpublished');
   ok(await until(async () => !(await publicCat()).designs.some((d) => d.code === 'AQ01'), 'AQ01 hidden'), 'unpublished design leaves the website');
   ok((await fetch(BASE + '/designs/aq01-test-bloom')).status === 404, 'its page is 404 again');
-  const blocked = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Test Buyer', phone: '0123456780' }, design: { code: 'AQ01' }, pkg: 'video-image', addons: [],
+  const blocked = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Test Buyer', phone: '0123456780', threads: '@test.buyer' }, design: { code: 'AQ01' }, pkg: 'video-image', addons: [],
     ev: { type: 'Aqiqah', main: 'Baby Aisyah', date: inDays(40), time: '11 am', venue: 'Rumah, Jalan 3, Shah Alam', need: inDays(20) } } });
   ok(blocked.status === 422 && Object.keys(blocked.data.fields ?? {}).every((k) => k.startsWith("design")), `an unpublished design cannot be ordered (${JSON.stringify(blocked.data.fields ?? blocked.data.error)})`);
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
@@ -193,7 +193,7 @@ try {
   /* ---------- an order placed during the promotion ---------- */
   console.log('Combo Special RM10 ON/OFF');
   const up = await fetch(BASE + '/api/uploads?kind=receipt', { method: 'POST', body: PNG, headers: { 'x-file-name': 'r.png' } }).then((r) => r.json());
-  const d1 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Promo Buyer', phone: '0123456781' }, design: { code: 'W01' }, pkg: 'video-image', addons: ['rsvp'],
+  const d1 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Promo Buyer', phone: '0123456781', threads: '@promo.buyer' }, design: { code: 'W01' }, pkg: 'video-image', addons: ['rsvp'],
     ev: { type: 'Kahwin / Wedding', bride: 'Ana', groom: 'Ali', date: inDays(50), time: '12 pm', venue: 'Dewan Seri Melati, Shah Alam', need: inDays(30) } } });
   if (d1.status !== 200) console.log('    draft answer:', d1.status, JSON.stringify(d1.data));
   ok(d1.data.total === 25 && d1.data.original === 30 && d1.data.discount === 5, `W01 Combo + RSVP during the promo: RM25 (normal RM30): got ${JSON.stringify([d1.data.total, d1.data.original, d1.data.discount])}`);
@@ -211,7 +211,7 @@ try {
   await cust.goto(BASE + '/collections/wedding', { waitUntil: 'networkidle' });
   ok(await cust.getByTestId('card-promo').count() === 0 && await cust.getByTestId('promo-banner').count() === 0, 'cards and banner show normal prices again');
   ok((await api('/api/admin/catalogue')).data.pricing.packages.find((p) => p.id === 'video-image').price === 15, 'the original Combo price RM15 was never changed');
-  const d2 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Late Buyer', phone: '0123456782' }, design: { code: 'W01' }, pkg: 'video-image', addons: [],
+  const d2 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Late Buyer', phone: '0123456782', threads: '@late.buyer' }, design: { code: 'W01' }, pkg: 'video-image', addons: [],
     ev: { type: 'Kahwin / Wedding', bride: 'Ana', groom: 'Ali', date: inDays(50), time: '12 pm', venue: 'Dewan Seri Melati, Shah Alam', need: inDays(30) } } });
   ok(d2.data.total === 15 && d2.data.discount === 0, 'with the promotion OFF the order form charges RM15');
   const kept = await api(`/api/admin/orders/${d1.data.ref}`);
@@ -234,14 +234,14 @@ try {
   const states = (await api('/api/admin/catalogue')).data.promotions;
   ok(states.find((p) => p.id === sched.data.id)?.state === 'scheduled', 'a future promotion is Scheduled, not live');
   ok(await until(async () => (await publicCat()).promotions.some((p) => p.id === fp.data.id), 'flash live'), 'the flash promotion is live');
-  const d3 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Flash Buyer', phone: '0123456783' }, design: { code: 'W01' }, pkg: 'image', addons: [],
+  const d3 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Flash Buyer', phone: '0123456783', threads: '@flash.buyer' }, design: { code: 'W01' }, pkg: 'image', addons: [],
     ev: { type: 'Kahwin / Wedding', bride: 'Ana', groom: 'Ali', date: inDays(50), time: '12 pm', venue: 'Dewan Seri Melati, Shah Alam', need: inDays(30) } } });
   ok(d3.data.total === 4, `50% off Static Image RM8 = RM4 (got RM${d3.data.total})`);
-  const d4 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Flash Buyer', phone: '0123456783' }, design: { code: 'W01' }, pkg: 'video-image', addons: [],
+  const d4 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Flash Buyer', phone: '0123456783', threads: '@flash.buyer' }, design: { code: 'W01' }, pkg: 'video-image', addons: [],
     ev: { type: 'Kahwin / Wedding', bride: 'Ana', groom: 'Ali', date: inDays(50), time: '12 pm', venue: 'Dewan Seri Melati, Shah Alam', need: inDays(30) } } });
   ok(d4.data.total === 10, 'the flash promotion does not touch the Combo (still RM10, no stacking)');
   await sleep(6500);
-  const d5 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Flash Buyer', phone: '0123456783' }, design: { code: 'W01' }, pkg: 'image', addons: [],
+  const d5 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Flash Buyer', phone: '0123456783', threads: '@flash.buyer' }, design: { code: 'W01' }, pkg: 'image', addons: [],
     ev: { type: 'Kahwin / Wedding', bride: 'Ana', groom: 'Ali', date: inDays(50), time: '12 pm', venue: 'Dewan Seri Melati, Shah Alam', need: inDays(30) } } });
   ok(d5.data.total === 8, 'after its end time the order form is back to RM8 straight away');
   await fetch(BASE + '/__scheduled?cron=23+*+*+*+*');
@@ -274,7 +274,10 @@ try {
   ok(ov.today.receipts.some((t) => t.ref === promoRef), 'Today lists the receipt to verify');
   ok(ov.autoCancel === false, 'auto-cancel is OFF by default');
 
-  const d6 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Unpaid Buyer', phone: '0123456784' }, design: { code: 'W01' }, pkg: 'image', addons: [],
+  const noThreads = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'No Threads', phone: '0123456785' }, design: { code: 'W01' }, pkg: 'image', addons: [],
+    ev: { type: 'Kahwin / Wedding', bride: 'Ana', groom: 'Ali', date: inDays(50), time: '12 pm', venue: 'Dewan Seri Melati, Shah Alam', need: inDays(30) } } });
+  ok(noThreads.status === 422 && !!noThreads.data.fields?.['you.threads'], 'the server refuses an order without a Threads username');
+  const d6 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Unpaid Buyer', phone: '0123456784', threads: '@unpaid.buyer' }, design: { code: 'W01' }, pkg: 'image', addons: [],
     ev: { type: 'Kahwin / Wedding', bride: 'Ana', groom: 'Ali', date: inDays(50), time: '12 pm', venue: 'Dewan Seri Melati, Shah Alam', need: inDays(30) } } });
   ok((await api('/api/orders/submit', { ref: d6.data.ref, token: d6.data.token, terms: true })).data.payment === 'Awaiting Payment', 'order without receipt is Awaiting Payment');
   ov = (await api('/api/admin/overview')).data;

@@ -10,7 +10,7 @@ import { addonFits, addonPrice, addons, byCode, customPricing, designPackages, o
 import { useSeo } from '../lib/seo';
 import { asset, cx } from '../lib/util';
 import { ApiError, post, prepareFile, uploadFile, type UploadKind } from './api';
-import { EVENT_TYPES, LIMITS, emptyOrder, isCoupleEvent, packageLabel, priceOrder, validateOrder, type OrderInput, type PriceLine } from './shared';
+import { EVENT_TYPES, LIMITS, emptyOrder, isCoupleEvent, normaliseThreads, packageLabel, priceOrder, validateOrder, type OrderInput, type PriceLine } from './shared';
 import { Alert, Choice, Field, Note, PaymentBox, Uploader, focusFirstError, localToday, niceDate, workdaysFromToday, type UploadItem } from './parts';
 
 const STORE = 'ps-order-v1';
@@ -240,7 +240,7 @@ function StepYou({ s, field }: { s: State; field: FieldFn }) {
       <Field label="Full name" required autoComplete="name" {...field('you', 'name')} />
       <Field label="Contact number" required type="tel" inputMode="tel" autoComplete="tel" placeholder="012-345 6789" help="You’ll use this with your order number to track your order." {...field('you', 'phone')} />
       <Field label="Email address" type="email" inputMode="email" autoComplete="email" {...field('you', 'email')} />
-      <Field label="Threads username" placeholder="@yourname" help="So we can recognise your messages on Threads." {...field('you', 'threads')} />
+      <Field label="Threads username" required placeholder="@yourname" help="We’ll message you on Threads about your order (drafts, changes and delivery). You can also paste your profile link." {...field('you', 'threads')} />
       <p className="mt-6 text-[0.84rem] text-ink-soft">Privacy: your details, pictures and receipt are kept privately and used only to make and deliver your invitation.</p>
     </>
   );
@@ -417,7 +417,7 @@ function StepReview({ s, d, goto, setTerms, error }: { s: State; d?: Design; got
   const extras = addons.filter((a) => o.addons.includes(a.id) && addonFits(a.id, o.pkg, custom ? undefined : d));
   return (
     <>
-      <Section title="You" onEdit={() => goto(1)}><Rows rows={[['Name', o.you.name], ['Contact number', o.you.phone], ['Email', o.you.email], ['Threads', o.you.threads]]} /></Section>
+      <Section title="You" onEdit={() => goto(1)}><Rows rows={[['Name', o.you.name], ['Contact number', o.you.phone], ['Email', o.you.email], ['Threads', normaliseThreads(o.you.threads)]]} /></Section>
       <Section title="Order" onEdit={() => goto(2)}>
         <Rows rows={[['Order type', custom ? 'Custom invitation design' : 'Catalogue design'],
           ...(custom ? [['Your idea', o.custom.desc], ['Theme', o.custom.theme], ['Colours', o.custom.palette]] as [string, string][] : [['Design', d ? `${d.code} · ${d.name}` : ''], ['Colour theme', o.design.colour]] as [string, string][]),
