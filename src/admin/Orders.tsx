@@ -428,8 +428,8 @@ function MessagesCard({ d, act }: { d: OrderDetail; act: Act }) {
     <Card title="Message the customer">
       <p className="mb-2 text-[0.8rem] text-ink-soft">Copy, paste in Threads and send it yourself. Nothing is sent automatically.</p>
       <Select label="Template" value={id} onChange={setId} options={(data?.templates ?? []).map((x) => [x.id, x.title] as [string, string])} />
-      {guest && couple && <div className="mt-3"><p className="sm-label">Majlis di pihak</p><Tabs value={side} onChange={setSide} items={[['bride', 'Perempuan (puteri kami)'], ['groom', 'Lelaki (putera kami)']]} /></div>}
-      {guest && <p className="mt-2 text-[0.8rem] text-ink-soft">Fill in the [brackets] below before copying.{!o.delivery?.links?.site && id === 'guest-rsvp' ? ' Add the invitation link in Delivery → “Invitation link (website / RSVP)” for the 🔗 line.' : ''}</p>}
+      {guest && couple && <div className="mt-3"><p className="sm-label">Which family is hosting?</p><Tabs value={side} onChange={setSide} items={[['bride', 'Bride’s family'], ['groom', 'Groom’s family']]} /></div>}
+      {guest && <p className="mt-2 text-[0.8rem] text-ink-soft">Fill in the [brackets] below before copying. The wording itself is in Malay, for the guests.{!o.delivery?.links?.site && id === 'guest-rsvp' ? ' Add the invitation link in Delivery → “Invitation link (website / RSVP)” for the 🔗 line.' : ''}</p>}
       {t && <EditableMessage key={`${id}-${side}-${text}`} text={text} onSent={(final) => act('message', { text: `${t.title}: ${final}`.slice(0, 1500) }, 'Added to the communication history.')} />}
     </Card>
   );

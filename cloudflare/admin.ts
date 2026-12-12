@@ -762,7 +762,7 @@ export async function activity(env: Env, url: URL) {
 export async function getTemplates(env: Env) {
   const row = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'templates'`).first<Row>();
   const saved: Template[] = row ? JSON.parse(row.value) : [];
-  return json({ templates: DEFAULT_TEMPLATES.map((t) => saved.find((s) => s.id === t.id) ?? t), defaults: DEFAULT_TEMPLATES });
+  return json({ templates: DEFAULT_TEMPLATES.map((t) => ({ ...t, text: saved.find((s) => s.id === t.id)?.text ?? t.text })), defaults: DEFAULT_TEMPLATES });
 }
 
 /** POST /api/admin/templates { templates: [{id, text}] } */

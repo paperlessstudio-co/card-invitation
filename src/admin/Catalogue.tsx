@@ -216,7 +216,7 @@ function DesignEditor({ data, design, onClose, onSaved, onStatus }: {
           <Input label="Design code" value={f.code} onChange={(v) => set('code', v.toUpperCase())} error={codeLocked ? undefined : codeError} required
             help={codeLocked ? 'This code is used by the website and orders, so it can’t change.' : 'Suggested automatically. You can change it before the first publish.'} className={codeLocked ? '[&_input]:bg-ivory' : ''} />
           <Input label="Design name" value={f.name} onChange={(v) => set('name', v)} placeholder="e.g. Wedding Floral Elegance" required className="sm:col-span-2" error={errors.name} />
-          <Input label="Event type" value={f.occasion} onChange={(v) => set('occasion', v)} placeholder="e.g. Walimatulurus · Majlis Perkahwinan" />
+          <Input label="Event type" value={f.occasion} onChange={(v) => set('occasion', v)} placeholder="e.g. Wedding reception (Walimatulurus)" />
           <Input label="Theme" value={f.theme} onChange={(v) => set('theme', v)} placeholder="e.g. Classic floral, romantic" />
           <Input label="Short description (on cards)" value={f.summary} onChange={(v) => set('summary', v)} placeholder="One line" className="sm:col-span-2" />
           <TextArea label="Full description" value={f.description} onChange={(v) => set('description', v)} rows={3} className="sm:col-span-2" />
