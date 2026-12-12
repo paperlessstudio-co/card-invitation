@@ -1,0 +1,297 @@
+// End-to-end test of the Studio Manager (catalogue, prices, promotions) against the real Worker run locally
+// (wrangler dev with an empty local database, which is filled from the built-in catalogue on first use).
+// Run after `npm run build`:  npm run test:studio
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const root = path.resolve(import.meta.dirname, '..');
+const PORT = 8797, BASE = `http://127.0.0.1:${PORT}`, PASSWORD = 'e2e-studio-password-1';
+const state = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-studio-'));
+const SHOTS = process.env.SHOTS || '';
+
+let failures = 0, browser;
+const ok = (cond, msg) => { if (cond) console.log('  ✓', msg); else { failures++; console.log('  ✗', msg); } };
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+if (await fetch(BASE + '/').then(() => true, () => false)) { console.error(`Port ${PORT} is already in use.`); process.exit(1); }
+const server = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', state, '--var', `ADMIN_PASSWORD:${PASSWORD}`, '--log-level', 'warn', '--test-scheduled'],
+  { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+let log = '';
+server.stdout.on('data', (d) => (log += d)); server.stderr.on('data', (d) => (log += d));
+const stop = () => { try { process.kill(-server.pid, 'SIGTERM'); } catch { /* gone */ } fs.rmSync(state, { recursive: true, force: true }); };
+
+// A tiny API client with the admin cookie (the same calls the Studio Manager makes).
+let cookie = '';
+const api = async (p, body, method = body === undefined ? 'GET' : 'POST') => {
+  const r = await fetch(BASE + p, { method, headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const text = await r.text();
+  let data; try { data = JSON.parse(text); } catch { data = text; }
+  return { status: r.status, data };
+};
+const publicCat = async () => (await fetch(BASE + '/api/catalogue')).json();
+// The website keeps its copy of the catalogue for up to 10 seconds per server copy; wait until a change shows.
+async function until(test, label, ms = 15000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { if (await test()) return true; await sleep(500); }
+  console.log('    (timed out waiting for: ' + label + ')');
+  return false;
+}
+
+try {
+  for (let i = 0; i < 120; i++) { try { if ((await fetch(BASE + '/')).ok) break; } catch { /* not yet */ } await sleep(500); }
+
+  /* ---------- security ---------- */
+  console.log('Security');
+  for (const [m, p] of [['GET', '/api/admin/catalogue'], ['GET', '/api/admin/overview'], ['GET', '/api/admin/finance'], ['GET', '/api/admin/customers'], ['POST', '/api/admin/designs'], ['POST', '/api/admin/pricing'], ['POST', '/api/admin/promotions'], ['POST', '/api/admin/media?kind=image'], ['GET', '/api/admin/catalogue/preview']]) {
+    const r = await fetch(BASE + p, { method: m, headers: { 'content-type': 'application/json' }, body: m === 'POST' ? '{}' : undefined });
+    ok(r.status === 401, `${m} ${p} needs the admin login (${r.status})`);
+  }
+  const evil = await fetch(BASE + '/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://evil.example' }, body: JSON.stringify({ password: PASSWORD }) });
+  ok(evil.status === 403, 'sign-in from another website is refused');
+  ok((await fetch(BASE + '/media/..%2F..%2Fsecret.webp')).status === 404, 'media paths cannot escape their folder');
+  const login = await fetch(BASE + '/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: PASSWORD }) });
+  cookie = (login.headers.get('set-cookie') || '').split(';')[0];
+  ok(login.ok && cookie.startsWith('ps_admin='), 'API sign-in works');
+
+  /* ---------- the existing catalogue moved safely ---------- */
+  console.log('Catalogue migration');
+  const cat0 = await api('/api/admin/catalogue');
+  const seed = JSON.parse(fs.readFileSync(path.join(root, 'src/data/designs.json'), 'utf8'));
+  const seedList = Array.isArray(seed) ? seed : seed.designs;
+  ok(cat0.data.designs.length === seedList.filter((d) => d.kind === 'portfolio').length || cat0.data.designs.length === seedList.length, `all ${cat0.data.designs.length} existing designs are in the database`);
+  ok(cat0.data.designs.every((d) => d.status === 'published'), 'every existing design is published');
+  ok(cat0.data.categories.map((c) => c.slug).join() === 'wedding,engagement,birthday,baby-family', 'the 4 categories, in order');
+  const std = Object.fromEntries(cat0.data.pricing.packages.map((p) => [p.id, p.price]));
+  ok(std.image === 8 && std.video === 12 && std['video-image'] === 15, 'standard prices kept: RM8 / RM12 / RM15');
+  ok(cat0.data.pricing.addons.find((a) => a.id === 'rsvp').price === 15 && cat0.data.pricing.addons.find((a) => a.id === 'pdf').price === 2, 'add-ons kept: RSVP +RM15, PDF +RM2');
+  const w02 = cat0.data.designs.find((d) => d.code === 'W02');
+  ok(w02.price?.image === 10 && w02.price?.video === 15 && w02.price?.['video-image'] === 20, 'W02 keeps its own prices RM10 / RM15 / RM20');
+  const combo0 = cat0.data.promotions.find((p) => p.id === 'combo-special');
+  ok(combo0 && combo0.enabled && combo0.value === 10 && combo0.state === 'active', 'Combo Special RM10 is ON, as on the live site');
+
+  /* ---------- browser: sign in ---------- */
+  browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
+  page.on('dialog', (d) => d.accept());
+  const toast = (t) => page.getByRole('status').filter({ hasText: t }).first().waitFor({ timeout: 10000 });
+  const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: true }); };
+
+  console.log('Sign in & overview');
+  await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+  await page.fill('#pw', PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByTestId('overview-stats').waitFor();
+  ok(true, 'Studio Manager opens on the overview');
+  await shot(page, 'overview-desktop');
+
+  /* ---------- category ---------- */
+  console.log('Categories');
+  await page.goto(BASE + '/admin?view=catalogue', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: /^Categories/ }).click();
+  await page.getByRole('button', { name: '+ Aqiqah' }).click();
+  const dlg = page.getByRole('dialog');
+  ok((await dlg.getByLabel('Code letters').inputValue()) === 'AQ', 'Aqiqah suggested with code AQ');
+  await dlg.getByLabel('Short description').fill('Aqiqah & doa selamat');
+  await dlg.getByLabel('Status').selectOption('published');
+  await page.getByTestId('save-category').click();
+  await toast('Category added');
+  ok(await page.getByTestId('category-list').getByText('Aqiqah', { exact: true }).waitFor({ timeout: 8000 }).then(() => true, () => false), 'Aqiqah category added');
+  const dup = await api('/api/admin/categories', { category: { name: 'aqiqah', code: 'AX' } });
+  ok(dup.status === 422, 'a second “Aqiqah” category is refused');
+
+  /* ---------- add a design with pictures and video ---------- */
+  console.log('Add design');
+  await page.getByRole('button', { name: /^Designs/ }).click();
+  await page.getByTestId('add-design').click();
+  await dlg.getByLabel('Category').selectOption('aqiqah');
+  ok((await dlg.getByLabel('Design code').inputValue()) === 'AQ01', 'code AQ01 suggested for the new category');
+  await dlg.getByLabel('Design code').fill('W01');
+  ok(await dlg.getByText('W01 is already used by another design.').isVisible(), 'a used code is flagged');
+  await dlg.getByLabel('Design code').fill('AQ01');
+  await dlg.getByLabel('Design name').fill('Aqiqah Test Bloom');
+  await dlg.getByLabel('Event type').fill('Majlis Aqiqah');
+  await dlg.getByLabel('Short description (on cards)').fill('Soft sage florals for a little one');
+  await dlg.getByLabel('Theme').fill('Sage floral');
+  await page.getByTestId('cover-input').setInputFiles(path.join(root, 'public/portfolio/W01/invitation.webp'));
+  await dlg.getByRole('img', { name: 'Cover' }).waitFor({ timeout: 20000 });
+  ok(true, 'cover picture uploaded (resized in the browser)');
+  await page.getByTestId('pages-input').setInputFiles([path.join(root, 'public/portfolio/W01/invitation-sm.webp')]);
+  await dlg.getByRole('img', { name: 'Page 2' }).waitFor({ timeout: 20000 });
+  ok(true, 'extra page uploaded');
+  await page.getByTestId('video-input').setInputFiles(path.join(root, 'public/portfolio/E01/preview.mp4'));
+  await dlg.getByRole('button', { name: 'Replace video' }).waitFor({ timeout: 30000 });
+  ok(true, 'preview video uploaded');
+  const coverSrc = await dlg.getByRole('img', { name: 'Cover' }).getAttribute('src');
+  const coverRes = await fetch(BASE + coverSrc);
+  ok(coverRes.ok && /image\/(webp|jpeg)/.test(coverRes.headers.get('content-type')), `uploaded picture is served (${coverRes.headers.get('content-type')})`);
+  await dlg.getByText('Custom prices for this design').click();
+  await dlg.getByRole('textbox', { name: 'Combo · Video + Image' }).fill('18');
+  await dlg.getByRole('button', { name: 'Save as draft' }).click();
+  await toast('Saved as a draft');
+  ok(!(await publicCat()).designs.some((d) => d.code === 'AQ01'), 'a draft is not on the website');
+  ok((await fetch(BASE + '/designs/aq01-test-bloom')).status === 404, 'draft design page is 404 for customers');
+
+  // Preview on website (signed in) shows the draft.
+  const prev = await ctx.newPage();
+  await prev.goto(BASE + '/designs/aq01-test-bloom?preview=1', { waitUntil: 'networkidle' });
+  ok(await prev.getByRole('heading', { name: 'Aqiqah Test Bloom' }).first().isVisible({ timeout: 8000 }).catch(() => false) || await prev.getByText('Aqiqah Test Bloom').first().isVisible(), 'preview shows the draft before publishing');
+  await prev.close();
+
+  console.log('Publish');
+  await page.getByTestId('save-publish').click();
+  await toast('published on the website');
+  ok(await until(async () => (await publicCat()).designs.some((d) => d.code === 'AQ01'), 'AQ01 public'), 'published design is in the website catalogue');
+  const pub = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const cust = await pub.newPage();
+  cust.on('pageerror', (e) => errors.push('customer: ' + e.message));
+  const res = await cust.goto(BASE + '/designs/aq01-test-bloom', { waitUntil: 'networkidle' });
+  ok(res.status() === 200, 'new design page works on the website (200)');
+  ok(await cust.getByText('Aqiqah Test Bloom').first().isVisible(), 'customer sees the new design');
+  const body = await cust.locator('main').innerText();
+  ok(/RM18/.test(body) && /RM10/.test(body), 'its own Combo price RM18 is shown crossed out next to the promo RM10');
+  await cust.goto(BASE + '/collections/aqiqah', { waitUntil: 'networkidle' });
+  ok(await cust.getByText('Aqiqah Test Bloom').first().isVisible(), 'new category page lists the design');
+  const sitemap = await (await fetch(BASE + '/sitemap.xml')).text();
+  ok(sitemap.includes('/designs/aq01-test-bloom') && sitemap.includes('/collections/aqiqah'), 'sitemap includes the new design and category');
+
+  // Ordering it: the server prices it from the live catalogue.
+  const draft = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Test Buyer', phone: '0123456780' }, design: { code: 'AQ01' }, pkg: 'video-image', addons: [],
+    ev: { type: 'Aqiqah', main: 'Baby Aisyah', date: inDays(40), time: '11 am', venue: 'Rumah, Shah Alam', need: inDays(20) } } });
+  ok(draft.status === 200 && draft.data.total === 10 && draft.data.original === 18 && draft.data.discount === 8, `order form total RM10 (normal RM18, saving RM8): got ${JSON.stringify([draft.data.total, draft.data.original, draft.data.discount])}`);
+
+  console.log('Unpublish');
+  await page.getByRole('dialog').getByRole('button', { name: 'Unpublish' }).click();
+  await toast('unpublished');
+  ok(await until(async () => !(await publicCat()).designs.some((d) => d.code === 'AQ01'), 'AQ01 hidden'), 'unpublished design leaves the website');
+  ok((await fetch(BASE + '/designs/aq01-test-bloom')).status === 404, 'its page is 404 again');
+  const blocked = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Test Buyer', phone: '0123456780' }, design: { code: 'AQ01' }, pkg: 'video-image', addons: [],
+    ev: { type: 'Aqiqah', main: 'Baby Aisyah', date: inDays(40), time: '11 am', venue: 'Rumah, Jalan 3, Shah Alam', need: inDays(20) } } });
+  ok(blocked.status === 422 && Object.keys(blocked.data.fields ?? {}).every((k) => k.startsWith("design")), `an unpublished design cannot be ordered (${JSON.stringify(blocked.data.fields ?? blocked.data.error)})`);
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+
+  /* ---------- prices ---------- */
+  console.log('Prices');
+  const p1 = await api('/api/admin/pricing', { packages: { image: 9, video: 12, 'video-image': 15 }, addons: { rsvp: 15, pdf: 2 }, custom: {}, customFrom: 25 });
+  ok(p1.status === 409 && p1.data.confirm && p1.data.changes.some((c) => /RM8 → RM9/.test(c)), 'changing a standard price asks for a yes first');
+  ok((await api('/api/admin/catalogue')).data.pricing.packages.find((p) => p.id === 'image').price === 8, 'nothing changed before the yes');
+  const p2 = await api('/api/admin/pricing', { packages: { image: 9, video: 12, 'video-image': 15 }, addons: { rsvp: 15, pdf: 2 }, custom: {}, customFrom: 25, confirmPrices: true });
+  ok(p2.status === 200 && (await api('/api/admin/catalogue')).data.pricing.packages.find((p) => p.id === 'image').price === 9, 'after the yes, Static Image is RM9');
+  ok(await until(async () => (await publicCat()).pricing.packages.find((p) => p.id === 'image').price === 9, 'price on site'), 'the website uses the new price');
+  await api('/api/admin/pricing', { packages: { image: 8, video: 12, 'video-image': 15 }, addons: { rsvp: 15, pdf: 2 }, custom: {}, customFrom: 25, confirmPrices: true });
+
+  /* ---------- an order placed during the promotion ---------- */
+  console.log('Combo Special RM10 ON/OFF');
+  const up = await fetch(BASE + '/api/uploads?kind=receipt', { method: 'POST', body: PNG, headers: { 'x-file-name': 'r.png' } }).then((r) => r.json());
+  const d1 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Promo Buyer', phone: '0123456781' }, design: { code: 'W01' }, pkg: 'video-image', addons: ['rsvp'],
+    ev: { type: 'Kahwin / Wedding', bride: 'Ana', groom: 'Ali', date: inDays(50), time: '12 pm', venue: 'Dewan Seri Melati, Shah Alam', need: inDays(30) } } });
+  if (d1.status !== 200) console.log('    draft answer:', d1.status, JSON.stringify(d1.data));
+  ok(d1.data.total === 25 && d1.data.original === 30 && d1.data.discount === 5, `W01 Combo + RSVP during the promo: RM25 (normal RM30): got ${JSON.stringify([d1.data.total, d1.data.original, d1.data.discount])}`);
+  const s1 = await api('/api/orders/submit', { ref: d1.data.ref, token: d1.data.token, receipt: up.id, terms: true });
+  ok(s1.status === 200, 'promo order submitted');
+
+  await page.goto(BASE + '/admin?view=promotions', { waitUntil: 'networkidle' });
+  await shot(page, 'promotions-desktop');
+  const sw = page.getByTestId('combo-toggle').getByRole('switch');
+  ok((await sw.getAttribute('aria-checked')) === 'true', 'Combo Special switch shows ON');
+  await sw.click();
+  await toast('Normal prices are back');
+  ok(await until(async () => (await sw.getAttribute('aria-checked')) === 'false', 'switch OFF'), 'one tap switches it OFF');
+  ok(await until(async () => (await publicCat()).promotions.length === 0, 'promo off on site'), 'the website has no promotion running');
+  await cust.goto(BASE + '/collections/wedding', { waitUntil: 'networkidle' });
+  ok(await cust.getByTestId('card-promo').count() === 0 && await cust.getByTestId('promo-banner').count() === 0, 'cards and banner show normal prices again');
+  ok((await api('/api/admin/catalogue')).data.pricing.packages.find((p) => p.id === 'video-image').price === 15, 'the original Combo price RM15 was never changed');
+  const d2 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Late Buyer', phone: '0123456782' }, design: { code: 'W01' }, pkg: 'video-image', addons: [],
+    ev: { type: 'Kahwin / Wedding', bride: 'Ana', groom: 'Ali', date: inDays(50), time: '12 pm', venue: 'Dewan Seri Melati, Shah Alam', need: inDays(30) } } });
+  ok(d2.data.total === 15 && d2.data.discount === 0, 'with the promotion OFF the order form charges RM15');
+  const kept = await api(`/api/admin/orders/${d1.data.ref}`);
+  ok(kept.data.order.total === 25 && kept.data.order.original_total === 30 && kept.data.order.promotions[0]?.name === 'Combo Special', 'the order placed during the promo keeps RM25 and its promotion');
+
+  await sw.click();
+  await toast('promo price now');
+  ok(await until(async () => (await publicCat()).promotions.some((p) => p.id === 'combo-special'), 'promo back'), 'switched ON again');
+  await cust.goto(BASE + '/collections/wedding', { waitUntil: 'networkidle' });
+  ok(await cust.getByTestId('card-promo').first().isVisible() && /RM10/.test(await cust.getByTestId('card-promo').first().innerText()), 'cards show the Combo RM10 promo again');
+  const page2 = await cust.goto(BASE + '/designs/w01-blush-rose-garden', { waitUntil: 'networkidle' });
+  ok(page2.status() === 200 && /RM15/.test(await cust.locator('main').innerText()), 'design page shows the normal RM15 crossed out');
+
+  /* ---------- custom promotion: dates, expiry, no stacking ---------- */
+  console.log('Custom promotions');
+  const endSoon = new Date(Date.now() + 6000).toISOString();
+  const fp = await api('/api/admin/promotions', { promotion: { name: 'Flash Static', badge: 'Flash', type: 'percent', value: 50, scope: 'designs', designs: ['W01'], packages: ['image'], endAt: endSoon }, enabled: true });
+  ok(fp.status === 200, 'percentage promotion created');
+  const sched = await api('/api/admin/promotions', { promotion: { name: 'Raya Later', type: 'amount', value: 3, scope: 'all', startAt: new Date(Date.now() + 7 * 86400_000).toISOString() }, enabled: true });
+  const states = (await api('/api/admin/catalogue')).data.promotions;
+  ok(states.find((p) => p.id === sched.data.id)?.state === 'scheduled', 'a future promotion is Scheduled, not live');
+  ok(await until(async () => (await publicCat()).promotions.some((p) => p.id === fp.data.id), 'flash live'), 'the flash promotion is live');
+  const d3 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Flash Buyer', phone: '0123456783' }, design: { code: 'W01' }, pkg: 'image', addons: [],
+    ev: { type: 'Kahwin / Wedding', bride: 'Ana', groom: 'Ali', date: inDays(50), time: '12 pm', venue: 'Dewan Seri Melati, Shah Alam', need: inDays(30) } } });
+  ok(d3.data.total === 4, `50% off Static Image RM8 = RM4 (got RM${d3.data.total})`);
+  const d4 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Flash Buyer', phone: '0123456783' }, design: { code: 'W01' }, pkg: 'video-image', addons: [],
+    ev: { type: 'Kahwin / Wedding', bride: 'Ana', groom: 'Ali', date: inDays(50), time: '12 pm', venue: 'Dewan Seri Melati, Shah Alam', need: inDays(30) } } });
+  ok(d4.data.total === 10, 'the flash promotion does not touch the Combo (still RM10, no stacking)');
+  await sleep(6500);
+  const d5 = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Flash Buyer', phone: '0123456783' }, design: { code: 'W01' }, pkg: 'image', addons: [],
+    ev: { type: 'Kahwin / Wedding', bride: 'Ana', groom: 'Ali', date: inDays(50), time: '12 pm', venue: 'Dewan Seri Melati, Shah Alam', need: inDays(30) } } });
+  ok(d5.data.total === 8, 'after its end time the order form is back to RM8 straight away');
+  await fetch(BASE + '/__scheduled?cron=23+*+*+*+*');
+  await sleep(1000);
+  const after = (await api('/api/admin/catalogue')).data.promotions.find((p) => p.id === fp.data.id);
+  ok(after && !after.enabled, 'the hourly check switched the ended promotion OFF');
+  const acts = (await api('/api/admin/activity?area=promotions')).data.activity;
+  ok(acts.some((a) => /Flash Static.*ended automatically/.test(a.message)), 'activity log records the automatic end');
+  const onAgain = await api(`/api/admin/promotions/${fp.data.id}/state`, { action: 'on' });
+  ok(onAgain.status === 422, 'an ended promotion cannot be switched back on without new dates');
+  ok((await api(`/api/admin/promotions/${sched.data.id}/state`, { action: 'archive' })).status === 200, 'promotion archived');
+
+  /* ---------- the studio’s log ---------- */
+  const all = (await api('/api/admin/activity')).data.activity.map((a) => a.message).join('\n');
+  ok(/Design AQ01 .*created/.test(all) && /Standard prices changed/.test(all) && /Combo Special.*OFF/.test(all), 'design, price and promotion changes are in the activity log');
+
+  /* ---------- phone ---------- */
+  console.log('Phone layout (390 px)');
+  const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage();
+  phone.on('pageerror', (e) => errors.push('phone: ' + e.message));
+  phone.on('dialog', (d) => d.accept());
+  await phone.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+  await phone.fill('#pw', PASSWORD);
+  await phone.getByRole('button', { name: 'Sign in' }).click();
+  await phone.getByTestId('overview-stats').waitFor();
+  for (const v of ['overview', 'orders', 'catalogue', 'promotions', 'pricing', 'payments', 'requests', 'customers', 'calendar', 'finance', 'activity', 'messages']) {
+    await phone.goto(BASE + '/admin?view=' + v, { waitUntil: 'networkidle' });
+    await phone.locator('main h1').first().waitFor();
+    const wide = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    ok(wide <= 1, `${v}: fits the phone screen`);
+    await shot(phone, 'phone-' + v);
+  }
+  await phone.goto(BASE + `/admin?view=orders&order=${d1.data.ref}`, { waitUntil: 'networkidle' });
+  await phone.getByTestId('detail-ref').waitFor();
+  ok(await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) <= 1, 'order page fits the phone screen');
+  await shot(phone, 'phone-order');
+  await phone.goto(BASE + '/admin?view=catalogue', { waitUntil: 'networkidle' });
+  await phone.getByTestId('design-list').locator('[data-code="W01"]').getByRole('button', { name: 'Edit' }).click();
+  await phone.getByRole('dialog').waitFor();
+  ok(await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) <= 1, 'design editor fits the phone screen');
+  await shot(phone, 'phone-editor');
+
+  ok(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
+  await browser.close();
+} catch (e) {
+  failures++;
+  console.error(e);
+  console.error('\n--- server log ---\n' + log.slice(-3000));
+} finally {
+  stop();
+}
+console.log(failures ? `\n${failures} check(s) failed` : '\nAll Studio Manager checks passed');
+process.exit(failures ? 1 : 0);

@@ -53,12 +53,96 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at INTEGER NOT NULL)`,
 ];
 
+/**
+ * Studio Manager tables (schema version 2). Only adds tables and columns: existing orders, files and history are
+ * never changed or removed. Every statement is safe to run again.
+ */
+const SCHEMA_V2 = [
+  `CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+  // Catalogue: the website's designs, categories, prices and promotions (the single source of truth).
+  `CREATE TABLE IF NOT EXISTS categories (
+    slug TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'published',
+    sort INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS designs (
+    code TEXT PRIMARY KEY, category TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', sort INTEGER NOT NULL DEFAULT 0,
+    data TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, published_at TEXT)`,
+  `CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS promotions (
+    id TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 0, archived INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL,
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+  // Public design pictures and preview videos uploaded in the admin (the files themselves are in KV).
+  `CREATE TABLE IF NOT EXISTS media (
+    id TEXT PRIMARY KEY, file_key TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL, width INTEGER, height INTEGER,
+    name TEXT NOT NULL, created_at TEXT NOT NULL)`,
+  // Studio activity log (designs, prices, promotions, orders, payments).
+  `CREATE TABLE IF NOT EXISTS activity (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, area TEXT NOT NULL, ref TEXT, message TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS activity_at ON activity (at)`,
+  // Money actually received (or refunded), recorded when the studio verifies a payment.
+  `CREATE TABLE IF NOT EXISTS payments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, ref TEXT NOT NULL, kind TEXT NOT NULL, amount REAL NOT NULL, received_on TEXT NOT NULL,
+    method TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS payments_ref ON payments (ref)`,
+  `CREATE TABLE IF NOT EXISTS expenses (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, spent_on TEXT NOT NULL, category TEXT NOT NULL, description TEXT NOT NULL,
+    amount REAL NOT NULL, note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)`,
+  // Studio's own notes and corrections per customer (customers are matched by phone number, so no duplicates).
+  `CREATE TABLE IF NOT EXISTS customers (
+    phone_norm TEXT PRIMARY KEY, name TEXT, email TEXT, threads TEXT, notes TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL)`,
+];
+
+/** Columns added to orders in schema version 2 (all optional or with a default, so old orders stay valid). */
+const ORDER_COLUMNS_V2: [string, string][] = [
+  ['original_total', 'REAL'], ['discount', 'REAL NOT NULL DEFAULT 0'], ['promotions', "TEXT NOT NULL DEFAULT '[]'"],
+  ['deadline', 'TEXT'], ['draft_due', 'TEXT'], ['request_status', 'TEXT'],
+  ['draft_sent_at', 'TEXT'], ['approval_status', 'TEXT'], ['revisions_used', 'INTEGER NOT NULL DEFAULT 0'],
+  ['revisions', "TEXT NOT NULL DEFAULT '[]'"], ['final_approved_at', 'TEXT'], ['delivery', "TEXT NOT NULL DEFAULT '{}'"],
+];
+
 let schemaReady = false;
-/** Creates the tables the first time the Worker runs (safe to repeat), so no database commands are needed. */
+/**
+ * Creates the tables the first time the Worker runs (safe to repeat), so no database commands are needed.
+ * Then brings the database up to the latest schema version, one additive step at a time.
+ */
 export async function ensureSchema(env: Env) {
   if (schemaReady) return;
-  await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
+  await env.DB.batch([...SCHEMA, ...SCHEMA_V2].map((s) => env.DB.prepare(s)));
+  const v = Number((await env.DB.prepare(`SELECT value FROM meta WHERE key = 'schema'`).first<{ value: string }>())?.value ?? 1);
+  if (v < 2) await migrateV2(env);
   schemaReady = true;
+}
+
+async function migrateV2(env: Env) {
+  const cols = new Set((await env.DB.prepare('PRAGMA table_info(orders)').all<{ name: string }>()).results.map((c) => c.name));
+  for (const [c, t] of ORDER_COLUMNS_V2) {
+    if (cols.has(c)) continue;
+    // Another copy of the Worker may be doing the same step at the same moment: a "duplicate column" is fine.
+    try { await env.DB.prepare(`ALTER TABLE orders ADD COLUMN ${c} ${t}`).run(); }
+    catch (e) { if (!/duplicate column/i.test(String(e))) throw e; }
+  }
+  const now = nowIso();
+  await env.DB.batch([
+    // Orders confirmed before this upgrade: record the confirmed amount as a payment, so revenue reports include them.
+    env.DB.prepare(`INSERT INTO payments (ref, kind, amount, received_on, method, note, created_at)
+      SELECT o.ref, 'payment', COALESCE(o.total, o.quote_amount, 0),
+        substr(COALESCE((SELECT MAX(e.at) FROM events e WHERE e.ref = o.ref AND e.kind = 'payment' AND e.value = 'Payment Confirmed'), o.updated_at), 1, 10),
+        'DuitNow QR', 'Recorded from the confirmation before the Studio Manager upgrade', ?
+      FROM orders o WHERE o.state = 'submitted' AND o.payment_status = 'Payment Confirmed'
+        AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.ref = o.ref)`).bind(now),
+    // Older orders: what they paid was the price with no promotion recorded separately.
+    env.DB.prepare(`UPDATE orders SET original_total = total WHERE original_total IS NULL AND total IS NOT NULL`),
+    env.DB.prepare(`UPDATE orders SET deadline = need_by WHERE deadline IS NULL`),
+    env.DB.prepare(`UPDATE orders SET request_status = CASE
+        WHEN quote_status = 'approved' AND payment_status = 'Payment Confirmed' THEN 'Converted to Order'
+        WHEN quote_status = 'approved' THEN 'Approved'
+        WHEN quote_status = 'sent' THEN 'Quotation Sent'
+        ELSE 'New Request' END WHERE type = 'custom' AND request_status IS NULL`),
+    env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '2')`),
+  ]);
+}
+
+/** Records a studio action in the activity log. */
+export async function logActivity(env: Env, area: string, message: string, ref: string | null = null) {
+  await env.DB.prepare('INSERT INTO activity (at, area, ref, message) VALUES (?, ?, ?, ?)').bind(nowIso(), area, ref, message.slice(0, 500)).run();
 }
 
 export const nowIso = () => new Date().toISOString();
@@ -131,10 +215,11 @@ export function sniffType(b: Uint8Array): string | null {
   if (b.length >= 8 && [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((v, i) => b[i] === v)) return 'image/png';
   if (b.length >= 12 && String.fromCharCode(...b.slice(0, 4)) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP') return 'image/webp';
   if (b.length >= 5 && String.fromCharCode(...b.slice(0, 5)) === '%PDF-') return 'application/pdf';
+  if (b.length >= 12 && String.fromCharCode(...b.slice(4, 8)) === 'ftyp') return 'video/mp4';
   return null;
 }
 
-export const extFor = (mime: string) => ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' } as Record<string, string>)[mime] ?? 'bin';
+export const extFor = (mime: string) => ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf', 'video/mp4': 'mp4' } as Record<string, string>)[mime] ?? 'bin';
 
 /** A safe display name for an uploaded file. */
 export const cleanFileName = (raw: string | null, mime: string) => {

@@ -53,6 +53,8 @@ try {
   const noSideScroll = async (label) => ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${label}: no sideways scroll at 390px`);
 
   /* ---------- catalogue order from a design link ---------- */
+  // PROMO (owner, 2026-12-12): every Combo RM10 (site.ts pricing.promo). Set PROMO_COMBO to null when it ends.
+  const PROMO_COMBO = 10, comboTotal = `RM${(PROMO_COMBO ?? 20) + 15 + 2}`;
   console.log('Catalogue order (E05 · Combo + RSVP + PDF)');
   await page.goto(BASE + '/order?code=E05&package=video-image&addons=rsvp,pdf', { waitUntil: 'networkidle' });
   ok(await page.getByText('You’re ordering').isVisible(), 'design from the link is shown on step 1');
@@ -66,7 +68,7 @@ try {
   ok(await page.getByText('E05 ·').first().isVisible(), 'step 2 shows the selected design');
   await cont();
   ok(await page.locator('input[name="addon-pdf"]').isChecked(), 'PDF add-on carried from the link');
-  ok((await page.getByTestId('order-total').textContent()) === 'RM37', 'running total RM37 (catalogue prices)');
+  ok((await page.getByTestId('order-total').textContent()) === comboTotal, `running total ${comboTotal} (catalogue prices)`);
   await cont();
   await page.selectOption('#o-ev-type', 'Kahwin / Wedding');
   ok(await page.locator('#o-ev-bride').isVisible() && await page.locator('#o-ev-main').count() === 0, 'wedding asks for bride and groom');
@@ -84,8 +86,8 @@ try {
   await page.fill('#o-ev-need', inDays(30));
   await cont();
   await page.getByTestId('review-total').waitFor();
-  ok((await page.getByTestId('review-total').textContent()) === 'RM37', 'review total from the server is RM37');
-  ok((await page.getByTestId('pay-amount').textContent()) === 'RM37', 'payment box asks for RM37');
+  ok((await page.getByTestId('review-total').textContent()) === comboTotal, `review total from the server is ${comboTotal}`);
+  ok((await page.getByTestId('pay-amount').textContent()) === comboTotal, `payment box asks for ${comboTotal}`);
   ok(await page.locator('img[src="/payment/duitnow-qr.jpg"]').first().isVisible(), 'studio QR shown');
   await page.getByRole('button', { name: 'Enlarge QR' }).click();
   ok(await page.getByRole('dialog', { name: 'Payment QR code' }).isVisible(), 'QR enlarges');
@@ -95,7 +97,7 @@ try {
   ok(await page.getByText('Please agree to the Terms').isVisible(), 'terms must be ticked');
   await page.locator('#o-terms').check();
   await cont();
-  ok(await page.getByRole('button', { name: 'Submit · pay later' }).isVisible(), 'without a receipt the button offers to pay later');
+  ok(await page.getByRole('button', { name: 'Submit without receipt' }).isVisible(), 'without a receipt the button offers Submit without receipt');
   await page.locator('input[type=file]').setInputFiles({ name: 'receipt.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
   ok(await page.getByText(/JPG, PNG or PDF/).count() > 0, 'wrong file type explained');
   await page.locator('input[type=file]').setInputFiles({ name: 'receipt.png', mimeType: 'image/png', buffer: PNG });
@@ -121,8 +123,8 @@ try {
   const leaked = ['name', 'phone', 'email', 'venue', 'event', 'notes', 'files'].filter((k) => k in pub);
   ok(leaked.length === 0 && !JSON.stringify(pub).includes('Dewan Seri'), 'tracking shows no private details');
 
-  /* ---------- order without a receipt: pay later on Track Order ---------- */
-  console.log('Pay later (no receipt at submit)');
+  /* ---------- order without a receipt: sent on Threads or uploaded later on Track Order ---------- */
+  console.log('Submit without receipt');
   await page.goto(BASE + '/order?code=W01&package=image', { waitUntil: 'networkidle' });
   await page.fill('#o-you-name', 'Nurul Later'); await page.fill('#o-you-phone', '0172223333');
   await cont(); await cont(); await cont();
@@ -134,11 +136,11 @@ try {
   const laterTotal = (await page.getByTestId('review-total').textContent()).trim();
   await page.locator('#o-terms').check();
   await cont();
-  await page.getByRole('button', { name: 'Submit · pay later' }).click();
+  await page.getByRole('button', { name: 'Submit without receipt' }).click();
   await page.waitForURL('**/order/success');
   const lref = (await page.getByTestId('success-ref').textContent()).trim();
-  ok(await page.getByText('Awaiting Payment').first().isVisible(), `order ${lref} submitted without a receipt: Awaiting Payment`);
-  await page.getByRole('link', { name: 'Pay & upload receipt' }).click();
+  ok(await page.getByText('Please send your payment receipt to us on Threads').isVisible(), `order ${lref} submitted without a receipt: asked to send it on Threads`);
+  await page.getByRole('link', { name: 'Track your order' }).click();
   await page.waitForURL('**/order/track**');
   await page.getByRole('button', { name: 'Track order' }).click();
   await page.getByTestId('track-stage').waitFor();
@@ -159,7 +161,7 @@ try {
   /* ---------- admin: verify the payment ---------- */
   console.log('Admin');
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/admin?view=orders', { waitUntil: 'networkidle' });
   await page.fill('#pw', 'wrong-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   ok(await seen(page.getByText('That password isn’t right.')), 'wrong password refused');
@@ -177,14 +179,14 @@ try {
   const fileUrl = await img.getAttribute('src');
   ok((await fetch(BASE + fileUrl)).status === 401, 'the same receipt link is private without the login');
   await page.getByRole('button', { name: 'Confirm payment' }).click();
-  await page.getByText('Payment confirmed.').waitFor();
+  await page.getByText('Payment confirmed.', { exact: true }).waitFor();
   ok(true, 'payment confirmed by the admin');
-  await page.selectOption('#pg', 'In Design');
+  await page.getByLabel('Status', { exact: true }).selectOption('In Design');
   await page.getByRole('button', { name: 'Update progress' }).click();
-  await page.getByText('Progress updated to In Design.').waitFor();
+  await page.getByText('Progress updated to In Design.', { exact: true }).waitFor();
   await page.getByLabel('Private notes').fill('Client wants gold font');
   await page.getByRole('button', { name: 'Save notes' }).click();
-  await page.getByText('Notes saved.').waitFor();
+  await page.getByText('Notes saved.', { exact: true }).waitFor();
   ok(await page.getByText('Payment Confirmed').first().isVisible(), 'history shows the payment confirmation');
   const csv = await page.evaluate(async () => (await fetch('/api/admin/export.csv')).text());
   ok(csv.includes(ref) && csv.includes('Client wants gold font'), 'CSV export has the order');
@@ -222,12 +224,12 @@ try {
   ok(await cpage.getByText('quotation', { exact: false }).first().isVisible(), `custom request ${cref} received`);
 
   // Admin sends a quotation.
-  await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/admin?view=orders', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /^Custom requests/ }).click();
   await page.getByTestId('order-list').getByText(cref).click();
   await page.getByTestId('detail-ref').waitFor();
   ok(await page.locator('img[alt="ref1.png"]').isVisible(), 'reference picture visible to the admin');
-  await page.fill('#q-amt', '55'); await page.fill('#q-note', 'Combo with illustrated arch');
+  await page.getByLabel('Quotation amount (RM)').fill('55'); await page.getByLabel('What’s included (shown to the customer)').fill('Combo with illustrated arch');
   await page.getByRole('button', { name: 'Set quotation' }).click();
   await page.getByText(/Quotation RM55 saved/).waitFor();
   ok(await page.getByRole('button', { name: 'Copy quotation message' }).isVisible(), 'quotation message ready to copy');

@@ -36,6 +36,16 @@ for (const url of routes) {
     .replace('<div id="root"></div>', `<div id="root">${html}</div>`);
   // Private pages (admin, order confirmation) are kept out of search engines and the sitemap.
   if (head.noindex) page = page.replace('</head>', '    <meta name="robots" content="noindex, nofollow" />\n  </head>');
+  // The Studio Manager can be added to a phone's home screen: it opens full screen with its own name and icon.
+  if (url === '/admin') {
+    page = page.replace(/apple-touch-icon\.png"/, 'admin-apple-touch-icon.png"').replace(/\s*<\/head>/, '\n' + [
+      `<link rel="manifest" href="${base}admin.webmanifest" />`,
+      '<meta name="mobile-web-app-capable" content="yes" />',
+      '<meta name="apple-mobile-web-app-capable" content="yes" />',
+      '<meta name="apple-mobile-web-app-title" content="Studio" />',
+      '<meta name="apple-mobile-web-app-status-bar-style" content="default" />',
+    ].map((t) => `    ${t}\n`).join('') + '  </head>');
+  }
   // Write both /page/index.html and /page.html so every host maps the clean URL to the right file.
   const outs = url === '/' ? [path.join(dist, 'index.html')] : [path.join(dist, url, 'index.html'), path.join(dist, `${url}.html`)];
   for (const out of outs) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, page); }

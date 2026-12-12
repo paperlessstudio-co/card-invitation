@@ -39,8 +39,9 @@ export default function SuccessPage() {
           </>
         ) : last.payment === 'Awaiting Payment' ? (
           <>
-            <p>We’ve received your order. Your payment status is <strong className="font-medium">Awaiting Payment</strong>.</p>
-            <p>Please pay <strong className="font-medium">RM{last.total}</strong> with our DuitNow QR, then upload your receipt on <strong className="font-medium">Track Order</strong> (button below). We start your invitation after your payment is verified; it’s usually ready in {site.processingTime}.</p>
+            <p>We’ve received your order.</p>
+            <p><strong className="font-medium">Please send your payment receipt to us on Threads <a href={site.ordering.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{site.ordering.handle}</a> with your order number {last.ref}.</strong> You can also upload it on Track Order.</p>
+            <p>We start your invitation after your payment is verified; it’s usually ready in {site.processingTime}.</p>
           </>
         ) : (
           <>
@@ -51,7 +52,7 @@ export default function SuccessPage() {
         <p>Questions? Message us on Threads <a href={site.ordering.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{site.ordering.handle}</a> with your order number.</p>
       </div>
       <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-        <Link to={track} className="btn btn-solid w-full sm:w-auto">{last.payment === 'Awaiting Payment' ? 'Pay & upload receipt' : 'Track your order'}</Link>
+        <Link to={track} className="btn btn-solid w-full sm:w-auto">Track your order</Link>
         <Link to="/" className="btn btn-outline w-full sm:w-auto">Back to home</Link>
       </div>
     </div>

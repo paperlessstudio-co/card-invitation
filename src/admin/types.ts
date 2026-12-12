@@ -1,0 +1,29 @@
+import type { Design, PackageDef, AddonDef, CustomPricing, Promotion } from '../data/catalogue';
+import type { Collection } from '../data/collections';
+
+export interface Pricing { packages: PackageDef[]; addons: AddonDef[]; custom: CustomPricing }
+export type AdminDesign = Design & { _created: string; _updated: string; _published: string | null };
+export type PromoState = 'active' | 'scheduled' | 'inactive' | 'expired' | 'archived';
+export interface AdminPromotion extends Promotion { enabled: boolean; archived: boolean; state: PromoState; createdAt: string; updatedAt: string }
+export interface AdminCatalogue { categories: Collection[]; designs: AdminDesign[]; pricing: Pricing; promotions: AdminPromotion[]; version: string; now: string; codes: string[] }
+
+export interface OrderRow {
+  ref: string; type: 'catalogue' | 'custom'; submitted_at: string; updated_at: string; name: string; phone: string; email: string; threads: string;
+  design_code: string | null; design_name: string | null; colour: string | null; package: string; addons: string[]; total: number | null; estimate: number | null;
+  original_total: number | null; discount: number; promotions: { id: string; name: string; saved: number }[];
+  quote_amount: number | null; quote_status: string | null; payment_status: string; progress: string; is_new: boolean; need_by: string; deadline: string | null; draft_due: string | null;
+  request_status: string | null; draft_sent_at: string | null; approval_status: string | null; revisions_used: number; final_approved_at: string | null;
+  delivery: Delivery; event_type: string; event_date: string; event_names: string; paid: number;
+}
+export interface Delivery { links?: Record<string, string>; status?: string; deliveredOn?: string; downloadBy?: string; reminderOn?: string }
+export interface OrderDetail {
+  order: Omit<OrderRow, 'event_type' | 'event_date' | 'event_names'> & {
+    package_id: string; price_lines: { label: string; amount: number }[]; notes: string; quote_note: string | null; quote_valid_until: string | null;
+    event: Record<string, string>; custom: { desc: string; theme: string; palette: string } | null; revisions: { at: string; text: string }[]; included_revisions: number;
+  };
+  files: { id: string; kind: string; name: string; mime: string; size: number; created_at: string }[];
+  events: { at: string; actor: string; kind: string; message: string }[];
+  payments: { id: number; kind: 'payment' | 'refund'; amount: number; received_on: string; method: string; note: string; created_at: string }[];
+  customer: { name: string; email: string; threads: string; notes: string } | null;
+}
+export interface Notice { kind: string; tone: 'urgent' | 'warn' | 'info'; text: string; ref?: string; at: string }

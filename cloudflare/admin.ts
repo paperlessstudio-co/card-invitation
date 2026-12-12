@@ -1,8 +1,10 @@
 /// <reference types="@cloudflare/workers-types" />
-// Admin side of the order system. Every route here checks the admin session first (see requireAdmin).
-import { PAYMENT, PROGRESS, REF_PATTERN, packageLabel } from '../src/order/shared';
-import { site } from '../src/config/site';
-import { HttpError, addEvent, json, nowIso, randomId, rateLimit, readJson, safeEqual, sha256, visitorKey, type Env } from './lib';
+// Admin side of the order system (Studio Manager). Every route here checks the admin session first (see requireAdmin
+// in worker.ts). Catalogue, prices and promotions are in catalogue.ts.
+import { EVENT_TYPES, INCLUDED_REVISIONS, PAYMENT, PROGRESS, REF_PATTERN, REQUEST_STATUSES, isCoupleEvent, normalisePhone, packageLabel, todayInMalaysia } from '../src/order/shared';
+import { DEFAULT_TEMPLATES, type Template } from '../src/order/templates';
+import { customPricing } from '../src/data/catalogue';
+import { HttpError, addEvent, cleanFileName, extFor, json, logActivity, nowIso, randomId, rateLimit, readJson, safeEqual, sha256, sniffType, visitorKey, type Env } from './lib';
 
 type Row = Record<string, any>;
 const COOKIE = 'ps_admin';
@@ -38,15 +40,43 @@ export async function logout(req: Request, env: Env, everywhere: boolean) {
   return json({ ok: true }, 200, { 'Set-Cookie': setCookie('', 0) });
 }
 
+/* ---------------- helpers ---------------- */
+
+const note = (v: unknown, max = 1000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const isDay = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));
+const r2 = (n: number) => Math.round(n * 100) / 100;
+const money = (n: number | null | undefined) => `RM${n == null ? 0 : Number.isInteger(n) ? n : Number(n).toFixed(2)}`;
+const amountOf = (o: Row): number | null => (o.type === 'custom' ? o.quote_amount : o.total);
+const IN_WORK = ['Payment Confirmed', 'In Design', 'Draft Sent', 'Awaiting Customer Approval', 'Revision'];
+const DONE = ['Completed', 'Delivered', 'Cancelled'];
+
 /* ---------------- orders ---------------- */
 
-const LIST_COLS = `ref, type, submitted_at, name, phone, threads, design_code, design_name, package, addons, total, estimate,
-  quote_amount, quote_status, payment_status, progress, is_new`;
+const LIST_COLS = `ref, type, submitted_at, updated_at, name, phone, phone_norm, email, threads, design_code, design_name, colour, package, addons, total, estimate,
+  original_total, discount, promotions, quote_amount, quote_status, payment_status, progress, is_new, need_by, deadline, draft_due, event,
+  request_status, draft_sent_at, approval_status, revisions_used, final_approved_at, delivery`;
 
-/** GET /api/admin/orders — every submitted order (newest first) plus the overview counts. */
+const listRow = (r: Row, paid: number) => {
+  const ev = JSON.parse(r.event || '{}');
+  return {
+    ...r, phone_norm: undefined, event: undefined,
+    package: packageLabel(r.package), addons: JSON.parse(r.addons), promotions: JSON.parse(r.promotions || '[]'), delivery: JSON.parse(r.delivery || '{}'), is_new: !!r.is_new,
+    event_type: ev.type ?? '', event_date: ev.date ?? '', event_names: ev.bride || ev.groom ? `${ev.bride} & ${ev.groom}` : ev.main ?? '', paid,
+  };
+};
+
+async function paidByRef(env: Env) {
+  const rows = await env.DB.prepare(`SELECT ref, SUM(CASE WHEN kind = 'refund' THEN -amount ELSE amount END) AS paid FROM payments GROUP BY ref`).all<Row>();
+  return new Map(rows.results.map((r) => [r.ref, r2(r.paid)]));
+}
+
+/** GET /api/admin/orders — every submitted order (newest first), with what has been paid. */
 export async function listOrders(env: Env) {
-  const rows = await env.DB.prepare(`SELECT ${LIST_COLS} FROM orders WHERE state = 'submitted' ORDER BY submitted_at DESC LIMIT 2000`).all<Row>();
-  return json({ orders: rows.results.map((r) => ({ ...r, package: packageLabel(r.package), addons: JSON.parse(r.addons), is_new: !!r.is_new })) });
+  const [rows, paid] = await Promise.all([
+    env.DB.prepare(`SELECT ${LIST_COLS} FROM orders WHERE state = 'submitted' ORDER BY submitted_at DESC LIMIT 3000`).all<Row>(),
+    paidByRef(env),
+  ]);
+  return json({ orders: rows.results.map((r) => listRow(r, paid.get(r.ref) ?? 0)) });
 }
 
 async function getOrder(env: Env, ref: string) {
@@ -59,15 +89,22 @@ async function getOrder(env: Env, ref: string) {
 /** GET /api/admin/orders/:ref — everything about one order. Opening it clears the "New" mark. */
 export async function orderDetail(env: Env, ref: string) {
   const o = await getOrder(env, ref);
-  const [files, events] = await Promise.all([
+  const [files, events, payments, customer] = await Promise.all([
     env.DB.prepare('SELECT id, kind, name, mime, size, created_at FROM files WHERE ref = ? ORDER BY created_at').bind(ref).all<Row>(),
     env.DB.prepare('SELECT at, actor, kind, message FROM events WHERE ref = ? ORDER BY id').bind(ref).all<Row>(),
+    env.DB.prepare('SELECT id, kind, amount, received_on, method, note, created_at FROM payments WHERE ref = ? ORDER BY id').bind(ref).all<Row>(),
+    env.DB.prepare('SELECT * FROM customers WHERE phone_norm = ?').bind(o.phone_norm).first<Row>(),
   ]);
   if (o.is_new) await env.DB.prepare('UPDATE orders SET is_new = 0 WHERE ref = ?').bind(ref).run();
-  const { token_hash: _t, phone_norm: _p, ...rest } = o;
+  const { token_hash: _t, ...rest } = o;
+  const paid = r2(payments.results.reduce((s, p) => s + (p.kind === 'refund' ? -p.amount : p.amount), 0));
   return json({
-    order: { ...rest, package: packageLabel(o.package), package_id: o.package, addons: JSON.parse(o.addons), price_lines: JSON.parse(o.price_lines), event: JSON.parse(o.event), custom: o.custom ? JSON.parse(o.custom) : null, is_new: !!o.is_new },
-    files: files.results, events: events.results,
+    order: {
+      ...rest, package: packageLabel(o.package), package_id: o.package, addons: JSON.parse(o.addons), price_lines: JSON.parse(o.price_lines), event: JSON.parse(o.event),
+      custom: o.custom ? JSON.parse(o.custom) : null, is_new: !!o.is_new, promotions: JSON.parse(o.promotions || '[]'), revisions: JSON.parse(o.revisions || '[]'),
+      delivery: JSON.parse(o.delivery || '{}'), paid, included_revisions: INCLUDED_REVISIONS,
+    },
+    files: files.results, events: events.results, payments: payments.results, customer: customer ?? null,
   });
 }
 
@@ -84,28 +121,82 @@ export async function file(env: Env, id: string, url: URL) {
       'content-disposition': `${url.searchParams.get('download') ? 'attachment' : 'inline'}; filename="${name}"`,
       'cache-control': 'private, no-store',
       'x-content-type-options': 'nosniff',
-      // Pictures open in a locked-down page. PDFs skip the sandbox because browsers won't show a PDF inside one.
-      ...(f.mime === 'application/pdf' ? {} : { 'content-security-policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox" }),
+      // Pictures open in a locked-down page. PDFs and videos skip the sandbox because browsers won't show them inside one.
+      ...(f.mime === 'application/pdf' || f.mime === 'video/mp4' ? {} : { 'content-security-policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox" }),
     },
   });
 }
 
+/** POST /api/admin/orders/:ref/files?kind=draft|final — the studio's own private files for an order (draft, final, PDF…). */
+export async function uploadOrderFile(req: Request, env: Env, ref: string, url: URL) {
+  await getOrder(env, ref);
+  const kind = url.searchParams.get('kind');
+  if (kind !== 'draft' && kind !== 'final') throw new HttpError(400, 'Unknown file type.');
+  const max = 25 * 1024 * 1024;
+  const buf = new Uint8Array(await req.arrayBuffer());
+  if (!buf.length) throw new HttpError(400, 'This file is empty.');
+  if (buf.length > max) throw new HttpError(413, 'This file is larger than 25 MB. Put large files on Google Drive and save the link instead.');
+  const mime = sniffType(buf);
+  if (!mime) throw new HttpError(415, 'Please upload a JPG, PNG, WebP, PDF or MP4 file.');
+  const id = randomId(18), key = `orders/${ref}/${id}.${extFor(mime)}`;
+  const name = cleanFileName(req.headers.get('x-file-name'), mime);
+  await env.FILES.put(key, buf);
+  await env.DB.prepare('INSERT INTO files (id, ref, kind, file_key, name, mime, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, ref, kind, key, name, mime, buf.length, nowIso()).run();
+  await addEvent(env, ref, 'admin', 'file', `${kind === 'draft' ? 'Draft' : 'Final'} file added: ${name}`);
+  return orderDetail(env, ref);
+}
+
 /* ---------------- updates ---------------- */
 
-const note = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, 1000) : '');
+const PAY_ACTIONS: Record<string, string> = { confirmed: PAYMENT.confirmed, partial: PAYMENT.partial, issue: PAYMENT.issue, refunded: PAYMENT.refunded };
 
-/** POST /api/admin/orders/:ref/payment { status, note } */
+/**
+ * POST /api/admin/orders/:ref/payment { status, note, amount?, receivedOn?, method? }
+ * Only the studio confirms payments, by hand, after checking the money arrived. Confirmed and partly paid amounts
+ * are recorded as payments (revenue); refunds are recorded as negative. A receipt alone never counts.
+ */
 export async function setPayment(req: Request, env: Env, ref: string) {
   const o = await getOrder(env, ref);
   const body = await readJson(req);
-  if (body.status !== PAYMENT.confirmed && body.status !== PAYMENT.issue) throw new HttpError(400, 'Choose Payment Confirmed or Payment Issue.');
-  // No receipt is needed here: the studio may have checked the payment some other way (e.g. a receipt sent on Threads).
-  if (o.payment_status === PAYMENT.notRequired) throw new HttpError(409, 'The customer hasn’t approved a quotation yet.');
+  // The original dashboard sent the status text itself; both forms are accepted.
+  const key = Object.keys(PAY_ACTIONS).find((k) => k === body.status || PAY_ACTIONS[k] === body.status);
+  if (!key) throw new HttpError(400, 'Choose Confirmed, Partially Paid, Payment Issue or Refunded.');
+  const status = PAY_ACTIONS[key];
   const n = note(body.note);
-  const progress = body.status === PAYMENT.confirmed && ['Awaiting Payment', 'Awaiting Payment Verification', 'Quotation Approved'].includes(o.progress) ? 'Payment Confirmed' : o.progress;
-  await env.DB.prepare('UPDATE orders SET payment_status = ?, progress = ?, updated_at = ? WHERE ref = ?').bind(body.status, progress, nowIso(), ref).run();
-  await addEvent(env, ref, 'admin', 'payment', `${body.status}${n ? ' · ' + n : ''}`, body.status);
+  // No uploaded receipt is needed: customers may submit without one (Awaiting Payment) and the studio may check the
+  // payment some other way (e.g. a receipt sent on Threads).
+  if ((key === 'confirmed' || key === 'partial') && o.payment_status === PAYMENT.notRequired) throw new HttpError(409, 'The customer hasn’t approved a quotation yet.');
+  const paidRow = await env.DB.prepare(`SELECT COALESCE(SUM(CASE WHEN kind = 'refund' THEN -amount ELSE amount END), 0) AS paid FROM payments WHERE ref = ?`).bind(ref).first<Row>();
+  const paid = r2(paidRow?.paid ?? 0), due = amountOf(o) ?? 0;
+  const day = isDay(body.receivedOn) ? body.receivedOn : todayInMalaysia();
+  const method = note(body.method, 60) || 'DuitNow QR';
+  let amount = body.amount === undefined || body.amount === '' ? null : Number(body.amount);
+  if (amount !== null && (!Number.isFinite(amount) || amount <= 0 || amount > 100000)) throw new HttpError(400, 'Enter the amount in RM, e.g. 15.');
+  if (amount !== null) amount = r2(amount);
+  const stmts: D1PreparedStatement[] = [];
+  const now = nowIso();
+  if (key === 'confirmed') {
+    const add = amount ?? r2(Math.max(0, due - paid));
+    if (add > 0) stmts.push(env.DB.prepare('INSERT INTO payments (ref, kind, amount, received_on, method, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(ref, 'payment', add, day, method, n, now));
+    amount = add;
+  } else if (key === 'partial') {
+    if (amount === null) throw new HttpError(400, 'Enter the amount that arrived.');
+    stmts.push(env.DB.prepare('INSERT INTO payments (ref, kind, amount, received_on, method, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(ref, 'payment', amount, day, method, n, now));
+  } else if (key === 'refunded') {
+    if (paid <= 0) throw new HttpError(409, 'No payment has been recorded on this order, so there is nothing to refund.');
+    const back = amount ?? paid;
+    if (back > paid) throw new HttpError(400, `At most ${money(paid)} was paid on this order.`);
+    stmts.push(env.DB.prepare('INSERT INTO payments (ref, kind, amount, received_on, method, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(ref, 'refund', back, day, method, n, now));
+    amount = back;
+  }
+  const progress = key === 'confirmed' && ['Awaiting Payment', 'Awaiting Payment Verification', 'Quotation Approved', 'New Order'].includes(o.progress) ? 'Payment Confirmed' : o.progress;
+  const requestStatus = o.type === 'custom' && key === 'confirmed' ? 'Converted to Order' : o.request_status;
+  stmts.push(env.DB.prepare('UPDATE orders SET payment_status = ?, progress = ?, request_status = ?, updated_at = ? WHERE ref = ?').bind(status, progress, requestStatus, now, ref));
+  await env.DB.batch(stmts);
+  const amt = amount != null && key !== 'issue' ? ` · ${money(amount)}${key === 'refunded' ? ' refunded' : ' received'} ${day}` : '';
+  await addEvent(env, ref, 'admin', 'payment', `${status}${amt}${n ? ' · ' + n : ''}`, status);
   if (progress !== o.progress) await addEvent(env, ref, 'admin', 'progress', `${o.progress} → ${progress}`, progress);
+  await logActivity(env, 'payments', `${ref}: ${status}${amt}`, ref);
   return orderDetail(env, ref);
 }
 
@@ -114,11 +205,23 @@ export async function setProgress(req: Request, env: Env, ref: string) {
   const o = await getOrder(env, ref);
   const body = await readJson(req);
   if (!(PROGRESS as readonly string[]).includes(body.progress)) throw new HttpError(400, 'Unknown progress status.');
-  const n = note(body.note);
-  await env.DB.prepare('UPDATE orders SET progress = ?, updated_at = ? WHERE ref = ?').bind(body.progress, nowIso(), ref).run();
+  const n = note(body.note), now = nowIso();
+  const extra: string[] = [], vals: unknown[] = [];
+  if (body.progress === 'Draft Sent' && !o.draft_sent_at) { extra.push('draft_sent_at = ?'); vals.push(now); }
+  if (body.progress === 'Awaiting Customer Approval') { extra.push('approval_status = ?'); vals.push('Awaiting approval'); }
+  if ((body.progress === 'Completed' || body.progress === 'Delivered') && !o.final_approved_at) { extra.push('final_approved_at = ?', 'approval_status = ?'); vals.push(now, 'Approved'); }
+  if (body.progress === 'Delivered') {
+    const dl = JSON.parse(o.delivery || '{}');
+    if (!dl.deliveredOn) { dl.deliveredOn = todayInMalaysia(); dl.status = 'Delivered'; dl.reminderOn ??= addDays(dl.deliveredOn, 5); dl.downloadBy ??= addDays(dl.deliveredOn, 7); }
+    extra.push('delivery = ?'); vals.push(JSON.stringify(dl));
+  }
+  await env.DB.prepare(`UPDATE orders SET progress = ?, updated_at = ?${extra.map((e) => ', ' + e).join('')} WHERE ref = ?`).bind(body.progress, now, ...vals, ref).run();
   await addEvent(env, ref, 'admin', 'progress', `${o.progress} → ${body.progress}${n ? ' · ' + n : ''}`, body.progress);
+  await logActivity(env, 'orders', `${ref}: ${o.progress} → ${body.progress}`, ref);
   return orderDetail(env, ref);
 }
+
+const addDays = (day: string, n: number) => { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 /** POST /api/admin/orders/:ref/notes { notes } — private notes, never shown to the customer. */
 export async function setNotes(req: Request, env: Env, ref: string) {
@@ -130,6 +233,136 @@ export async function setNotes(req: Request, env: Env, ref: string) {
   return orderDetail(env, ref);
 }
 
+/**
+ * POST /api/admin/orders/:ref/details { you, ev, deadline, draftDue } — corrects customer and event details.
+ * The agreed price never changes here. Every change is written to the order's history.
+ */
+export async function setDetails(req: Request, env: Env, ref: string) {
+  const o = await getOrder(env, ref);
+  const body = await readJson(req);
+  const s = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  const errors: Record<string, string> = {};
+  const you = { name: s(body.you?.name, 120), phone: s(body.you?.phone, 24), email: s(body.you?.email, 160), threads: s(body.you?.threads, 60) };
+  if (you.name.length < 2) errors['you.name'] = 'Please enter the name.';
+  if (!normalisePhone(you.phone)) errors['you.phone'] = 'Please enter a Malaysian mobile number.';
+  if (you.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(you.email)) errors['you.email'] = 'This email address doesn’t look right.';
+  const old = JSON.parse(o.event);
+  const ev = { ...old };
+  for (const k of ['type', 'bride', 'groom', 'main', 'bp', 'gp', 'date', 'time', 'venue', 'wording', 'colours', 'music'] as const) if (typeof body.ev?.[k] === 'string') ev[k] = s(body.ev[k], k === 'wording' ? 3000 : k === 'venue' ? 600 : 300);
+  if (ev.type && !(EVENT_TYPES as readonly string[]).includes(ev.type)) errors['ev.type'] = 'Choose an event type.';
+  if (ev.date && !isDay(ev.date)) errors['ev.date'] = 'This date isn’t valid.';
+  const deadline = body.deadline ? (isDay(body.deadline) ? body.deadline : (errors.deadline = 'This date isn’t valid.', null)) : null;
+  const draftDue = body.draftDue ? (isDay(body.draftDue) ? body.draftDue : (errors.draftDue = 'This date isn’t valid.', null)) : null;
+  if (Object.keys(errors).length) throw new HttpError(422, Object.values(errors)[0], errors);
+
+  const diffs: string[] = [];
+  const cmp = (label: string, a: unknown, b: unknown) => { if ((a ?? '') !== (b ?? '')) diffs.push(`${label}: “${a ?? ''}” → “${b ?? ''}”`); };
+  cmp('Name', o.name, you.name); cmp('Phone', o.phone, you.phone); cmp('Email', o.email, you.email); cmp('Threads', o.threads, you.threads);
+  for (const k of Object.keys(ev)) cmp(`Event ${k}`, old[k], ev[k]);
+  cmp('Delivery deadline', o.deadline, deadline); cmp('Draft due', o.draft_due, draftDue);
+  if (!diffs.length) return orderDetail(env, ref);
+  await env.DB.prepare('UPDATE orders SET name = ?, phone = ?, phone_norm = ?, email = ?, threads = ?, event = ?, deadline = ?, draft_due = ?, updated_at = ? WHERE ref = ?')
+    .bind(you.name, you.phone, normalisePhone(you.phone), you.email, you.threads, JSON.stringify(ev), deadline, draftDue, nowIso(), ref).run();
+  await addEvent(env, ref, 'admin', 'edit', `Details corrected: ${diffs.join(' · ')}`.slice(0, 1500));
+  await logActivity(env, 'orders', `${ref}: details edited (${diffs.length} change${diffs.length === 1 ? '' : 's'})`, ref);
+  return orderDetail(env, ref);
+}
+
+/**
+ * POST /api/admin/orders/:ref/revision { action, text?, on? }
+ * Tracks the studio's process: draft first → customer approval → 2 minor revisions → final delivery.
+ * Extra revisions are only counted and shown; nothing is ever charged automatically.
+ */
+export async function setRevision(req: Request, env: Env, ref: string) {
+  const o = await getOrder(env, ref);
+  const body = await readJson(req);
+  const now = nowIso();
+  const list = JSON.parse(o.revisions || '[]') as { at: string; text: string }[];
+  let msg = '';
+  switch (body.action) {
+    case 'draft-sent':
+      await env.DB.prepare(`UPDATE orders SET draft_sent_at = ?, approval_status = 'Awaiting approval', progress = CASE WHEN progress IN ('Payment Confirmed', 'In Design', 'Revision') THEN 'Awaiting Customer Approval' ELSE progress END, updated_at = ? WHERE ref = ?`)
+        .bind(o.draft_sent_at ?? now, now, ref).run();
+      msg = o.draft_sent_at ? 'Updated draft sent to the customer' : 'First draft sent to the customer';
+      break;
+    case 'request': {
+      const text = note(body.text, 1000);
+      if (!text) throw new HttpError(400, 'Write what the customer asked to change.');
+      list.push({ at: now, text });
+      await env.DB.prepare(`UPDATE orders SET revisions = ?, revisions_used = ?, approval_status = 'Revision requested', progress = 'Revision', updated_at = ? WHERE ref = ?`)
+        .bind(JSON.stringify(list), list.length, now, ref).run();
+      msg = `Revision ${list.length} requested${list.length > INCLUDED_REVISIONS ? ` (beyond the ${INCLUDED_REVISIONS} included; nothing charged automatically)` : ''}: ${text}`;
+      break;
+    }
+    case 'undo-request':
+      if (!list.length) throw new HttpError(409, 'There is no revision to remove.');
+      list.pop();
+      await env.DB.prepare('UPDATE orders SET revisions = ?, revisions_used = ?, updated_at = ? WHERE ref = ?').bind(JSON.stringify(list), list.length, now, ref).run();
+      msg = 'Last revision request removed (entered by mistake)';
+      break;
+    case 'approved':
+      await env.DB.prepare(`UPDATE orders SET final_approved_at = ?, approval_status = 'Approved', progress = CASE WHEN progress IN ('Draft Sent', 'Awaiting Customer Approval', 'Revision') THEN 'Completed' ELSE progress END, updated_at = ? WHERE ref = ?`)
+        .bind(now, now, ref).run();
+      msg = 'Customer approved the final design';
+      break;
+    default: throw new HttpError(400, 'Unknown action.');
+  }
+  await addEvent(env, ref, 'admin', 'revision', msg);
+  await logActivity(env, 'orders', `${ref}: ${msg}`, ref);
+  return orderDetail(env, ref);
+}
+
+/** POST /api/admin/orders/:ref/delivery { links, status, deliveredOn, downloadBy, reminderOn } */
+export async function setDelivery(req: Request, env: Env, ref: string) {
+  const o = await getOrder(env, ref);
+  const body = await readJson(req);
+  const link = (v: unknown, field: string, errors: Record<string, string>) => {
+    const s = note(v, 500);
+    if (s && !/^https:\/\/[^\s]+$/.test(s)) errors[field] = 'Links must start with https://';
+    return s;
+  };
+  const errors: Record<string, string> = {};
+  const links = {
+    drive: link(body.links?.drive, 'drive', errors), draft: link(body.links?.draft, 'draft', errors), image: link(body.links?.image, 'image', errors),
+    video: link(body.links?.video, 'video', errors), pdf: link(body.links?.pdf, 'pdf', errors),
+  };
+  const status = ['Not started', 'Draft shared', 'Ready to deliver', 'Delivered', 'Files removed'].includes(body.status) ? body.status : 'Not started';
+  const deliveredOn = isDay(body.deliveredOn) ? body.deliveredOn : status === 'Delivered' ? todayInMalaysia() : '';
+  const dl = {
+    links, status, deliveredOn,
+    downloadBy: isDay(body.downloadBy) ? body.downloadBy : deliveredOn ? addDays(deliveredOn, 7) : '',
+    reminderOn: isDay(body.reminderOn) ? body.reminderOn : deliveredOn ? addDays(deliveredOn, 5) : '',
+  };
+  if (Object.keys(errors).length) throw new HttpError(422, Object.values(errors)[0], errors);
+  const progress = status === 'Delivered' && o.progress !== 'Delivered' && o.progress !== 'Cancelled' ? 'Delivered' : o.progress;
+  await env.DB.prepare('UPDATE orders SET delivery = ?, progress = ?, updated_at = ? WHERE ref = ?').bind(JSON.stringify(dl), progress, nowIso(), ref).run();
+  await addEvent(env, ref, 'admin', 'delivery', `Delivery: ${status}${deliveredOn ? ` · delivered ${deliveredOn}, files to be saved by ${dl.downloadBy}` : ''}`);
+  if (progress !== o.progress) await addEvent(env, ref, 'admin', 'progress', `${o.progress} → ${progress}`, progress);
+  return orderDetail(env, ref);
+}
+
+/** POST /api/admin/orders/:ref/message { text } — records a message sent or received on Threads (communication history). */
+export async function logMessage(req: Request, env: Env, ref: string) {
+  await getOrder(env, ref);
+  const body = await readJson(req);
+  const text = note(body.text, 1500);
+  if (!text) throw new HttpError(400, 'Write the message or a short summary.');
+  await addEvent(env, ref, 'admin', 'message', `${body.direction === 'in' ? 'Customer said' : 'Message sent on Threads'}: ${text}`);
+  return orderDetail(env, ref);
+}
+
+/** POST /api/admin/orders/:ref/request-status { status } — custom request stage. */
+export async function setRequestStatus(req: Request, env: Env, ref: string) {
+  const o = await getOrder(env, ref);
+  if (o.type !== 'custom') throw new HttpError(400, 'Only custom requests have a request stage.');
+  const body = await readJson(req);
+  if (!(REQUEST_STATUSES as readonly string[]).includes(body.status)) throw new HttpError(400, 'Unknown stage.');
+  const cancel = body.status === 'Rejected' && o.progress !== 'Cancelled';
+  await env.DB.prepare(`UPDATE orders SET request_status = ?, progress = CASE WHEN ? THEN 'Cancelled' ELSE progress END, updated_at = ? WHERE ref = ?`).bind(body.status, cancel ? 1 : 0, nowIso(), ref).run();
+  await addEvent(env, ref, 'admin', 'request', `Request stage: ${o.request_status ?? 'New Request'} → ${body.status}${cancel ? ' (order cancelled)' : ''}`);
+  return orderDetail(env, ref);
+}
+
 /** POST /api/admin/orders/:ref/quote { amount, note } — sets the custom quotation (valid for 3 days). */
 export async function setQuote(req: Request, env: Env, ref: string) {
   const o = await getOrder(env, ref);
@@ -138,10 +371,11 @@ export async function setQuote(req: Request, env: Env, ref: string) {
   const body = await readJson(req);
   const amount = Number(body.amount);
   if (!Number.isInteger(amount) || amount < 1 || amount > 100000) throw new HttpError(400, 'Enter the quotation amount in whole ringgit, e.g. 55.');
-  const validUntil = new Date(Date.now() + site.pricing.custom.quoteValidDays * 86400_000).toISOString();
-  await env.DB.prepare(`UPDATE orders SET quote_amount = ?, quote_note = ?, quote_valid_until = ?, quote_status = 'sent', progress = 'Quotation Sent', updated_at = ? WHERE ref = ?`)
-    .bind(amount, note(body.note), validUntil, nowIso(), ref).run();
+  const validUntil = new Date(Date.now() + 3 * 86400_000).toISOString();
+  await env.DB.prepare(`UPDATE orders SET quote_amount = ?, quote_note = ?, quote_valid_until = ?, quote_status = 'sent', request_status = 'Quotation Sent', progress = 'Quotation Sent', original_total = ?, updated_at = ? WHERE ref = ?`)
+    .bind(amount, note(body.note), validUntil, amount, nowIso(), ref).run();
   await addEvent(env, ref, 'admin', 'progress', `Quotation RM${amount} set · Quotation Sent`, 'Quotation Sent');
+  await logActivity(env, 'orders', `${ref}: quotation ${money(amount)} set`, ref);
   return orderDetail(env, ref);
 }
 
@@ -149,7 +383,7 @@ export async function setQuote(req: Request, env: Env, ref: string) {
 export async function approveQuoteAsAdmin(env: Env, ref: string) {
   const o = await getOrder(env, ref);
   if (o.type !== 'custom' || o.quote_status !== 'sent') throw new HttpError(409, 'Set and send a quotation first.');
-  await env.DB.prepare(`UPDATE orders SET quote_status = 'approved', total = quote_amount, payment_status = ?, progress = 'Quotation Approved', updated_at = ? WHERE ref = ?`)
+  await env.DB.prepare(`UPDATE orders SET quote_status = 'approved', request_status = 'Approved', total = quote_amount, payment_status = ?, progress = 'Quotation Approved', updated_at = ? WHERE ref = ?`)
     .bind(PAYMENT.awaiting, nowIso(), ref).run();
   await addEvent(env, ref, 'admin', 'progress', `Quotation RM${o.quote_amount} marked approved by admin`, 'Quotation Approved');
   return orderDetail(env, ref);
@@ -157,19 +391,227 @@ export async function approveQuoteAsAdmin(env: Env, ref: string) {
 
 /** GET /api/admin/export.csv — every submitted order, for the studio's own records. */
 export async function exportCsv(env: Env) {
-  const rows = await env.DB.prepare(`SELECT * FROM orders WHERE state = 'submitted' ORDER BY submitted_at`).all<Row>();
-  const cols = ['ref', 'submitted_at', 'type', 'name', 'phone', 'email', 'threads', 'design_code', 'design_name', 'colour', 'package', 'addons', 'total', 'quote_amount', 'quote_status',
-    'payment_status', 'progress', 'event_type', 'names', 'event_date', 'event_time', 'venue', 'need_by', 'notes'];
+  const [rows, paid] = await Promise.all([env.DB.prepare(`SELECT * FROM orders WHERE state = 'submitted' ORDER BY submitted_at`).all<Row>(), paidByRef(env)]);
+  const cols = ['ref', 'submitted_at', 'type', 'name', 'phone', 'email', 'threads', 'design_code', 'design_name', 'colour', 'package', 'addons', 'original_price', 'discount', 'promotion', 'agreed_price',
+    'quote_amount', 'quote_status', 'paid', 'payment_status', 'progress', 'event_type', 'names', 'event_date', 'event_time', 'venue', 'need_by', 'deadline', 'revisions_used', 'notes'];
   // Cells starting with = + - @ are prefixed so spreadsheet apps don't run them as formulas.
   const cell = (v: unknown) => { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const lines = [cols.join(',')];
   for (const r of rows.results) {
     const ev = JSON.parse(r.event);
     const names = ev.bride || ev.groom ? `${ev.bride} & ${ev.groom}` : ev.main;
-    lines.push([r.ref, r.submitted_at, r.type, r.name, r.phone, r.email, r.threads, r.design_code, r.design_name, r.colour, packageLabel(r.package), JSON.parse(r.addons).join(' + '), r.total, r.quote_amount, r.quote_status,
-      r.payment_status, r.progress, ev.type, names, ev.date, ev.time, ev.venue, r.need_by, r.notes].map(cell).join(','));
+    lines.push([r.ref, r.submitted_at, r.type, r.name, r.phone, r.email, r.threads, r.design_code, r.design_name, r.colour, packageLabel(r.package), JSON.parse(r.addons).join(' + '),
+      r.original_total, r.discount, JSON.parse(r.promotions || '[]').map((p: Row) => p.name).join(' + '), r.total, r.quote_amount, r.quote_status, paid.get(r.ref) ?? 0,
+      r.payment_status, r.progress, ev.type, names, ev.date, ev.time, ev.venue, r.need_by, r.deadline, r.revisions_used, r.notes].map(cell).join(','));
   }
   const day = new Date().toISOString().slice(0, 10);
   return new Response('﻿' + lines.join('\r\n'), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="paperless-orders-${day}.csv"`, 'cache-control': 'no-store' } });
 }
 
+/* ---------------- customers ---------------- */
+
+/** GET /api/admin/customers — one profile per phone number, built from the orders (no duplicates). */
+export async function listCustomers(env: Env) {
+  const [orders, extra, paid] = await Promise.all([
+    env.DB.prepare(`SELECT ref, submitted_at, name, phone, phone_norm, email, threads, progress, design_code, type FROM orders WHERE state = 'submitted' ORDER BY submitted_at`).all<Row>(),
+    env.DB.prepare('SELECT * FROM customers').all<Row>(),
+    paidByRef(env),
+  ]);
+  const byPhone = new Map<string, Row>();
+  for (const o of orders.results) {
+    const c = byPhone.get(o.phone_norm) ?? { phone_norm: o.phone_norm, orders: 0, spent: 0, refs: [] as string[] };
+    // The latest order's details are the most up to date.
+    Object.assign(c, { name: o.name, phone: o.phone, email: o.email || c.email || '', threads: o.threads || c.threads || '', last_order: o.submitted_at, first_order: c.first_order ?? o.submitted_at });
+    c.orders++; c.refs.push(o.ref); c.spent = r2(c.spent + (paid.get(o.ref) ?? 0));
+    byPhone.set(o.phone_norm, c);
+  }
+  for (const e of extra.results) {
+    const c = byPhone.get(e.phone_norm);
+    if (!c) continue;
+    if (e.name) c.name = e.name; if (e.email) c.email = e.email; if (e.threads) c.threads = e.threads;
+    c.notes = e.notes;
+  }
+  return json({ customers: [...byPhone.values()].sort((a, b) => b.last_order.localeCompare(a.last_order)) });
+}
+
+/** POST /api/admin/customers/:phone { name, email, threads, notes } — the studio's own details and notes for a customer. */
+export async function saveCustomer(req: Request, env: Env, phone: string) {
+  const p = normalisePhone(phone);
+  if (!p) throw new HttpError(404, 'Customer not found.');
+  if (!(await env.DB.prepare(`SELECT 1 FROM orders WHERE phone_norm = ? AND state = 'submitted'`).bind(p).first())) throw new HttpError(404, 'Customer not found.');
+  const body = await readJson(req);
+  if (body.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(body.email))) throw new HttpError(422, 'This email address doesn’t look right.');
+  await env.DB.prepare(`INSERT INTO customers (phone_norm, name, email, threads, notes, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(phone_norm) DO UPDATE SET name = excluded.name, email = excluded.email, threads = excluded.threads, notes = excluded.notes, updated_at = excluded.updated_at`)
+    .bind(p, note(body.name, 120), note(body.email, 160), note(body.threads, 60), note(body.notes, 5000), nowIso()).run();
+  await logActivity(env, 'customers', `Customer ${note(body.name, 120) || p} updated`);
+  return json({ ok: true });
+}
+
+/* ---------------- finance ---------------- */
+
+/** GET /api/admin/finance — money in and out, month by month, and every payment and expense. */
+export async function finance(env: Env) {
+  const [pays, exps, orders] = await env.DB.batch([
+    env.DB.prepare(`SELECT p.*, o.name, o.design_code, o.type FROM payments p LEFT JOIN orders o ON o.ref = p.ref ORDER BY p.received_on DESC, p.id DESC`),
+    env.DB.prepare('SELECT * FROM expenses ORDER BY spent_on DESC, id DESC'),
+    env.DB.prepare(`SELECT ref, type, total, quote_amount, original_total, discount, promotions, payment_status, progress, submitted_at FROM orders WHERE state = 'submitted'`),
+  ]);
+  const months = new Map<string, { month: string; revenue: number; refunds: number; expenses: number; discounts: number; orders: number }>();
+  const m = (k: string) => { if (!months.has(k)) months.set(k, { month: k, revenue: 0, refunds: 0, expenses: 0, discounts: 0, orders: 0 }); return months.get(k)!; };
+  for (const p of pays.results as Row[]) { const x = m(p.received_on.slice(0, 7)); if (p.kind === 'refund') x.refunds = r2(x.refunds + p.amount); else x.revenue = r2(x.revenue + p.amount); }
+  for (const e of exps.results as Row[]) { const x = m(e.spent_on.slice(0, 7)); x.expenses = r2(x.expenses + e.amount); }
+  let pending = 0, pendingCount = 0, discounts = 0, originalValue = 0, agreedValue = 0;
+  const byPromo = new Map<string, { name: string; orders: number; saved: number }>();
+  for (const o of orders.results as Row[]) {
+    const x = m((o.submitted_at || '').slice(0, 7)); x.orders++;
+    if (o.progress === 'Cancelled') continue;
+    if (o.payment_status === PAYMENT.pending || o.payment_status === PAYMENT.partial) { pending = r2(pending + (amountOf(o) ?? 0)); pendingCount++; }
+    if (o.payment_status === PAYMENT.confirmed || o.payment_status === PAYMENT.partial) {
+      discounts = r2(discounts + (o.discount || 0)); x.discounts = r2(x.discounts + (o.discount || 0));
+      originalValue = r2(originalValue + (o.original_total ?? amountOf(o) ?? 0)); agreedValue = r2(agreedValue + (amountOf(o) ?? 0));
+      for (const p of JSON.parse(o.promotions || '[]') as Row[]) {
+        const b = byPromo.get(p.id) ?? { name: p.name, orders: 0, saved: 0 };
+        b.orders++; b.saved = r2(b.saved + p.saved); byPromo.set(p.id, b);
+      }
+    }
+  }
+  const list = [...months.values()].sort((a, b) => b.month.localeCompare(a.month)).map((x) => ({ ...x, net: r2(x.revenue - x.refunds - x.expenses) }));
+  const sum = (k: 'revenue' | 'refunds' | 'expenses') => r2(list.reduce((s, x) => s + x[k], 0));
+  return json({
+    months: list, payments: pays.results, expenses: exps.results, promotions: [...byPromo.values()],
+    totals: { revenue: sum('revenue'), refunds: sum('refunds'), expenses: sum('expenses'), net: r2(sum('revenue') - sum('refunds') - sum('expenses')), pending, pendingCount, discounts, originalValue, agreedValue },
+  });
+}
+
+export const EXPENSE_CATEGORIES = ['Software & apps', 'Fonts & assets', 'Advertising', 'Equipment', 'Internet & phone', 'Fees', 'Other'];
+
+/** POST /api/admin/expenses { spentOn, category, description, amount, note } */
+export async function addExpense(req: Request, env: Env) {
+  const body = await readJson(req);
+  const amount = Number(body.amount);
+  if (!isDay(body.spentOn)) throw new HttpError(422, 'Choose the date.', { spentOn: 'Choose the date.' });
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1_000_000) throw new HttpError(422, 'Enter the amount in RM.', { amount: 'Enter the amount in RM.' });
+  const description = note(body.description, 200);
+  if (!description) throw new HttpError(422, 'Describe the expense.', { description: 'Describe the expense.' });
+  const category = EXPENSE_CATEGORIES.includes(body.category) ? body.category : 'Other';
+  await env.DB.prepare('INSERT INTO expenses (spent_on, category, description, amount, note, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(body.spentOn, category, description, r2(amount), note(body.note, 500), nowIso()).run();
+  await logActivity(env, 'finance', `Expense added: ${description} ${money(r2(amount))} (${body.spentOn})`);
+  return finance(env);
+}
+
+/** POST /api/admin/expenses/:id/delete */
+export async function deleteExpense(env: Env, id: string) {
+  const row = await env.DB.prepare('SELECT * FROM expenses WHERE id = ?').bind(Number(id)).first<Row>();
+  if (!row) throw new HttpError(404, 'Expense not found.');
+  await env.DB.prepare('DELETE FROM expenses WHERE id = ?').bind(Number(id)).run();
+  await logActivity(env, 'finance', `Expense removed: ${row.description} ${money(row.amount)} (${row.spent_on})`);
+  return finance(env);
+}
+
+/* ---------------- overview, notifications, activity ---------------- */
+
+/** Things that need the studio's attention, newest first. */
+async function notifications(env: Env, orders: Row[]) {
+  const today = todayInMalaysia(), soon = addDays(today, 3);
+  const out: { kind: string; tone: 'urgent' | 'info' | 'warn'; text: string; ref?: string; at: string }[] = [];
+  for (const o of orders) {
+    const ev = JSON.parse(o.event || '{}');
+    const open = !DONE.includes(o.progress);
+    if (o.is_new) out.push({ kind: o.type === 'custom' ? 'request' : 'order', tone: 'info', text: o.type === 'custom' ? `New custom request from ${o.name}` : `New order from ${o.name} · ${o.design_code ?? ''}`, ref: o.ref, at: o.updated_at });
+    if (o.payment_status === PAYMENT.pending && o.progress !== 'Cancelled') out.push({ kind: 'receipt', tone: 'warn', text: `Receipt to verify · ${o.name} · ${money(amountOf(o))}`, ref: o.ref, at: o.updated_at });
+    const due = o.deadline || o.need_by;
+    if (open && due && due < today) out.push({ kind: 'overdue', tone: 'urgent', text: `Overdue · ${o.name} needed it by ${due}`, ref: o.ref, at: due + 'T00:00:00.000Z' });
+    else if (open && due && due <= soon) out.push({ kind: 'deadline', tone: 'warn', text: `Deadline ${due === today ? 'today' : due} · ${o.name}`, ref: o.ref, at: due + 'T00:00:00.000Z' });
+    if (open && o.draft_due && o.draft_due <= today && !o.draft_sent_at && o.progress !== 'Quotation Pending') out.push({ kind: 'draft', tone: 'warn', text: `Draft due ${o.draft_due} · ${o.name}`, ref: o.ref, at: o.draft_due + 'T00:00:00.000Z' });
+    if (o.progress === 'Awaiting Customer Approval' && o.draft_sent_at && Date.now() - Date.parse(o.draft_sent_at) > 2 * 86400_000) out.push({ kind: 'approval', tone: 'info', text: `Waiting for ${o.name}’s approval for 2+ days`, ref: o.ref, at: o.draft_sent_at });
+    if (o.type === 'custom' && o.progress === 'Quotation Approved' && o.payment_status === PAYMENT.awaiting) out.push({ kind: 'approval', tone: 'info', text: `${o.name} approved the quotation · waiting for payment`, ref: o.ref, at: o.updated_at });
+    if (ev.date && open && ev.date >= today && ev.date <= soon) out.push({ kind: 'event', tone: 'info', text: `Event on ${ev.date} · ${o.name}`, ref: o.ref, at: ev.date + 'T00:00:00.000Z' });
+  }
+  const promos = await env.DB.prepare('SELECT id, data FROM promotions WHERE enabled = 1 AND archived = 0').all<Row>();
+  for (const r of promos.results) {
+    const p = JSON.parse(r.data);
+    if (p.endAt && Date.parse(p.endAt) > Date.now() && Date.parse(p.endAt) - Date.now() < 3 * 86400_000) out.push({ kind: 'promotion', tone: 'warn', text: `Promotion “${p.name}” ends ${new Date(p.endAt).toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', dateStyle: 'medium', timeStyle: 'short' })}`, at: p.endAt });
+  }
+  const tone = { urgent: 0, warn: 1, info: 2 } as const;
+  return out.sort((a, b) => tone[a.tone] - tone[b.tone] || b.at.localeCompare(a.at));
+}
+
+/** GET /api/admin/overview — the dashboard's numbers, charts, tasks and activity (real data only). */
+export async function overview(env: Env) {
+  const [orders, paid, act, events] = await Promise.all([
+    env.DB.prepare(`SELECT ${LIST_COLS} FROM orders WHERE state = 'submitted' ORDER BY submitted_at DESC LIMIT 3000`).all<Row>(),
+    env.DB.prepare(`SELECT substr(received_on, 1, 7) AS month, SUM(CASE WHEN kind = 'refund' THEN -amount ELSE amount END) AS amount, COUNT(*) AS n FROM payments GROUP BY month ORDER BY month`).all<Row>(),
+    env.DB.prepare('SELECT at, area, ref, message FROM activity ORDER BY id DESC LIMIT 25').all<Row>(),
+    env.DB.prepare(`SELECT e.at, e.ref, e.actor, e.message FROM events e WHERE e.actor = 'customer' ORDER BY e.id DESC LIMIT 15`).all<Row>(),
+  ]);
+  const os = orders.results;
+  const today = todayInMalaysia(), month = today.slice(0, 7);
+  const count = (f: (o: Row) => boolean) => os.filter(f).length;
+  const pendingAmount = r2(os.filter((o) => (o.payment_status === PAYMENT.pending || o.payment_status === PAYMENT.partial) && o.progress !== 'Cancelled').reduce((s, o) => s + (amountOf(o) ?? 0), 0));
+  const revenue = r2(paid.results.reduce((s, r) => s + r.amount, 0));
+  const statusCounts: Record<string, number> = {};
+  for (const o of os) statusCounts[o.progress] = (statusCounts[o.progress] ?? 0) + 1;
+  // Last 6 months of confirmed money in (empty months shown as 0).
+  const monthly: { month: string; amount: number; orders: number }[] = [];
+  const d = new Date(today + 'T00:00:00Z'); d.setUTCDate(1);
+  for (let i = 5; i >= 0; i--) {
+    const x = new Date(d); x.setUTCMonth(d.getUTCMonth() - i);
+    const k = x.toISOString().slice(0, 7);
+    monthly.push({ month: k, amount: r2(paid.results.find((r) => r.month === k)?.amount ?? 0), orders: os.filter((o) => (o.submitted_at || '').startsWith(k)).length });
+  }
+  const upcoming = os.filter((o) => !DONE.includes(o.progress) && (o.deadline || o.need_by) >= today)
+    .sort((a, b) => (a.deadline || a.need_by).localeCompare(b.deadline || b.need_by)).slice(0, 8)
+    .map((o) => ({ ref: o.ref, name: o.name, design: o.design_code ?? 'Custom', deadline: o.deadline || o.need_by, progress: o.progress, event_date: JSON.parse(o.event || '{}').date ?? '' }));
+  const recent = [...act.results.map((a) => ({ at: a.at, ref: a.ref, text: a.message, who: 'studio' })), ...events.results.map((e) => ({ at: e.at, ref: e.ref, text: `${e.ref}: ${e.message}`, who: 'customer' }))]
+    .sort((a, b) => b.at.localeCompare(a.at)).slice(0, 20);
+  return json({
+    counts: {
+      total: os.length,
+      newOrders: count((o) => o.is_new),
+      pendingVerification: count((o) => o.payment_status === PAYMENT.pending && o.progress !== 'Cancelled'),
+      inProgress: count((o) => IN_WORK.includes(o.progress)),
+      awaitingApproval: count((o) => o.progress === 'Awaiting Customer Approval' || o.progress === 'Draft Sent'),
+      completed: count((o) => o.progress === 'Completed' || o.progress === 'Delivered'),
+      cancelled: count((o) => o.progress === 'Cancelled'),
+      customRequests: count((o) => o.type === 'custom' && !['Converted to Order', 'Rejected'].includes(o.request_status ?? '') && o.progress !== 'Cancelled'),
+      overdue: count((o) => !DONE.includes(o.progress) && !!(o.deadline || o.need_by) && (o.deadline || o.need_by) < today),
+    },
+    money: { revenue, pendingAmount, thisMonth: r2(paid.results.find((r) => r.month === month)?.amount ?? 0) },
+    statusCounts, monthly, upcoming, recent,
+    notifications: (await notifications(env, os)).slice(0, 40),
+    customFrom: customPricing.from,
+  });
+}
+
+/** GET /api/admin/activity — the studio activity log. */
+export async function activity(env: Env, url: URL) {
+  const area = url.searchParams.get('area');
+  const rows = area
+    ? await env.DB.prepare('SELECT * FROM activity WHERE area = ? ORDER BY id DESC LIMIT 300').bind(area).all<Row>()
+    : await env.DB.prepare('SELECT * FROM activity ORDER BY id DESC LIMIT 300').all<Row>();
+  return json({ activity: rows.results });
+}
+
+/* ---------------- message templates ---------------- */
+
+export async function getTemplates(env: Env) {
+  const row = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'templates'`).first<Row>();
+  const saved: Template[] = row ? JSON.parse(row.value) : [];
+  return json({ templates: DEFAULT_TEMPLATES.map((t) => saved.find((s) => s.id === t.id) ?? t), defaults: DEFAULT_TEMPLATES });
+}
+
+/** POST /api/admin/templates { templates: [{id, text}] } */
+export async function saveTemplates(req: Request, env: Env) {
+  const body = await readJson(req);
+  const list: Template[] = DEFAULT_TEMPLATES.map((t) => {
+    const s = Array.isArray(body.templates) ? body.templates.find((x: Row) => x?.id === t.id) : null;
+    return { ...t, text: typeof s?.text === 'string' && s.text.trim() ? s.text.slice(0, 2000) : t.text };
+  });
+  await env.DB.prepare(`INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES ('templates', ?, ?)`).bind(JSON.stringify(list), nowIso()).run();
+  await logActivity(env, 'settings', 'Message templates updated');
+  return getTemplates(env);
+}
+
+export { isCoupleEvent };

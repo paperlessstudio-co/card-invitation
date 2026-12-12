@@ -89,7 +89,7 @@ export function Uploader({ kind, items, onAdd, onRemove, multiple, error, label 
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
-  const accept = kind === 'receipt' ? 'image/jpeg,image/png,application/pdf' : 'image/jpeg,image/png,image/webp';
+  const accept = kind === 'receipt' ? 'image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf' : 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp';
   return (
     <div>
       <label htmlFor={id}

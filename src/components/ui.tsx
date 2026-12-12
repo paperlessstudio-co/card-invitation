@@ -1,5 +1,53 @@
 import { useEffect, useRef, useState, type ReactNode, type ElementType } from 'react';
 import { cx } from '../lib/util';
+import { money, onPromo, packagePrice, promoFor, promoUntil, regularPrice, type Design } from '../data/catalogue';
+import { asset } from '../lib/util';
+
+/** A package price for a design; during a promo the normal price is shown crossed out before it. */
+export function PackagePrice({ d, id, className = '' }: { d: Design; id: string; className?: string }) {
+  const pr = packagePrice(d, id);
+  if (pr === null) return null;
+  const promo = onPromo(d, id);
+  return (
+    <span className={cx('whitespace-nowrap', className)}>
+      {promo && <s className="mr-1.5 font-sans text-[0.62em] opacity-60" aria-label={`Normal price ${money(regularPrice(d, id)!)}`}>{money(regularPrice(d, id)!)}</s>}
+      {money(pr)}
+    </span>
+  );
+}
+
+/** Small promotion tag next to a package on promotion (the promotion's own badge text, e.g. "Combo Special"). */
+export const PromoTag = ({ className = '', d, id, children }: { className?: string; d?: Design; id?: string; children?: ReactNode }) =>
+  <span className={cx('tag tag-promo ml-2 align-middle', className)}>{children || (d && id && promoFor(d, id)?.badge) || 'Promo'}</span>;
+
+/** The promotions running on this design (description, optional end date and picture), for the design details. */
+export function PromoNote({ d, ids, className = '' }: { d: Design; ids: string[]; className?: string }) {
+  const seen = new Set<string>();
+  const list = ids.map((id) => promoFor(d, id)).filter((p): p is NonNullable<typeof p> => !!p && !seen.has(p.id) && !!seen.add(p.id));
+  if (!list.length && !d.promoText) return null;
+  return (
+    <div className={cx('border border-rose/40 bg-blush/25 px-4 py-3.5 text-[0.86rem]', className)} data-testid="promo-note">
+      {list.map((p) => (
+        <div key={p.id} className="flex gap-3">
+          {p.image && <img src={asset(p.image)} alt="" className="size-14 shrink-0 object-cover" loading="lazy" />}
+          <p><strong className="font-medium text-ink">{p.name}</strong>{p.description ? <span className="text-ink-soft"> · {p.description}</span> : null}{promoUntil(p) && <span className="block text-[0.78rem] text-mocha">Promotion {promoUntil(p)} (Malaysia time)</span>}</p>
+        </div>
+      ))}
+      {d.promoText && <p className={cx('text-ink-soft', list.length > 0 && 'mt-2')}>{d.promoText}</p>}
+    </div>
+  );
+}
+
+/** The studio's notes and package information for a design (shown only when written). */
+export function DesignNotes({ d, className = '' }: { d: Design; className?: string }) {
+  if (!d.notes && !d.packageInfo) return null;
+  return (
+    <div className={cx('grid gap-3 text-[0.88rem]', className)}>
+      {d.packageInfo && <p><span className="eyebrow !text-[0.6rem] block">Package information</span><span className="mt-1 block whitespace-pre-line text-ink-soft">{d.packageInfo}</span></p>}
+      {d.notes && <p><span className="eyebrow !text-[0.6rem] block">Notes</span><span className="mt-1 block whitespace-pre-line text-ink-soft">{d.notes}</span></p>}
+    </div>
+  );
+}
 
 /** Fades/slides content in when it scrolls into view. */
 export function Reveal({ children, as: Tag = 'div', className = '', delay = 0, img = false }: { children: ReactNode; as?: ElementType; className?: string; delay?: number; img?: boolean }) {

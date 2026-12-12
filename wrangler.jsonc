@@ -5,13 +5,29 @@
   "compatibility_date": "2026-12-01",
   // Give the site its free address: card-invitation.<account>.workers.dev
   "workers_dev": true,
-  // The Worker runs only for the order system (/api/*) and the preview videos (iPhone playback fix).
-  // Everything else is served directly as static files. See cloudflare/worker.ts.
+  // The Worker runs for the website's pages (it puts the live catalogue from the database into them), the order
+  // system and Studio Manager (/api/*), uploaded design media (/media/*) and preview videos (iPhone playback fix).
+  // Code, fonts, pictures and icons ("!" lines) are still served directly as static files. See cloudflare/worker.ts.
   "main": "./cloudflare/worker.ts",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/portfolio/*/preview.mp4", "/api/*"],
+    "run_worker_first": [
+      "/*",
+      "!/_app/*",
+      "!/portfolio/*.webp",
+      "!/portfolio/*.jpg",
+      "!/portfolio/*.png",
+      "!/brand/*",
+      "!/payment/*",
+      "!/favicon*",
+      "!/apple-touch-icon.png",
+      "!/admin-icon-*",
+      "!/admin-apple-touch-icon.png",
+      "!/admin.webmanifest",
+      "!/og-image.jpg",
+      "!/robots.txt"
+    ],
     // Clean addresses: /about serves about.html, /about.html redirects to /about.
     "html_handling": "auto-trailing-slash",
     // Unknown addresses show the site's own "page not found" page with a 404 status.
@@ -23,8 +39,9 @@
   // Private storage for payment receipts and reference pictures: a Workers KV namespace (free, no card needed; no
   // public access, files are only served through the signed-in admin). Created automatically on the first deploy.
   "kv_namespaces": [{ "binding": "FILES" }],
-  // Daily clean-up of unfinished drafts and unused uploads, at 3:23 am Malaysia time.
-  "triggers": { "crons": ["23 19 * * *"] },
+  // Every hour at :23: switch off promotions that reached their end date (prices already stop using them at the exact
+  // end time). At 3:23 am Malaysia time it also cleans up unfinished drafts and unused uploads.
+  "triggers": { "crons": ["23 * * * *"] },
   // Secrets (set in the dashboard: Worker → Settings → Variables and Secrets, type "Secret"; never in this file,
   // because this repository is public): ADMIN_PASSWORD, ADMIN_EMAIL, RESEND_API_KEY. See docs/ORDERS.md.
   "observability": { "enabled": true }

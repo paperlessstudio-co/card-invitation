@@ -5,7 +5,7 @@ import { site } from '../config/site';
 import { money } from '../data/catalogue';
 import { useSeo } from '../lib/seo';
 import { cx } from '../lib/util';
-import { ApiError, checkFile, post, uploadFile } from './api';
+import { ApiError, post, prepareFile, uploadFile } from './api';
 import { Alert, Field, Note, PaymentBox, Uploader, niceDate, niceTime, type UploadItem } from './parts';
 
 interface View {
@@ -78,9 +78,10 @@ function Result({ view: v, phone, onChange, onBack }: { view: View; phone: strin
     try { onChange(await post<View>('/api/track/approve', { ref: v.ref, phone })); setDone('Thank you, your quotation is approved. You can pay now.'); }
     catch (e) { setErr((e as ApiError).message); } finally { setBusy(false); }
   };
-  const add = (files: File[]) => {
-    const file = files[0]; if (!file) return;
-    const bad = checkFile(file, 'receipt'); if (bad) { setErr(bad); return; }
+  const add = async (files: File[]) => {
+    if (!files[0]) return;
+    const file = await prepareFile(files[0], 'receipt');
+    if (typeof file === 'string') { setErr(file); return; }
     setErr('');
     const item: UploadItem = { key: Math.random().toString(36).slice(2), name: file.name, size: file.size, mime: file.type, progress: 0, url: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined };
     setReceipt(item);
@@ -131,7 +132,7 @@ function Result({ view: v, phone, onChange, onBack }: { view: View; phone: strin
       {v.canUpload && v.amountDue != null && (
         <>
           {v.payment === 'Payment Issue' && <Alert>There was a problem with your payment. Please check our message on Threads, then upload a new receipt here.</Alert>}
-          {v.payment === 'Awaiting Payment' && v.type === 'catalogue' && <p className="mt-6 text-ink-soft">Your order is waiting for payment. Please pay with the QR below, then upload your receipt here.</p>}
+          {v.payment === 'Awaiting Payment' && v.type === 'catalogue' && <p className="mt-6 text-ink-soft">We haven’t received your payment receipt yet. Upload it here, or send it to us on Threads {site.ordering.handle} with your order number.</p>}
           <PaymentBox amount={v.amountDue} orderRef={v.ref} />
           <section className="mt-8" aria-labelledby="r-title">
             <h2 id="r-title" className="font-serif text-[1.7rem]">Upload payment receipt</h2>

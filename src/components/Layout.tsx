@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { site } from '../config/site';
 import { collections } from '../data/collections';
+import { bannerPromotions, previewMode, promoUntil } from '../data/catalogue';
 import { cx, helloMessage } from '../lib/util';
 import { OrderButton, OrderProvider } from './Order';
 import { DesignModalHost } from './DesignModal';
@@ -123,6 +124,14 @@ export default function Layout() {
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">Skip to content</a>
       <OrderProvider>
+        {bannerPromotions().map((p) => (
+          <p key={p.id} className="bg-ink px-4 py-2 text-center text-[0.7rem] uppercase tracking-[0.18em] text-paper" data-testid="promo-banner">
+            <Link to="/collections" className="hover:underline">{p.banner}{promoUntil(p) && <span className="normal-case tracking-normal opacity-80"> · {promoUntil(p)}</span>}</Link>
+          </p>
+        ))}
+        {previewMode && (
+          <p className="bg-[#f4e6c8] px-4 py-2 text-center text-[0.78rem] text-ink" role="status">Preview mode: drafts and hidden designs are shown. Customers don’t see this. <a href="/admin?view=catalogue" className="underline">Back to Studio Manager</a></p>
+        )}
         <Header />
         <main id="main" key={loc.pathname} className="page-enter"><Outlet /></main>
         <DesignModalHost />

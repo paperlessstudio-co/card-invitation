@@ -28,13 +28,46 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   `claude/stoic-knuth-26awbu` and push (ask the owner first). Public address for canonical/og/sitemap: `VITE_SITE_URL` in `.env.production`
   (now `https://card-invitation.paperlessstudioco.workers.dev`; change to `https://paperlessstudio.co` when the domain is
   connected; an env var still overrides it, e.g. the GitHub Pages build command). The Worker (`cloudflare/worker.ts`)
-  runs first only for `/api/*` (order system) and `/portfolio/*/preview.mp4` (`run_worker_first`; video code in `cloudflare/video.ts`) and answers Range requests with 206 — Workers static assets return
+  runs first for every page, `/api/*`, `/media/*` and `*.mp4` (`run_worker_first`; static images, fonts and `_app/*` skip it; since the Studio Manager, see below; video code in `cloudflare/video.ts`) and answers Range requests with 206 — Workers static assets return
   200 for ranges, which breaks iPhone Safari video. `public/_headers` sets caching and security headers. See docs/HOSTING.md.
 * **Backup copy: GitHub Pages**, sub-folder `/catalogue/` on branch `claude/trusting-maxwell-etfksw`
   (`https://paperlessstudio-co.github.io/card-invitation/catalogue/`). Kept unchanged as a fallback; it no longer
   receives updates unless the owner asks. The root of that branch is a client e-card (Arien & Amir) that stays on
   GitHub Pages — never change anything outside `catalogue/` there. Build for it with
   `BASE_PATH=/card-invitation/catalogue/ VITE_SITE_URL=https://paperlessstudio-co.github.io/card-invitation/catalogue npm run build`.
+
+## Studio Manager (built 2026-12-12; owner guide docs/STUDIO-MANAGER.md)
+
+* `/admin` is the **Studio Manager**: catalogue (designs, categories, uploads), prices, promotions, orders, payments,
+  custom requests, customers, calendar, finance, notifications/activity log, message templates (`src/admin/*.tsx`,
+  UI kit `kit.tsx`, styles `.sm-*` in `index.css`). Server: `cloudflare/catalogue.ts` (catalogue, prices,
+  promotions, media) and `cloudflare/admin.ts` (orders, payments, customers, finance, activity).
+* **The live catalogue is in D1, not in the code.** Tables `categories`, `designs`, `settings` (pricing, templates),
+  `promotions`, `media`, `activity`, `payments`, `expenses`, `customers`, `meta` (additive migration v2 in `lib.ts`,
+  never destructive). On first run it was seeded from `designs.json`, `collections.ts` and `site.ts` (Combo Special
+  RM10 seeded ON). After that **`designs.json`, `collections.ts` and the prices/promo in `site.ts` are only
+  starting data / pre-render data**; editing them does NOT change prices or promotions on the live site. The one
+  exception: a design code in `designs.json` that isn't in the database yet is added once (published) on the next
+  deploy, so the Drive cataloguing workflow below still works. Before choosing a new code, also check the codes the
+  owner created in the admin (`GET /api/admin/catalogue` → `codes`).
+* Every page is served through the Worker (`run_worker_first` is `/*` minus static images/assets), which injects
+  the live catalogue as `<script id="ps-catalogue">`; `applyCatalogue()` in `src/data/catalogue.ts` makes it the
+  source of every price. New designs/categories without a pre-rendered page get the app shell (200); unpublished
+  ones 404. If D1 fails, the static page is served. `?preview=1` (signed in) shows drafts.
+* Promotions engine: `deal()` in `catalogue.ts` (fixed price / % off / RM off; scope all/categories/designs; package
+  filter; best single promotion wins, `stackable` ones on top; start/end dates by server clock). The server re-prices
+  every order (`useLiveCatalogue` before `priceOrder`) and stores `original_total`, `discount`, `promotions`;
+  a reviewed price holds 2 hours at submit, after that it is re-checked. Hourly cron (`23 * * * *`) switches
+  ended promotions off and logs it; clean-up still runs once a day (19:23 UTC).
+* Uploaded design media: resized in the browser (1080 px + 540 px, WebP/JPEG), stored in KV `media/<id>.<ext>`,
+  served at `/media/…` (immutable). Video MP4 ≤ 25 MB (KV value limit).
+* Home-screen app: `/admin` only gets `public/admin.webmanifest` (name "Studio", start/scope `admin`, standalone),
+  the iOS web-app meta tags and the mocha ribbon-bow icon `public/admin-*icon*.png`, added in `scripts/prerender.mjs`.
+  The public website keeps its own cream icon and is not installable.
+* Rules kept: price changes on published designs and standard prices need a confirm (409 `{confirm}` →
+  `confirmPrices: true`); payments only counted when the studio confirms them; nothing is messaged automatically.
+* Tests: `npm run test:studio` (catalogue, uploads, publish, promotions ON/OFF, expiry, security, phone layout),
+  `npm run test:orders`, `npm run test:e2e` (static preview, uses the seed data).
 
 ## Online orders (built 2026-12-12; see docs/ORDERS.md)
 
@@ -57,6 +90,15 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 
 ## Pricing (owner's rules, 2026-12-07)
 
+* **PROMO ON (owner, 2026-12-12): "promo for all combo video n static for only RM10. later kalau dah habis promo i
+  will update u".** `site.ts` → `pricing.promo` (`active: true`, `prices: { 'video-image': 10 }`): the Combo Package
+  is RM10 on **every catalogue design** (standard and own-price designs; custom designs not included). `packagePrice()`
+  returns the promo price, `regularPrice()` the normal one (shown crossed out), `onPromo()` says if it applies. Shown as:
+  banner above the header, "Promo · Combo RM10" tag on cards, Promo tag + ~~normal~~ RM10 in the modal, design page,
+  price list and order form; the order's price line on the server says "(Promo)". Totals add RSVP/PDF on top
+  (Combo + RSVP = RM25). **Since the Studio Manager the owner turns it ON/OFF in /admin → Promotions & Discounts (Combo Special switch);
+  `site.ts` → `pricing.promo` is only the starting value.** The e2e tests assume it ON (`PROMO_COMBO = 10` in
+  `scripts/e2e.mjs`, which uses the seed, and `scripts/e2e-orders.mjs`, which uses a fresh database seeded ON).
 * **Standard prices** (`site.ts` → `pricing.packages`, used by every design without its own prices):
   Static Image Invitation RM8 · Video Invitation RM12 · Combo Package (Video + Static Image) RM15.
 * **W02, W03, E05, W06, E06 only** have their own prices in `designs.json` (`"price"`):

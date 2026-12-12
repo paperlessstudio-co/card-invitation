@@ -1,10 +1,11 @@
 /// <reference types="@cloudflare/workers-types" />
 // Customer side of the order system: uploads, drafts, submission, Track Order and custom quotation approval.
 import {
-  CUSTOMER_STAGE, LIMITS, PAYMENT, REF_PATTERN, addonLabels, cleanOrder, customerSteps, normalisePhone, orderDesign, packageLabel,
+  CUSTOMER_STAGE, LIMITS, PAYMENT, REF_PATTERN, addonLabels, cleanOrder, customerSteps, emptyOrder, normalisePhone, orderDesign, packageLabel,
   priceOrder, todayInMalaysia, validateOrder, type Progress,
 } from '../src/order/shared';
-import { colourOptions } from '../src/data/catalogue';
+import { addons, colourOptions } from '../src/data/catalogue';
+import { useLiveCatalogue } from './catalogue';
 import { HttpError, addEvent, cleanFileName, emailAdmin, extFor, json, newRef, nowIso, randomId, rateLimit, readJson, sha256, sniffType, visitorKey, type Env } from './lib';
 
 type Row = Record<string, any>;
@@ -46,6 +47,8 @@ export async function upload(req: Request, env: Env, url: URL) {
  */
 export async function saveDraft(req: Request, env: Env) {
   const body = await readJson(req);
+  // Prices come from the live catalogue and the promotions running right now (never from the browser).
+  await useLiveCatalogue(env);
   const o = cleanOrder(body.order);
   const errors = validateOrder(o, todayInMalaysia());
   if (Object.keys(errors).length) throw new HttpError(422, 'Some details need another look.', errors);
@@ -72,8 +75,9 @@ export async function saveDraft(req: Request, env: Env) {
   const now = nowIso();
   const fields = {
     type: o.type, name: o.you.name, phone: o.you.phone, phone_norm: normalisePhone(o.you.phone), email: o.you.email, threads: o.you.threads,
-    design_code: d?.code ?? null, design_name: d?.name ?? null, colour, package: o.pkg, addons: JSON.stringify(addonLabels(o.pkg, o.addons)),
+    design_code: d?.code ?? null, design_name: d?.name ?? null, colour, package: o.pkg, addons: JSON.stringify(addonLabels(o.pkg, o.addons, d)),
     price_lines: JSON.stringify(priced.lines), total: priced.estimate ? null : priced.total, estimate: priced.estimate ? priced.total : 0,
+    original_total: priced.estimate ? null : priced.original, discount: priced.discount, promotions: JSON.stringify(priced.promotions),
     custom: o.type === 'custom' ? JSON.stringify(o.custom) : null, event: JSON.stringify(o.ev), need_by: o.ev.need,
   };
   const cols = Object.keys(fields) as (keyof typeof fields)[];
@@ -95,7 +99,7 @@ export async function saveDraft(req: Request, env: Env) {
   stmts.push(env.DB.prepare(`UPDATE files SET ref = NULL WHERE ref = ? AND kind = 'reference'`).bind(ref));
   if (o.refs.length) stmts.push(env.DB.prepare(`UPDATE files SET ref = ? WHERE kind = 'reference' AND id IN (${o.refs.map(() => '?').join(',')})`).bind(ref, ...o.refs));
   await env.DB.batch(stmts);
-  return json({ ref, token, total: priced.total, lines: priced.lines, estimate: priced.estimate });
+  return json({ ref, token, total: priced.total, lines: priced.lines, estimate: priced.estimate, original: priced.original, discount: priced.discount });
 }
 
 /* ---------------- submission ---------------- */
@@ -108,6 +112,13 @@ export async function submit(req: Request, env: Env, url: URL, ctx: ExecutionCon
   if (!o || o.token_hash !== (await sha256(body.token))) throw new HttpError(404, 'Your order could not be found. Please go back one step and try again.');
   if (o.state === 'submitted') return json({ ref: o.ref, type: o.type, payment: o.payment_status, already: true }); // a second tap on Submit
   if (body.terms !== true) throw new HttpError(422, 'Please agree to the Terms & Conditions.', { terms: 'Please agree to the Terms & Conditions to continue.' });
+  // A reviewed price holds for 2 hours. After that it is checked again, so a promotion that has ended can't be used.
+  if (o.type === 'catalogue' && Date.now() - Date.parse(o.updated_at) > 2 * 3600_000) {
+    await useLiveCatalogue(env);
+    const labels: string[] = JSON.parse(o.addons);
+    const again = priceOrder({ ...emptyOrder(), type: 'catalogue', design: { code: o.design_code, colour: '' }, pkg: o.package, addons: addons.filter((a) => labels.includes(a.label)).map((a) => a.id) });
+    if (!again || again.total !== o.total) throw new HttpError(409, 'The price of this order has changed since you reviewed it (a promotion may have ended). Please go back one step to see the current total. If you have already paid, message us on Threads.');
+  }
 
   const now = nowIso();
   const stmts: D1PreparedStatement[] = [];

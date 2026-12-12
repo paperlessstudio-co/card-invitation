@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
-import { addonPrice, designs, hasOwnPrices, money, packagePrice, pick, type Design } from '../data/catalogue';
+import { addonPrice, designs, hasOwnPrices, money, onPromo, packagePrice, pick, promoPrice, regularPrice, type Design, customPricing, designPackages, packages, addons, promotions, rsvpAddon } from '../data/catalogue';
 import { asset, customOrderLink } from '../lib/util';
-import { Icon, Reveal, SectionHeading } from './ui';
+import { Icon, PromoTag, Reveal, SectionHeading } from './ui';
 
 /** Numbered ordering steps. */
 export function Steps() {
@@ -22,7 +22,7 @@ export function Steps() {
 /** Custom design band. */
 export function CustomBand() {
   const pickd = pick('E03', 'W01', 'E02');
-  const c = site.pricing.custom;
+  const c = customPricing;
   return (
     <section className="relative overflow-hidden bg-cream paper-grain" aria-labelledby="custom-band-title">
       <div className="container-x grid items-center gap-14 py-24 md:grid-cols-2 lg:py-32">
@@ -32,9 +32,9 @@ export function CustomBand() {
           <Reveal as="p" delay={60} className="mt-5 font-serif text-[1.6rem] leading-tight text-mocha">Starting from {money(c.from)}</Reveal>
           <Reveal as="p" delay={100} className="mt-4 max-w-md text-[1.05rem] text-ink-soft">Create something unique for your special occasion. Share your reference — a theme, colour palette, or sample design you love.</Reveal>
           <Reveal as="ul" delay={140} className="mt-6 grid max-w-md gap-2 text-[0.95rem] sm:grid-cols-2">
-            {c.features.map((f) => <li key={f} className="flex gap-2.5"><span className="mt-[0.65em] size-1 shrink-0 rounded-full bg-rose" />{f}</li>)}
+            {site.pricing.custom.features.map((f) => <li key={f} className="flex gap-2.5"><span className="mt-[0.65em] size-1 shrink-0 rounded-full bg-rose" />{f}</li>)}
           </Reveal>
-          <Reveal as="p" delay={170} className="mt-6 max-w-md border-l-2 border-rose pl-4 text-[0.9rem] text-ink-soft"><strong className="font-medium text-ink">{c.rsvpNote}</strong> {c.rsvpHelp}</Reveal>
+          <Reveal as="p" delay={170} className="mt-6 max-w-md border-l-2 border-rose pl-4 text-[0.9rem] text-ink-soft"><strong className="font-medium text-ink">{site.pricing.custom.rsvpNote}</strong> {`RSVP can be added for +${money(rsvpAddon.price)}.`}</Reveal>
           <Reveal delay={200} className="mt-8 flex flex-wrap gap-4">
             <Link to={customOrderLink()} className="btn btn-solid">Request Custom Design</Link>
             <Link to="/custom-design" className="btn btn-ghost">How it works</Link>
@@ -57,8 +57,11 @@ export function CustomBand() {
  * design's own prices. Every number comes from packagePrice(), the single price lookup.
  */
 export function PriceList({ withCustom = true, design }: { withCustom?: boolean; design?: Design }) {
-  const p = site.pricing;
-  const priceOf = (id: string, standard: number) => (design ? packagePrice(design, id) : p.showPrices ? standard : null);
+  const p = { ...site.pricing, packages: design ? designPackages(design) : packages, addons: design ? addons.filter((a) => addonPrice(design, a.id) !== null) : addons };
+  const priceOf = (id: string, standard: number) => (design ? packagePrice(design, id) : p.showPrices ? (promoPrice(id) ?? standard) : null);
+  const promoOf = (id: string, standard: number) => (design ? onPromo(design, id) : p.showPrices && promoPrice(id) !== null && promoPrice(id)! < standard);
+  const normalOf = (id: string, standard: number) => (design ? regularPrice(design, id) : standard);
+  const allPromo = (id: string) => promotions.find((x) => x.scope === 'all' && (!x.packages.length || x.packages.includes(id)));
   const someOwn = !design && designs.some(hasOwnPrices);
   return (
     <div className="mx-auto max-w-3xl">
@@ -69,10 +72,10 @@ export function PriceList({ withCustom = true, design }: { withCustom?: boolean;
             <Reveal as="li" key={pk.id} delay={i * 80} className="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-5 border-b border-line py-6 sm:gap-x-8">
               <span className="min-w-[1.6rem] text-[0.7rem] tracking-[0.2em] text-taupe">{String(i + 1).padStart(2, '0')}</span>
               <span>
-                <span className="block font-serif text-[1.55rem] leading-tight sm:text-[1.9rem]">{pk.label}</span>
-                <span className="mt-1 block text-[0.9rem] text-ink-soft">{pk.text}</span>
+                <span className="block font-serif text-[1.55rem] leading-tight sm:text-[1.9rem]">{pk.label}{promoOf(pk.id, pk.price) && (design ? <PromoTag d={design} id={pk.id} /> : <PromoTag>{allPromo(pk.id)?.badge}</PromoTag>)}</span>
+                <span className="mt-1 block text-[0.9rem] text-ink-soft">{pk.text}{promoOf(pk.id, pk.price) && !design && <strong className="font-medium text-ink"> {allPromo(pk.id)?.name ?? 'Promo'}: {money(pr!)} for every design.</strong>}</span>
               </span>
-              <span className="font-serif text-[1.9rem] leading-none sm:text-[2.4rem]">{pr !== null ? money(pr) : '—'}</span>
+              <span className="whitespace-nowrap font-serif text-[1.9rem] leading-none sm:text-[2.4rem]">{promoOf(pk.id, pk.price) && <s className="mr-2 font-sans text-[0.55em] opacity-60">{money(normalOf(pk.id, pk.price)!)}</s>}{pr !== null ? money(pr) : '—'}</span>
             </Reveal>
           );
         })}
@@ -95,9 +98,9 @@ export function PriceList({ withCustom = true, design }: { withCustom?: boolean;
             <span>
               <span className="block font-serif text-[1.55rem] leading-tight sm:text-[1.9rem]">{p.custom.label}</span>
               <span className="mt-1 block text-[0.9rem] text-ink-soft">{p.custom.text}</span>
-              <span className="mt-1.5 block text-[0.84rem] text-ink"><strong className="font-medium">{p.custom.rsvpNote}</strong> <span className="text-ink-soft">{p.custom.rsvpHelp}</span></span>
+              <span className="mt-1.5 block text-[0.84rem] text-ink"><strong className="font-medium">{p.custom.rsvpNote}</strong> <span className="text-ink-soft">{`RSVP can be added for +${money(rsvpAddon.price)}.`}</span></span>
             </span>
-            <span className="text-right"><span className="block text-[0.62rem] uppercase tracking-[0.18em] text-ink-soft">Starting from</span><span className="font-serif text-[1.9rem] leading-none sm:text-[2.4rem]">{money(p.custom.from)}</span></span>
+            <span className="text-right"><span className="block text-[0.62rem] uppercase tracking-[0.18em] text-ink-soft">Starting from</span><span className="font-serif text-[1.9rem] leading-none sm:text-[2.4rem]">{money(customPricing.from)}</span></span>
           </Reveal>
         )}
       </ul>
