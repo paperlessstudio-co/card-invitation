@@ -1,7 +1,7 @@
 // Catalogue Management: designs (add, edit, pictures, video, prices, publish) and categories.
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { CODE_PATTERN, labelText, nextCode, type Design, type DesignStatus } from '../data/catalogue';
-import type { Collection } from '../data/collections';
+import type { Collection, SubCategory } from '../data/collections';
 import { cx } from '../lib/util';
 import { Check, Empty, Input, Loading, PageHead, Pill, Select, Sheet, StatusPill, Tabs, TextArea, Toggle, rm, useApi, useSend, useToast, when } from './kit';
 import { mediaUrl, uploadPicture, uploadVideo } from './media';
@@ -29,12 +29,15 @@ function Designs({ data, reload }: { data: AdminCatalogue; reload: () => void })
   const send = useSend();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
+  const [sub, setSub] = useState('');
   const [status, setStatus] = useState<'' | DesignStatus>('');
   const [editing, setEditing] = useState<string | null>(null);
   const catName = (slug: string) => data.categories.find((c) => c.slug === slug)?.name ?? '—';
+  const subName = (d: AdminDesign) => data.categories.find((c) => c.slug === d.collection)?.subs?.find((x) => x.slug === d.sub)?.name;
+  const catSubs = data.categories.find((c) => c.slug === cat)?.subs ?? [];
 
   const list = data.designs.filter((d) =>
-    (status ? d.status === status : d.status !== 'archived') && (!cat || d.collection === cat) &&
+    (status ? d.status === status : d.status !== 'archived') && (!cat || d.collection === cat) && (!cat || !sub || (sub === '-' ? !d.sub : d.sub === sub)) &&
     (!q || `${d.code} ${d.name} ${d.theme ?? ''} ${d.styles.join(' ')}`.toLowerCase().includes(q.toLowerCase())));
 
   const move = async (code: string, dir: -1 | 1) => {
@@ -58,7 +61,8 @@ function Designs({ data, reload }: { data: AdminCatalogue; reload: () => void })
     <>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <Input label="Search" value={q} onChange={setQ} placeholder="Code, name, theme…" className="min-w-[200px] flex-1" />
-        <Select label="Category" value={cat} onChange={setCat} options={[['', 'All categories'], ...data.categories.filter((c) => c.status !== 'archived').map((c) => [c.slug, c.name] as [string, string])]} className="w-full sm:w-48" />
+        <Select label="Category" value={cat} options={[['', 'All categories'], ...data.categories.filter((c) => c.status !== 'archived').map((c) => [c.slug, c.name] as [string, string])]} className="w-full sm:w-48" onChange={(v) => { setCat(v); setSub(''); }} />
+        {cat && catSubs.length > 0 && <Select label="Sub-category" value={sub} onChange={setSub} options={[['', 'All sub-categories'], ...catSubs.map((x) => [x.slug, x.name] as [string, string]), ['-', 'More designs (no sub-category)']]} className="w-full sm:w-48" />}
         <Select label="Status" value={status} onChange={(v) => setStatus(v as DesignStatus | '')} options={[['', 'All (not archived)'], ['published', 'Published'], ['draft', 'Draft'], ['unpublished', 'Unpublished'], ['archived', 'Archived']]} className="w-full sm:w-48" />
         <button type="button" className="sm-btn sm-btn-primary w-full sm:w-auto" onClick={() => setEditing('new')} data-testid="add-design">+ Add New Design</button>
       </div>
@@ -76,7 +80,7 @@ function Designs({ data, reload }: { data: AdminCatalogue; reload: () => void })
                     {d.labels?.map((l) => <Pill key={l} tone="dark">{labelText[l]}</Pill>)}
                     {d.featured && <Pill tone="info">Featured</Pill>}{d.homepage && <Pill tone="info">Homepage</Pill>}
                   </p>
-                  <p className="mt-0.5 text-[0.82rem] text-ink-soft">{catName(d.collection)} · {d.price && Object.keys(d.price).length ? 'Own prices' : 'Standard prices'} · {offered.map((p) => {
+                  <p className="mt-0.5 text-[0.82rem] text-ink-soft">{catName(d.collection)}{subName(d) ? ` → ${subName(d)}` : ''} · {d.price && Object.keys(d.price).length ? 'Own prices' : 'Standard prices'} · {offered.map((p) => {
                     const x = adminDeal(d, p.id, data.pricing, data.promotions);
                     return x ? `${p.short} ${x.price < x.regular ? `${rm(x.price)} (was ${rm(x.regular)})` : rm(x.price)}` : null;
                   }).filter(Boolean).join(' · ')}</p>
@@ -104,14 +108,14 @@ function Designs({ data, reload }: { data: AdminCatalogue; reload: () => void })
 
 interface Pic { image: string; thumb: string; alt?: string }
 interface Form {
-  code: string; name: string; collection: string; occasion: string; summary: string; description: string; theme: string; palette: string; colourName: string;
+  code: string; name: string; collection: string; sub: string; occasion: string; summary: string; description: string; theme: string; palette: string; colourName: string;
   swatches: string[]; styles: string; language: string; notes: string; packageInfo: string; promoText: string; labels: string[]; featured: boolean; homepage: boolean;
   cover: Pic | null; pages: Pic[]; video: { src: string; aspect: string } | null;
   priceMode: 'standard' | 'own'; price: Record<string, string>; disabledPackages: string[]; rsvp: boolean; fromPrice: string;
 }
 
 const formOf = (d: AdminDesign | null, cat: string, code: string): Form => ({
-  code: d?.code ?? code, name: d?.name ?? '', collection: d?.collection ?? cat, occasion: d?.occasion ?? '', summary: d?.summary ?? '', description: d?.description ?? '',
+  code: d?.code ?? code, name: d?.name ?? '', collection: d?.collection ?? cat, sub: d?.sub ?? '', occasion: d?.occasion ?? '', summary: d?.summary ?? '', description: d?.description ?? '',
   theme: d?.theme ?? '', palette: d?.palette ?? '', colourName: d?.colourways[0]?.name ?? 'As shown', swatches: d?.colourways[0]?.swatches ?? [],
   styles: d?.styles.join(', ') ?? '', language: d?.language ?? 'Bahasa Melayu', notes: d?.notes ?? '', packageInfo: d?.packageInfo ?? '', promoText: d?.promoText ?? '',
   labels: d?.labels ?? [], featured: !!d?.featured, homepage: !!d?.homepage,
@@ -139,7 +143,7 @@ function DesignEditor({ data, design, onClose, onSaved, onStatus }: {
 
   const chooseCategory = (slug: string) => {
     const c = data.categories.find((x) => x.slug === slug);
-    setF((x) => ({ ...x, collection: slug, code: isNew && c ? nextCode(c.code, data.codes) : x.code }));
+    setF((x) => ({ ...x, collection: slug, sub: slug === x.collection ? x.sub : '', code: isNew && c ? nextCode(c.code, data.codes) : x.code }));
     setDirty(true);
   };
   const codeError = (() => {
@@ -150,7 +154,7 @@ function DesignEditor({ data, design, onClose, onSaved, onStatus }: {
   })();
 
   const body = () => ({
-    code: f.code.trim().toUpperCase(), name: f.name, collection: f.collection, occasion: f.occasion, summary: f.summary, description: f.description, theme: f.theme,
+    code: f.code.trim().toUpperCase(), name: f.name, collection: f.collection, sub: f.sub, occasion: f.occasion, summary: f.summary, description: f.description, theme: f.theme,
     palette: f.palette, colourName: f.colourName, swatches: f.swatches, styles: f.styles.split(',').map((s) => s.trim()).filter(Boolean), language: f.language,
     notes: f.notes, packageInfo: f.packageInfo, promoText: f.promoText, labels: f.labels, featured: f.featured, homepage: f.homepage,
     cover: f.cover, pages: f.pages, video: f.video ? { src: f.video.src, aspect: f.video.aspect } : null,
@@ -208,6 +212,7 @@ function DesignEditor({ data, design, onClose, onSaved, onStatus }: {
       <Section title="1. Design details">
         <div className="grid gap-4 sm:grid-cols-2">
           <Select label="Category" value={f.collection} onChange={chooseCategory} options={cats.map((c) => [c.slug, `${c.name} (${c.code})${c.status !== 'published' ? ' · hidden' : ''}`] as [string, string])} />
+          <SubSelect data={data} collection={f.collection} value={f.sub} onChange={(v) => set('sub', v)} />
           <Input label="Design code" value={f.code} onChange={(v) => set('code', v.toUpperCase())} error={codeLocked ? undefined : codeError} required
             help={codeLocked ? 'This code is used by the website and orders, so it can’t change.' : 'Suggested automatically. You can change it before the first publish.'} className={codeLocked ? '[&_input]:bg-ivory' : ''} />
           <Input label="Design name" value={f.name} onChange={(v) => set('name', v)} placeholder="e.g. Wedding Floral Elegance" required className="sm:col-span-2" error={errors.name} />
@@ -290,6 +295,16 @@ function DesignEditor({ data, design, onClose, onSaved, onStatus }: {
         </div>
       </Section>
     </Sheet>
+  );
+}
+
+/** "Sub-category" picker for a design: the sub-categories of its category (made in Categories → Sub-categories). */
+function SubSelect({ data, collection, value, onChange, label = 'Sub-category', compact }: { data: AdminCatalogue; collection: string; value: string; onChange: (v: string) => void; label?: ReactNode; compact?: boolean }) {
+  const subs = data.categories.find((c) => c.slug === collection)?.subs ?? [];
+  return (
+    <Select label={label} className={compact ? 'w-full sm:w-56' : undefined} value={subs.some((x) => x.slug === value) ? value : ''} onChange={onChange}
+      options={[['', subs.length ? 'None (shown under “More designs”)' : 'None'], ...subs.map((x) => [x.slug, `${x.name}${x.status === 'hidden' ? ' · hidden' : ''}`] as [string, string])]}
+      help={compact ? undefined : subs.length ? 'e.g. Wedding → Fairy Tale. Add more in Categories → Sub-categories.' : 'This category has no sub-categories yet. Add them in Categories → Sub-categories.'} />
   );
 }
 
@@ -409,6 +424,7 @@ function Categories({ data, reload }: { data: AdminCatalogue; reload: () => void
   const send = useSend();
   const [showArchived, setShowArchived] = useState(false);
   const [editing, setEditing] = useState<Collection | 'new' | null>(null);
+  const [subsOf, setSubsOf] = useState<string | null>(null);
   const [preset, setPreset] = useState<[string, string] | null>(null);
   const list = data.categories.filter((c) => showArchived || c.status !== 'archived');
   const count = (slug: string) => data.designs.filter((d) => d.collection === slug && d.status === 'published').length;
@@ -446,6 +462,7 @@ function Categories({ data, reload }: { data: AdminCatalogue; reload: () => void
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-1.5"><span className="font-medium">{c.name}</span><Pill>{c.code}01, {c.code}02…</Pill><StatusPill s={c.status ?? 'published'} /></p>
                 <p className="mt-0.5 truncate text-[0.82rem] text-ink-soft">{count(c.slug)} design(s) on the website · /collections/{c.slug}</p>
+                <p className="mt-0.5 text-[0.82rem] text-ink-soft" data-testid="sub-summary">{c.subs?.length ? `Sub-categories: ${c.subs.map((x) => x.name + (x.status === 'hidden' ? ' (hidden)' : '')).join(' · ')}` : 'No sub-categories yet'}</p>
               </div>
               <div className="flex w-full flex-wrap gap-1.5 sm:w-auto">
                 <button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => move(c.slug, -1)} disabled={i === 0} aria-label={`Move ${c.name} up`}>↑</button>
@@ -454,12 +471,14 @@ function Categories({ data, reload }: { data: AdminCatalogue; reload: () => void
                   : <button type="button" className="sm-btn sm-btn-line sm-btn-sm" onClick={() => setStatus(c, 'published')}>Publish</button>}
                 {c.status === 'archived' ? <button type="button" className="sm-btn sm-btn-line sm-btn-sm" onClick={() => setStatus(c, 'hidden')}>Restore</button>
                   : <button type="button" className="sm-btn sm-btn-danger sm-btn-sm" onClick={() => { if (window.confirm(`Archive ${c.name}?`)) setStatus(c, 'archived'); }}>Archive</button>}
+                <button type="button" className="sm-btn sm-btn-line sm-btn-sm" onClick={() => setSubsOf(c.slug)} data-testid={`subs-${c.slug}`}>Sub-categories ({c.subs?.length ?? 0})</button>
                 <button type="button" className="sm-btn sm-btn-primary sm-btn-sm" onClick={() => setEditing(c)}>Edit</button>
               </div>
             </li>
           );
         })}
       </ul>
+      {subsOf && data.categories.some((c) => c.slug === subsOf) && <SubCategories key={subsOf} data={data} cat={data.categories.find((c) => c.slug === subsOf)!} reload={reload} onClose={() => setSubsOf(null)} />}
       {editing && <CategoryEditor key={editing === 'new' ? 'new' + (preset?.[0] ?? '') : editing.slug} data={data} cat={editing === 'new' ? null : editing} preset={preset} onClose={() => setEditing(null)} onSaved={() => { reload(); setEditing(null); }} />}
     </>
   );
@@ -512,6 +531,90 @@ function CategoryEditor({ data, cat, preset, onClose, onSaved }: { data: AdminCa
         </div>
         {!cat && <Select label="Status" value={f.status} onChange={(v) => set('status', v as 'hidden')} options={[['hidden', 'Hidden (add designs first)'], ['published', 'Published on the website']]} />}
       </div>
+    </Sheet>
+  );
+}
+
+/* ---------------- sub-categories (Wedding → Floral, Fairy Tale…) ---------------- */
+
+interface SubRow { key: string; slug?: string; name: string; intro: string; status: 'published' | 'hidden' }
+
+function SubCategories({ data, cat, reload, onClose }: { data: AdminCatalogue; cat: Collection; reload: () => void; onClose: () => void }) {
+  const send = useSend();
+  const toast = useToast();
+  const saved = cat.subs ?? [];
+  const [rows, setRows] = useState<SubRow[]>(() => saved.map((x) => ({ key: x.slug, slug: x.slug, name: x.name, intro: x.intro ?? '', status: x.status ?? 'published' })));
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const designs = data.designs.filter((d) => d.collection === cat.slug && d.status !== 'archived');
+  const inSub = (slug?: string) => designs.filter((d) => slug && d.sub === slug);
+  const edit = (next: SubRow[]) => { setRows(next); setDirty(true); };
+  const change = (i: number, k: 'name' | 'intro' | 'status', v: string) => edit(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  const move = (i: number, dir: -1 | 1) => { const j = i + dir; if (j < 0 || j >= rows.length) return; const n = [...rows]; [n[i], n[j]] = [n[j], n[i]]; edit(n); };
+  const remove = (i: number) => {
+    const r = rows[i], n = inSub(r.slug).length;
+    if (window.confirm(`Delete “${r.name || 'this sub-category'}”?${n ? ` Its ${n} design(s) stay on the website, under “More designs”.` : ''}`)) edit(rows.filter((_, j) => j !== i));
+  };
+  const names = rows.map((r) => r.name.trim().toLowerCase());
+  const problem = rows.some((r) => r.name.trim().length < 2) ? 'Each sub-category needs a name.' : names.some((n, i) => names.indexOf(n) !== i) ? 'Two sub-categories have the same name.' : '';
+
+  const save = async () => {
+    if (problem) { toast(problem, 'bad'); return; }
+    setBusy(true);
+    const r = await send<{ subs: SubCategory[] }>(`/api/admin/categories/${cat.slug}/subs`, { subs: rows.map(({ slug, name, intro, status }) => ({ slug, name: name.trim(), intro: intro.trim(), status })) }, 'Sub-categories saved ✓');
+    setBusy(false);
+    if (r) { setRows(r.subs.map((x) => ({ key: x.slug, slug: x.slug, name: x.name, intro: x.intro ?? '', status: x.status ?? 'published' }))); setDirty(false); reload(); }
+  };
+  const close = () => { if (!dirty || window.confirm('Close without saving your sub-category changes?')) onClose(); };
+  const moveDesign = async (code: string, sub: string) => {
+    if (await send(`/api/admin/designs/${code}/sub`, { sub }, sub ? `${code} moved to ${saved.find((x) => x.slug === sub)?.name}.` : `${code} moved to More designs.`)) reload();
+  };
+
+  return (
+    <Sheet open onClose={close} wide title={`${cat.name} · Sub-categories`}
+      footer={<div className="flex flex-wrap items-center justify-end gap-2">{dirty && <span className="text-[0.82rem] text-ink-soft">Not saved yet</span>}<button type="button" className="sm-btn sm-btn-primary" disabled={busy || !dirty} onClick={save} data-testid="save-subs">{busy ? 'Saving…' : 'Save sub-categories'}</button></div>}>
+      <p className="mb-4 rounded-xl bg-ivory p-3 text-[0.86rem] text-ink-soft">
+        Sub-categories group the designs on the {cat.name} page, e.g. {cat.name} → Floral, Fairy Tale. Each one also gets its own page.
+        Designs without a sub-category are shown under <b>More designs</b>.
+      </p>
+      <ul className="grid gap-2.5" data-testid="sub-list">
+        {rows.map((r, i) => {
+          const n = inSub(r.slug).length;
+          return (
+            <li key={r.key} className="sm-card grid gap-3 p-3" data-sub={r.slug ?? 'new'}>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1.6fr]">
+                <Input label="Name" value={r.name} onChange={(v) => change(i, 'name', v)} placeholder="e.g. Fairy Tale" required />
+                <Input label="Short description (optional)" value={r.intro} onChange={(v) => change(i, 'intro', v)} placeholder="e.g. Storybook castles, tiaras and enchanted gardens." />
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[0.82rem] text-ink-soft">{r.slug ? `${n} design(s) · /collections/${cat.slug}/${r.slug}` : 'New — save to use it'}</span>
+                {r.status === 'hidden' && <Pill>Hidden</Pill>}
+                <span className="flex-1" />
+                <button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${r.name} up`}>↑</button>
+                <button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => move(i, 1)} disabled={i === rows.length - 1} aria-label={`Move ${r.name} down`}>↓</button>
+                <button type="button" className="sm-btn sm-btn-line sm-btn-sm" onClick={() => change(i, 'status', r.status === 'hidden' ? 'published' : 'hidden')}>{r.status === 'hidden' ? 'Show' : 'Hide'}</button>
+                <button type="button" className="sm-btn sm-btn-danger sm-btn-sm" onClick={() => remove(i)}>Delete</button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {rows.length < 40 && <button type="button" className="sm-btn sm-btn-line mt-3 w-full sm:w-auto" onClick={() => edit([...rows, { key: 'new' + Date.now(), name: '', intro: '', status: 'published' }])} data-testid="add-sub">+ Add sub-category</button>}
+      {problem && dirty && <p className="mt-2 text-[0.84rem] text-[#8a3a1e]">{problem}</p>}
+
+      <h3 className="mb-1 mt-7 font-serif text-[1.25rem]">Which designs go where</h3>
+      <p className="mb-3 text-[0.84rem] text-ink-soft">Changes here save straight away.{dirty ? ' Save the sub-categories above first to use new ones.' : ''}</p>
+      {!designs.length ? <Empty>No designs in {cat.name} yet.</Empty> : (
+        <ul className="grid gap-2" data-testid="sub-designs">
+          {designs.map((d) => (
+            <li key={d.code} className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white p-2.5" data-code={d.code}>
+              <img src={mediaUrl(d.colourways[0]?.thumb || d.colourways[0]?.image)} alt="" className="h-14 w-11 shrink-0 rounded-md bg-ivory object-cover" loading="lazy" />
+              <span className="min-w-0 flex-1"><span className="font-medium">{d.code}</span> <span className="text-[0.9rem]">{d.name}</span>{d.status !== 'published' && <> <StatusPill s={d.status ?? 'draft'} /></>}</span>
+              <SubSelect data={data} collection={cat.slug} value={d.sub ?? ''} onChange={(v) => moveDesign(d.code, v)} label={<span className="sr-only">Sub-category for {d.code}</span>} compact />
+            </li>
+          ))}
+        </ul>
+      )}
     </Sheet>
   );
 }

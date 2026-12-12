@@ -59,6 +59,11 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   the live catalogue as `<script id="ps-catalogue">`; `applyCatalogue()` in `src/data/catalogue.ts` makes it the
   source of every price. New designs/categories without a pre-rendered page get the app shell (200); unpublished
   ones 404. If D1 fails, the static page is served. `?preview=1` (signed in) shows drafts.
+* Sub-categories: `Collection.subs` ({slug, name, intro, status}) in the category's data JSON and `Design.sub` (a
+  slug of its own category's subs, else none = "More designs"). Pages `/collections/:slug/:sub` (`SubCategoryPage`;
+  404 when hidden/missing). Admin: `POST /api/admin/categories/:slug/subs` (whole list; slugs never change once made)
+  and `POST /api/admin/designs/:code/sub`. One-time migration `ensureSubCategories` (meta `subcategories_seeded`)
+  added the starting groups and placed the 17 seed designs; designs.json carries `sub` for new seed designs.
 * Promotions engine: `deal()` in `catalogue.ts` (fixed price / % off / RM off; scope all/categories/designs; package
   filter; best single promotion wins, `stackable` ones on top; start/end dates by server clock). The server re-prices
   every order (`useLiveCatalogue` before `priceOrder`) and stores `original_total`, `discount`, `promotions`;
@@ -201,7 +206,7 @@ Whenever the owner uploads completed invitation designs (Google Drive folder *My
 7. **Do not alter the original design.** Only make web copies: images → `public/portfolio/<CODE>/invitation.webp`
    (+ `page-2.webp`…, 1080 px wide, plus `-sm` 540 px), video → `preview.mp4` (720 px, H.264, keep audio).
    Poster = the invitation image. No mockups, no edits, no cropping of the artwork.
-8. Add the entry to `designs.json` (copy an existing portfolio entry: `kind`, `catalogueCode`, `category`, `theme`,
+8. Add the entry to `designs.json` (copy an existing portfolio entry: `kind`, `catalogueCode`, `category`, `sub`, `theme`,
    `pages`, `video.aspect: "9/16"`, `source.files` with name, driveId, sha256, bytes).
    Category → site collection: W wedding, E engagement, B birthday, A baby-family, S special-occasions,
    M modern-minimalist (S and M collections don't exist yet — add them to `src/data/collections.ts` when needed).

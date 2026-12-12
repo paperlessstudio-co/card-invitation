@@ -22,6 +22,7 @@ nothing to update. Links to the website (like "Preview on website") open in a sm
 1. **Catalogue Management → + Add New Design**.
 2. Choose the **Category**. The **design code** is filled in for you (e.g. W07). You can change it until the
    design is published for the first time. A code that's already used is refused.
+   Then choose its **Sub-category** (e.g. Wedding → Fairy Tale). "None" puts it under **More designs**.
 3. Fill in the name, event type, short and full description, theme, colour palette and tags.
 4. **Pictures & video:**
    - **Upload cover** is the main picture and the thumbnail on cards.
@@ -33,6 +34,18 @@ nothing to update. Links to the website (like "Preview on website") open in a sm
    untick packages it doesn't offer, switch the RSVP add-on off, or set a starting price. The box underneath
    shows exactly what customers will pay today, promotions included.
 6. Tap **Save as draft** to check it first, or **Save & publish** to put it on the website straight away.
+
+### Sub-categories (Wedding → Floral, Fairy Tale…)
+Each category can be split into sub-categories. On the website the category page has buttons at the top
+(All Wedding · Floral · Fairy Tale…) and shows the designs grouped under each sub-category, and every
+sub-category has its own page, e.g. `/collections/wedding/fairy-tale`.
+1. **Catalogue Management → Categories → Sub-categories** on the category.
+2. **+ Add sub-category**, type the name (and a short description if you like), then **Save sub-categories**.
+   ↑ ↓ change the order, **Hide** takes it off the website for now, **Delete** removes it (its designs stay on the
+   website, under "More designs").
+3. Under **Which designs go where**, pick the sub-category for each design. This saves straight away.
+   You can also choose it in the design's own editor (**Sub-category**, under Category).
+Renaming a sub-category keeps its web address, so links you shared keep working.
 
 ### Check before publishing
 Open the draft and tap **Preview on website ↗**. You'll see the real website with your draft in it (a "Preview"

@@ -14,7 +14,7 @@ import {
 } from './admin';
 import {
   adminCatalogue, catalogueApi, expirePromotions, orderCategories, orderDesigns, previewCatalogue, promotionAction, saveCategory, saveDesign,
-  savePricing, savePromotion, serveMedia, servePage, setCategoryStatus, setDesignStatus, sitemap, uploadMedia,
+  savePricing, savePromotion, saveSubs, setDesignSub, serveMedia, servePage, setCategoryStatus, setDesignStatus, sitemap, uploadMedia,
 } from './catalogue';
 
 async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Promise<Response> {
@@ -68,7 +68,9 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
     if (m === 'POST' && p === '/api/admin/categories/order') return orderCategories(req, env);
     if (m === 'POST' && p === '/api/admin/promotions') return savePromotion(req, env, null);
     let r: RegExpExecArray | null;
+    if (m === 'POST' && (r = /^\/api\/admin\/designs\/([A-Z]{1,3}\d{2,3})\/sub$/.exec(p))) return setDesignSub(req, env, r[1]);
     if (m === 'POST' && (r = /^\/api\/admin\/designs\/([A-Z]{1,3}\d{2,3})(?:\/(status))?$/.exec(p))) return r[2] ? setDesignStatus(req, env, r[1]) : saveDesign(req, env, r[1]);
+    if (m === 'POST' && (r = /^\/api\/admin\/categories\/([a-z0-9-]{1,80})\/subs$/.exec(p))) return saveSubs(req, env, r[1]);
     if (m === 'POST' && (r = /^\/api\/admin\/categories\/([a-z0-9-]{1,80})(?:\/(status))?$/.exec(p))) return r[2] ? setCategoryStatus(req, env, r[1]) : saveCategory(req, env, r[1]);
     if (m === 'POST' && (r = /^\/api\/admin\/promotions\/([a-z0-9-]{1,60})(?:\/(state))?$/.exec(p))) return r[2] ? promotionAction(req, env, r[1]) : savePromotion(req, env, r[1]);
     if (m === 'POST' && (r = /^\/api\/admin\/expenses\/(\d+)\/delete$/.exec(p))) return deleteExpense(env, r[1]);

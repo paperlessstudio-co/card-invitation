@@ -9,7 +9,7 @@ import {
   CODE_PATTERN, applyCatalogue, comboSpecialSeed, seedCatalogue, type AddonDef, type CatalogueData, type CustomPricing, type Design, type DesignStatus,
   type PackageDef, type Promotion,
 } from '../src/data/catalogue';
-import type { Collection } from '../src/data/collections';
+import type { Collection, SubCategory } from '../src/data/collections';
 import { HttpError, cleanFileName, extFor, json, logActivity, nowIso, randomId, readJson, sniffType, type Env } from './lib';
 import { bufferResponse } from './video';
 
@@ -62,7 +62,43 @@ async function ensureSeeded(env: Env) {
       await logActivity(env, 'catalogue', `New design${fresh.length === 1 ? '' : 's'} from the website update added: ${fresh.map((d) => d.code).join(', ')}`);
     }
   }
+  await ensureSubCategories(env);
   seeded = true;
+}
+
+/**
+ * Once: adds the starting sub-categories (Wedding → Floral, Fairy Tale…) to categories that have none yet, and
+ * puts the existing designs into them. Categories and designs the studio already organised are never changed.
+ */
+async function ensureSubCategories(env: Env) {
+  if (await env.DB.prepare(`SELECT 1 FROM meta WHERE key = 'subcategories_seeded'`).first()) return;
+  const seed = seedCatalogue(), now = nowIso();
+  const [cats, des] = await env.DB.batch([env.DB.prepare('SELECT slug, data FROM categories'), env.DB.prepare('SELECT code, category, data FROM designs')]);
+  const stmts: D1PreparedStatement[] = [];
+  const subsBySlug = new Map<string, Set<string>>();
+  for (const r of cats.results as Row[]) {
+    const data = JSON.parse(r.data);
+    if (Array.isArray(data.subs)) { subsBySlug.set(r.slug, new Set(data.subs.map((x: Row) => x.slug))); continue; }
+    const subs = seed.categories.find((c) => c.slug === r.slug)?.subs;
+    if (!subs?.length) continue;
+    subsBySlug.set(r.slug, new Set(subs.map((x) => x.slug)));
+    stmts.push(env.DB.prepare('UPDATE categories SET data = ?, updated_at = ? WHERE slug = ?').bind(JSON.stringify({ ...data, subs }), now, r.slug));
+  }
+  let placed = 0;
+  for (const r of des.results as Row[]) {
+    const data = JSON.parse(r.data);
+    if ('sub' in data) continue;
+    const sub = seed.designs.find((d) => d.code === r.code)?.sub;
+    if (!sub || !subsBySlug.get(r.category)?.has(sub)) continue;
+    stmts.push(env.DB.prepare('UPDATE designs SET data = ? WHERE code = ?').bind(JSON.stringify({ ...data, sub }), r.code));
+    placed++;
+  }
+  stmts.push(env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('subcategories_seeded', ?)`).bind(now));
+  await env.DB.batch(stmts);
+  if (stmts.length > 1) {
+    await changed(env);
+    await logActivity(env, 'catalogue', `Sub-categories added (e.g. Wedding → Floral, Fairy Tale) and ${placed} design(s) placed in them. Change them in Catalogue Management → Categories.`);
+  }
 }
 
 /** Database columns that are stored outside the design's JSON. */
@@ -164,17 +200,20 @@ const safeJson = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c'
 const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** 200 if the address is a live design or category page, 404 if it is one that is not on the website (any more). */
-function routeStatus(path: string, data: CatalogueData): { status: 200 | 404 | null; design?: Design; category?: Collection } {
+function routeStatus(path: string, data: CatalogueData): { status: 200 | 404 | null; design?: Design; category?: Collection; sub?: SubCategory } {
   let m = /^\/designs\/([^/]+)\/?$/.exec(path);
   if (m) {
     const p = decodeURIComponent(m[1]).toUpperCase();
     const design = data.designs.find((d) => p === d.code || p.startsWith(d.code + '-'));
     return design ? { status: 200, design } : { status: 404 };
   }
-  m = /^\/collections\/([^/]+)\/?$/.exec(path);
+  m = /^\/collections\/([^/]+)(?:\/([^/]+))?\/?$/.exec(path);
   if (m) {
     const category = data.categories.find((c) => c.slug === m![1]);
-    return category ? { status: 200, category } : { status: 404 };
+    if (!category) return { status: 404 };
+    if (!m[2]) return { status: 200, category };
+    const sub = category.subs?.find((x) => x.slug === m![2] && (x.status ?? 'published') === 'published');
+    return sub ? { status: 200, category, sub } : { status: 404 };
   }
   return { status: null };
 }
@@ -210,9 +249,11 @@ export async function servePage(req: Request, env: Env, url: URL): Promise<Respo
       .on('meta[name="description"]', { element(el) { el.setAttribute('content', desc); } })
       .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', title); } });
   } else if (base !== res && route.category) {
-    const c = route.category;
-    rw = rw.on('title', { element(el) { el.setInnerContent(`${c.name} Invitations — paperless.co`); } })
-      .on('meta[name="description"]', { element(el) { el.setAttribute('content', c.intro || c.short); } });
+    const c = route.category, sub = route.sub;
+    const title = sub ? `${sub.name} ${c.name} Invitations — paperless.co` : `${c.name} Invitations — paperless.co`, desc = (sub ? sub.intro : '') || c.intro || c.short;
+    rw = rw.on('title', { element(el) { el.setInnerContent(title); } })
+      .on('meta[name="description"]', { element(el) { el.setAttribute('content', desc); } })
+      .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', title); } });
   }
   return new Response(rw.transform(new Response(base.body, base)).body, { status, headers });
 }
@@ -221,7 +262,9 @@ export async function servePage(req: Request, env: Env, url: URL): Promise<Respo
 export async function sitemap(env: Env, url: URL) {
   const data = await publicCatalogue(env);
   const pages = ['/', '/collections', '/about', '/how-to-order', '/custom-design', '/contact', '/terms', '/order', '/order/track',
-    ...data.categories.map((c) => `/collections/${c.slug}`), ...data.designs.map((d) => `/designs/${d.code.toLowerCase()}-${d.slug}`)];
+    ...data.categories.map((c) => `/collections/${c.slug}`),
+    ...data.categories.flatMap((c) => (c.subs ?? []).filter((x) => (x.status ?? 'published') === 'published' && data.designs.some((d) => d.collection === c.slug && d.sub === x.slug)).map((x) => `/collections/${c.slug}/${x.slug}`)),
+    ...data.designs.map((d) => `/designs/${d.code.toLowerCase()}-${d.slug}`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${escHtml(url.origin + p)}</loc></url>`).join('\n')}\n</urlset>\n`;
   return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=600' } });
 }
@@ -349,6 +392,8 @@ function cleanDesign(r: Row, prev: Design | null, cats: Collection[], pricing: P
     code, catalogueCode: code, category: cat?.code ?? prev?.category, kind: prev?.kind ?? 'portfolio',
     slug: slugify(str(r.slug, 80) || name.replace(new RegExp(`^${cat?.name ?? ''}\\s+`, 'i'), '')) || code.toLowerCase(),
     name, collection: cat?.slug ?? '',
+    // Only a sub-category of this design's own category; anything else means "no sub-category".
+    sub: cat?.subs?.some((x) => x.slug === r.sub) ? String(r.sub) : undefined,
     occasion: str(r.occasion, 160), summary: str(r.summary, 220), description: str(r.description, 4000),
     theme: str(r.theme, 160), palette: str(r.palette, 80) || firstCw?.palette || '',
     styles: list(r.styles, 12, 40), language: str(r.language, 60) || prev?.language || 'Bahasa Melayu',
@@ -467,6 +512,21 @@ export async function setDesignStatus(req: Request, env: Env, code: string) {
   return json({ ok: true });
 }
 
+/** POST /api/admin/designs/:code/sub { sub } — moves a design into one of its category's sub-categories ('' = none). */
+export async function setDesignSub(req: Request, env: Env, code: string) {
+  const body = await readJson(req);
+  const a = await readAll(env);
+  const d = a.designs.find((x) => x.code === code);
+  if (!d) throw new HttpError(404, 'Design not found.');
+  const cat = a.categories.find((c) => c.slug === d.collection);
+  const sub = typeof body.sub === 'string' && body.sub ? cat?.subs?.find((x) => x.slug === body.sub) : undefined;
+  if (body.sub && !sub) throw new HttpError(422, 'That sub-category isn’t in this design’s category.');
+  await env.DB.prepare('UPDATE designs SET data = ?, updated_at = ? WHERE code = ?').bind(JSON.stringify(stripColumns({ ...publicDesign(d), sub: sub?.slug })), nowIso(), code).run();
+  await changed(env);
+  await logActivity(env, 'catalogue', `Design ${code} ${d.name} moved to ${sub ? `${cat!.name} → ${sub.name}` : `${cat?.name ?? ''} → More designs (no sub-category)`}`, code);
+  return json({ ok: true });
+}
+
 /** POST /api/admin/designs/order { codes } — display order (the codes in the new order). */
 export async function orderDesigns(req: Request, env: Env) {
   const body = await readJson(req);
@@ -503,6 +563,7 @@ export async function saveCategory(req: Request, env: Env, slug: string | null) 
   const data = {
     short: str(r.short, 160), intro: str(r.intro, 800), cover: str(r.cover, 6).toUpperCase(), covers: list(r.covers, 8, 40),
     ...(coverImage ? { coverImage } : {}),
+    ...(prev?.subs ? { subs: prev.subs } : {}),
   };
   const now = nowIso();
   if (prev) {
@@ -515,6 +576,48 @@ export async function saveCategory(req: Request, env: Env, slug: string | null) 
   await changed(env);
   await logActivity(env, 'catalogue', prev ? `Category ${name} edited${status !== prev.status ? ` · ${prev.status} → ${status}` : ''}` : `Category ${name} (${code}) created (${status})`);
   return json({ ok: true, slug: newSlug });
+}
+
+/**
+ * POST /api/admin/categories/:slug/subs { subs: [{ slug?, name, intro, status }] } — the category's whole list of
+ * sub-categories, in display order. Existing ones keep their address (slug); new ones get one from their name.
+ * Designs of a sub-category that is removed go to "More designs" (nothing else about them changes).
+ */
+export async function saveSubs(req: Request, env: Env, slug: string) {
+  const body = await readJson(req);
+  const a = await readAll(env);
+  const cat = a.categories.find((c) => c.slug === slug);
+  if (!cat) throw new HttpError(404, 'Category not found.');
+  if (!Array.isArray(body.subs)) throw new HttpError(400, 'Nothing to save.');
+  if (body.subs.length > 40) throw new HttpError(422, 'A category can have up to 40 sub-categories.');
+  const old = new Map((cat.subs ?? []).map((x) => [x.slug, x]));
+  const used = new Set<string>(), names = new Set<string>();
+  const errors: Record<string, string> = {};
+  const subs = (body.subs as Row[]).map((r, i) => {
+    const name = str(r?.name, 40);
+    if (name.length < 2) errors[`subs.${i}`] = 'Each sub-category needs a name.';
+    else if (names.has(name.toLowerCase())) errors[`subs.${i}`] = `There are two sub-categories called ${name}.`;
+    names.add(name.toLowerCase());
+    let s2 = typeof r?.slug === 'string' && old.has(r.slug) ? r.slug : '';
+    // A new one gets an address from its name that no other sub-category has, or had (old links stay unambiguous).
+    if (!s2) { const b = slugify(name) || 'group'; s2 = b; for (let n = 2; used.has(s2) || old.has(s2); n++) s2 = `${b}-${n}`; }
+    if (used.has(s2)) errors[`subs.${i}`] = 'This sub-category is listed twice.';
+    used.add(s2);
+    return { slug: s2, name, intro: str(r?.intro, 300), status: r?.status === 'hidden' ? 'hidden' as const : 'published' as const };
+  });
+  fail(errors);
+  const removed = [...old.keys()].filter((k) => !used.has(k));
+  const moved = a.designs.filter((d) => d.collection === slug && d.sub && removed.includes(d.sub));
+  const now = nowIso();
+  const { slug: _s, code: _c, name: _n, status: _st, sort: _so, ...data } = cat;
+  await env.DB.batch([
+    env.DB.prepare('UPDATE categories SET data = ?, updated_at = ? WHERE slug = ?').bind(JSON.stringify({ ...data, subs }), now, slug),
+    ...moved.map((d) => env.DB.prepare('UPDATE designs SET data = ?, updated_at = ? WHERE code = ?').bind(JSON.stringify(stripColumns({ ...publicDesign(d), sub: undefined })), now, d.code)),
+  ]);
+  await changed(env);
+  const before = (cat.subs ?? []).map((x) => x.name + (x.status === 'hidden' ? ' (hidden)' : '')).join(', ') || 'none', after = subs.map((x) => x.name + (x.status === 'hidden' ? ' (hidden)' : '')).join(', ') || 'none';
+  await logActivity(env, 'catalogue', `${cat.name} sub-categories: ${after}${removed.length ? ` · removed ${removed.map((k) => old.get(k)!.name).join(', ')}${moved.length ? ` (${moved.map((d) => d.code).join(', ')} moved to More designs)` : ''}` : ''} (was: ${before})`);
+  return json({ ok: true, subs });
 }
 
 /** POST /api/admin/categories/:slug/status { status } */

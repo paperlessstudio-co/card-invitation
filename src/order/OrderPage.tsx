@@ -6,7 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { site } from '../config/site';
 import { PackagePrice } from '../components/ui';
 import { collections } from '../data/collections';
-import { addonFits, addonPrice, addons, byCode, customPricing, designPackages, onPromo, colourOptions, designs, money, packagePrice, packages, priceFrom, promoFor, type Design } from '../data/catalogue';
+import { addonFits, addonPrice, addons, byCode, customPricing, designPackages, onPromo, colourOptions, designs, money, packagePrice, packages, priceFrom, promoFor, subsOf, type Design } from '../data/catalogue';
 import { useSeo } from '../lib/seo';
 import { asset, cx } from '../lib/util';
 import { ApiError, post, prepareFile, uploadFile, type UploadKind } from './api';
@@ -252,6 +252,8 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
   const o = s.order;
   const d = byCode(o.design.code);
   const [coll, setColl] = useState(() => d?.collection ?? collections[0].slug);
+  const [sub, setSub] = useState('');
+  const subs = subsOf(coll).filter((x) => designs.some((y) => y.collection === coll && y.sub === x.slug));
   const setType = (type: OrderInput['type']) => set((st) => ({ ...st, order: { ...st.order, type }, draft: null, receipt: null }));
   const pick = (x: Design) => set((st) => ({ ...st, picking: false, order: { ...st.order, design: { code: x.code, colour: colourOptions(x)[0].name } } }));
   return (
@@ -296,10 +298,16 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
             <>
               <p className="mt-6">Browse by collection</p>
               <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Collections">
-                {collections.map((c) => <button key={c.slug} type="button" aria-pressed={coll === c.slug} onClick={() => setColl(c.slug)} className="chip shrink-0 !min-h-10">{c.name}</button>)}
+                {collections.map((c) => <button key={c.slug} type="button" aria-pressed={coll === c.slug} onClick={() => { setColl(c.slug); setSub(''); }} className="chip shrink-0 !min-h-10">{c.name}</button>)}
               </div>
+              {subs.length > 1 && (
+                <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Styles" data-testid="order-subs">
+                  <button type="button" aria-pressed={!sub} onClick={() => setSub('')} className="chip shrink-0 !min-h-9 !text-[0.8rem]">All</button>
+                  {subs.map((x) => <button key={x.slug} type="button" aria-pressed={sub === x.slug} onClick={() => setSub(x.slug)} className="chip shrink-0 !min-h-9 !text-[0.8rem]">{x.name}</button>)}
+                </div>
+              )}
               <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {designs.filter((x) => x.collection === coll).map((x) => (
+                {designs.filter((x) => x.collection === coll && (!sub || x.sub === sub)).map((x) => (
                   <li key={x.code}>
                     <button type="button" onClick={() => pick(x)} aria-pressed={x.code === o.design.code}
                       className={cx('block w-full overflow-hidden border bg-white text-left', x.code === o.design.code ? 'border-ink outline outline-1 outline-ink' : 'border-line hover:border-taupe')}>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { site } from '../config/site';
-import { allPalettes, allStyles, designs as ALL, priceFrom, type Design } from '../data/catalogue';
+import { allPalettes, allStyles, designs as ALL, priceFrom, subGroups, subPath, type Design } from '../data/catalogue';
 import { collections } from '../data/collections';
 import { cx } from '../lib/util';
 import { ProductCard } from './Cards';
@@ -9,8 +9,12 @@ import { Icon } from './ui';
 
 type Sort = 'featured' | 'newest' | 'name';
 
-/** Filterable, searchable design grid. State lives in the URL so results can be shared. */
-export default function Browser({ fixedCollection }: { fixedCollection?: string }) {
+/**
+ * Filterable, searchable design grid. State lives in the URL so results can be shared.
+ * `fixedSub` shows one sub-category only. `grouped` (a category page) shows the designs under their
+ * sub-category headings while no search or filter is used.
+ */
+export default function Browser({ fixedCollection, fixedSub, grouped }: { fixedCollection?: string; fixedSub?: string; grouped?: boolean }) {
   const [params, setParams] = useSearchParams();
   const [panel, setPanel] = useState(false);
   const q = params.get('q') ?? '';
@@ -27,7 +31,7 @@ export default function Browser({ fixedCollection }: { fixedCollection?: string 
   const setOne = (key: string, v: string) => update((p) => (v ? p.set(key, v) : p.delete(key)));
   const clear = () => setParams(new URLSearchParams(), { replace: true, preventScrollReset: true });
 
-  const base = useMemo(() => (fixedCollection ? ALL.filter((d) => d.collection === fixedCollection) : ALL), [fixedCollection]);
+  const base = useMemo(() => (fixedCollection ? ALL.filter((d) => d.collection === fixedCollection && (!fixedSub || d.sub === fixedSub)) : ALL), [fixedCollection, fixedSub]);
   const styleOpts = useMemo(() => allStyles.filter((s) => base.some((d) => d.styles.includes(s))), [base]);
   const paletteOpts = useMemo(() => allPalettes.filter((pl) => base.some((d) => d.palette === pl || d.colourways.some((c) => c.palette === pl))), [base]);
   // Only useful when designs are priced differently.
@@ -58,6 +62,8 @@ export default function Browser({ fixedCollection }: { fixedCollection?: string 
   }, [base, q, occasion, styles, palettes, format, type, maxPrice, sort]);
 
   const active = (occasion && !fixedCollection ? 1 : 0) + styles.length + palettes.length + (format ? 1 : 0) + (type ? 1 : 0) + (maxPrice ? 1 : 0);
+  // Grouped under sub-category headings only while the whole category is shown (no search, filter or other sort).
+  const groups = grouped && fixedCollection && !active && !q.trim() && sort === 'featured' ? subGroups(fixedCollection, list) : [];
 
   const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <fieldset className="border-t border-line pt-5">
@@ -126,7 +132,26 @@ export default function Browser({ fixedCollection }: { fixedCollection?: string 
         </div>
       </div>
 
-      {list.length ? (
+      {groups.length ? (
+        <div className="mt-10 space-y-16 sm:space-y-20" data-testid="sub-groups">
+          {groups.map((g, gi) => (
+            <section key={g.sub?.slug ?? 'more'} aria-labelledby={`grp-${g.sub?.slug ?? 'more'}`} data-sub={g.sub?.slug ?? ''}>
+              <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-line pb-4">
+                <div>
+                  <h2 id={`grp-${g.sub?.slug ?? 'more'}`} className="font-serif text-[2rem] leading-none sm:text-[2.4rem]">{g.sub?.name ?? 'More designs'}</h2>
+                  {g.sub?.intro && <p className="mt-2 max-w-xl text-[0.95rem] text-ink-soft">{g.sub.intro}</p>}
+                </div>
+                {g.sub && fixedCollection
+                  ? <Link to={subPath(fixedCollection, g.sub.slug)} className="link-u inline-flex items-center gap-2 text-[0.75rem] uppercase tracking-[0.16em]">{g.designs.length} {g.designs.length === 1 ? 'design' : 'designs'} · View all<Icon.arrow className="size-4" /></Link>
+                  : <p className="text-[0.75rem] uppercase tracking-[0.16em] text-ink-soft">{g.designs.length} {g.designs.length === 1 ? 'design' : 'designs'}</p>}
+              </div>
+              <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3 xl:grid-cols-4">
+                {g.designs.map((d, i) => <ProductCard key={d.code} d={d} delay={(i % 4) * 70} priority={gi === 0 && i < 4} />)}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : list.length ? (
         <div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3 xl:grid-cols-4">
           {list.map((d, i) => <ProductCard key={d.code} d={d} delay={(i % 4) * 70} priority={i < 4} />)}
         </div>

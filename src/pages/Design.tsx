@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { site } from '../config/site';
-import { addonFits, addonPrice, addons, designPackages, onPromo, colourOptions, colourPages, coverImage, designPath, designs, findDesign, fittingAddons, isPortfolio, labelText, money, packagePrice, packages, selectionLabel, similarDesigns, totalPrice } from '../data/catalogue';
+import { addonFits, addonPrice, addons, designPackages, onPromo, colourOptions, colourPages, coverImage, designPath, designs, findDesign, fittingAddons, isPortfolio, labelText, money, packagePrice, packages, selectionLabel, similarDesigns, subOf, subPath, totalPrice } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, cx, orderMessage, orderLink, customOrderLink } from '../lib/util';
 import { OrderButton } from '../components/Order';
@@ -89,7 +89,7 @@ export default function DesignPage() {
   return (
     <>
       <div className="container-x pt-6 pb-4 flex flex-wrap items-center justify-between gap-3 text-[0.75rem] uppercase tracking-[0.18em] text-ink-soft">
-        <nav aria-label="Breadcrumb"><Link to="/collections" className="link-u">Collections</Link><span className="mx-2">/</span><Link to={`/collections/${coll.slug}`} className="link-u">{coll.name}</Link><span className="mx-2">/</span><span className="text-ink">{d.code}</span></nav>
+        <nav aria-label="Breadcrumb"><Link to="/collections" className="link-u">Collections</Link><span className="mx-2">/</span><Link to={`/collections/${coll.slug}`} className="link-u">{coll.name}</Link><span className="mx-2">/</span>{subOf(d) && <><Link to={subPath(coll.slug, subOf(d)!.slug)} className="link-u">{subOf(d)!.name}</Link><span className="mx-2">/</span></>}<span className="text-ink">{d.code}</span></nav>
         <Link to={`/collections/${coll.slug}`} className="inline-flex items-center gap-2 link-u"><Icon.back />Back to collection</Link>
       </div>
 

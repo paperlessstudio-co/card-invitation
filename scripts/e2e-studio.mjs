@@ -114,7 +114,7 @@ try {
   console.log('Add design');
   await page.getByRole('button', { name: /^Designs/ }).click();
   await page.getByTestId('add-design').click();
-  await dlg.getByLabel('Category').selectOption('aqiqah');
+  await dlg.getByLabel('Category', { exact: true }).selectOption('aqiqah');
   ok((await dlg.getByLabel('Design code').inputValue()) === 'AQ01', 'code AQ01 suggested for the new category');
   await dlg.getByLabel('Design code').fill('W01');
   ok(await dlg.getByText('W01 is already used by another design.').isVisible(), 'a used code is flagged');
@@ -259,6 +259,93 @@ try {
   ok(/Design AQ01 .*created/.test(all) && /Standard prices changed/.test(all) && /Combo Special.*OFF/.test(all), 'design, price and promotion changes are in the activity log');
 
   /* ---------- daily helpers ---------- */
+  console.log('Sub-categories');
+  const subsAt = async (slug) => (await api('/api/admin/catalogue')).data.categories.find((c) => c.slug === slug).subs ?? [];
+  const designAt = async (code) => (await api('/api/admin/catalogue')).data.designs.find((d) => d.code === code);
+  ok(cat0.data.categories.find((c) => c.slug === 'wedding').subs.map((x) => x.slug).join() === 'floral,fairy-tale,traditional,elegant', 'Wedding starts with Floral, Fairy Tale, Traditional, Elegant');
+  ok(['W01:floral', 'W02:fairy-tale', 'W03:fairy-tale', 'W04:traditional', 'W05:floral', 'W06:elegant', 'E06:satin-and-ribbon', 'B02:boys', 'A03:baby-shower'].every((x) => { const [c, sb] = x.split(':'); return cat0.data.designs.find((d) => d.code === c)?.sub === sb; }), 'existing designs placed in their sub-categories');
+  const fairy = await fetch(BASE + '/collections/wedding/fairy-tale');
+  const fairyHtml = await fairy.text();
+  ok(fairy.status === 200 && /<title>Fairy Tale Wedding Invitations/.test(fairyHtml), 'Wedding → Fairy Tale has its own page');
+  ok((await fetch(BASE + '/collections/wedding/no-such-group')).status === 404, 'an unknown sub-category is 404');
+  ok((await (await fetch(BASE + '/sitemap.xml')).text()).includes('/collections/wedding/fairy-tale'), 'sub-category pages are in the sitemap');
+
+  await page.goto(BASE + '/admin?view=catalogue', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: /^Categories/ }).click();
+  ok(await page.getByTestId('category-list').getByText(/Sub-categories: Floral · Fairy Tale/).isVisible(), 'the category list shows the sub-categories');
+  await page.getByTestId('subs-wedding').click();
+  const sdlg = page.getByRole('dialog');
+  ok(await sdlg.getByTestId('sub-list').locator('li').count() === 4, 'Wedding sub-category editor lists 4');
+  await page.getByTestId('add-sub').click();
+  await sdlg.getByTestId('sub-list').locator('li').last().getByLabel('Name').fill('Royal Garden');
+  await sdlg.getByTestId('sub-list').locator('li').last().getByLabel(/Short description/).fill('Palace gardens and gold gates.');
+  await page.getByTestId('save-subs').click();
+  await toast('Sub-categories saved');
+  let ws = await subsAt('wedding');
+  ok(ws.length === 5 && ws[4].slug === 'royal-garden' && ws[4].intro === 'Palace gardens and gold gates.', 'new sub-category “Royal Garden” added');
+  await sdlg.getByTestId('sub-designs').locator('[data-code="W06"]').getByRole('combobox').selectOption('royal-garden');
+  await toast('W06 moved to Royal Garden');
+  ok((await designAt('W06')).sub === 'royal-garden', 'W06 moved into Royal Garden');
+  ok(await until(async () => (await publicCat()).designs.find((d) => d.code === 'W06')?.sub === 'royal-garden', 'website shows W06 in Royal Garden'), 'the website sees the move');
+  ok((await fetch(BASE + '/collections/wedding/royal-garden')).status === 200, '/collections/wedding/royal-garden is live');
+  await sdlg.getByRole('button', { name: 'Close' }).first().click().catch(() => page.keyboard.press('Escape'));
+
+  // The design editor has a Sub-category choice, limited to the design's category.
+  await page.getByRole('button', { name: /^Designs/ }).click();
+  await page.getByTestId('design-list').locator('[data-code="W01"]').getByRole('button', { name: 'Edit' }).click();
+  const edlg = page.getByRole('dialog');
+  const subSel = edlg.getByLabel('Sub-category', { exact: true });
+  ok((await subSel.inputValue()) === 'floral', 'W01 editor shows Sub-category: Floral');
+  ok(!(await subSel.locator('option').allTextContents()).some((t) => /Satin/.test(t)), 'only Wedding sub-categories are offered');
+  await subSel.selectOption('elegant');
+  await page.getByTestId('save-design').click();
+  await toast('Changes saved');
+  ok((await designAt('W01')).sub === 'elegant', 'W01 saved into Elegant');
+  ok((await api('/api/admin/designs/W01/sub', { sub: 'floral' })).status === 200 && (await designAt('W01')).sub === 'floral', 'and back to Floral');
+  await page.keyboard.press('Escape');
+
+  // Rename, re-order, hide, delete (API, as the editor sends it).
+  ws = await subsAt('wedding');
+  const keep = ws.map(({ slug, name, intro, status }) => ({ slug, name, intro, status }));
+  ok((await api('/api/admin/categories/wedding/subs', { subs: [...keep, { name: 'floral' }] })).status === 422, 'two sub-categories with the same name are refused');
+  ok((await api('/api/admin/categories/wedding/subs', { subs: [...keep, { name: ' ' }] })).status === 422, 'a sub-category needs a name');
+  ok((await api('/api/admin/designs/W02/sub', { sub: 'girls' })).status === 422, 'a design can’t go into another category’s sub-category');
+  const renamed = [keep[4], ...keep.slice(0, 4)].map((x) => (x.slug === 'royal-garden' ? { ...x, name: 'Royal Gardens', status: 'hidden' } : x));
+  ok((await api('/api/admin/categories/wedding/subs', { subs: renamed })).status === 200, 'renamed, moved first and hidden');
+  ws = await subsAt('wedding');
+  ok(ws[0].slug === 'royal-garden' && ws[0].name === 'Royal Gardens' && ws[0].status === 'hidden', 'renaming keeps the address; order and hidden saved');
+  ok(await until(async () => (await fetch(BASE + '/collections/wedding/royal-garden')).status === 404, 'hidden sub page 404'), 'a hidden sub-category has no page');
+  ok((await designAt('W06')).sub === 'royal-garden', 'its designs keep their place while hidden');
+  ok((await api('/api/admin/categories/wedding/subs', { subs: ws.filter((x) => x.slug !== 'royal-garden') })).status === 200, 'Royal Gardens deleted');
+  ok((await designAt('W06')).sub === undefined, 'its design W06 now has no sub-category (More designs)');
+  ok((await api('/api/admin/designs/W06/sub', { sub: 'elegant' })).status === 200, 'W06 back in Elegant');
+  ok((await api('/api/admin/categories/engagement/subs', { subs: [] })).status === 200 && (await subsAt('engagement')).length === 0, 'a category can have no sub-categories');
+  ok(!(await designAt('E06')).sub, 'and its designs then have none');
+  ok((await api('/api/admin/categories/engagement/subs', { subs: [{ name: 'Floral Arch', intro: '' }, { name: 'Satin & Ribbon' }] })).status === 200, 'sub-categories added back');
+  const es = await subsAt('engagement');
+  ok(es.map((x) => x.slug).join() === 'floral-arch,satin-and-ribbon', 'addresses made from the names (Satin & Ribbon → satin-and-ribbon)');
+  for (const c of ['E01', 'E02', 'E05']) await api(`/api/admin/designs/${c}/sub`, { sub: es[0].slug });
+  for (const c of ['E03', 'E04', 'E06']) await api(`/api/admin/designs/${c}/sub`, { sub: es[1].slug });
+
+  // The website: Wedding page grouped by sub-category, each with its own page.
+  ok(await until(async () => (await publicCat()).designs.find((d) => d.code === 'W06')?.sub === 'elegant', 'website caught up'), 'website caught up with the changes');
+  const site = await ctx.newPage();
+  site.on('pageerror', (e) => errors.push('site: ' + e.message));
+  await site.goto(BASE + '/collections/wedding', { waitUntil: 'networkidle' });
+  await site.getByTestId('sub-nav').waitFor();
+  const navText = await site.getByTestId('sub-nav').innerText();
+  ok(/All Wedding/i.test(navText) && /Floral/i.test(navText) && /Fairy Tale/i.test(navText) && /Elegant/i.test(navText), 'Wedding page has All · Floral · Fairy Tale · … buttons');
+  const groups = await site.getByTestId('sub-groups').locator('section[data-sub]').evaluateAll((els) => els.map((e) => e.getAttribute('data-sub')));
+  ok(groups.slice(0, 4).join() === 'floral,fairy-tale,traditional,elegant', `designs grouped under sub-category headings (${groups.join()})`);
+  ok(await site.locator('section[data-sub="fairy-tale"]').getByRole('link', { name: /W02: view details/ }).count() === 1, 'W02 shows under Fairy Tale');
+  await site.getByTestId('sub-nav').getByRole('link', { name: /Fairy Tale/ }).click();
+  await site.waitForURL(/\/collections\/wedding\/fairy-tale$/);
+  await site.getByRole('heading', { level: 1, name: 'Fairy Tale' }).waitFor();
+  const onSub = await site.getByRole('link', { name: /: view details/ }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+  ok(onSub.length === 2 && onSub.some((x) => x.includes('W02')) && onSub.some((x) => x.includes('W03')), 'Fairy Tale page shows only W02 and W03');
+  await shot(site, 'site-fairy-tale');
+  await site.close();
+
   console.log('Today, unpaid orders, auto-cancel, clean-up, backups, best sellers, notifications');
   // Changes the test database directly, to make orders look older than they are.
   const sql = (q) => new Promise((res) => {

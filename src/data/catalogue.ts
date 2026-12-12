@@ -11,7 +11,7 @@
  * (seedCatalogue) and are what the static pages are pre-rendered with.
  */
 import raw from './designs.json';
-import { collections, seedCollections, setCollections, type Collection } from './collections';
+import { collectionBySlug, collections, seedCollections, setCollections, type Collection, type SubCategory } from './collections';
 import { site } from '../config/site';
 
 export type Format = 'static' | 'video';
@@ -76,6 +76,8 @@ export interface Design {
   fromPrice?: number;
   /** Shown in the homepage hero (in display order). */
   homepage?: boolean;
+  /** Sub-category within its category (the sub-category's slug, e.g. "fairy-tale"). Empty = "More designs". */
+  sub?: string;
 }
 
 export interface ColourTheme { name: string; palette: string; swatches: string[]; image?: string; thumb?: string; pages?: Mockup[] }
@@ -239,6 +241,28 @@ export const findDesign = (param: string) => {
   return designs.find((d) => p === d.code || p.startsWith(d.code + '-'));
 };
 export const designsIn = (slug: string) => designs.filter((d) => d.collection === slug);
+
+/* ---- sub-categories (Wedding → Floral, Fairy Tale…) ---- */
+
+/** The sub-categories of a category that are on the website (published), in display order. */
+export const subsOf = (slug: string): SubCategory[] => (collectionBySlug(slug)?.subs ?? []).filter((s) => (s.status ?? 'published') === 'published');
+export const subBySlug = (slug: string, sub: string) => subsOf(slug).find((s) => s.slug === sub);
+export const subPath = (slug: string, sub: string) => `/collections/${slug}/${sub}`;
+/** The design's sub-category if it is on the website. */
+export const subOf = (d: Design) => (d.sub ? subBySlug(d.collection, d.sub) : undefined);
+export const designsInSub = (slug: string, sub: string) => designsIn(slug).filter((d) => d.sub === sub);
+/**
+ * A category's designs grouped for its page: one group per published sub-category that has designs, then
+ * "More designs" for the rest (no sub-category, or a hidden one). Empty when the category has no sub-categories.
+ */
+export function subGroups(slug: string, list: Design[] = designsIn(slug)) {
+  const subs = subsOf(slug);
+  if (!subs.length) return [];
+  const groups = subs.map((sub) => ({ sub, designs: list.filter((d) => d.sub === sub.slug) })).filter((g) => g.designs.length);
+  const shown = new Set(groups.map((g) => g.sub.slug));
+  const rest = list.filter((d) => !d.sub || !shown.has(d.sub));
+  return [...groups, ...(rest.length ? [{ sub: null, designs: rest }] : [])];
+}
 export const isPortfolio = (d: Design) => d.kind === 'portfolio';
 export const byCode = (code: string) => designs.find((d) => d.code === code);
 /** The designs for these codes that exist (missing codes are skipped). */

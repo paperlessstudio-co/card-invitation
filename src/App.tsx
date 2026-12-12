@@ -1,7 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
-import { AllCollections, CollectionPage } from './pages/Collections';
+import { AllCollections, CollectionPage, SubCategoryPage } from './pages/Collections';
 import DesignPage from './pages/Design';
 import { About, Contact, CustomDesign, HowToOrder, Terms } from './pages/Info';
 import NotFound from './pages/NotFound';
@@ -17,6 +17,7 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="collections" element={<AllCollections />} />
         <Route path="collections/:slug" element={<CollectionPage />} />
+        <Route path="collections/:slug/:sub" element={<SubCategoryPage />} />
         <Route path="designs/:param" element={<DesignPage />} />
         <Route path="about" element={<About />} />
         <Route path="how-to-order" element={<HowToOrder />} />
