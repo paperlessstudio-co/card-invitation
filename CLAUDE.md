@@ -61,6 +61,9 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   ended promotions off and logs it; clean-up still runs once a day (19:23 UTC).
 * Uploaded design media: resized in the browser (1080 px + 540 px, WebP/JPEG), stored in KV `media/<id>.<ext>`,
   served at `/media/…` (immutable). Video MP4 ≤ 25 MB (KV value limit).
+* Home-screen app: `/admin` only gets `public/admin.webmanifest` (name "Studio", start/scope `admin`, standalone),
+  the iOS web-app meta tags and the mocha ribbon-bow icon `public/admin-*icon*.png`, added in `scripts/prerender.mjs`.
+  The public website keeps its own cream icon and is not installable.
 * Rules kept: price changes on published designs and standard prices need a confirm (409 `{confirm}` →
   `confirmPrices: true`); payments only counted when the studio confirms them; nothing is messaged automatically.
 * Tests: `npm run test:studio` (catalogue, uploads, publish, promotions ON/OFF, expiry, security, phone layout),

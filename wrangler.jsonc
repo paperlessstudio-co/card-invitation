@@ -22,6 +22,9 @@
       "!/payment/*",
       "!/favicon*",
       "!/apple-touch-icon.png",
+      "!/admin-icon-*",
+      "!/admin-apple-touch-icon.png",
+      "!/admin.webmanifest",
       "!/og-image.jpg",
       "!/robots.txt"
     ],

@@ -5,6 +5,17 @@ shows on the website by itself within a few seconds. You don't need to touch any
 
 On a phone: the bar at the bottom has Home, Orders, Designs and Promos. **More** opens the full menu.
 
+### Put it on your phone as an app
+
+The Studio Manager can sit on your home screen like an app (brown icon with your ribbon bow, named **Studio**).
+It opens full screen, straight on the dashboard.
+
+* **iPhone:** open `/admin` in **Safari** → tap **Share** (square with an arrow) → **Add to Home Screen** → **Add**.
+* **Android:** open `/admin` in **Chrome** → tap **⋮** → **Install app** (or **Add to Home screen**).
+
+Sign in once inside the app (it stays signed in for 30 days). The app always shows the live data; there is
+nothing to update. Links to the website (like "Preview on website") open in a small browser window on top.
+
 ## Quick guide
 
 ### Add a new design
