@@ -197,6 +197,8 @@ try {
   cpage.on('pageerror', (e) => errors.push(e.message));
   cpage.on('dialog', (d) => d.accept());
   const ccont = () => cpage.getByRole('button', { name: /^(Continue|Review order)$/ }).click();
+  // The admin has the order list open while the request comes in.
+  await page.goto(BASE + '/admin?view=orders', { waitUntil: 'networkidle' });
   await cpage.goto(BASE + '/order?type=custom', { waitUntil: 'networkidle' });
   await cpage.fill('#o-you-name', 'Siti Custom'); await cpage.fill('#o-you-phone', '0111234567');
   await ccont();
@@ -222,6 +224,10 @@ try {
   await cpage.waitForURL('**/order/success');
   const cref = (await cpage.getByTestId('success-ref').textContent()).trim();
   ok(await cpage.getByText('quotation', { exact: false }).first().isVisible(), `custom request ${cref} received`);
+  ok(await page.getByTestId('order-list').getByText(cref).count() === 0, 'new request not in the open list yet');
+  await page.locator('[data-testid=refresh]:visible').click();
+  await page.getByTestId('order-list').getByText(cref).waitFor({ timeout: 5000 });
+  ok(true, 'Refresh button shows the new request without reloading the page');
 
   // Admin sends a quotation.
   await page.goto(BASE + '/admin?view=orders', { waitUntil: 'networkidle' });

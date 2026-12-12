@@ -5,7 +5,7 @@ import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent, type 
 import { Link, useSearchParams } from 'react-router-dom';
 import { cx } from '../lib/util';
 import { ApiError, get, post } from '../order/api';
-import { SignedOut, ToastHost, useApi } from './kit';
+import { RefreshTick, SignedOut, ToastHost, useApi } from './kit';
 
 const Overview = lazy(() => import('./Overview'));
 const Orders = lazy(() => import('./Orders'));
@@ -88,6 +88,21 @@ function Shell({ onOut }: { onOut: () => void }) {
   const [menu, setMenu] = useState(false);
   const { data: badge, reload } = useApi<Counts>('/api/admin/overview');
   useEffect(() => { const t = setInterval(reload, 120_000); return () => clearInterval(t); }, [reload]);
+  // Refresh: every page loads its data again (new orders, receipts…). Also done when the app comes back on screen.
+  const [tick, setTick] = useState(0);
+  const [spin, setSpin] = useState(false);
+  const refresh = useCallback(() => { setTick((t) => t + 1); reload(); setSpin(true); setTimeout(() => setSpin(false), 700); }, [reload]);
+  useEffect(() => {
+    let hidden = 0;
+    const onVis = () => { if (document.hidden) hidden = Date.now(); else if (hidden && Date.now() - hidden > 30_000) refresh(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [refresh]);
+  const refreshBtn = (extra?: string) => (
+    <button type="button" onClick={refresh} className={cx('sm-btn sm-btn-line sm-btn-sm gap-1.5', extra)} aria-label="Refresh: check for new orders" data-testid="refresh">
+      <span aria-hidden className={cx('inline-block', spin && 'animate-spin')}>↻</span>{spin ? 'Refreshing' : 'Refresh'}
+    </button>
+  );
   useEffect(() => { reload(); window.scrollTo(0, 0); }, [view, reload]);
   const go = useCallback((v: View, extra: Record<string, string> = {}) => { setParams({ view: v, ...extra }); setMenu(false); }, [setParams]);
   const counts: Partial<Record<View, number>> = badge ? {
@@ -138,14 +153,18 @@ function Shell({ onOut }: { onOut: () => void }) {
     <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r border-line bg-[#f3ede4] px-3 py-6 lg:block">
-        <Link to="/admin" className="mb-7 block px-3"><Brand /></Link>
+        <Link to="/admin" className="mb-4 block px-3"><Brand /></Link>
+        <div className="mb-6 px-3">{refreshBtn('w-full')}</div>
         {nav}
       </aside>
 
       {/* Phone / tablet top bar */}
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-[#f8f4ee]/95 px-4 py-2.5 backdrop-blur lg:hidden">
         <button type="button" onClick={() => go('overview')} className="text-left"><Brand className="[&>span:first-child]:text-[1.2rem]" /></button>
-        <button type="button" onClick={() => setMenu(true)} className="sm-btn sm-btn-line sm-btn-sm" aria-expanded={menu}>Menu</button>
+        <span className="flex items-center gap-2">
+          {refreshBtn()}
+          <button type="button" onClick={() => setMenu(true)} className="sm-btn sm-btn-line sm-btn-sm" aria-expanded={menu}>Menu</button>
+        </span>
       </header>
       {menu && (
         <div className="fixed inset-0 z-[70] bg-ink/30 lg:hidden" onClick={(e) => { if (e.target === e.currentTarget) setMenu(false); }}>
@@ -158,7 +177,9 @@ function Shell({ onOut }: { onOut: () => void }) {
 
       <main className="min-w-0 px-4 pb-28 pt-5 sm:px-6 lg:px-10 lg:pb-16 lg:pt-8">
         <div className="mx-auto max-w-[1180px]">
-          <Suspense fallback={<p className="py-10 text-center text-ink-soft">Loading…</p>}>{pages[view] ?? pages.overview}</Suspense>
+          <RefreshTick.Provider value={tick}>
+            <Suspense fallback={<p className="py-10 text-center text-ink-soft">Loading…</p>}>{pages[view] ?? pages.overview}</Suspense>
+          </RefreshTick.Provider>
         </div>
       </main>
 

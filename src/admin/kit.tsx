@@ -7,10 +7,13 @@ import { ApiError, get, post } from '../order/api';
 
 /** Thrown into the page when the session ended, so the shell can show the sign-in again. */
 export const SignedOut = createContext<() => void>(() => {});
+/** Goes up by one each time the Refresh button is tapped (or the app comes back on screen): every page reloads its data. */
+export const RefreshTick = createContext(0);
 
 /** Loads `path` and reloads on demand. 401 → sign-in screen. */
 export function useApi<T>(path: string | null) {
   const out = useContext(SignedOut);
+  const tick = useContext(RefreshTick);
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState('');
   const [n, setN] = useState(0);
@@ -20,7 +23,7 @@ export function useApi<T>(path: string | null) {
     get<T>(path).then((d) => { if (live) { setData(d); setError(''); } })
       .catch((e: ApiError) => { if (!live) return; if (e.status === 401) out(); else setError(e.message); });
     return () => { live = false; };
-  }, [path, n, out]);
+  }, [path, n, out, tick]);
   const reload = useCallback(() => setN((x) => x + 1), []);
   return { data, error, reload, setData };
 }
