@@ -5,8 +5,8 @@ export interface Env {
   ASSETS: Fetcher;
   /** Cloudflare D1 database "paperless-orders": orders, files, history, admin sessions. */
   DB: D1Database;
-  /** Cloudflare R2 bucket "paperless-orders": receipts and reference pictures. Private: no public URL. */
-  FILES: R2Bucket;
+  /** Workers KV namespace: receipts and reference pictures. Private: no public URL. */
+  FILES: KVNamespace;
   /** Secrets set in the Cloudflare dashboard (never in the code, this repository is public). */
   ADMIN_PASSWORD?: string;
   ADMIN_EMAIL?: string;
@@ -42,7 +42,7 @@ const SCHEMA = [
     payment_status TEXT NOT NULL, progress TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '', is_new INTEGER NOT NULL DEFAULT 1)`,
   `CREATE INDEX IF NOT EXISTS orders_state ON orders (state, submitted_at)`,
   `CREATE TABLE IF NOT EXISTS files (
-    id TEXT PRIMARY KEY, ref TEXT, kind TEXT NOT NULL, r2_key TEXT NOT NULL, name TEXT NOT NULL, mime TEXT NOT NULL,
+    id TEXT PRIMARY KEY, ref TEXT, kind TEXT NOT NULL, file_key TEXT NOT NULL, name TEXT NOT NULL, mime TEXT NOT NULL,
     size INTEGER NOT NULL, created_at TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS files_ref ON files (ref)`,
   `CREATE TABLE IF NOT EXISTS events (

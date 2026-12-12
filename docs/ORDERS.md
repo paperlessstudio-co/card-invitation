@@ -26,9 +26,9 @@ The website takes orders at **/order**. Customers track them at **/order/track**
 | What | Cloudflare product | Name |
 |---|---|---|
 | Orders, history, sign-in sessions | D1 database | `paperless-orders` |
-| Receipts and reference pictures (private) | R2 bucket | `paperless-orders` |
+| Receipts and reference pictures (private) | Workers KV namespace | created automatically (named after the Worker and the `FILES` binding) |
 
-Both are created automatically, with these names, the first time the site deploys with the order system. Nothing in them is public. Files are only served through the signed-in admin page.
+Both are created automatically the first time the site deploys with the order system. KV is used for files because it is free without a card (1 GB storage, 1,000 uploads a day on the free plan; R2 needed a card that the bank refused). Nothing in them is public. Files are only served through the signed-in admin page.
 
 Daily clean-up (3:23 am Malaysia time):
 - removes unfinished orders older than 3 days;
@@ -38,8 +38,7 @@ Submitted orders are kept.
 
 ## One-time setup (before the order system goes live)
 
-1. **Turn on R2.** In Cloudflare, open **Storage & databases → R2** and click to enable it. Cloudflare asks for a card or PayPal even though the free plan covers this (10 GB free).
-2. **Add the secrets.** Open **Workers & Pages → card-invitation → Settings → Variables and Secrets**. Add each of these with the type **Secret**. Plain-text variables are wiped by every deploy.
+1. **Add the secrets.** Open **Workers & Pages → card-invitation → Settings → Variables and Secrets**. Add each of these with the type **Secret**. Plain-text variables are wiped by every deploy.
 
    | Name | Value |
    |---|---|
@@ -47,16 +46,14 @@ Submitted orders are kept.
    | `ADMIN_EMAIL` | The email address that should get "new order" alerts. |
    | `RESEND_API_KEY` | Optional. A key from resend.com, for the email alerts (see below). |
 
-3. **Email alerts (optional).**
+2. **Email alerts (optional).**
    1. Sign up free at resend.com with the **same email** as `ADMIN_EMAIL`. Without your own domain, Resend can only send to the address you signed up with.
    2. Create an API key and paste it as the `RESEND_API_KEY` secret.
    3. Each order's History in /admin shows whether the alert was sent. Without a key there are simply no emails; orders still arrive in /admin.
-4. **Publish.** Once steps 1–2 are done, the order-system branch is merged into the live branch. Workers Builds deploys it in about 2 minutes, and the database and file storage are created then.
+3. **Publish.** Once step 1 is done, the order-system branch is merged into the live branch. Workers Builds deploys it in about 2 minutes, and the database and file storage are created then.
 
-   If the build log says it couldn't create them, create them yourself with exactly these names, then retry the build:
-   - **D1 → Create database** named `paperless-orders`;
-   - **R2 → Create bucket** named `paperless-orders`.
-5. **Test once.**
+   If the build log says it couldn't create them, create the D1 database yourself (**D1 → Create database**, named `paperless-orders`) and a KV namespace (**Workers KV → Create**), then put their IDs in `wrangler.jsonc` (`database_id`, and `id` on the KV binding).
+4. **Test once.**
    1. Place a small real order yourself.
    2. Sign in at /admin.
    3. Confirm the payment.

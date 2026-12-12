@@ -40,7 +40,8 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 
 * Pages: `/order` (6-step form; `src/order/OrderPage.tsx`), `/order/success`, `/order/track`, `/admin`
   (`src/admin/`, code loaded only on that page). Server: `cloudflare/orders.ts`, `admin.ts`, `lib.ts`; D1 `paperless-orders`
-  (binding DB) and private R2 bucket `paperless-orders` (binding FILES), created by name on deploy. Secrets (type Secret,
+  (binding DB) and a private Workers KV namespace (binding FILES; KV, not R2, because R2 activation needed a card the
+  owner's bank refused), both auto-created on deploy. Secrets (type Secret,
   never plain vars): `ADMIN_PASSWORD`, `ADMIN_EMAIL`, optional `RESEND_API_KEY`. **The owner's email address is only
   a Cloudflare secret; never write it in the repo (it is public).**
 * `src/order/shared.ts` is used by both the pages and the server: validation, `priceOrder` (reads catalogue prices, so

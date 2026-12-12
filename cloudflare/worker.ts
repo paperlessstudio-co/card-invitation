@@ -51,10 +51,11 @@ async function cleanup(env: Env) {
   const day = 86400_000, now = Date.now();
   const draftCutoff = new Date(now - 3 * day).toISOString(), uploadCutoff = new Date(now - day).toISOString();
   const stale = await env.DB.prepare(
-    `SELECT id, r2_key FROM files WHERE (ref IS NULL AND created_at < ?1) OR ref IN (SELECT ref FROM orders WHERE state = 'draft' AND updated_at < ?2) LIMIT 500`)
-    .bind(uploadCutoff, draftCutoff).all<{ id: string; r2_key: string }>();
+    `SELECT id, file_key FROM files WHERE (ref IS NULL AND created_at < ?1) OR ref IN (SELECT ref FROM orders WHERE state = 'draft' AND updated_at < ?2) LIMIT 200`)
+    .bind(uploadCutoff, draftCutoff).all<{ id: string; file_key: string }>();
   if (stale.results.length) {
-    await env.FILES.delete(stale.results.map((f) => f.r2_key));
+    // KV deletes one key at a time; 200 a day stays well inside the free plan.
+    for (const f of stale.results) await env.FILES.delete(f.file_key);
     await env.DB.batch(stale.results.map((f) => env.DB.prepare('DELETE FROM files WHERE id = ?').bind(f.id)));
   }
   await env.DB.batch([

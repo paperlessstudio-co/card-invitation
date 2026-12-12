@@ -20,8 +20,9 @@
   // Orders database. Matched by name: on deploy, Wrangler connects to the database called "paperless-orders",
   // or creates it if it doesn't exist yet. The Worker creates its tables itself (cloudflare/lib.ts).
   "d1_databases": [{ "binding": "DB", "database_name": "paperless-orders" }],
-  // Private storage for payment receipts and reference pictures (no public access). Matched or created by name.
-  "r2_buckets": [{ "binding": "FILES", "bucket_name": "paperless-orders" }],
+  // Private storage for payment receipts and reference pictures: a Workers KV namespace (free, no card needed; no
+  // public access, files are only served through the signed-in admin). Created automatically on the first deploy.
+  "kv_namespaces": [{ "binding": "FILES" }],
   // Daily clean-up of unfinished drafts and unused uploads, at 3:23 am Malaysia time.
   "triggers": { "crons": ["23 19 * * *"] },
   // Secrets (set in the dashboard: Worker → Settings → Variables and Secrets, type "Secret"; never in this file,

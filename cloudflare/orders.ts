@@ -13,7 +13,7 @@ type Row = Record<string, any>;
 
 /**
  * POST /api/uploads?kind=receipt|reference, body = the file itself (so the browser can show upload progress).
- * The file goes to private R2 storage under a random name; it is attached to an order only when the order is saved.
+ * The file goes to private KV storage under a random name; it is attached to an order only when the order is saved.
  * Files never attached are deleted by the daily clean-up.
  */
 export async function upload(req: Request, env: Env, url: URL) {
@@ -31,8 +31,8 @@ export async function upload(req: Request, env: Env, url: URL) {
   const id = randomId(18);
   const key = `uploads/${id}.${extFor(mime)}`;
   const name = cleanFileName(req.headers.get('x-file-name'), mime);
-  await env.FILES.put(key, buf, { httpMetadata: { contentType: mime } });
-  await env.DB.prepare('INSERT INTO files (id, ref, kind, r2_key, name, mime, size, created_at) VALUES (?, NULL, ?, ?, ?, ?, ?, ?)')
+  await env.FILES.put(key, buf);
+  await env.DB.prepare('INSERT INTO files (id, ref, kind, file_key, name, mime, size, created_at) VALUES (?, NULL, ?, ?, ?, ?, ?, ?)')
     .bind(id, kind, key, name, mime, buf.length, nowIso()).run();
   return json({ id, name, size: buf.length, mime }, 201);
 }

@@ -74,11 +74,11 @@ export async function orderDetail(env: Env, ref: string) {
 /** GET /api/admin/files/:id — a receipt or reference picture, only for a signed-in admin. ?download=1 saves it. */
 export async function file(env: Env, id: string, url: URL) {
   if (!/^[A-Za-z0-9_-]{16,40}$/.test(id)) throw new HttpError(404, 'File not found.');
-  const f = await env.DB.prepare('SELECT ref, kind, r2_key, name, mime FROM files WHERE id = ? AND ref IS NOT NULL').bind(id).first<Row>();
-  const obj = f && (await env.FILES.get(f.r2_key));
+  const f = await env.DB.prepare('SELECT ref, kind, file_key, name, mime FROM files WHERE id = ? AND ref IS NOT NULL').bind(id).first<Row>();
+  const obj = f && (await env.FILES.get(f.file_key, { type: 'stream' }));
   if (!f || !obj) throw new HttpError(404, 'File not found.');
   const name = `${f.ref}-${f.kind}-${f.name}`.replace(/[^\w.\- ]+/g, '_');
-  return new Response(obj.body, {
+  return new Response(obj, {
     headers: {
       'content-type': f.mime,
       'content-disposition': `${url.searchParams.get('download') ? 'attachment' : 'inline'}; filename="${name}"`,
