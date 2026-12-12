@@ -42,7 +42,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   Static Image Invitation RM8 · Video Invitation RM12 · Combo Package (Video + Static Image) RM15.
 * **W02, W03, E05, W06 only** have their own prices in `designs.json` (`"price"`):
   Static Image RM10 · Video RM15 · Combo RM20. Do not apply these to any other design.
-* **W04 and W05** (owner, 2026-12-10: "starting RM8"): Static Image RM8 · Video RM15 · Combo RM20.
+* **W04 and W05 use the standard prices** RM8 / RM12 / RM15 (owner, 2026-12-12; before that RM8/15/20 from 2026-12-10). No `"price"` in their entries.
 * **RSVP is an add-on: +RM15 on ANY package, for every design** (`pricing.addons`, constant `rsvpPrice`). The old
   "Video + Image + RSVP" package was replaced by the add-on (owner, 2026-12-07); totals stay the same as before for
   Combo + RSVP (RM30 standard, RM35 for W02/W03/E05).
@@ -150,7 +150,7 @@ Music (owner, 2026-12-08): the audio track of the owner's own TikTok post of thi
 (https://vt.tiktok.com/ZSsKwcDtG/, sound "Classical Music", same 40 s video frame for frame), muxed onto `preview.mp4`.
 Owner's request: description in English, and say the couple picture can be replaced with the customer's own photo
 **on request**. Owner (2026-12-08): the description is ONLY "The couple illustration can be replaced with your
-own photo (on request)." Prices start from RM10 (own prices RM10/15/20, like W02/W03/E05).
+own photo (on request)." Prices: standard RM8/12/15 (owner, 2026-12-12; see Pricing).
 Colour themes chosen by the owner: Navy and Soft Pink.
 
 ## W05 — Wedding Sage Calla Arch (added 2026-12-08)
@@ -158,7 +158,7 @@ Colour themes chosen by the owner: Navy and Soft Pink.
 The Fatin & Azni design the owner posted on Threads (https://www.threads.com/share/BAgyq9BG9h, "RM10 je dah dapat
 mcmni? jom book slot cepat"). Not in the Drive folder: originals are on branch `claude/youthful-darwin-4740l9`
 (`v2/out/Kad-Statik-Fatin-Azni-2160x2700.png`, `v2/out/Undangan-Fatin-Azni-1080x1920.mp4`, 44 s, with the client's sound).
-Prices from RM10 (RM10/15/20, the post says RM10). Description (owner, 2026-12-08): one short line only, "Sage and cream arch with calla lilies,
+Prices: standard RM8/12/15 (owner, 2026-12-12; see Pricing). Description (owner, 2026-12-08): one short line only, "Sage and cream arch with calla lilies,
 pearls and a gold wax seal." The modal and design page hide the description paragraph when it is empty. One colour theme: Blush Pink & Cream (owner: "another choice of
 colour pink") — the linen background outside the card and the green stems/ribbons become pink; the card stays as is.
 

@@ -130,8 +130,8 @@ if (await page.locator('a[href*="wa.me"]').count()) fail('WhatsApp link still on
 console.log('\npricing');
 const STD = { image: 8, video: 12, 'video-image': 15 };
 const NEWP = { image: 10, video: 15, 'video-image': 20 };
-const RM8P = { image: 8, video: 15, 'video-image': 20 }; // W04, W05: "starting RM8" (owner, 2026-12-10)
-const OWN = { W02: NEWP, W03: NEWP, E05: NEWP, W06: NEWP, W04: RM8P, W05: RM8P };
+// W04, W05: standard prices (owner, 2026-12-12)
+const OWN = { W02: NEWP, W03: NEWP, E05: NEWP, W06: NEWP };
 const LABELS = { image: 'Static Image Invitation', video: 'Video Invitation', 'video-image': 'Combo Package (Video + Static Image)' };
 const expected = (code) => OWN[code] ?? STD;
 for (const d of designs) {
@@ -161,7 +161,7 @@ for (const d of designs) {
   await page.keyboard.press('Escape');
   await dlg.waitFor({ state: 'detached' });
 }
-console.log(`  ✓ card + modal prices for ${designs.length} designs (W02/W03/E05/W06: RM10/15/20, W04/W05: RM8/15/20, others RM8/12/15, RSVP +RM15)`);
+console.log(`  ✓ card + modal prices for ${designs.length} designs (W02/W03/E05/W06: RM10/15/20, others RM8/12/15, RSVP +RM15)`);
 
 // ---------- Colour themes: as shown + 1–2 options per design, nothing else ----------
 const ORIGINAL_ONLY = new Set(['W06']);
