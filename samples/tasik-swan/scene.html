@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8" />
+<title>Tasik Swan · scene</title>
+<link rel="stylesheet" href="fonts/fonts.css" />
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  #art { position: absolute; inset: 0; }
+  .rule { position: absolute; }
+  .page { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; display: none;
+          text-align: center; color: var(--ink); }
+  .page.on { display: block; }
+  :root { --wine: #7a2134; --olive: #7c7a4a; --mauve: #8b6a63; --gold: #b38b4d; --ink: #6e5a55; }
+  .serif  { font-family: 'Cormorant Garamond', serif; }
+  .it     { font-family: 'Cormorant Garamond', serif; font-style: italic; }
+  .script { font-family: 'Pinyon Script', cursive; font-weight: 400; }
+  .arabic { font-family: 'Amiri', serif; direction: rtl; }
+  .caps   { font-family: 'Cormorant Garamond', serif; font-weight: 500; letter-spacing: .32em; text-transform: uppercase; }
+  .block  { position: absolute; left: 190px; width: 700px; }
+  .names  { color: var(--wine); line-height: .92; }
+  .amp    { color: #a87b3f; font-family: 'Cormorant Garamond', serif; font-style: italic; }
+  .rule   { display: block; margin: 0 auto; width: 150px; height: 14px; }
+</style>
+</head>
+<body>
+<div id="stage">
+<svg id="art" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Watercolour wash: wobbly edges, pigment granulation, blotchy density, darker drying edge -->
+    <filter id="wc" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="11" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="2" seed="11" result="blot"/>
+      <feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.1 0 0 0 0.25" result="blotA"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="8" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.55 0 0 0 1.12" result="grainA"/>
+      <feComposite in="shape" in2="blotA" operator="in" result="s1"/>
+      <feComposite in="s1" in2="grainA" operator="in" result="s2"/>
+      <feGaussianBlur in="shape" stdDeviation="5" result="soft"/>
+      <feComposite in="shape" in2="soft" operator="out" result="rim"/>
+      <feColorMatrix in="rim" type="matrix" values="0.72 0 0 0 0  0 0.70 0 0 0  0 0 0.72 0 0  0 0 0 0.75 0" result="rimDark"/>
+      <feMerge><feMergeNode in="s2"/><feMergeNode in="rimDark"/></feMerge>
+    </filter>
+    <!-- Opaque paper underlay with the exact same edge warp as #wc (keeps washes from going see-through) -->
+    <filter id="wcb" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="11" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- Softer wash for large background areas -->
+    <filter id="wash" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.009" numOctaves="4" seed="21" result="blot"/>
+      <feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.9 0 0 0 0.35" result="blotA"/>
+      <feComposite in="SourceGraphic" in2="blotA" operator="in"/>
+    </filter>
+    <!-- Hand-drawn ink line wobble -->
+    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- Procedural clouds -->
+    <filter id="clouds" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0028 0.0085" numOctaves="5" seed="14" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.6 0 0 0 -1.05"/>
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="blur14"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+    <!-- Cold-press paper -->
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="4" seed="2" result="n"/>
+      <feDiffuseLighting in="n" lighting-color="#ffffff" surfaceScale="2.2" result="l">
+        <feDistantLight azimuth="235" elevation="58"/>
+      </feDiffuseLighting>
+    </filter>
+
+    <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fb7d8"/>
+      <stop offset=".35" stop-color="#bccde4"/>
+      <stop offset=".62" stop-color="#dfe6ef"/>
+      <stop offset=".72" stop-color="#eef0ef"/>
+      <stop offset="1" stop-color="#eef0ef"/>
+    </linearGradient>
+    <linearGradient id="lakeG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfdbe6"/>
+      <stop offset=".35" stop-color="#b3c7dc"/>
+      <stop offset="1" stop-color="#93afcd"/>
+    </linearGradient>
+    <linearGradient id="mistG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f5f2" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#f4f5f2" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#f4f5f2" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glowG" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fbfaf6" stop-opacity=".78"/>
+      <stop offset=".6" stop-color="#fbfaf6" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#fbfaf6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8cf8f"/><stop offset=".5" stop-color="#c79d55"/><stop offset="1" stop-color="#9c7435"/>
+    </linearGradient>
+  </defs>
+
+  <g id="L-sky"></g>
+  <g id="L-clouds"></g>
+  <g id="L-forest"></g>
+  <g id="L-lake"></g>
+  <g id="L-glow"></g>
+  <g id="L-drapeBackL"></g>
+  <g id="L-drapeBackR"></g>
+  <g id="L-chandelier"></g>
+  <g id="L-drapeFrontL"></g>
+  <g id="L-drapeFrontR"></g>
+  <g id="L-swanL"></g>
+  <g id="L-swanR"></g>
+  <g id="L-pads"></g>
+  <g id="L-floraL"></g>
+  <g id="L-floraR"></g>
+  <g id="L-floraC"></g>
+  <g id="L-paper"></g>
+</svg>
+
+<!-- ===== Text pages ===== -->
+<!-- static card -->
+<div class="page" id="T-card">
+  <div class="block arabic" style="top:520px;font-size:40px;color:var(--gold)">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+  <div class="block caps" style="top:610px;font-size:24px;color:var(--olive)">Walimatulurus</div>
+  <div class="block it" style="top:652px;font-size:31px;color:var(--mauve)">Raikan Cinta di Tepian Tasik</div>
+  <div class="block script names" style="top:720px;font-size:158px">Sofea</div>
+  <div class="block script amp" style="top:868px;font-size:76px;line-height:1">&amp;</div>
+  <div class="block script names" style="top:935px;font-size:158px">Danial</div>
+  <svg class="rule" style="position:absolute;left:465px;top:1118px" viewBox="0 0 150 14"><path d="M2 7 H62 M88 7 H148" stroke="#b38b4d" stroke-width="1.4"/><path d="M75 1 L81 7 L75 13 L69 7Z" fill="#b38b4d"/></svg>
+  <div class="block it" style="top:1142px;font-size:40px;color:var(--olive)">Sabtu · 17 April 2027</div>
+  <div class="block it" style="top:1192px;font-size:34px;color:var(--mauve)">Laman Tasik Angsa, Putrajaya</div>
+</div>
+
+<!-- video page 1: opening -->
+<div class="page" id="T-p1">
+  <div class="block arabic" style="top:560px;font-size:46px;color:var(--gold)">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+  <div class="block caps" style="top:670px;font-size:26px;color:var(--olive)">Walimatulurus</div>
+  <div class="block script names" style="top:735px;font-size:168px">Sofea</div>
+  <div class="block script amp" style="top:892px;font-size:80px;line-height:1">&amp;</div>
+  <div class="block script names" style="top:960px;font-size:168px">Danial</div>
+  <div class="block it" style="top:1170px;font-size:34px;color:var(--mauve)">Raikan Cinta di Tepian Tasik</div>
+</div>
+
+<!-- video page 2: invitation -->
+<div class="page" id="T-p2">
+  <div class="block arabic" style="top:530px;font-size:36px;color:var(--gold)">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ</div>
+  <div class="block it" style="top:600px;font-size:27px;color:var(--mauve)">Dengan penuh kesyukuran, kami</div>
+  <div class="block caps" style="top:660px;font-size:22px;color:var(--olive);letter-spacing:.18em">Rahman bin Yusof</div>
+  <div class="block amp" style="top:690px;font-size:40px">&amp;</div>
+  <div class="block caps" style="top:745px;font-size:22px;color:var(--olive);letter-spacing:.18em">Salmah binti Ahmad</div>
+  <div class="block it" style="top:805px;font-size:27px;color:var(--mauve)">dengan segala hormatnya menjemput</div>
+  <div class="block serif" style="top:850px;font-size:25px;color:var(--olive)">Dato’ | Datin | Tuan | Puan | Encik | Cik</div>
+  <div class="block it" style="top:900px;font-size:27px;color:var(--mauve)">ke majlis perkahwinan puteri kami</div>
+  <div class="block script names" style="top:960px;font-size:54px">Nur Sofea binti Rahman</div>
+  <div class="block it" style="top:1045px;font-size:28px;color:var(--mauve)">dengan pasangannya</div>
+  <div class="block script names" style="top:1092px;font-size:48px">Muhammad Danial bin Hakim</div>
+</div>
+
+<!-- video page 3: date & programme -->
+<div class="page" id="T-p3">
+  <div class="block caps" style="top:560px;font-size:24px;color:var(--olive)">Simpan Tarikh</div>
+  <div class="block script names" style="top:600px;font-size:92px">Sabtu</div>
+  <div class="block serif" style="top:705px;font-size:64px;color:var(--wine);letter-spacing:.06em">17 · 04 · 2027</div>
+  <svg class="rule" style="position:absolute;left:465px;top:800px" viewBox="0 0 150 14"><path d="M2 7 H62 M88 7 H148" stroke="#b38b4d" stroke-width="1.4"/><path d="M75 1 L81 7 L75 13 L69 7Z" fill="#b38b4d"/></svg>
+  <div class="block script names" style="top:830px;font-size:66px">Atur Cara Majlis</div>
+  <div class="block it" style="top:925px;font-size:29px;color:var(--mauve)">11.00 pagi &nbsp;·&nbsp; Ketibaan tetamu</div>
+  <div class="block it" style="top:972px;font-size:29px;color:var(--mauve)">12.30 tengah hari &nbsp;·&nbsp; Ketibaan pengantin</div>
+  <div class="block it" style="top:1019px;font-size:29px;color:var(--mauve)">4.00 petang &nbsp;·&nbsp; Majlis bersurai</div>
+  <div class="block caps" style="top:1095px;font-size:22px;color:var(--olive)">Tempat</div>
+  <div class="block it" style="top:1130px;font-size:36px;color:var(--wine)">Laman Tasik Angsa, Putrajaya</div>
+</div>
+
+<!-- video page 4: closing -->
+<div class="page" id="T-p4">
+  <div class="block arabic" style="top:600px;font-size:44px;color:var(--gold)">بَارَكَ اللهُ لَكُمَا</div>
+  <div class="block it" style="top:690px;font-size:34px;color:var(--mauve);line-height:1.35">Kehadiran serta doa restu anda<br/>amatlah kami hargai</div>
+  <div class="block script names" style="top:810px;font-size:120px">Sofea <span class="amp" style="font-size:66px">&amp;</span> Danial</div>
+  <svg class="rule" style="position:absolute;left:465px;top:965px" viewBox="0 0 150 14"><path d="M2 7 H62 M88 7 H148" stroke="#b38b4d" stroke-width="1.4"/><path d="M75 1 L81 7 L75 13 L69 7Z" fill="#b38b4d"/></svg>
+  <div class="block it" style="top:995px;font-size:34px;color:var(--olive)">17 · 04 · 2027</div>
+</div>
+</div>
+
+<script src="scene.js"></script>
+</body>
+</html>
