@@ -115,8 +115,9 @@ for (const d of designs) {
 console.log(`  ✓ Enquire via Threads opens Threads + copies the enquiry, panel + video checked for ${designs.length} designs`);
 await page.goto(`${BASE}/designs/w01-blush-rose-garden`, { waitUntil: 'networkidle' });
 await page.click('button[role=radio]:has-text("Combo")');
-await page.locator('main input[type=checkbox]').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-await page.check('main input[type=checkbox]');
+const rsvpBox = page.locator('main label', { hasText: 'Add RSVP' }).locator('input[type=checkbox]');
+await rsvpBox.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+await rsvpBox.check();
 await Promise.all([page.waitForEvent('popup').then((p) => p.close()), page.click('main a:has-text("Enquire via Threads")')]);
 const msg2 = await page.locator('[role=dialog] textarea').inputValue();
 if (!msg2.includes('Package: Combo Package (Video + Static Image) + RSVP add-on (+RM15)') || !msg2.includes('Price: RM30') || !msg2.includes('Design Code: W01')) fail(`package + RSVP add-on not in enquiry message: ${msg2}`); else console.log('  ✓ package + RSVP add-on + total in enquiry message (W01 Combo + RSVP = RM30)');
@@ -131,7 +132,7 @@ console.log('\npricing');
 const STD = { image: 8, video: 12, 'video-image': 15 };
 const NEWP = { image: 10, video: 15, 'video-image': 20 };
 const RM8P = { image: 8, video: 15, 'video-image': 20 }; // W04, W05: "starting RM8" (owner, 2026-12-10)
-const OWN = { W02: NEWP, W03: NEWP, E05: NEWP, W06: NEWP, W04: RM8P, W05: RM8P };
+const OWN = { W02: NEWP, W03: NEWP, E05: NEWP, W06: NEWP, E06: NEWP, W04: RM8P, W05: RM8P };
 const LABELS = { image: 'Static Image Invitation', video: 'Video Invitation', 'video-image': 'Combo Package (Video + Static Image)' };
 const expected = (code) => OWN[code] ?? STD;
 for (const d of designs) {
@@ -158,18 +159,20 @@ for (const d of designs) {
   if (await dlg.locator('label', { hasText: 'Video + Image + RSVP' }).count()) fail(`${d.code}: old RSVP package still shown`);
   const rsvpRow = (await dlg.locator('label', { hasText: 'Add RSVP' }).innerText()).replace(/\s+/g, ' ');
   if (!rsvpRow.includes('+RM15')) fail(`${d.code}: RSVP add-on should be +RM15 (${rsvpRow})`);
+  const pdfRow = (await dlg.locator('label', { hasText: 'Add PDF of Video Invitation' }).innerText()).replace(/\s+/g, ' ');
+  if (!pdfRow.includes('+RM2')) fail(`${d.code}: PDF add-on should be +RM2 (${pdfRow})`);
   await page.keyboard.press('Escape');
   await dlg.waitFor({ state: 'detached' });
 }
-console.log(`  ✓ card + modal prices for ${designs.length} designs (W02/W03/E05/W06: RM10/15/20, W04/W05: RM8/15/20, others RM8/12/15, RSVP +RM15)`);
+console.log(`  ✓ card + modal prices for ${designs.length} designs (W02/W03/E05/W06/E06: RM10/15/20, W04/W05: RM8/15/20, others RM8/12/15, RSVP +RM15, PDF +RM2)`);
 
 // ---------- Colour themes: as shown + 1–2 options per design, nothing else ----------
-const ORIGINAL_ONLY = new Set(['W06']);
+const ORIGINAL_ONLY = new Set(['W06', 'E06']);
 console.log('\ncolour themes');
 await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
 for (const d of designs) {
   const n = (d.colourThemes ?? []).length;
-  // Owner: birthday designs (and W06, owner 2026-12-10) come in their original colours only; every other design has 1–2 colour themes.
+  // Owner: birthday designs (and W06, owner 2026-12-10; E06 until the owner picks themes) come in their original colours only; every other design has 1–2 colour themes.
   const birthday = d.collection === 'birthday' || ORIGINAL_ONLY.has(d.code);
   if (birthday ? n !== 0 : n < 1 || n > 2) fail(`${d.code}: ${n} alternative colour themes (expected ${birthday ? 0 : '1–2'})`);
   await page.locator(`main a[href$="/designs/${d.code.toLowerCase()}-${d.slug}"]`).first().click();
@@ -212,7 +215,7 @@ for (const d of designs) {
   await page.keyboard.press('Escape');
   await dlg.waitFor({ state: 'detached' });
 }
-console.log(`  ✓ birthday designs and W06: colours as shown only; other designs: as shown + 1–2 colour themes with colour previews; preview switches; choice goes into the message; price unchanged`);
+console.log(`  ✓ birthday designs, W06 and E06: colours as shown only; other designs: as shown + 1–2 colour themes with colour previews; preview switches; choice goes into the message; price unchanged`);
 for (const route of ['/', '/how-to-order', '/designs/w01-blush-rose-garden', '/terms']) {
   await page.goto(BASE + route, { waitUntil: 'networkidle' });
   if (/recolou?r it to the theme you want|any colou?r you (want|like)/i.test(await page.locator('body').innerText())) fail(`${route}: offers free colour requests`);
@@ -257,7 +260,7 @@ await vid.evaluate((v) => { v.muted = true; return v.play(); });
 await page.waitForFunction(() => document.querySelector('[role=dialog] video')?.currentTime > 0.3, null, { timeout: 10000 }).then(() => console.log('  ✓ video preview = E05 preview.mp4, controls, no autoplay, plays'), () => fail('modal video did not play'));
 await modal.locator('[role=tab]', { hasText: 'Static Preview' }).click();
 // package selection + RSVP add-on + message
-await modal.locator('label', { hasText: 'Combo Package' }).click();
+await modal.locator('label', { hasText: 'Combo Package' }).first().click();
 let sel = (await modal.getByText('Selected:').locator('..').innerText()).replace(/\s+/g, ' ');
 if (!sel.includes('Combo Package (Video + Static Image)') || !sel.includes('RM20')) fail(`selected summary: ${sel}`);
 await modal.locator('label', { hasText: 'Add RSVP' }).click();
@@ -272,6 +275,20 @@ await modal.getByRole('button', { name: /Copy message/ }).click();
 if ((await page.evaluate(() => navigator.clipboard.readText())) !== wantMsg) fail('copy enquiry message'); else console.log('  ✓ copy enquiry message');
 const ctaText = await modal.locator('a', { hasText: 'Enquire via Threads' }).innerText();
 if (!ctaText.includes('RM35')) fail(`CTA should show RM35: ${ctaText}`);
+// PDF of the video add-on (+RM2): only with a video package, dropped when switching to Static Image
+await modal.locator('label', { hasText: 'Add PDF of Video Invitation' }).click();
+sel = (await modal.getByText('Selected:').locator('..').innerText()).replace(/\s+/g, ' ');
+if (!sel.includes('+ RSVP add-on + PDF of Video Invitation add-on') || !sel.includes('RM37')) fail(`selected summary with PDF: ${sel}`);
+const msgPdf = await modal.locator('textarea').inputValue();
+if (!msgPdf.includes('Package: Combo Package (Video + Static Image) + RSVP add-on (+RM15) + PDF of Video Invitation add-on (+RM2)') || !msgPdf.includes('Price: RM37')) fail(`PDF add-on not in enquiry message:\n${msgPdf}`);
+await modal.locator('label', { hasText: 'Static Image Invitation' }).click();
+const pdfBox = modal.locator('label', { hasText: 'Add PDF of Video Invitation' }).locator('input');
+sel = (await modal.getByText('Selected:').locator('..').innerText()).replace(/\s+/g, ' ');
+if (!(await pdfBox.isDisabled()) || (await pdfBox.isChecked()) || sel.includes('PDF') || !sel.includes('RM25')) fail(`PDF add-on should be off for Static Image: ${sel}`);
+else console.log('  ✓ PDF of video add-on +RM2 with Combo (E05 Combo + RSVP + PDF = RM37), in the message, off for Static Image (RM10 + RSVP = RM25)');
+// back to Combo + RSVP (PDF unticked) for the checks below
+await modal.locator('label', { hasText: 'Combo Package' }).first().click();
+if ((await modal.locator('textarea').inputValue()) !== wantMsg) fail('switching back to Combo should give the Combo + RSVP message again');
 // copy code
 await modal.getByRole('button', { name: 'Copy design code E05' }).click();
 if ((await page.evaluate(() => navigator.clipboard.readText())) !== 'E05') fail('copy design code'); else console.log('  ✓ copy design code');
@@ -329,12 +346,12 @@ await page.goto(BASE + '/collections?design=w02', { waitUntil: 'networkidle' });
 await modal.waitFor();
 if ((await modal.locator('#dm-title').innerText()) !== 'Wedding Fairytale Castle') fail('deep link'); else console.log('  ✓ deep link ?design=w02 opens the modal');
 await page.keyboard.press('Escape');
-// labels: NEW only on E05, W04 and W05, no BESTSELLER
+// labels: NEW only on E05, E06, W04, W05 and W06, no BESTSELLER
 await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
 const newCards = await page.locator('main a[href*="/designs/"]:has(.tag-label)').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-const wantNew = ['/designs/e05', '/designs/w04', '/designs/w05', '/designs/w06'];
+const wantNew = ['/designs/e05', '/designs/e06', '/designs/w04', '/designs/w05', '/designs/w06'];
 if (newCards.length !== wantNew.length || !wantNew.every((w) => newCards.some((h) => h.includes(w)))) fail(`NEW label on ${newCards}`);
-if (await page.getByText('Bestseller', { exact: false }).count()) fail('unexpected BESTSELLER label'); else console.log('  ✓ NEW label only on E05, W04, W05 and W06, no BESTSELLER');
+if (await page.getByText('Bestseller', { exact: false }).count()) fail('unexpected BESTSELLER label'); else console.log('  ✓ NEW label only on E05, E06, W04, W05 and W06, no BESTSELLER');
 // price filter stays hidden (all designs under the smallest threshold)
 await page.click('button:has-text("Filters")');
 if (await page.locator('legend', { hasText: 'Price' }).count()) fail('useless price filter shown'); else console.log('  ✓ price filter hidden as before');
@@ -354,7 +371,7 @@ else console.log('  ✓ Custom Design: Starting from RM25, RSVP notice, Threads 
 // design page uses the same per-design prices
 await page.goto(BASE + '/designs/w03-enchanted-hydrangea', { waitUntil: 'networkidle' });
 const plist = (await page.locator('main ul.border-t').last().innerText()).replace(/\s+/g, ' ');
-if (!plist.includes('RM10') || !plist.includes('RM15') || !plist.includes('RM20') || plist.includes('RM8') || !plist.includes('+RM15')) fail(`W03 page price list: ${plist}`); else console.log('  ✓ W03 design page price list RM10/15/20 + RSVP +RM15');
+if (!plist.includes('RM10') || !plist.includes('RM15') || !plist.includes('RM20') || plist.includes('RM8') || !plist.includes('+RM15') || !plist.includes('PDF of Video Invitation add-on') || !plist.includes('+RM2')) fail(`W03 page price list: ${plist}`); else console.log('  ✓ W03 design page price list RM10/15/20 + RSVP +RM15 + PDF +RM2');
 await page.goto(BASE + '/how-to-order', { waitUntil: 'networkidle' });
 const std = (await page.locator('main ul.border-t').first().innerText()).replace(/\s+/g, ' ');
 if (!std.includes('RM8') || !std.includes('RM12') || !std.includes('RM15')) fail(`standard price list: ${std}`); else console.log('  ✓ standard price list unchanged RM8/12/15');

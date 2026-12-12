@@ -1505,5 +1505,101 @@
         }
       ]
     }
+  },
+  {
+    "code": "E06",
+    "price": {
+      "image": 10,
+      "video": 15,
+      "video-image": 20
+    },
+    "labels": [
+      "new"
+    ],
+    "catalogueCode": "E06",
+    "category": "E",
+    "kind": "portfolio",
+    "slug": "coquette-pink-ribbon",
+    "name": "Engagement Coquette Pink Ribbon",
+    "collection": "engagement",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Scalloped lace card tied with a pink satin bow and pearls, on pink satin drapes with blush and ivory roses, a bow-print envelope and a monogram wax seal",
+    "description": "Scalloped lace card with a pink satin bow, pearls, blush roses and a monogram wax seal.",
+    "styles": [
+      "Romantic",
+      "Elegant",
+      "Floral",
+      "Islamic"
+    ],
+    "palette": "Blush & Rose",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-12",
+    "order": 116,
+    "colourways": [
+      {
+        "name": "Blush Pink, Ivory & Pearl",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#f7e4ea",
+          "#fef6f5",
+          "#d995aa",
+          "#8e4462"
+        ],
+        "image": "portfolio/E06/invitation.webp",
+        "thumb": "portfolio/E06/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E06/page-2.webp",
+        "thumb": "portfolio/E06/page-2-sm.webp",
+        "alt": "Parents' invitation card"
+      },
+      {
+        "image": "portfolio/E06/page-3.webp",
+        "thumb": "portfolio/E06/page-3-sm.webp",
+        "alt": "Couple names card"
+      },
+      {
+        "image": "portfolio/E06/page-4.webp",
+        "thumb": "portfolio/E06/page-4-sm.webp",
+        "alt": "Date, time and venue cards"
+      },
+      {
+        "image": "portfolio/E06/page-5.webp",
+        "thumb": "portfolio/E06/page-5-sm.webp",
+        "alt": "Doa card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E06/preview.mp4",
+      "poster": "portfolio/E06/invitation.webp",
+      "aspect": "9/16",
+      "duration": 60.4,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://github.com/paperlessstudio-co/card-invitation/tree/claude/gracious-franklin-uv24wf/final",
+      "files": [
+        {
+          "name": "AienFaisal-video-1080x1920.mp4",
+          "driveId": "",
+          "sha256": "601982c70d898327f5c615996fc15a35eb13ba147f983cb376b2e8e7868a485b",
+          "bytes": 18973848
+        },
+        {
+          "name": "AienFaisal-static-1080x1920.png",
+          "driveId": "",
+          "sha256": "bdbff274048d7579e99e9fea2a096a86b348e37470ea19da4f0b93f41eb67069",
+          "bytes": 2451992
+        }
+      ]
+    }
   }
 ]

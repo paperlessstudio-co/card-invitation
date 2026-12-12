@@ -24,6 +24,7 @@ Original files are kept unaltered in Google Drive (folder *My Design*); the webs
 | **E03 — Engagement Crimson Satin Rose** | Majlis Pertunangan | Torn paper on burgundy satin | Romantic, Floral, Vintage, Traditional | Burgundy & Plum (#4c1217 #622b29 #e3d6bf #a88c71) | `IMG_6259.JPG`, `Pertunangan-Maleeqa-Aniq.mp4` |
 | **E04 — Engagement Satin Bow Romance** | Majlis Pertunangan | Satin bows, blush roses and pearls | Romantic, Floral, Traditional | Blush & Rose (#653824 #b17c67 #d7a997 #edd7c2) | `IMG_6271.PNG`, `IMG_6272.PNG`, `IMG_6273.PNG`, `Arien_Amir_Invitation.mp4` |
 | **E05 — Engagement Sage Garden Door** | Majlis Pertunangan | Watercolour garden with trees, daisies and an arched garden door | Illustrated, Floral, Romantic, Islamic | Sage & Green (#fbf0e2 #c8be9a #8c8055 #5b3a2e) | `Aqeelah-Daniyal_1_Invitation_Video.mp4`, `Aqeelah-Daniyal_2_Invitation_Static.png`, `Aqeelah-Daniyal_3_Invitation_Static.pdf`, `Aqeelah-Daniyal_4_Invitation_Video.pdf` |
+| **E06 — Engagement Coquette Pink Ribbon** | Majlis Pertunangan | Scalloped lace card tied with a pink satin bow and pearls, on pink satin drapes with blush and ivory roses, a bow-print envelope and a monogram wax seal | Romantic, Elegant, Floral, Islamic | Blush & Rose (#f7e4ea #fef6f5 #d995aa #8e4462) | `AienFaisal-video-1080x1920.mp4`, `AienFaisal-static-1080x1920.png` |
 
 ### B — Birthday
 
@@ -50,4 +51,4 @@ _No designs yet. Next code: M01._
 _No designs yet. Next code: S01._
 
 
-_Total: 16 designs._
+_Total: 17 designs._
