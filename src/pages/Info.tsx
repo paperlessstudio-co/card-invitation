@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { site } from '../config/site';
 import { designs, money, pick } from '../data/catalogue';
 import { ArtFan } from '../components/Cards';
-import { asset, customMessage, helloMessage } from '../lib/util';
+import { asset, customMessage, customOrderLink, helloMessage } from '../lib/util';
 import { OrderButton } from '../components/Order';
 import { useSeo } from '../lib/seo';
 import { PriceList, Steps, TermsList, WhatToPrepare } from '../components/Sections';
@@ -60,18 +60,19 @@ export function About() {
 export function HowToOrder() {
   useSeo({ title: 'How to order', description: `How to order a digital invitation from ${site.name}: choose a design, pick a package, share your details, approve your preview and receive your final image or video invitation.`, path: '/how-to-order' });
   const faqs = [
-    ['How do I pay?', 'Nothing is charged on this website. After you message us, we share the payment details. Full payment is required before the design process begins.'],
-    ['What do I need to send?', 'The design code, your package, colour preference and your event details — see “What to prepare” above for the full list.'],
-    ['How much is a custom design?', `Custom designs start from ${money(site.pricing.custom.from)}. ${site.pricing.custom.rsvpNote} ${site.pricing.custom.rsvpHelp}`],
+    ['How do I pay?', 'Place your order with the Order Now form. At the end you’ll see the exact amount and our DuitNow QR code: scan it with your banking or e-wallet app, pay, then upload your receipt. Your order is confirmed once we verify the payment. Full payment is required before the design process begins.'],
+    ['How do I track my order?', 'Open Track Order (link at the bottom of every page) and enter your order number (PS-XXXXXX) and the phone number you used.'],
+    ['What do I need to send?', 'The order form asks for everything: design, package, colour theme and your event details. See “What to prepare” above to have it ready.'],
+    ['How much is a custom design?', `Custom designs start from ${money(site.pricing.custom.packages.image)} (Static), ${money(site.pricing.custom.packages.video)} (Video) or ${money(site.pricing.custom.packages['video-image'])} (Combo). ${site.pricing.custom.rsvpNote} ${site.pricing.custom.rsvpHelp} Send a free request and we reply with a quotation; you pay only after you approve it.`],
     ['How long does it take?', `Estimated completion is ${site.processingTime}.`],
     ['Can I change the wording or language?', 'Yes. Designs can be written in Bahasa Melayu, English or a mix of both, and the wording is fully customisable.'],
-    ['How many revisions are included?', 'Up to 2 minor revisions are included. Additional revisions may incur extra charges.'],
+    ['How many revisions are included?', site.revisions],
     ['How will I receive my files?', 'All invitations are delivered through Google Drive as high-quality image (JPG/PNG) and MP4 video files. Files are available for 7 days from the delivery date, so please download and save them within this period.'],
     ['Are the names on the designs real?', 'No — the names, dates and venues on our designs are sample details. Yours will be personalised with your own.'],
   ];
   return (
     <>
-      <PageHead eyebrow="How to order" title={<>From browsing to <em>sending</em>, in four steps.</>} intro="Ordering happens by direct message on Threads, so you talk to a real person from the first message to your final files." />
+      <PageHead eyebrow="How to order" title={<>From browsing to <em>sending</em>, in four steps.</>} intro="Order online in a few minutes, or message us on Threads first. Either way, you talk to a real person from your order to your final files." />
       <section className="container-x"><Steps /></section>
       <section className="bg-ivory py-24 mt-24">
         <div className="container-x">
@@ -92,7 +93,7 @@ export function HowToOrder() {
         </div>
       </section>
       <section className="container-x pt-16 text-center">
-        <Reveal className="flex flex-wrap justify-center gap-4"><Link to="/collections" className="btn btn-solid">Choose a design <Icon.arrow /></Link><Link to="/terms" className="btn btn-outline">Terms &amp; conditions</Link><OrderButton title="Ask a question" message={helloMessage()} className="btn btn-outline">Ask a question</OrderButton></Reveal>
+        <Reveal className="flex flex-wrap justify-center gap-4"><Link to="/collections" className="btn btn-solid">Choose a design <Icon.arrow /></Link><Link to="/order" className="btn btn-outline">Order now</Link><Link to="/order/track" className="btn btn-outline">Track order</Link><Link to="/terms" className="btn btn-outline">Terms &amp; conditions</Link><OrderButton title="Ask a question" message={helloMessage()} className="btn btn-outline">Ask a question</OrderButton></Reveal>
       </section>
     </>
   );
@@ -119,11 +120,16 @@ export function CustomDesign() {
             <ul className="mt-4 space-y-1.5 text-[0.95rem]">
               {site.pricing.custom.features.map((f) => <li key={f} className="flex gap-2.5"><span className="mt-[0.65em] size-1 shrink-0 rounded-full bg-rose" />{f}</li>)}
             </ul>
+            <dl className="mt-5 grid grid-cols-3 gap-px border border-line bg-line text-center">
+              {[['Static', 'image'], ['Video', 'video'], ['Combo', 'video-image']].map(([label, id]) => (
+                <div key={id} className="bg-paper px-2 py-3"><dt className="text-[0.66rem] uppercase tracking-[0.16em] text-ink-soft">{label}</dt><dd className="mt-1 font-serif text-[1.4rem] leading-none">from {money(site.pricing.custom.packages[id])}</dd></div>
+              ))}
+            </dl>
             <p className="mt-5 border-l-2 border-rose pl-4 text-[0.9rem] text-ink-soft"><strong className="font-medium text-ink">{site.pricing.custom.rsvpNote}</strong> {site.pricing.custom.rsvpHelp}</p>
           </Reveal>
           <Reveal className="mt-8 border-l-2 border-rose pl-5 text-ink-soft">Have a design reference? Feel free to share it with us. We also welcome personalised design requests.</Reveal>
-          <Reveal className="mt-9"><OrderButton title="Request a custom design" message={customMessage()} className="btn btn-solid w-full sm:w-auto"><Icon.threads />Request Custom Design</OrderButton></Reveal>
-          <p className="mt-4 text-[0.82rem] text-ink-soft">Opens our {site.ordering.channelName} {site.ordering.handle} and copies a message template for you to fill in and send. Estimated completion: {site.processingTime} after your details are confirmed.</p>
+          <Reveal className="mt-9 flex flex-col gap-3 sm:flex-row"><Link to={customOrderLink()} className="btn btn-solid w-full sm:w-auto">Request Custom Design</Link><OrderButton title="Ask about a custom design" message={customMessage()} className="btn btn-outline w-full sm:w-auto"><Icon.threads />Ask on Threads</OrderButton></Reveal>
+          <p className="mt-4 text-[0.82rem] text-ink-soft">The request is free. We send you a quotation (valid {site.pricing.custom.quoteValidDays} days); after you approve it you pay by DuitNow QR, and work starts once your payment is verified. Estimated completion: {site.processingTime} after your details are confirmed and payment is verified. Prefer to talk first? Ask on Threads ({site.ordering.handle}).</p>
         </div>
       </section>
     </>
@@ -151,8 +157,8 @@ export function Contact() {
           {social.instagram && <a href={social.instagram} target="_blank" rel="noopener" className="group flex items-center justify-between bg-paper py-8 pr-2"><span><span className="eyebrow block">Instagram</span><span className="mt-2 block font-serif text-[1.6rem] sm:text-[2rem]">Follow our latest designs</span></span><Icon.instagram className="size-6" /></a>}
           <div className="bg-paper pt-10">
             <p className="eyebrow mb-4">Ordering a design?</p>
-            <p className="text-ink-soft">Open any design with <strong className="font-medium text-ink">View Details</strong>, choose your package and tap <strong className="font-medium text-ink">Enquire via Threads</strong>. Your message is prepared with the design name, code, package and price, ready to paste and send to us on Threads.</p>
-            <div className="mt-6 flex flex-wrap gap-4"><Link to="/collections" className="btn btn-solid">Browse designs</Link><OrderButton title="Request a custom design" message={customMessage()} className="btn btn-outline">Request Custom Design</OrderButton></div>
+            <p className="text-ink-soft">Open any design with <strong className="font-medium text-ink">View Details</strong>, choose your package and tap <strong className="font-medium text-ink">Order This Design</strong>. Have a question first? Tap <strong className="font-medium text-ink">Enquire via Threads</strong>: your message is prepared with the design name, code, package and price, ready to paste and send to us.</p>
+            <div className="mt-6 flex flex-wrap gap-4"><Link to="/collections" className="btn btn-solid">Browse designs</Link><Link to={customOrderLink()} className="btn btn-outline">Request Custom Design</Link><Link to="/order/track" className="btn btn-ghost">Track order</Link></div>
           </div>
         </div>
         <Reveal img className="md:col-span-5 md:col-start-8"><ArtFan items={art} className="aspect-[4/5]" /></Reveal>

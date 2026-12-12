@@ -22,8 +22,10 @@ const envUrl = loadEnv('production', root, 'VITE_').VITE_SITE_URL;
 const siteUrl = (envUrl || (cfg.match(/url:\s*'([^']+)'/) || [])[1] || '').replace(/\/$/, '');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+const listed = [];
 for (const url of routes) {
   const { html, head } = render(url, base.replace(/\/$/, '') || '/');
+  if (!head.noindex) listed.push(url);
   const img = `${siteUrl}/${head.image.replace(/^\//, '')}`;
   let page = template
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(head.title)}</title>`)
@@ -32,11 +34,13 @@ for (const url of routes) {
     .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${esc(head.description)}" />`)
     .replace(/<meta property="og:image" content="[^"]*"\s*\/?>/, `<meta property="og:image" content="${esc(img)}" />\n    <meta property="og:url" content="${esc(siteUrl + url)}" />\n    <link rel="canonical" href="${esc(siteUrl + (url === '/' ? '' : url))}" />`)
     .replace('<div id="root"></div>', `<div id="root">${html}</div>`);
+  // Private pages (admin, order confirmation) are kept out of search engines and the sitemap.
+  if (head.noindex) page = page.replace('</head>', '    <meta name="robots" content="noindex, nofollow" />\n  </head>');
   // Write both /page/index.html and /page.html so every host maps the clean URL to the right file.
   const outs = url === '/' ? [path.join(dist, 'index.html')] : [path.join(dist, url, 'index.html'), path.join(dist, `${url}.html`)];
   for (const out of outs) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, page); }
 }
-fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map((r) => `  <url><loc>${siteUrl}${r === '/' ? '/' : r}</loc></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((r) => `  <url><loc>${siteUrl}${r === '/' ? '/' : r}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.appendFileSync(path.join(dist, 'robots.txt'), `Sitemap: ${siteUrl}/sitemap.xml\n`);
 fs.rmSync(SSR_OUT, { recursive: true, force: true });
 console.log(`pre-rendered ${routes.length} pages`);

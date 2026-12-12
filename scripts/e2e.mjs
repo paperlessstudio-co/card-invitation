@@ -273,8 +273,11 @@ const msgE05 = await modal.locator('textarea').inputValue();
 if (msgE05 !== wantMsg) fail(`enquiry template mismatch:\n${msgE05}`); else console.log('  ✓ enquiry message uses the studio template with design, code, package, price');
 await modal.getByRole('button', { name: /Copy message/ }).click();
 if ((await page.evaluate(() => navigator.clipboard.readText())) !== wantMsg) fail('copy enquiry message'); else console.log('  ✓ copy enquiry message');
-const ctaText = await modal.locator('a', { hasText: 'Enquire via Threads' }).innerText();
-if (!ctaText.includes('RM35')) fail(`CTA should show RM35: ${ctaText}`);
+const orderCta = modal.locator('a', { hasText: 'Order This Design' });
+const ctaText = await orderCta.innerText(), ctaHref = await orderCta.getAttribute('href');
+if (!ctaText.includes('RM35')) fail(`Order CTA should show RM35: ${ctaText}`);
+if (ctaHref !== '/order?code=E05&package=video-image&addons=rsvp&colour=Autumn+Gold+%26+Cream') fail(`Order CTA link: ${ctaHref}`);
+else console.log('  ✓ Order This Design · RM35 links to the order form with design, package, add-ons and colour');
 // PDF of the video add-on (+RM2): only with a video package, dropped when switching to Static Image
 await modal.locator('label', { hasText: 'Add PDF of Video Invitation' }).click();
 sel = (await modal.getByText('Selected:').locator('..').innerText()).replace(/\s+/g, ' ');
@@ -309,12 +312,9 @@ if ((await op.innerText()).match(/has been sent|message sent/i)) fail('panel cla
 await page.keyboard.press('Escape');
 await op.waitFor({ state: 'detached' });
 if (!(await modal.isVisible())) fail('Escape on the Threads panel also closed the modal'); else console.log('  ✓ Enquire via Threads → threads.com/@paperlessstudio.co, message copied, panel above modal');
-// custom CTA in modal
-await Promise.all([page.waitForEvent('popup').then((p) => p.close()), modal.locator('a', { hasText: 'Request Custom Design' }).click()]);
-const cm = await page.evaluate(() => navigator.clipboard.readText());
-if (!cm.startsWith("Hi Paperless Studio! I'd like to enquire about a custom invitation design.") || !cm.includes('Reference: Engagement Sage Garden Door (E05)')) fail(`custom message: ${cm}`); else console.log('  ✓ Request Custom Design → Threads + custom template');
-await page.keyboard.press('Escape');
-await op.waitFor({ state: 'detached' });
+// custom CTA in modal goes to the custom request form
+const customHref = await modal.locator('a', { hasText: 'Request Custom Design' }).getAttribute('href');
+if (customHref !== '/order?type=custom&from=E05') fail(`custom CTA link: ${customHref}`); else console.log('  ✓ Request Custom Design → custom request form (from E05)');
 // keyboard: focus stays inside
 for (let i = 0; i < 40; i++) await page.keyboard.press('Tab');
 if (!(await page.evaluate(() => document.querySelector('[role=dialog]').contains(document.activeElement)))) fail('focus escaped the modal'); else console.log('  ✓ focus trapped inside modal');
@@ -363,11 +363,14 @@ for (const route of ['/custom-design', '/how-to-order', '/collections/wedding'])
   if (!body.includes('RSVP is not included in the starting price.')) fail(`${route}: RSVP notice missing`);
 }
 await page.goto(BASE + '/custom-design', { waitUntil: 'networkidle' });
-const [cp] = await Promise.all([page.waitForEvent('popup'), page.locator('main a', { hasText: 'Request Custom Design' }).first().click()]);
+const reqHref = await page.locator('main a', { hasText: 'Request Custom Design' }).first().getAttribute('href');
+if (reqHref !== '/order?type=custom') fail(`custom page request link: ${reqHref}`);
+if (!/Static\s*from RM25[\s\S]*Video\s*from RM35[\s\S]*Combo\s*from RM45/i.test(await page.locator('main').innerText())) fail('custom starting prices per package missing');
+const [cp] = await Promise.all([page.waitForEvent('popup'), page.locator('main a', { hasText: 'Ask on Threads' }).first().click()]);
 if (cp.url() !== 'https://www.threads.com/@paperlessstudio.co') fail('custom CTA destination'); await cp.close();
 const cmsg = await page.evaluate(() => navigator.clipboard.readText());
 if (cmsg !== "Hi Paperless Studio! I'd like to enquire about a custom invitation design.\n\nOccasion: \nPreferred theme/colour: \nReference: \nAdditional details: \n\nPlease share more information about the custom design process. Thank you!") fail(`custom template: ${cmsg}`);
-else console.log('  ✓ Custom Design: Starting from RM25, RSVP notice, Threads + custom template');
+else console.log('  ✓ Custom Design: from RM25/35/45, RSVP notice, request form + Threads custom template');
 // design page uses the same per-design prices
 await page.goto(BASE + '/designs/w03-enchanted-hydrangea', { waitUntil: 'networkidle' });
 const plist = (await page.locator('main ul.border-t').last().innerText()).replace(/\s+/g, ' ');

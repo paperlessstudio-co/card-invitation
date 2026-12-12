@@ -33,14 +33,17 @@ function Header() {
       <div className={cx('container-x flex items-center justify-between transition-all duration-500', scrolled ? 'h-16' : 'h-20 lg:h-24')}>
         <Link to="/" aria-label={`${site.name} — home`}><Wordmark className={cx('transition-all duration-500', scrolled ? '!h-[46px] lg:!h-[54px]' : '!h-[58px] lg:!h-[74px]')} /></Link>
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-9">
+          <ul className="flex items-center gap-5 lg:gap-9">
             {nav.map((n) => (
-              <li key={n.to}><NavLink to={n.to} end={n.end} className="link-u text-[0.74rem] uppercase tracking-[0.22em] py-1">{n.label}</NavLink></li>
+              <li key={n.to}><NavLink to={n.to} end={n.end} className="link-u whitespace-nowrap text-[0.74rem] uppercase tracking-[0.16em] lg:tracking-[0.22em] py-1">{n.label}</NavLink></li>
             ))}
           </ul>
         </nav>
-        <OrderButton title="Say hello" message={helloMessage()} className="hidden md:inline-flex btn btn-outline !py-2.5 !px-4">Enquire</OrderButton>
-        <button className="md:hidden -mr-2 p-2" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mnav" aria-label={open ? 'Close menu' : 'Open menu'}>{open ? <Icon.close /> : <Icon.menu />}</button>
+        <div className="flex items-center gap-2">
+          <OrderButton title="Say hello" message={helloMessage()} className="hidden lg:inline-flex btn btn-outline !py-2.5 !px-4">Enquire</OrderButton>
+          <Link to="/order" className="btn btn-solid !min-h-10 !py-2.5 !px-4">Order<span className="hidden lg:inline">&nbsp;now</span></Link>
+          <button className="md:hidden -mr-2 p-2" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mnav" aria-label={open ? 'Close menu' : 'Open menu'}>{open ? <Icon.close /> : <Icon.menu />}</button>
+        </div>
       </div>
       <div id="mnav" className={cx('md:hidden fixed inset-x-0 top-[inherit] bottom-0 bg-paper transition-all duration-500 overflow-y-auto', open ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none')} style={{ top: scrolled ? 64 : 80 }}>
         <nav aria-label="Mobile" className="container-x py-8">
@@ -56,7 +59,9 @@ function Header() {
           <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             {collections.map((c) => <li key={c.slug}><Link to={`/collections/${c.slug}`} className="tap-area text-ink-soft">{c.name}</Link></li>)}
           </ul>
-          <a href={site.ordering.url} target="_blank" rel="noopener" className="btn btn-solid mt-10 w-full"><Icon.threads />Message us on {site.ordering.channelName}</a>
+          <Link to="/order" className="btn btn-solid mt-10 w-full">Order now</Link>
+          <Link to="/order/track" className="btn btn-outline mt-3 w-full">Track my order</Link>
+          <a href={site.ordering.url} target="_blank" rel="noopener" className="btn btn-ghost mt-3 w-full"><Icon.threads />Message us on {site.ordering.channelName}</a>
         </nav>
       </div>
     </header>
@@ -87,6 +92,8 @@ function Footer() {
             <p className="eyebrow !text-paper/50 mb-5">Studio</p>
             <ul className="space-y-2 text-[0.92rem]">
               {nav.map((n) => <li key={n.to}><Link to={n.to} className="tap-area link-u">{n.label}</Link></li>)}
+              <li><Link to="/order" className="tap-area link-u">Order Now</Link></li>
+              <li><Link to="/order/track" className="tap-area link-u">Track Order</Link></li>
               <li><Link to="/custom-design" className="tap-area link-u">Custom Design</Link></li>
               <li><Link to="/terms" className="tap-area link-u">Terms &amp; Conditions</Link></li>
             </ul>

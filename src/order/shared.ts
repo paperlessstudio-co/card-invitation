@@ -1,0 +1,190 @@
+/**
+ * Order system rules shared by the order form (browser) and the Cloudflare Worker (server).
+ * Prices come from src/data/catalogue.ts, the same functions the catalogue uses, so checkout can never
+ * show a different price than the design cards. The server recalculates every total with these functions.
+ */
+import { site } from '../config/site';
+import { addons, byCode, colourOptions, fittingAddons, packagePrice, addonPrice, packages, type Design } from '../data/catalogue';
+
+export const EVENT_TYPES = ['Tunang / Engagement', 'Kahwin / Wedding', 'Aqiqah', 'Cukur Jambul', 'Birthday', 'Baby Shower', 'Gender Reveal', 'Other Events'] as const;
+/** Events that ask for the bride's and groom's names. */
+export const isCoupleEvent = (t: string) => t === EVENT_TYPES[0] || t === EVENT_TYPES[1];
+
+export const PAYMENT = {
+  notRequired: 'Not Required Yet',
+  awaiting: 'Awaiting Payment',
+  pending: 'Pending Verification',
+  confirmed: 'Payment Confirmed',
+  issue: 'Payment Issue',
+} as const;
+export const PAYMENT_STATUSES = Object.values(PAYMENT);
+
+/** Order progress, set by the admin by hand (the first three are for custom requests only). */
+export const PROGRESS = ['Quotation Pending', 'Quotation Sent', 'Quotation Approved', 'Awaiting Payment Verification', 'Payment Confirmed',
+  'In Design', 'Draft Sent', 'Awaiting Customer Approval', 'Revision', 'Completed', 'Delivered', 'Cancelled'] as const;
+export type Progress = (typeof PROGRESS)[number];
+
+/** What the customer sees on Track Order for each progress status. */
+export const CUSTOMER_STAGE: Record<Progress, string> = {
+  'Quotation Pending': 'Request Received',
+  'Quotation Sent': 'Quotation Ready',
+  'Quotation Approved': 'Awaiting Payment',
+  'Awaiting Payment Verification': 'Payment Verification',
+  'Payment Confirmed': 'Payment Confirmed',
+  'In Design': 'In Design',
+  'Draft Sent': 'Draft Sent',
+  'Awaiting Customer Approval': 'Awaiting Approval',
+  Revision: 'Revision',
+  Completed: 'Completed',
+  Delivered: 'Delivered',
+  Cancelled: 'Cancelled',
+};
+/** The customer's timeline, in order. Revision is shown only while an order is in revision. */
+export const customerSteps = (type: OrderType, current: string) => [
+  ...(type === 'custom' ? ['Request Received', 'Quotation Ready', 'Awaiting Payment'] : ['Order Received']),
+  'Payment Verification', 'Payment Confirmed', 'In Design', 'Draft Sent', 'Awaiting Approval',
+  ...(current === 'Revision' ? ['Revision'] : []), 'Completed', 'Delivered',
+];
+
+export const LIMITS = {
+  fileBytes: 10 * 1024 * 1024,
+  references: 6,
+  receiptTypes: ['image/jpeg', 'image/png', 'application/pdf'],
+  referenceTypes: ['image/jpeg', 'image/png', 'image/webp'],
+} as const;
+
+export type OrderType = 'catalogue' | 'custom';
+export interface OrderInput {
+  type: OrderType;
+  you: { name: string; phone: string; email: string; threads: string };
+  design: { code: string; colour: string };
+  pkg: string;
+  addons: string[];
+  custom: { desc: string; theme: string; palette: string };
+  ev: { type: string; bride: string; groom: string; main: string; bp: string; gp: string; date: string; time: string; venue: string; wording: string; colours: string; music: string; need: string };
+  /** Upload ids of reference pictures. */
+  refs: string[];
+}
+
+export const emptyOrder = (): OrderInput => ({
+  type: 'catalogue',
+  you: { name: '', phone: '', email: '', threads: '' },
+  design: { code: '', colour: '' },
+  pkg: 'video-image',
+  addons: [],
+  custom: { desc: '', theme: '', palette: '' },
+  ev: { type: '', bride: '', groom: '', main: '', bp: '', gp: '', date: '', time: '', venue: '', wording: '', colours: '', music: '', need: '' },
+  refs: [],
+});
+
+/** Longest text accepted per field (the server cuts anything longer). */
+const MAX: Record<string, number> = { name: 120, phone: 24, email: 160, threads: 60, desc: 3000, wording: 3000, venue: 600, bride: 160, groom: 160, main: 160, bp: 300, gp: 300 };
+const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+/** Cleans untrusted input into a well-formed OrderInput (unknown keys dropped, strings trimmed and capped). */
+export function cleanOrder(raw: unknown): OrderInput {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, any>;
+  const o = emptyOrder();
+  o.type = r.type === 'custom' ? 'custom' : 'catalogue';
+  for (const k of Object.keys(o.you) as (keyof OrderInput['you'])[]) o.you[k] = str(r.you?.[k], MAX[k]);
+  o.design = { code: str(r.design?.code, 10).toUpperCase(), colour: str(r.design?.colour, 120) };
+  o.pkg = packages.some((p) => p.id === r.pkg) ? r.pkg : '';
+  o.addons = Array.isArray(r.addons) ? addons.filter((a) => r.addons.includes(a.id)).map((a) => a.id) : [];
+  for (const k of Object.keys(o.custom) as (keyof OrderInput['custom'])[]) o.custom[k] = str(r.custom?.[k], MAX[k]);
+  for (const k of Object.keys(o.ev) as (keyof OrderInput['ev'])[]) o.ev[k] = str(r.ev?.[k], MAX[k] ?? 200);
+  o.refs = Array.isArray(r.refs) ? r.refs.filter((x: unknown) => typeof x === 'string' && /^[A-Za-z0-9_-]{16,40}$/.test(x)).slice(0, LIMITS.references) : [];
+  if (o.type === 'custom') o.design = { code: '', colour: '' };
+  return o;
+}
+
+/** Malaysian mobile number → 01XXXXXXXX (digits only), or '' if it doesn't look like one. */
+export function normalisePhone(p: string) {
+  let d = p.replace(/[^\d+]/g, '');
+  if (d.startsWith('+')) d = d.slice(1);
+  if (d.startsWith('60')) d = '0' + d.slice(2);
+  return /^01\d{8,9}$/.test(d) ? d : '';
+}
+
+const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));
+
+/** The design for a catalogue order (only real catalogue designs). */
+export const orderDesign = (o: OrderInput): Design | undefined => (o.type === 'catalogue' ? byCode(o.design.code) : undefined);
+
+/**
+ * Field errors for one step of the form (1 = you, 2 = design, 3 = package, 4 = event details), or for every step
+ * when step is omitted. `today` is YYYY-MM-DD. Messages are written for customers.
+ */
+export function validateOrder(o: OrderInput, today: string, step?: number): Record<string, string> {
+  const e: Record<string, string> = {};
+  const all = step === undefined;
+  if (all || step === 1) {
+    if (o.you.name.length < 2) e['you.name'] = 'Please enter your full name.';
+    if (!normalisePhone(o.you.phone)) e['you.phone'] = 'Please enter a Malaysian mobile number, e.g. 012-345 6789.';
+    if (o.you.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.you.email)) e['you.email'] = 'This email address doesn’t look right.';
+  }
+  if (all || step === 2) {
+    if (o.type === 'catalogue') {
+      const d = orderDesign(o);
+      if (!d) e['design.code'] = 'Please choose a design.';
+      else if (o.design.colour && !colourOptions(d).some((c) => c.name === o.design.colour)) e['design.colour'] = 'Please choose one of the colour themes shown.';
+    } else if (o.custom.desc.length < 10) e['custom.desc'] = 'Please describe your idea in a sentence or two.';
+  }
+  if (all || step === 3) {
+    if (!o.pkg) e.pkg = 'Please choose a package.';
+  }
+  if (all || step === 4) {
+    const v = o.ev;
+    if (!(EVENT_TYPES as readonly string[]).includes(v.type)) e['ev.type'] = 'Please choose the event type.';
+    else if (isCoupleEvent(v.type)) {
+      if (v.bride.length < 2) e['ev.bride'] = 'Please enter the bride’s full name.';
+      if (v.groom.length < 2) e['ev.groom'] = 'Please enter the groom’s full name.';
+    } else if (v.main.length < 2) e['ev.main'] = v.type === 'Other Events' ? 'Please enter the event name.' : 'Please enter the full name.';
+    if (!isDate(v.date)) e['ev.date'] = 'Please pick the event date.';
+    else if (v.date < today) e['ev.date'] = 'The event date can’t be in the past.';
+    if (!v.time) e['ev.time'] = 'Please enter the event time.';
+    if (v.venue.length < 6) e['ev.venue'] = 'Please enter the venue and full address.';
+    if (!isDate(v.need)) e['ev.need'] = 'Please tell us when you need your invitation.';
+    else if (v.need < today) e['ev.need'] = 'This date has already passed.';
+    else if (isDate(v.date) && v.need > v.date) e['ev.need'] = 'This should be on or before your event date.';
+  }
+  return e;
+}
+
+export interface PriceLine { label: string; amount: number }
+export interface Priced { lines: PriceLine[]; total: number; estimate: boolean }
+
+/**
+ * Price of an order from the catalogue's own price functions. Catalogue orders get an exact total; custom
+ * requests get the starting price ("estimate"), and the real price is set later by the admin's quotation.
+ */
+export function priceOrder(o: OrderInput): Priced | null {
+  const pkg = packages.find((p) => p.id === o.pkg);
+  if (!pkg) return null;
+  const chosen = fittingAddons(pkg.id, o.addons);
+  if (o.type === 'custom') {
+    const base = site.pricing.custom.packages[pkg.id];
+    const lines = [{ label: `Custom ${pkg.label} (starting price)`, amount: base },
+      ...chosen.map((id) => { const a = addons.find((x) => x.id === id)!; return { label: `${a.label} add-on`, amount: a.price }; })];
+    return { lines, total: lines.reduce((s, l) => s + l.amount, 0), estimate: true };
+  }
+  const d = orderDesign(o);
+  if (!d) return null;
+  const base = packagePrice(d, pkg.id);
+  if (base === null) return null;
+  const lines: PriceLine[] = [{ label: `${d.code} · ${pkg.label}`, amount: base }];
+  for (const id of chosen) {
+    const p = addonPrice(d, id);
+    if (p === null) return null;
+    lines.push({ label: `${addons.find((a) => a.id === id)!.label} add-on`, amount: p });
+  }
+  return { lines, total: lines.reduce((s, l) => s + l.amount, 0), estimate: false };
+}
+
+export const packageLabel = (id: string) => packages.find((p) => p.id === id)?.label ?? id;
+export const addonLabels = (pkg: string, ids: string[]) => fittingAddons(pkg, ids).map((id) => addons.find((a) => a.id === id)!.label);
+
+/** Today's date (YYYY-MM-DD) in Malaysia, used by the server. The browser uses the customer's own date. */
+export const todayInMalaysia = (now = new Date()) => new Date(now.getTime() + 8 * 3600_000).toISOString().slice(0, 10);
+
+/** Order numbers: PS- + 6 characters without look-alikes (no 0/O, 1/I/L). */
+export const REF_PATTERN = /^PS-[2-9A-HJKMNP-Z]{6}$/;

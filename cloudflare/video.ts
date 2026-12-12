@@ -1,12 +1,11 @@
-// Tiny Cloudflare Worker that only runs for the design preview videos (see "run_worker_first" in wrangler.jsonc).
-// Everything else (pages, images, fonts) is served directly by Cloudflare as static files.
+/// <reference types="@cloudflare/workers-types" />
+// Design preview videos (see "run_worker_first" in wrangler.jsonc and cloudflare/worker.ts).
 //
 // Why: Safari on iPhone first asks for a small part of a video ("Range: bytes=0-1") and expects a
 // "206 Partial Content" answer. Cloudflare's static file serving answers with the whole file (200), which can
 // stop videos playing on iPhones. This Worker answers range requests with exactly the bytes asked for.
 
-export default {
-  async fetch(request, env) {
+export async function serveVideo(request: Request, env: { ASSETS: Fetcher }) {
     const res = await env.ASSETS.fetch(request);
     const range = request.headers.get('Range');
     if (request.method !== 'GET' || !range || res.status !== 200) return acceptRanges(res);
@@ -25,21 +24,22 @@ export default {
 
     const r = parse(m, size);
     if (!r) { res.body?.cancel(); return unsatisfiable(res, size); }
-    return partial(res, slice(res.body, r.start, r.end), r, size);
-  },
-};
+    return partial(res, slice(res.body!, r.start, r.end), r, size);
+}
 
-function parse(m, size) {
-  let start, end;
+type Range = { start: number; end: number };
+
+function parse(m: RegExpExecArray, size: number): Range | null {
+  let start: number, end: number;
   if (m[1] === '') { start = Math.max(0, size - Number(m[2])); end = size - 1; } // "bytes=-500": last 500 bytes
   else { start = Number(m[1]); end = m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1); }
   return start <= end && start < size ? { start, end } : null;
 }
 
 // Pass through only bytes start..end (inclusive) of a stream, then stop reading.
-function slice(body, start, end) {
+function slice(body: ReadableStream<Uint8Array>, start: number, end: number) {
   let pos = 0;
-  return body.pipeThrough(new TransformStream({
+  return body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
     transform(chunk, ctrl) {
       const from = pos, to = pos + chunk.byteLength; pos = to;
       if (to > start && from <= end) ctrl.enqueue(chunk.subarray(Math.max(0, start - from), Math.min(chunk.byteLength, end - from + 1)));
@@ -48,7 +48,7 @@ function slice(body, start, end) {
   }));
 }
 
-function partial(res, body, r, size) {
+function partial(res: Response, body: BodyInit, r: Range, size: number) {
   const h = new Headers(res.headers);
   h.set('Content-Range', `bytes ${r.start}-${r.end}/${size}`);
   h.set('Content-Length', String(r.end - r.start + 1));
@@ -56,14 +56,14 @@ function partial(res, body, r, size) {
   return new Response(body, { status: 206, headers: h });
 }
 
-function unsatisfiable(res, size) {
+function unsatisfiable(res: Response, size: number) {
   const h = new Headers(res.headers);
   h.delete('Content-Length');
   h.set('Content-Range', `bytes */${size}`);
   return new Response(null, { status: 416, headers: h });
 }
 
-function acceptRanges(res) {
+function acceptRanges(res: Response) {
   if (res.status !== 200 || res.headers.get('Accept-Ranges')) return res;
   const h = new Headers(res.headers);
   h.set('Accept-Ranges', 'bytes');

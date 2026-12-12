@@ -1,19 +1,30 @@
-// Cloudflare Workers settings: serve the built website in dist/ as static files.
+// Cloudflare Workers settings: serve the built website in dist/ as static files, plus the order system.
 // "name" must match the Worker's name in the Cloudflare dashboard.
 {
   "name": "card-invitation",
   "compatibility_date": "2026-12-01",
   // Give the site its free address: card-invitation.<account>.workers.dev
   "workers_dev": true,
-  // Small helper that only runs for the preview videos, so iPhones can play them (see the file for details).
-  "main": "./cloudflare/worker.js",
+  // The Worker runs only for the order system (/api/*) and the preview videos (iPhone playback fix).
+  // Everything else is served directly as static files. See cloudflare/worker.ts.
+  "main": "./cloudflare/worker.ts",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/portfolio/*/preview.mp4"],
+    "run_worker_first": ["/portfolio/*/preview.mp4", "/api/*"],
     // Clean addresses: /about serves about.html, /about.html redirects to /about.
     "html_handling": "auto-trailing-slash",
     // Unknown addresses show the site's own "page not found" page with a 404 status.
     "not_found_handling": "404-page"
-  }
+  },
+  // Orders database. Matched by name: on deploy, Wrangler connects to the database called "paperless-orders",
+  // or creates it if it doesn't exist yet. The Worker creates its tables itself (cloudflare/lib.ts).
+  "d1_databases": [{ "binding": "DB", "database_name": "paperless-orders" }],
+  // Private storage for payment receipts and reference pictures (no public access). Matched or created by name.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "paperless-orders" }],
+  // Daily clean-up of unfinished drafts and unused uploads, at 3:23 am Malaysia time.
+  "triggers": { "crons": ["23 19 * * *"] },
+  // Secrets (set in the dashboard: Worker → Settings → Variables and Secrets, type "Secret"; never in this file,
+  // because this repository is public): ADMIN_PASSWORD, ADMIN_EMAIL, RESEND_API_KEY. See docs/ORDERS.md.
+  "observability": { "enabled": true }
 }

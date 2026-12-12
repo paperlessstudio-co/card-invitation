@@ -59,7 +59,7 @@ function OrderDialog({ req, onClose }: { req: OrderRequest; onClose: () => void 
           <a href={ordering.url} target="_blank" rel="noopener" data-autofocus className="btn btn-solid"><Icon.threads />Message on {ordering.channelName}</a>
           <button type="button" onClick={copy} className="btn btn-outline" aria-live="polite">{copied ? '✓ Copied' : done ? 'Copy again' : 'Copy message'}</button>
         </div>
-        <p className="mt-4 text-[0.76rem] text-ink-soft">Nothing is charged on this website. We reply with payment details and next steps — full payment is required before the design process begins.</p>
+        <p className="mt-4 text-[0.76rem] text-ink-soft">This is only an enquiry: nothing is paid here. Ready to order? Use the Order Now form. Full payment is required before the design process begins.</p>
       </div>
     </div>
   );

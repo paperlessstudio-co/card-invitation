@@ -1,0 +1,236 @@
+// End-to-end test of the order system: starts the real Worker locally (wrangler dev, with an empty local
+// database and file storage), then goes through a catalogue order, a custom request, Track Order and the admin
+// dashboard in a real browser. Run after `npm run build`:  npm run test:orders
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const root = path.resolve(import.meta.dirname, '..');
+const PORT = 8799, BASE = `http://127.0.0.1:${PORT}`, PASSWORD = 'e2e-test-password-1';
+const state = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-orders-'));
+
+let failures = 0, browser;
+const ok = (cond, msg) => { if (cond) console.log('  ✓', msg); else { failures++; console.log('  ✗', msg); } };
+
+// 1×1 PNG and a tiny PDF, real bytes so the server's file-type check accepts them.
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+const PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n');
+
+if (await fetch(BASE + '/order').then(() => true, () => false)) { console.error(`Port ${PORT} is already in use. Stop the other server first.`); process.exit(1); }
+const server = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', state, '--var', `ADMIN_PASSWORD:${PASSWORD}`, '--log-level', 'warn'],
+  { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+let log = '';
+server.stdout.on('data', (d) => (log += d)); server.stderr.on('data', (d) => (log += d));
+// Stops wrangler and everything it started (it runs in its own process group).
+const stop = () => { try { process.kill(-server.pid, 'SIGTERM'); } catch { /* gone */ } fs.rmSync(state, { recursive: true, force: true }); };
+
+async function waitForServer() {
+  for (let i = 0; i < 120; i++) {
+    try { const r = await fetch(BASE + '/order'); if (r.ok) return; } catch { /* not yet */ }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error('wrangler dev did not start:\n' + log);
+}
+
+const seen = (loc) => loc.waitFor({ timeout: 8000 }).then(() => true, () => false);
+const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+
+try {
+  await waitForServer();
+  browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
+  page.on('dialog', (d) => d.accept());
+  const cont = () => page.getByRole('button', { name: /^(Continue|Review order|I’ve paid · upload receipt)$/ }).click();
+  const noSideScroll = async (label) => ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${label}: no sideways scroll at 390px`);
+
+  /* ---------- catalogue order from a design link ---------- */
+  console.log('Catalogue order (E05 · Combo + RSVP + PDF)');
+  await page.goto(BASE + '/order?code=E05&package=video-image&addons=rsvp,pdf', { waitUntil: 'networkidle' });
+  ok(await page.getByText('You’re ordering').isVisible(), 'design from the link is shown on step 1');
+  ok(new URL(page.url()).search === '', 'link details are removed from the address bar');
+  await cont();
+  ok(await page.locator('#o-you-name[aria-invalid="true"]').count() === 1, 'empty name is flagged');
+  await page.fill('#o-you-name', 'Aina Test');
+  await page.fill('#o-you-phone', '012-345 6789');
+  await noSideScroll('step 1');
+  await cont();
+  ok(await page.getByText('E05 ·').first().isVisible(), 'step 2 shows the selected design');
+  await cont();
+  ok(await page.locator('input[name="addon-pdf"]').isChecked(), 'PDF add-on carried from the link');
+  ok((await page.getByTestId('order-total').textContent()) === 'RM37', 'running total RM37 (catalogue prices)');
+  await cont();
+  await page.selectOption('#o-ev-type', 'Kahwin / Wedding');
+  ok(await page.locator('#o-ev-bride').isVisible() && await page.locator('#o-ev-main').count() === 0, 'wedding asks for bride and groom');
+  await page.fill('#o-ev-bride', 'Aina');
+  await page.fill('#o-ev-groom', 'Hakim');
+  await page.fill('#o-ev-date', '2020-01-01');
+  await page.fill('#o-ev-time', '11:00 am – 4:00 pm');
+  await page.fill('#o-ev-venue', 'Dewan Seri, Jalan 1, Shah Alam');
+  await page.fill('#o-ev-need', inDays(1));
+  await cont();
+  ok(await page.locator('#o-ev-date[aria-invalid="true"]').count() === 1, 'a past event date is refused');
+  await page.fill('#o-ev-date', inDays(60));
+  ok(/day, /.test(await page.locator('#o-ev-date-help').textContent()), 'weekday shown under the date');
+  ok(await page.getByText('sooner than our usual').isVisible(), 'warning for a very soon need-by date');
+  await page.fill('#o-ev-need', inDays(30));
+  await cont();
+  await page.getByTestId('review-total').waitFor();
+  ok((await page.getByTestId('review-total').textContent()) === 'RM37', 'review total from the server is RM37');
+  ok((await page.getByTestId('pay-amount').textContent()) === 'RM37', 'payment box asks for RM37');
+  ok(await page.locator('img[src="/payment/duitnow-qr.jpg"]').first().isVisible(), 'studio QR shown');
+  await page.getByRole('button', { name: 'Enlarge QR' }).click();
+  ok(await page.getByRole('dialog', { name: 'Payment QR code' }).isVisible(), 'QR enlarges');
+  await page.keyboard.press('Escape');
+  await noSideScroll('review');
+  await cont();
+  ok(await page.getByText('Please agree to the Terms').isVisible(), 'terms must be ticked');
+  await page.locator('#o-terms').check();
+  await cont();
+  await page.getByRole('button', { name: 'Submit order' }).click();
+  ok(await page.getByText('Please upload your payment receipt.').isVisible(), 'cannot submit without a receipt');
+  await page.locator('input[type=file]').setInputFiles({ name: 'receipt.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
+  ok(await page.getByText(/JPG, PNG or PDF/).count() > 0, 'wrong file type explained');
+  await page.locator('input[type=file]').setInputFiles({ name: 'receipt.png', mimeType: 'image/png', buffer: PNG });
+  await page.getByText('✓ Uploaded').waitFor();
+  ok(true, 'receipt uploaded with progress');
+  await page.getByRole('button', { name: 'Submit order' }).click();
+  await page.waitForURL('**/order/success');
+  const ref = (await page.getByTestId('success-ref').textContent()).trim();
+  ok(/^PS-[2-9A-HJKMNP-Z]{6}$/.test(ref), `success page shows order number ${ref}`);
+  ok(await page.getByText('Pending Verification').isVisible(), 'success page says payment is pending verification');
+
+  /* ---------- tracking ---------- */
+  console.log('Track Order');
+  await page.goto(BASE + '/order/track', { waitUntil: 'networkidle' });
+  await page.fill('#t-ref', ref); await page.fill('#t-phone', '0199999999');
+  await page.getByRole('button', { name: 'Track order' }).click();
+  ok(await seen(page.getByText('We couldn’t find an order')), 'wrong phone number finds nothing');
+  await page.fill('#t-phone', '+60 12 345 6789');
+  await page.getByRole('button', { name: 'Track order' }).click();
+  ok((await page.getByTestId('track-stage').textContent()) === 'Payment Verification', 'stage: Payment Verification');
+  ok((await page.getByTestId('track-payment').textContent()) === 'Pending Verification', 'payment: Pending Verification');
+  const pub = await (await fetch(BASE + '/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref, phone: '0123456789' }) })).json();
+  const leaked = ['name', 'phone', 'email', 'venue', 'event', 'notes', 'files'].filter((k) => k in pub);
+  ok(leaked.length === 0 && !JSON.stringify(pub).includes('Dewan Seri'), 'tracking shows no private details');
+
+  /* ---------- privacy and access ---------- */
+  console.log('Access');
+  ok((await fetch(BASE + '/api/admin/orders')).status === 401, 'order list needs the admin login');
+  const crossSite = await fetch(BASE + '/api/track', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://evil.example' }, body: '{}' });
+  ok(crossSite.status === 403, 'requests from other websites are refused');
+
+  /* ---------- admin: verify the payment ---------- */
+  console.log('Admin');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+  await page.fill('#pw', 'wrong-password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  ok(await seen(page.getByText('That password isn’t right.')), 'wrong password refused');
+  await page.fill('#pw', PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByTestId('order-list').waitFor();
+  ok(await page.getByTestId('order-list').getByText(ref).isVisible(), 'new order in the list');
+  ok(await page.getByTestId('order-list').getByText('New', { exact: true }).isVisible(), 'marked New');
+  await page.getByTestId('order-list').getByText(ref).click();
+  await page.getByTestId('detail-ref').waitFor();
+  ok(await page.getByText('Dewan Seri').isVisible(), 'admin sees the full details');
+  const img = page.locator('img[src^="/api/admin/files/"]').first();
+  await img.waitFor();
+  ok(await img.evaluate((el) => el.complete && el.naturalWidth > 0), 'receipt picture loads for the admin');
+  const fileUrl = await img.getAttribute('src');
+  ok((await fetch(BASE + fileUrl)).status === 401, 'the same receipt link is private without the login');
+  await page.getByRole('button', { name: 'Confirm payment' }).click();
+  await page.getByText('Payment confirmed.').waitFor();
+  ok(true, 'payment confirmed by the admin');
+  await page.selectOption('#pg', 'In Design');
+  await page.getByRole('button', { name: 'Update progress' }).click();
+  await page.getByText('Progress updated to In Design.').waitFor();
+  await page.getByLabel('Private notes').fill('Client wants gold font');
+  await page.getByRole('button', { name: 'Save notes' }).click();
+  await page.getByText('Notes saved.').waitFor();
+  ok(await page.getByText('Payment Confirmed').first().isVisible(), 'history shows the payment confirmation');
+  const csv = await page.evaluate(async () => (await fetch('/api/admin/export.csv')).text());
+  ok(csv.includes(ref) && csv.includes('Client wants gold font'), 'CSV export has the order');
+
+  /* ---------- custom request ---------- */
+  console.log('Custom request');
+  const cpage = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
+  cpage.on('pageerror', (e) => errors.push(e.message));
+  cpage.on('dialog', (d) => d.accept());
+  const ccont = () => cpage.getByRole('button', { name: /^(Continue|Review order)$/ }).click();
+  await cpage.goto(BASE + '/order?type=custom', { waitUntil: 'networkidle' });
+  await cpage.fill('#o-you-name', 'Siti Custom'); await cpage.fill('#o-you-phone', '0111234567');
+  await ccont();
+  ok(await cpage.getByText('RSVP is not included in the starting price.').isVisible(), 'custom: RSVP note shown');
+  await ccont();
+  ok(await cpage.locator('#o-custom-desc[aria-invalid="true"]').count() === 1, 'custom: description required');
+  await cpage.fill('#o-custom-desc', 'Pastel garden arch with our names in gold');
+  await cpage.locator('input[type=file]').setInputFiles([{ name: 'ref1.png', mimeType: 'image/png', buffer: PNG }]);
+  await cpage.getByText('✓ Uploaded').waitFor();
+  await ccont();
+  ok((await cpage.getByTestId('order-total').textContent()) === 'RM45', 'custom combo starts from RM45');
+  await ccont();
+  await cpage.selectOption('#o-ev-type', 'Birthday');
+  ok(await cpage.locator('#o-ev-main').isVisible(), 'birthday asks for one name');
+  await cpage.fill('#o-ev-main', 'Adam'); await cpage.fill('#o-ev-date', inDays(40)); await cpage.fill('#o-ev-time', '3 pm');
+  await cpage.fill('#o-ev-venue', 'Rumah, Jalan 2, Bangi'); await cpage.fill('#o-ev-need', inDays(20));
+  await ccont();
+  await cpage.getByTestId('review-total').waitFor();
+  ok((await cpage.getByTestId('review-total').textContent()) === 'Quotation Pending', 'review says Quotation Pending');
+  ok(await cpage.getByTestId('pay-amount').count() === 0, 'no payment asked before the quotation');
+  await cpage.locator('#o-terms').check();
+  await cpage.getByRole('button', { name: 'Submit request' }).click();
+  await cpage.waitForURL('**/order/success');
+  const cref = (await cpage.getByTestId('success-ref').textContent()).trim();
+  ok(await cpage.getByText('quotation', { exact: false }).first().isVisible(), `custom request ${cref} received`);
+
+  // Admin sends a quotation.
+  await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: /^Custom requests/ }).click();
+  await page.getByTestId('order-list').getByText(cref).click();
+  await page.getByTestId('detail-ref').waitFor();
+  ok(await page.locator('img[alt="ref1.png"]').isVisible(), 'reference picture visible to the admin');
+  await page.fill('#q-amt', '55'); await page.fill('#q-note', 'Combo with illustrated arch');
+  await page.getByRole('button', { name: 'Set quotation' }).click();
+  await page.getByText(/Quotation RM55 saved/).waitFor();
+  ok(await page.getByRole('button', { name: 'Copy quotation message' }).isVisible(), 'quotation message ready to copy');
+  ok(await page.getByRole('button', { name: 'Confirm payment' }).count() === 0, 'no payment to confirm before a receipt');
+
+  // Customer approves and pays on Track Order.
+  await cpage.goto(BASE + `/order/track?ref=${cref}`, { waitUntil: 'networkidle' });
+  ok((await cpage.inputValue('#t-ref')) === cref, 'Track Order prefilled from the link');
+  await cpage.fill('#t-phone', '011-123 4567');
+  await cpage.getByRole('button', { name: 'Track order' }).click();
+  ok((await cpage.getByTestId('track-stage').textContent()) === 'Quotation Ready', 'customer sees Quotation Ready');
+  await cpage.getByRole('button', { name: 'Approve quotation · RM55' }).click();
+  await cpage.getByTestId('pay-amount').waitFor();
+  ok((await cpage.getByTestId('pay-amount').textContent()) === 'RM55', 'payment box asks for the quoted RM55');
+  await cpage.locator('input[type=file]').setInputFiles({ name: 'bank.pdf', mimeType: 'application/pdf', buffer: PDF });
+  await cpage.getByText('✓ Uploaded').waitFor();
+  await cpage.getByRole('button', { name: 'Submit receipt' }).click();
+  await cpage.getByText('Receipt received.').waitFor();
+  ok((await cpage.getByTestId('track-payment').textContent()) === 'Pending Verification', 'custom payment now Pending Verification');
+  await noSideScroll('track');
+
+  ok(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
+  await browser.close();
+} catch (e) {
+  failures++;
+  console.error(e);
+  console.error('\n--- server log ---\n' + log.slice(-3000));
+  // Show what was on screen when it stopped.
+  for (const c of browser?.contexts() ?? []) for (const p of c.pages()) console.error('\n--- page', p.url(), '---\n', (await p.locator('main, body').first().innerText().catch(() => '')).slice(0, 1500));
+} finally {
+  stop();
+}
+console.log(failures ? `\n${failures} check(s) failed` : '\nAll order-system checks passed');
+process.exit(failures ? 1 : 0);

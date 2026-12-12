@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { site } from '../config/site';
 import { addonFits, addonPrice, addons, colourOptions, colourPages, coverImage, designPath, designs, findDesign, fittingAddons, isPortfolio, labelText, money, packagePrice, packages, selectionLabel, similarDesigns, totalPrice } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
-import { asset, customMessage, cx, orderMessage } from '../lib/util';
+import { asset, cx, orderMessage, orderLink, customOrderLink } from '../lib/util';
 import { OrderButton } from '../components/Order';
 import { useSeo } from '../lib/seo';
 import { ProductCard } from '../components/Cards';
@@ -180,9 +180,10 @@ export default function DesignPage() {
 
             <div className="mt-7">
               <p className="mb-3 flex items-baseline justify-between gap-4 bg-ivory px-4 py-3 text-[0.82rem] text-ink-soft" aria-live="polite">Selected: <span><strong className="font-medium text-ink">{selectionLabel(selected.id, extras)}</strong><span className="block">Colour theme: <strong className="font-medium text-ink">{colourName}</strong></span></span>{selectedPrice !== null && <span className="ml-auto font-serif text-[1.4rem] leading-none text-ink">{money(selectedPrice)}</span>}</p>
-              <OrderButton title={`Enquire about ${d.code}`} message={orderMessage(d, { pkg, addons: extras, colour: colourName })} className="btn btn-solid w-full !py-4"><Icon.threads />Enquire via Threads{selectedPrice !== null ? ` · ${money(selectedPrice)}` : ''}</OrderButton>
-              <OrderButton title="Request a custom design" message={customMessage(`${d.name} (${d.code})`)} className="btn btn-outline mt-3 w-full">Request Custom Design</OrderButton>
-              <p className="mt-3 text-[0.78rem] text-ink-soft">Opens our {site.ordering.channelName} profile {site.ordering.handle} and copies your enquiry (“{d.code} · {selectionLabel(selected.id, extras)} · {colourName}”). Nothing is sent automatically — tap Message, paste and send. Full payment is made after you message us, before design work begins — nothing is charged on this website. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
+              <Link to={orderLink(d, { pkg, addons: extras, colour: colourName })} className="btn btn-solid w-full !py-4">Order This Design{selectedPrice !== null ? ` · ${money(selectedPrice)}` : ''}</Link>
+              <OrderButton title={`Enquire about ${d.code}`} message={orderMessage(d, { pkg, addons: extras, colour: colourName })} className="btn btn-outline mt-3 w-full"><Icon.threads />Enquire via Threads</OrderButton>
+              <Link to={customOrderLink(d)} className="btn btn-ghost mt-2 w-full">Request Custom Design</Link>
+              <p className="mt-3 text-[0.78rem] text-ink-soft">Order This Design opens our order form with “{d.code} · {selectionLabel(selected.id, extras)} · {colourName}” filled in. You pay by DuitNow QR and upload your receipt; your order is confirmed after we verify the payment. Questions first? Enquire via Threads ({site.ordering.handle}) copies your enquiry; nothing is sent automatically. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
             </div>
 
             <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-[0.88rem]">

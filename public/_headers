@@ -16,3 +16,21 @@
   Cache-Control: public, max-age=14400
 /brand/*
   Cache-Control: public, max-age=14400
+
+# The studio dashboard and the order confirmation page are kept out of search engines.
+/admin
+  X-Robots-Tag: noindex, nofollow
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+/admin.html
+  X-Robots-Tag: noindex, nofollow
+/order/success
+  X-Robots-Tag: noindex, nofollow
+/order/success/*
+  X-Robots-Tag: noindex, nofollow
+/order/success.html
+  X-Robots-Tag: noindex, nofollow
+
+# Payment QR: kept for 1 hour only, so a replaced QR reaches customers quickly.
+/payment/*
+  Cache-Control: public, max-age=3600

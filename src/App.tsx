@@ -5,6 +5,10 @@ import { AllCollections, CollectionPage } from './pages/Collections';
 import DesignPage from './pages/Design';
 import { About, Contact, CustomDesign, HowToOrder, Terms } from './pages/Info';
 import NotFound from './pages/NotFound';
+import OrderPage from './order/OrderPage';
+import SuccessPage from './order/SuccessPage';
+import TrackPage from './order/TrackPage';
+import AdminRoute from './admin/AdminRoute';
 
 export default function App() {
   return (
@@ -19,8 +23,12 @@ export default function App() {
         <Route path="custom-design" element={<CustomDesign />} />
         <Route path="contact" element={<Contact />} />
         <Route path="terms" element={<Terms />} />
+        <Route path="order" element={<OrderPage />} />
+        <Route path="order/success" element={<SuccessPage />} />
+        <Route path="order/track" element={<TrackPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
+      <Route path="admin" element={<AdminRoute />} />
     </Routes>
   );
 }

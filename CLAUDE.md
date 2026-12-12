@@ -27,14 +27,32 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   and the site is live about 2 minutes later. To publish a change: commit on your working branch, then merge it into
   `claude/stoic-knuth-26awbu` and push (ask the owner first). Public address for canonical/og/sitemap: `VITE_SITE_URL` in `.env.production`
   (now `https://card-invitation.paperlessstudioco.workers.dev`; change to `https://paperlessstudio.co` when the domain is
-  connected; an env var still overrides it, e.g. the GitHub Pages build command). `cloudflare/worker.js` runs only for
-  `/portfolio/*/preview.mp4` (`run_worker_first`) and answers Range requests with 206 — Workers static assets return
+  connected; an env var still overrides it, e.g. the GitHub Pages build command). The Worker (`cloudflare/worker.ts`)
+  runs first only for `/api/*` (order system) and `/portfolio/*/preview.mp4` (`run_worker_first`; video code in `cloudflare/video.ts`) and answers Range requests with 206 — Workers static assets return
   200 for ranges, which breaks iPhone Safari video. `public/_headers` sets caching and security headers. See docs/HOSTING.md.
 * **Backup copy: GitHub Pages**, sub-folder `/catalogue/` on branch `claude/trusting-maxwell-etfksw`
   (`https://paperlessstudio-co.github.io/card-invitation/catalogue/`). Kept unchanged as a fallback; it no longer
   receives updates unless the owner asks. The root of that branch is a client e-card (Arien & Amir) that stays on
   GitHub Pages — never change anything outside `catalogue/` there. Build for it with
   `BASE_PATH=/card-invitation/catalogue/ VITE_SITE_URL=https://paperlessstudio-co.github.io/card-invitation/catalogue npm run build`.
+
+## Online orders (built 2026-12-12; see docs/ORDERS.md)
+
+* Pages: `/order` (6-step form; `src/order/OrderPage.tsx`), `/order/success`, `/order/track`, `/admin`
+  (`src/admin/`, code loaded only on that page). Server: `cloudflare/orders.ts`, `admin.ts`, `lib.ts`; D1 `paperless-orders`
+  (binding DB) and private R2 bucket `paperless-orders` (binding FILES), created by name on deploy. Secrets (type Secret,
+  never plain vars): `ADMIN_PASSWORD`, `ADMIN_EMAIL`, optional `RESEND_API_KEY`. **The owner's email address is only
+  a Cloudflare secret; never write it in the repo (it is public).**
+* `src/order/shared.ts` is used by both the pages and the server: validation, `priceOrder` (reads catalogue prices, so
+  the server always recalculates the total), statuses (`PAYMENT`, `PROGRESS`, `CUSTOMER_STAGE`).
+* Owner's rules: never confirm a payment automatically (a receipt = Pending Verification); receipts private (admin
+  login only); no WhatsApp; no fake "sent" messages: customer updates are copy buttons for Threads.
+* Custom flow (owner-approved): free request → admin quotation (valid 3 days) → customer approves on Track Order →
+  pays by QR → uploads receipt → admin verifies. Custom starting prices `pricing.custom.packages`: Static RM25, Video
+  RM35, Combo RM45; add-ons as for catalogue. The QR is the owner's exact image `public/payment/duitnow-qr.jpg` (static
+  DuitNow, no amount inside; never regenerate it).
+* Links into the form: `orderLink(d, {pkg, addons, colour})` → `/order?code=…` (not `?design=`, which opens the design
+  modal), `customOrderLink(d?)` → `/order?type=custom&from=…`. Tests: `npm run test:orders`.
 
 ## Pricing (owner's rules, 2026-12-07)
 
@@ -51,7 +69,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   'video-image']` on the add-on): the checkbox is greyed out for Static Image and is dropped when the customer switches
   to it. Add-ons are a list now: `totalPrice(d, pkg, addonIds)`, `selectionLabel(pkg, addonIds)`,
   `orderMessage(d, { pkg, addons, colour })`; `addonFits()` / `fittingAddons()` apply the package limit.
-* **Custom Design: Starting from RM25** (`pricing.custom.from`). "RSVP is not included in the starting price." RSVP
+* **Custom Design: Starting from RM25** (`pricing.custom.from`; per package see Online orders). "RSVP is not included in the starting price." RSVP
   for custom work is the same +RM15 add-on (owner, 2026-12-07).
 * Every price on the site is read through `packagePrice()` in `src/data/catalogue.ts` (cards "from", modal, design page,
   price lists, enquiry messages); totals with RSVP via `totalPrice()`. Package ids: `image`, `video`, `video-image`;

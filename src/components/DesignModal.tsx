@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { site } from '../config/site';
 import { addonFits, addonPrice, addons, byCode, colourOptions, colourPages, designPath, fittingAddons, formatNames, labelText, money, packagePrice, packages, priceFrom, rsvpAddon, selectionLabel, similarDesigns, totalPrice, type ColourOption, type Design } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
-import { asset, copyText, customMessage, cx, lockScroll, orderMessage } from '../lib/util';
+import { asset, copyText, cx, lockScroll, orderMessage, orderLink, customOrderLink } from '../lib/util';
 import { OrderButton } from './Order';
 import { Icon } from './ui';
 
@@ -403,26 +403,28 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
             {price !== null && <p className="font-serif text-[1.6rem] leading-none">{money(price)}</p>}
           </div>
 
-          <div className="mt-5">
-            <div className="flex items-end justify-between gap-3">
-              <label htmlFor={`msg-${d.code}`} className="eyebrow !text-[0.62rem]">Your enquiry message</label>
+          <Link to={orderLink(d, { pkg, addons: extras, colour })} className="btn btn-solid mt-5 w-full !py-4">Order This Design{price !== null ? ` · ${money(price)}` : ''}</Link>
+          <p className="mt-2 text-[0.76rem] text-ink-soft">Opens our order form with your choices filled in. You pay by DuitNow QR and upload your receipt there. Your order is confirmed after we verify the payment.</p>
+
+          <div className="mt-6 border-t border-line pt-5">
+            <p className="eyebrow !text-[0.62rem]">Have a question first?</p>
+            <div className="mt-3 flex items-end justify-between gap-3">
+              <label htmlFor={`msg-${d.code}`} className="text-[0.78rem] text-ink-soft">Your enquiry message</label>
               <button type="button" className="chip !px-2.5 !py-1 hover:border-ink/50" aria-live="polite"
                 onClick={async () => setCopied(await copyText(text, area.current))}>
                 {copied ? <><Icon.check />Copied</> : <><Icon.copy />Copy message</>}
               </button>
             </div>
-            <textarea id={`msg-${d.code}`} ref={area} value={text} onChange={(e) => { setText(e.target.value); setCopied(false); }} rows={8}
+            <textarea id={`msg-${d.code}`} ref={area} value={text} onChange={(e) => { setText(e.target.value); setCopied(false); }} rows={6}
               className="field mt-2 resize-y font-sans text-[0.84rem] leading-relaxed" />
-            <p className="mt-1.5 text-[0.76rem] text-ink-soft">Copy this message, then paste it in a direct message to <strong className="font-medium text-ink">{site.ordering.handle}</strong> on {site.ordering.channelName}.</p>
+            <div className="mt-3 grid gap-2.5">
+              <OrderButton title={`Enquire about ${d.code}`} message={text} className="btn btn-outline w-full"><Icon.threads />Enquire via Threads</OrderButton>
+              <Link to={customOrderLink(d)} className="btn btn-ghost w-full">Request Custom Design</Link>
+            </div>
+            <p className="mt-3 text-[0.76rem] text-ink-soft">
+              Enquire via Threads opens our {site.ordering.channelName} profile {site.ordering.handle} and copies your message. Nothing is sent automatically. Tap <strong className="font-medium text-ink">Message</strong>, paste and send. Custom designs start from {money(site.pricing.custom.from)} by quotation (RSVP not included; add RSVP for +{money(rsvpAddon.price)}).
+            </p>
           </div>
-
-          <div className="mt-5 grid gap-2.5">
-            <OrderButton title={`Enquire about ${d.code}`} message={text} className="btn btn-solid w-full !py-4"><Icon.threads />Enquire via Threads{price !== null ? ` · ${money(price)}` : ''}</OrderButton>
-            <OrderButton title="Request a custom design" message={customMessage(`${d.name} (${d.code})`)} className="btn btn-outline w-full">Request Custom Design</OrderButton>
-          </div>
-          <p className="mt-3 text-[0.76rem] text-ink-soft">
-            Opens our {site.ordering.channelName} profile and copies your message. Nothing is sent automatically. Tap <strong className="font-medium text-ink">Message</strong>, paste and send. Payment is arranged after you message us. Custom designs start from {money(site.pricing.custom.from)} (RSVP not included; add RSVP for +{money(rsvpAddon.price)}).
-          </p>
 
           <div className="mt-7 grid gap-5 border-t border-line pt-6 text-[0.86rem]">
             <div>

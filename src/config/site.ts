@@ -8,7 +8,7 @@
  */
 
 /** Revision policy — shown in the design details and in the terms. */
-const revisions = 'Up to 2 minor revisions are included. Additional revisions may incur extra charges.';
+const revisions = 'Up to 2 minor revisions are included. Major design changes or additional revisions may incur extra charges.';
 
 /** RSVP add-on price (RM), for any package and for custom designs. */
 const rsvpPrice = 15;
@@ -94,6 +94,13 @@ export const site = {
       label: 'Custom Design',
       /** Starting price. RSVP is NOT included in it; RSVP is the same +RM15 add-on as for catalogue designs. */
       from: 25,
+      /**
+       * Starting price per package for a custom design (owner, 2026-12-12). The final price is always set by a
+       * quotation that the customer approves before paying. Add-ons (RSVP, PDF) are the same as for catalogue designs.
+       */
+      packages: { image: 25, video: 35, 'video-image': 45 } as Record<string, number>,
+      /** Days a quotation stays valid after it is sent. */
+      quoteValidDays: 3,
       text: 'A personalised invitation created from your theme, colour palette or a sample design you love.',
       rsvpNote: 'RSVP is not included in the starting price.',
       rsvpHelp: `RSVP can be added for +RM${rsvpPrice}.`,
@@ -125,8 +132,8 @@ export const site = {
 
   /** Ordering steps shown on the homepage and How to Order page. */
   orderSteps: [
-    { title: 'Place your order', text: 'Browse our designs and select your preferred package.' },
-    { title: 'Share your details', text: 'Tell us your event details, including wording and any special requests.' },
+    { title: 'Place your order', text: 'Choose a design and package, then fill in our order form. Pay by DuitNow QR and upload your receipt.' },
+    { title: 'Share your details', text: 'Your event details, wording and any special requests go in the same form. We start once your payment is verified.' },
     { title: 'Get your design preview', text: 'We’ll prepare a draft based on your details for your approval.' },
     { title: 'Confirm & receive', text: 'Once approved, we’ll send you your final design in high quality.' },
   ],
@@ -144,12 +151,13 @@ export const site = {
 
   /** Terms & conditions. */
   terms: [
-    { title: 'Payment', text: 'Full payment is required before the design process begins.' },
+    { title: 'Payment', text: 'Full payment is required before the design process begins. Pay by DuitNow QR and upload your receipt; your order is confirmed only after we verify the payment.' },
     { title: 'Processing time', text: 'Estimated completion: 2–4 working days.' },
     { title: 'File storage & download', text: 'All files will be available for 7 days from the delivery date. Please download and save your videos and images within this period.' },
     { title: 'Design & revision', text: revisions },
     { title: 'Digital delivery', text: 'All invitations will be delivered through Google Drive.' },
-    { title: 'Final approval', text: 'Please double-check all details before approval. One approval; further changes may incur charges.' },
+    { title: 'Final approval', text: 'A draft is provided for your approval before final delivery. Please double-check all details before approval. One approval; further changes may incur charges.' },
+    { title: 'Custom designs', text: 'Custom design pricing starts from RM25 and depends on your requirements. RSVP is not included in the custom starting price. Custom work begins after you approve the quotation and pay in full.' },
   ],
   termsImportant: [
     'Files may be removed from Google Drive after 7 days from the delivery date.',

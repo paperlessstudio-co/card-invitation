@@ -73,3 +73,14 @@ export function lockScroll() {
 }
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
+
+/** Link to the order form with a design and the customer's choices filled in. */
+export function orderLink(d: Design, opts: { pkg?: string; addons?: string[]; colour?: string } = {}) {
+  const q = new URLSearchParams({ code: d.code });
+  if (opts.pkg) q.set('package', opts.pkg);
+  if (opts.addons?.length) q.set('addons', opts.addons.join(','));
+  if (opts.colour) q.set('colour', opts.colour);
+  return `/order?${q}`;
+}
+/** Link to the custom request form, optionally mentioning the design it starts from. */
+export const customOrderLink = (d?: Design) => `/order?type=custom${d ? `&from=${d.code}` : ''}`;

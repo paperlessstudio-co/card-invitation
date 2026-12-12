@@ -1,0 +1,449 @@
+// /order — the customer order form, for catalogue designs and custom requests.
+// Answers are kept in this browser tab while the customer types (sessionStorage, a convenience only); the real
+// record is saved on the server: as a draft when they reach "Review", and as an order when they submit.
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { site } from '../config/site';
+import { collections } from '../data/collections';
+import { addonFits, addonPrice, addons, byCode, colourOptions, designs, money, packagePrice, packages, priceFrom, type Design } from '../data/catalogue';
+import { useSeo } from '../lib/seo';
+import { asset, cx } from '../lib/util';
+import { ApiError, checkFile, post, uploadFile, type UploadKind } from './api';
+import { EVENT_TYPES, LIMITS, emptyOrder, isCoupleEvent, packageLabel, priceOrder, validateOrder, type OrderInput, type PriceLine } from './shared';
+import { Alert, Choice, Field, Note, PaymentBox, Uploader, focusFirstError, localToday, niceDate, workdaysFromToday, type UploadItem } from './parts';
+
+const STORE = 'ps-order-v1';
+export const LAST_ORDER = 'ps-last-order';
+
+interface Draft { ref: string; token: string; total: number; lines: PriceLine[]; estimate: boolean }
+interface State { step: number; order: OrderInput; refs: UploadItem[]; receipt: UploadItem | null; terms: boolean; draft: Draft | null; reviewed: boolean; picking: boolean; from: string }
+const fresh = (): State => ({ step: 1, order: emptyOrder(), refs: [], receipt: null, terms: false, draft: null, reviewed: false, picking: false, from: '' });
+
+const TITLES = ['Tell us about you', 'What would you like to order?', 'Choose your package', 'Your invitation details', 'Review & payment', 'Upload payment receipt'];
+const stepsFor = (custom: boolean) => custom ? ['Your details', 'Design', 'Package', 'Invitation details', 'Review & submit'] : ['Your details', 'Design', 'Package', 'Invitation details', 'Review & pay', 'Payment receipt'];
+/** Which step a field belongs to, to send the customer back to the right place if the server finds a problem. */
+const stepOf = (key: string) => (key.startsWith('you.') ? 1 : key.startsWith('design.') || key.startsWith('custom.') || key === 'refs' ? 2 : key === 'pkg' ? 3 : key.startsWith('ev.') ? 4 : 5);
+const shortName = (d: Design) => d.name.replace(/^(Wedding|Engagement|Birthday|Aqiqah|Gender Reveal|Baby Shower) /, '');
+const thumbOf = (d: Design, colour?: string) => { const o = colourOptions(d).find((c) => c.name === colour); return asset(o?.thumb ?? d.colourways[0].thumb); };
+
+/** Reads ?code=W02&package=video&addons=rsvp&colour=… or ?type=custom&from=w02 into a new order. */
+function fromLink(q: URLSearchParams): State | null {
+  const s = fresh();
+  const code = (q.get('code') || '').toUpperCase();
+  const d = code ? byCode(code) : undefined;
+  if (d) {
+    const pkg = packages.some((p) => p.id === q.get('package')) ? q.get('package')! : 'video-image';
+    const colour = colourOptions(d).find((c) => c.name === q.get('colour'))?.name ?? colourOptions(d)[0].name;
+    s.order = { ...s.order, type: 'catalogue', design: { code: d.code, colour }, pkg, addons: (q.get('addons') || '').split(',').filter((id) => addons.some((a) => a.id === id) && addonFits(id, pkg)) };
+    s.from = d.code;
+    return s;
+  }
+  if (q.get('type') === 'custom') {
+    const ref = byCode((q.get('from') || '').toUpperCase());
+    s.order = { ...s.order, type: 'custom', custom: { ...s.order.custom, desc: ref ? `I like ${ref.code} · ${ref.name}, with these changes: ` : '' } };
+    return s;
+  }
+  return null;
+}
+
+export default function OrderPage() {
+  useSeo({ title: 'Order your invitation', description: `Order a digital invitation from ${site.name}: choose a design and package, add your event details, pay by DuitNow QR and upload your receipt. Custom designs by quotation.`, path: '/order' });
+  const nav = useNavigate();
+  const [s, setS] = useState<State>(fresh);
+  const [ready, setReady] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [upErr, setUpErr] = useState<Record<string, string>>({});
+  const top = useRef<HTMLDivElement>(null);
+
+  // Start: a link from a design or the custom page starts a new order; otherwise continue where the customer was.
+  useEffect(() => {
+    const linked = fromLink(new URLSearchParams(window.location.search));
+    if (linked) { setS(linked); nav('/order', { replace: true }); }
+    else {
+      try { const saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); if (saved?.order) setS({ ...fresh(), ...saved, order: { ...emptyOrder(), ...saved.order } }); } catch { /* start fresh */ }
+    }
+    setReady(true);
+  }, [nav]);
+  useEffect(() => {
+    if (!ready) return;
+    const keep = (u: UploadItem) => ({ key: u.key, name: u.name, size: u.size, mime: u.mime, id: u.id, progress: 100 });
+    try { sessionStorage.setItem(STORE, JSON.stringify({ ...s, refs: s.refs.filter((u) => u.id).map(keep), receipt: s.receipt?.id ? keep(s.receipt) : null })); } catch { /* private mode */ }
+  }, [s, ready]);
+
+  const o = s.order, custom = o.type === 'custom';
+  const steps = stepsFor(custom);
+  const d = custom ? undefined : byCode(o.design.code);
+  const priced = priceOrder(o);
+  const set = (fn: (st: State) => State) => setS((st) => fn(st));
+  const edit = (fn: (ord: OrderInput) => OrderInput) => set((st) => ({ ...st, order: fn(st.order), draft: st.draft }));
+  const field = <G extends 'you' | 'custom' | 'ev'>(g: G, k: keyof OrderInput[G]) => ({
+    id: `o-${g}-${String(k)}`, value: o[g][k] as unknown as string, error: errors[`${g}.${String(k)}`],
+    onChange: (v: string) => { edit((ord) => ({ ...ord, [g]: { ...ord[g], [k]: v } })); if (errors[`${g}.${String(k)}`]) setErrors(({ [`${g}.${String(k)}`]: _, ...rest }) => rest); },
+  });
+  const goto = (n: number) => { set((st) => ({ ...st, step: n })); setFormError(''); requestAnimationFrame(() => top.current?.scrollIntoView({ block: 'start' })); };
+
+  /* ---------- uploads ---------- */
+  const patchUpload = useCallback((kind: UploadKind, key: string, patch: Partial<UploadItem>) => set((st) => kind === 'receipt'
+    ? { ...st, receipt: st.receipt?.key === key ? { ...st.receipt, ...patch } : st.receipt }
+    : { ...st, refs: st.refs.map((u) => (u.key === key ? { ...u, ...patch } : u)) }), []);
+  const addFiles = (kind: UploadKind, files: File[]) => {
+    setUpErr((e) => ({ ...e, [kind]: '' }));
+    let room = LIMITS.references - s.refs.length;
+    for (const file of kind === 'receipt' ? files.slice(0, 1) : files) {
+      const bad = checkFile(file, kind);
+      if (bad) { setUpErr((e) => ({ ...e, [kind]: bad })); continue; }
+      if (kind === 'reference' && room-- <= 0) { setUpErr((e) => ({ ...e, reference: `Up to ${LIMITS.references} pictures.` })); break; }
+      const item: UploadItem = { key: Math.random().toString(36).slice(2), name: file.name, size: file.size, mime: file.type, progress: 0, url: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined };
+      set((st) => (kind === 'receipt' ? { ...st, receipt: item } : { ...st, refs: [...st.refs, item] }));
+      if (kind === 'receipt') setErrors(({ receipt: _, ...rest }) => rest);
+      uploadFile(file, kind, (p) => patchUpload(kind, item.key, { progress: p }))
+        .then((r) => patchUpload(kind, item.key, { id: r.id, progress: 100 }))
+        .catch((e: ApiError) => patchUpload(kind, item.key, { error: e.message }));
+    }
+  };
+  const removeFile = (kind: UploadKind, key: string) => set((st) => (kind === 'receipt' ? { ...st, receipt: null } : { ...st, refs: st.refs.filter((u) => u.key !== key) }));
+
+  /* ---------- moving between steps ---------- */
+  const showErrors = (e: Record<string, string>) => { setErrors(e); focusFirstError(); };
+  const saveDraft = async () => {
+    const res = await post<{ ref: string; token: string | null; total: number; lines: PriceLine[]; estimate: boolean }>('/api/orders/draft',
+      { ref: s.draft?.ref, token: s.draft?.token, order: { ...o, refs: s.refs.filter((u) => u.id).map((u) => u.id) } });
+    set((st) => ({ ...st, step: 5, reviewed: true, draft: { ref: res.ref, token: res.token ?? st.draft!.token, total: res.total, lines: res.lines, estimate: res.estimate } }));
+  };
+  const toReview = async () => {
+    const e = validateOrder(o, localToday());
+    if (s.refs.some((u) => !u.id && !u.error)) e.refs = 'Please wait for your pictures to finish uploading.';
+    if (Object.keys(e).length) { const first = Math.min(...Object.keys(e).map(stepOf)); set((st) => ({ ...st, step: first })); showErrors(e); return; }
+    setBusy(true); setFormError('');
+    try { await saveDraft(); setErrors({}); requestAnimationFrame(() => top.current?.scrollIntoView({ block: 'start' })); }
+    catch (err) {
+      const ae = err as ApiError;
+      if (Object.keys(ae.fields).length) { set((st) => ({ ...st, step: Math.min(...Object.keys(ae.fields).map(stepOf)) })); showErrors(ae.fields); }
+      setFormError(ae.message);
+    } finally { setBusy(false); }
+  };
+  const next = async () => {
+    setFormError('');
+    if (s.step <= 4) {
+      const e = validateOrder(o, localToday(), s.step);
+      if ((s.step === 2 || s.step === 4) && s.refs.some((u) => !u.id && !u.error)) e.refs = 'Please wait for your pictures to finish uploading.';
+      if (Object.keys(e).length) return showErrors(e);
+      setErrors({});
+      if (s.step === 4) return toReview();
+      return goto(s.step + 1);
+    }
+    if (s.step === 5 && !custom) {
+      if (!s.terms) return showErrors({ terms: 'Please agree to the Terms & Conditions to continue.' });
+      return goto(6);
+    }
+  };
+  const submit = async () => {
+    setFormError('');
+    if (!s.terms) { if (custom) return showErrors({ terms: 'Please agree to the Terms & Conditions to continue.' }); return goto(5); }
+    if (!custom) {
+      if (s.receipt && !s.receipt.id && !s.receipt.error) return showErrors({ receipt: 'Please wait for your receipt to finish uploading.' });
+      if (!s.receipt?.id) return showErrors({ receipt: 'Please upload your payment receipt.' });
+    }
+    if (!s.draft) return toReview();
+    setBusy(true);
+    try {
+      const res = await post<{ ref: string; type: string }>('/api/orders/submit', { ref: s.draft.ref, token: s.draft.token, receipt: s.receipt?.id, terms: true });
+      try {
+        sessionStorage.setItem(LAST_ORDER, JSON.stringify({ ref: res.ref, type: res.type, total: s.draft.total, phone: o.you.phone }));
+        sessionStorage.removeItem(STORE);
+      } catch { /* private mode */ }
+      nav('/order/success');
+    } catch (err) {
+      const ae = err as ApiError;
+      if (ae.fields.receipt) { set((st) => ({ ...st, step: 6 })); showErrors(ae.fields); }
+      setFormError(ae.message);
+      setBusy(false);
+    }
+  };
+
+  /* ---------- render ---------- */
+  const last = s.step === steps.length;
+  const total = s.step >= 5 && s.draft ? s.draft.total : priced?.total ?? null;
+  return (
+    <div className="pb-32">
+      <div ref={top} className="mx-auto max-w-[640px] scroll-mt-24 px-4 pt-8 sm:pt-12">
+        <p className="eyebrow">Order · paperlessstudio.co</p>
+        <h1 className="mt-3 font-serif text-[2.4rem] leading-[1.05] sm:text-[3rem]">{s.step === 5 && custom ? 'Review your request' : TITLES[s.step - 1]}</h1>
+        <div className="mt-5 flex gap-1" aria-hidden>{steps.map((_, i) => <span key={i} className={cx('h-[3px] flex-1', i < s.step ? 'bg-ink' : 'bg-line')} />)}</div>
+        <div className="mt-2 flex items-center justify-between text-[0.88rem] text-ink-soft">
+          <span>Step {s.step} of {steps.length} · {steps[s.step - 1]}</span>
+          {s.step > 1 && <button type="button" onClick={() => goto(s.step - 1)} className="btn btn-ghost !min-h-10 !text-[0.7rem]">Back</button>}
+        </div>
+        {!ready ? <p className="mt-10 text-ink-soft">Loading the order form…</p> : (
+          <div key={s.step} className="fade-in">
+            {s.step === 1 && <StepYou s={s} field={field} />}
+            {s.step === 2 && <StepDesign s={s} set={set} errors={errors} field={field} addFiles={addFiles} removeFile={removeFile} upErr={upErr} />}
+            {s.step === 3 && <StepPackage s={s} d={d} edit={edit} />}
+            {s.step === 4 && <StepDetails s={s} field={field} addFiles={addFiles} removeFile={removeFile} upErr={upErr} errors={errors} />}
+            {s.step === 5 && s.draft && <StepReview s={s} d={d} goto={(n) => { set((st) => ({ ...st, reviewed: true })); goto(n); }} setTerms={(v) => { set((st) => ({ ...st, terms: v })); if (v) setErrors(({ terms: _, ...r }) => r); }} error={errors.terms} />}
+            {s.step === 6 && s.draft && (
+              <>
+                <p className="mt-6 text-ink-soft">Upload the receipt or screenshot of your <strong className="font-medium text-ink">RM{s.draft.total}</strong> payment for order <strong className="font-medium text-ink">{s.draft.ref}</strong>.</p>
+                <div className="mt-5" data-error={errors.receipt ? 'true' : undefined} tabIndex={-1}>
+                  <Uploader kind="receipt" label="Tap to choose your receipt" items={s.receipt ? [s.receipt] : []} onAdd={(f) => addFiles('receipt', f)} onRemove={(k) => removeFile('receipt', k)} error={errors.receipt || upErr.receipt} />
+                </div>
+                <Note>Your payment status will be <strong className="font-medium text-ink">Pending Verification</strong> until we check it. Uploading a receipt doesn’t confirm the payment by itself.</Note>
+              </>
+            )}
+            {s.reviewed && s.step < 5 && (
+              <button type="button" onClick={toReview} disabled={busy} className="btn btn-outline mt-8 w-full">Save and return to review</button>
+            )}
+            {formError && <Alert>{formError}</Alert>}
+          </div>
+        )}
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-4 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur">
+        <div className="mx-auto flex max-w-[640px] items-center gap-3">
+          <div className="mr-auto leading-tight" aria-live="polite">
+            <span className="block text-[0.68rem] uppercase tracking-[0.16em] text-ink-soft">{custom ? (s.step >= 5 ? 'Quotation pending · from' : 'Starting from') : 'Total'}</span>
+            <span className="font-serif text-[1.9rem] leading-none" data-testid="order-total">{total != null ? money(total) : '—'}</span>
+          </div>
+          {last
+            ? <button type="button" onClick={submit} disabled={busy || !ready} className="btn btn-solid !min-h-12">{busy ? 'Submitting…' : custom ? 'Submit request' : 'Submit order'}</button>
+            : <button type="button" onClick={next} disabled={busy || !ready} className="btn btn-solid !min-h-12">{busy ? 'Saving…' : s.step === 5 ? 'I’ve paid · upload receipt' : s.step === 4 ? 'Review order' : 'Continue'}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ================= steps ================= */
+
+type FieldFn = <G extends 'you' | 'custom' | 'ev'>(g: G, k: keyof OrderInput[G]) => { id: string; value: string; error?: string; onChange: (v: string) => void };
+type SetFn = (fn: (st: State) => State) => void;
+
+function StepYou({ s, field }: { s: State; field: FieldFn }) {
+  const d = s.from ? byCode(s.from) : undefined;
+  return (
+    <>
+      {d && s.order.design.code === d.code && (
+        <div className="mt-6 flex items-center gap-4 border border-line bg-white p-3">
+          <img src={thumbOf(d, s.order.design.colour)} alt="" className="h-20 w-auto" />
+          <p className="text-[0.92rem]"><span className="eyebrow block !text-[0.6rem]">You’re ordering</span><strong className="font-medium">{d.code} · {d.name}</strong><br /><span className="text-ink-soft">{packageLabel(s.order.pkg)}</span></p>
+        </div>
+      )}
+      <p className="mt-6 text-ink-soft">We use these details only to contact you about this order.</p>
+      <Field label="Full name" required autoComplete="name" {...field('you', 'name')} />
+      <Field label="Contact number" required type="tel" inputMode="tel" autoComplete="tel" placeholder="012-345 6789" help="You’ll use this with your order number to track your order." {...field('you', 'phone')} />
+      <Field label="Email address" type="email" inputMode="email" autoComplete="email" {...field('you', 'email')} />
+      <Field label="Threads username" placeholder="@yourname" help="So we can recognise your messages on Threads." {...field('you', 'threads')} />
+      <p className="mt-6 text-[0.84rem] text-ink-soft">Privacy: your details, pictures and receipt are kept privately and used only to make and deliver your invitation.</p>
+    </>
+  );
+}
+
+function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
+  s: State; set: SetFn; errors: Record<string, string>; field: FieldFn; addFiles: (k: UploadKind, f: File[]) => void; removeFile: (k: UploadKind, key: string) => void; upErr: Record<string, string>;
+}) {
+  const o = s.order;
+  const d = byCode(o.design.code);
+  const [coll, setColl] = useState(() => d?.collection ?? collections[0].slug);
+  const setType = (type: OrderInput['type']) => set((st) => ({ ...st, order: { ...st.order, type }, draft: null, receipt: null }));
+  const pick = (x: Design) => set((st) => ({ ...st, picking: false, order: { ...st.order, design: { code: x.code, colour: colourOptions(x)[0].name } } }));
+  return (
+    <>
+      <fieldset className="mt-6">
+        <legend className="sr-only">Order type</legend>
+        <div className="grid gap-2.5">
+          <Choice name="type" checked={o.type === 'catalogue'} onSelect={() => setType('catalogue')} title="Existing catalogue design" text="Choose one of our designs and personalise it." />
+          <Choice name="type" checked={o.type === 'custom'} onSelect={() => setType('custom')} title="Custom invitation design" text={`Designed from your idea. From ${money(site.pricing.custom.from)}, price confirmed by quotation.`} />
+        </div>
+      </fieldset>
+
+      {o.type === 'catalogue' && (
+        <>
+          {d && !s.picking && (
+            <div className="mt-6 border border-line bg-white p-4">
+              <p className="eyebrow !text-[0.62rem]">{s.from === d.code ? 'Selected from the catalogue' : 'Your selection'}</p>
+              <div className="mt-3 grid grid-cols-[96px_minmax(0,1fr)] gap-4">
+                <img src={thumbOf(d, o.design.colour)} alt={d.name} className="w-full border border-line" />
+                <div>
+                  <p className="font-medium">{d.code} · {d.name}</p>
+                  <p className="text-[0.88rem] text-ink-soft">{d.occasion}{priceFrom(d) !== null && ` · from ${money(priceFrom(d)!)}`}</p>
+                  {colourOptions(d).length > 1 ? (
+                    <fieldset className="mt-3">
+                      <legend className="text-[0.88rem]">Colour theme</legend>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {colourOptions(d).map((c) => (
+                          <button key={c.name} type="button" aria-pressed={o.design.colour === c.name} onClick={() => set((st) => ({ ...st, order: { ...st.order, design: { ...st.order.design, colour: c.name } } }))}
+                            className={cx('min-h-10 max-w-full border px-3 py-1.5 text-left text-[0.86rem]', o.design.colour === c.name ? 'border-ink bg-ink text-paper' : 'border-line bg-paper hover:border-ink/50')}>
+                            {c.name}{c.asShown ? ' (as shown)' : ''}
+                          </button>
+                        ))}
+                      </div>
+                    </fieldset>
+                  ) : <p className="mt-2 text-[0.88rem]">Colour theme: {colourOptions(d)[0].name} (as shown)</p>}
+                  <button type="button" onClick={() => set((st) => ({ ...st, picking: true }))} className="btn btn-ghost mt-3 !min-h-10 !text-[0.68rem]">Choose another design</button>
+                </div>
+              </div>
+            </div>
+          )}
+          {(!d || s.picking) && (
+            <>
+              <p className="mt-6">Browse by collection</p>
+              <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Collections">
+                {collections.map((c) => <button key={c.slug} type="button" aria-pressed={coll === c.slug} onClick={() => setColl(c.slug)} className="chip shrink-0 !min-h-10">{c.name}</button>)}
+              </div>
+              <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {designs.filter((x) => x.collection === coll).map((x) => (
+                  <li key={x.code}>
+                    <button type="button" onClick={() => pick(x)} aria-pressed={x.code === o.design.code}
+                      className={cx('block w-full overflow-hidden border bg-white text-left', x.code === o.design.code ? 'border-ink outline outline-1 outline-ink' : 'border-line hover:border-taupe')}>
+                      <span className="block aspect-[9/14] overflow-hidden bg-cream"><img src={asset(x.colourways[0].thumb)} alt="" loading="lazy" className="size-full object-cover object-top" /></span>
+                      <span className="block px-2.5 py-2 text-[0.86rem] leading-snug"><strong className="block font-medium">{x.code}</strong>{shortName(x)}{priceFrom(x) !== null && <span className="block text-ink-soft">from {money(priceFrom(x)!)}</span>}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {errors['design.code'] && <p data-error="true" tabIndex={-1} role="alert" className="mt-3 text-[0.86rem] text-[#a5552f]">{errors['design.code']}</p>}
+          <p className="mt-5 text-[0.86rem] text-ink-soft">Want different colours or your own idea? Choose <strong className="font-medium text-ink">Custom invitation design</strong> above.</p>
+        </>
+      )}
+
+      {o.type === 'custom' && (
+        <>
+          <Note>Custom invitations start from <strong className="font-medium text-ink">{money(site.pricing.custom.from)}</strong>. <strong className="font-medium text-ink">{site.pricing.custom.rsvpNote}</strong> We send you a quotation first; you pay only after you approve it.</Note>
+          <Field label="Describe the design you’d like" required area rows={5} placeholder="e.g. a soft garden arch with roses, our photo in the middle…" {...field('custom', 'desc')} />
+          <Field label="Preferred theme" placeholder="e.g. garden, songket, fairytale" {...field('custom', 'theme')} />
+          <Field label="Colour palette" placeholder="e.g. sage green, ivory and gold" {...field('custom', 'palette')} />
+          <div className="mt-5" data-error={errors.refs ? 'true' : undefined} tabIndex={-1}>
+            <p className="text-[0.92rem]">Reference pictures <span className="text-taupe">(optional)</span></p>
+            <div className="mt-1.5"><Uploader kind="reference" multiple label="Tap to add pictures" items={s.refs} onAdd={(f) => addFiles('reference', f)} onRemove={(k) => removeFile('reference', k)} error={errors.refs || upErr.reference} /></div>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+function StepPackage({ s, d, edit }: { s: State; d?: Design; edit: (fn: (o: OrderInput) => OrderInput) => void }) {
+  const o = s.order, custom = o.type === 'custom';
+  const choose = (pkg: string) => edit((ord) => ({ ...ord, pkg, addons: ord.addons.filter((id) => addonFits(id, pkg)) }));
+  const toggle = (id: string) => edit((ord) => ({ ...ord, addons: ord.addons.includes(id) ? ord.addons.filter((x) => x !== id) : [...ord.addons, id] }));
+  return (
+    <>
+      <fieldset className="mt-6">
+        <legend className="sr-only">Package</legend>
+        <div className="grid gap-2.5">
+          {packages.map((p) => {
+            const price = custom ? site.pricing.custom.packages[p.id] : d ? packagePrice(d, p.id) : null;
+            return <Choice key={p.id} name="pkg" checked={o.pkg === p.id} onSelect={() => choose(p.id)} title={p.label} text={p.text}
+              price={price != null ? <>{custom && <span className="mr-1 font-sans text-[0.75rem]">from</span>}{money(price)}</> : null} />;
+          })}
+        </div>
+      </fieldset>
+      <fieldset className="mt-7">
+        <legend className="text-[0.92rem]">Add-ons</legend>
+        <div className="mt-2 grid gap-2.5">
+          {addons.map((a) => {
+            const fits = addonFits(a.id, o.pkg);
+            const price = custom ? a.price : d ? addonPrice(d, a.id) : null;
+            return <Choice key={a.id} kind="checkbox" name={`addon-${a.id}`} checked={fits && o.addons.includes(a.id)} disabled={!fits} onSelect={() => toggle(a.id)}
+              title={`Add ${a.label}`} text={fits ? a.text : 'Available with the Video or Combo package.'} price={price != null ? `+${money(price)}` : null} />;
+          })}
+        </div>
+      </fieldset>
+      {custom && <Note>These are starting prices. Your final price comes in your quotation, and you pay only after you approve it.</Note>}
+    </>
+  );
+}
+
+function StepDetails({ s, field, addFiles, removeFile, upErr, errors }: {
+  s: State; field: FieldFn; addFiles: (k: UploadKind, f: File[]) => void; removeFile: (k: UploadKind, key: string) => void; upErr: Record<string, string>; errors: Record<string, string>;
+}) {
+  const ev = s.order.ev, today = localToday();
+  const soon = ev.need && ev.need >= today && ev.need < workdaysFromToday(4);
+  return (
+    <>
+      <Field label="Event type" required options={EVENT_TYPES} {...field('ev', 'type')} />
+      {ev.type && (isCoupleEvent(ev.type) ? (
+        <>
+          <Field label="Bride’s full name" required {...field('ev', 'bride')} />
+          <Field label="Groom’s full name" required {...field('ev', 'groom')} />
+          <Field label="Bride’s parents" help="Leave blank if you don’t want parents’ names on the invitation." {...field('ev', 'bp')} />
+          <Field label="Groom’s parents" {...field('ev', 'gp')} />
+        </>
+      ) : <Field label={ev.type === 'Other Events' ? 'Event name' : 'Main person’s full name'} required {...field('ev', 'main')} />)}
+      <Field label="Event date" required type="date" min={today} help={ev.date && /^\d{4}-\d{2}-\d{2}$/.test(ev.date) ? <strong className="font-medium text-sage-deep">{niceDate(ev.date)}</strong> : 'The day of the week appears after you pick a date.'} {...field('ev', 'date')} />
+      <Field label="Event time" required placeholder="e.g. 11:00 am – 4:00 pm" {...field('ev', 'time')} />
+      <Field label="Venue & full address" required area rows={3} {...field('ev', 'venue')} />
+      <Field label="Additional wording / information" area rows={5} placeholder="Special message, doa, atur cara, RSVP contact…" {...field('ev', 'wording')} />
+      <Field label="Colour theme notes" placeholder={s.order.type === 'custom' ? 'Anything to add about colours' : 'Your colour theme from step 2 is already noted'} {...field('ev', 'colours')} />
+      <Field label="Music preference" help="For video invitations. Song requests are subject to suitability and availability." {...field('ev', 'music')} />
+      {s.order.type === 'catalogue' && (
+        <div className="mt-5" data-error={errors.refs ? 'true' : undefined} tabIndex={-1}>
+          <p className="text-[0.92rem]">Design references <span className="text-taupe">(optional)</span></p>
+          <div className="mt-1.5"><Uploader kind="reference" multiple label="Tap to add pictures" items={s.refs} onAdd={(f) => addFiles('reference', f)} onRemove={(k) => removeFile('reference', k)} error={errors.refs || upErr.reference} /></div>
+        </div>
+      )}
+      <Field label="When do you need your invitation?" required type="date" min={today}
+        help={`Usually ready ${site.processingTime} after your details are complete and payment is confirmed. Urgent dates can’t be guaranteed; we’ll confirm with you.`} {...field('ev', 'need')} />
+      {soon && <Note>That’s sooner than our usual {site.processingTime}. We’ll check if it’s possible and let you know.</Note>}
+    </>
+  );
+}
+
+function Rows({ rows }: { rows: [string, ReactNode][] }) {
+  return <dl className="divide-y divide-line border-y border-line text-[0.95rem]">{rows.filter(([, v]) => v).map(([k, v]) => <div key={k} className="grid grid-cols-[38%_minmax(0,1fr)] gap-3 py-2.5"><dt className="text-ink-soft">{k}</dt><dd className="break-words">{v}</dd></div>)}</dl>;
+}
+function Section({ title, onEdit, children }: { title: string; onEdit: () => void; children: ReactNode }) {
+  return (
+    <section className="mt-7">
+      <div className="mb-2 flex items-baseline justify-between"><h2 className="font-serif text-[1.5rem]">{title}</h2><button type="button" onClick={onEdit} className="btn btn-ghost !min-h-10 !text-[0.68rem]">Edit</button></div>
+      {children}
+    </section>
+  );
+}
+
+function StepReview({ s, d, goto, setTerms, error }: { s: State; d?: Design; goto: (n: number) => void; setTerms: (v: boolean) => void; error?: string }) {
+  const o = s.order, custom = o.type === 'custom', ev = o.ev, draft = s.draft!;
+  const extras = addons.filter((a) => o.addons.includes(a.id) && addonFits(a.id, o.pkg));
+  return (
+    <>
+      <Section title="You" onEdit={() => goto(1)}><Rows rows={[['Name', o.you.name], ['Contact number', o.you.phone], ['Email', o.you.email], ['Threads', o.you.threads]]} /></Section>
+      <Section title="Order" onEdit={() => goto(2)}>
+        <Rows rows={[['Order type', custom ? 'Custom invitation design' : 'Catalogue design'],
+          ...(custom ? [['Your idea', o.custom.desc], ['Theme', o.custom.theme], ['Colours', o.custom.palette]] as [string, string][] : [['Design', d ? `${d.code} · ${d.name}` : ''], ['Colour theme', o.design.colour]] as [string, string][]),
+          ['Package', packageLabel(o.pkg)], ['Add-ons', extras.map((a) => a.label).join(', ') || 'None'], ['Pictures', s.refs.filter((u) => u.id).length ? `${s.refs.filter((u) => u.id).length} reference picture(s)` : '']]} />
+      </Section>
+      <Section title="Event" onEdit={() => goto(4)}>
+        <Rows rows={[['Event type', ev.type], ...(isCoupleEvent(ev.type) ? [['Bride', ev.bride], ['Groom', ev.groom], ['Bride’s parents', ev.bp], ['Groom’s parents', ev.gp]] : [['Name', ev.main]]) as [string, string][],
+          ['Date', niceDate(ev.date)], ['Time', ev.time], ['Venue', ev.venue], ['Wording', ev.wording], ['Colour notes', ev.colours], ['Music', ev.music], ['Needed by', niceDate(ev.need)]]} />
+      </Section>
+
+      <div className="mt-7 border border-line bg-white p-5">
+        {draft.lines.map((l) => <p key={l.label} className="flex justify-between gap-4 text-[0.92rem] text-ink-soft"><span>{l.label}</span><span>{money(l.amount)}</span></p>)}
+        <p className="mt-3 flex items-baseline justify-between gap-4 border-t border-line pt-3"><span>{custom ? 'Price' : 'Total to pay'}</span>
+          <span className={cx('font-serif leading-none', custom ? 'text-[1.8rem]' : 'text-[2.6rem]')} data-testid="review-total">{custom ? 'Quotation Pending' : money(draft.total)}</span></p>
+        {custom && <p className="mt-2 text-[0.86rem] text-ink-soft">Starting from {money(draft.total)} for what you chose. We’ll send your quotation; you pay only after you approve it.</p>}
+        <p className="mt-2 text-[0.84rem] text-ink-soft">Order number <strong className="font-medium text-ink">{draft.ref}</strong> (saved as a draft until you submit)</p>
+      </div>
+
+      <section className="mt-8" aria-labelledby="terms-title">
+        <h2 id="terms-title" className="font-serif text-[1.5rem]">Terms & conditions</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-[0.9rem] text-ink-soft">
+          {site.terms.map((t) => <li key={t.title}><strong className="font-medium text-ink">{t.title}:</strong> {t.text}</li>)}
+          {site.termsImportant.map((t) => <li key={t}>{t}</li>)}
+        </ul>
+        <Link to="/terms" target="_blank" className="mt-2 inline-block text-[0.9rem] underline underline-offset-4">Read the full Terms & Conditions</Link>
+        <label className="mt-4 flex cursor-pointer items-start gap-3" data-error={error ? 'true' : undefined} tabIndex={-1}>
+          <input type="checkbox" id="o-terms" checked={s.terms} onChange={(e) => setTerms(e.target.checked)} aria-invalid={!!error || undefined} className="mt-0.5 size-[22px] shrink-0 accent-[var(--color-ink)]" />
+          <span>I have read and agree to the Terms & Conditions.</span>
+        </label>
+        {error && <p role="alert" className="mt-1.5 text-[0.86rem] text-[#a5552f]">{error}</p>}
+      </section>
+
+      {!custom && <PaymentBox amount={draft.total} orderRef={draft.ref} />}
+    </>
+  );
+}

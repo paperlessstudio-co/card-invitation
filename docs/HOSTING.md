@@ -41,6 +41,8 @@ only video plays count.
 
 To rebuild by hand: **Deployments** → newest → **⋯** → **Retry build**, or ask Claude to push a change.
 
+> **Online orders** need R2 turned on and the admin secrets added before they go live. See [ORDERS.md](ORDERS.md).
+
 ## 2. Publishing future changes
 
 * Ask Claude for the change as usual. Claude makes it, tests it, and (after asking you) pushes it to the branch

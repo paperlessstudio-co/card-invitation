@@ -8,6 +8,7 @@ import { collections } from './data/collections';
 
 /** All routes to pre-render. */
 export const routes = ['/', '/collections', '/about', '/how-to-order', '/custom-design', '/contact', '/terms',
+  '/order', '/order/track', '/order/success', '/admin',
   ...collections.map((c) => `/collections/${c.slug}`), ...designs.map(designPath)];
 
 export function render(url: string, basename: string) {

@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
 import { addonPrice, designs, hasOwnPrices, money, packagePrice, pick, type Design } from '../data/catalogue';
-import { asset, customMessage } from '../lib/util';
-import { OrderButton } from './Order';
+import { asset, customOrderLink } from '../lib/util';
 import { Icon, Reveal, SectionHeading } from './ui';
 
 /** Numbered ordering steps. */
@@ -37,7 +36,7 @@ export function CustomBand() {
           </Reveal>
           <Reveal as="p" delay={170} className="mt-6 max-w-md border-l-2 border-rose pl-4 text-[0.9rem] text-ink-soft"><strong className="font-medium text-ink">{c.rsvpNote}</strong> {c.rsvpHelp}</Reveal>
           <Reveal delay={200} className="mt-8 flex flex-wrap gap-4">
-            <OrderButton title="Request a custom design" message={customMessage()} className="btn btn-solid">Request Custom Design</OrderButton>
+            <Link to={customOrderLink()} className="btn btn-solid">Request Custom Design</Link>
             <Link to="/custom-design" className="btn btn-ghost">How it works</Link>
           </Reveal>
         </div>

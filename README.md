@@ -28,6 +28,10 @@ scripts/                               prerender, asset check, end-to-end browse
 docs/ADDING-DESIGNS.md                 how to add new designs (no coding needed)
 ```
 
+## Online orders
+
+Customers order at `/order` (pay by DuitNow QR + upload receipt), track at `/order/track`; the studio manages orders at `/admin`. Setup and daily use: [docs/ORDERS.md](docs/ORDERS.md).
+
 ## Hosting
 
 Live on **Cloudflare Workers** (static site, `wrangler.jsonc`; builds automatically from branch `claude/stoic-knuth-26awbu`). Setup, custom domain,
