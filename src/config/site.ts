@@ -13,6 +13,12 @@ const revisions = 'Up to 2 minor revisions are included. Additional revisions ma
 /** RSVP add-on price (RM), for any package and for custom designs. */
 const rsvpPrice = 15;
 
+/** PDF add-on price (RM): a PDF of the video invitation's pages, for the Video and Combo packages. */
+const pdfPrice = 2;
+
+/** An add-on. `packages` limits it to those package ids (leave it out = every package). */
+type Addon = { id: string; label: string; price: number; text: string; packages?: string[] };
+
 export const site = {
   /** Studio name shown in the header, footer, page titles and order messages. */
   name: 'paperless.co',
@@ -76,12 +82,14 @@ export const site = {
       { id: 'video-image', label: 'Combo Package (Video + Static Image)', short: 'Combo · Video + Image', price: 15, text: 'The animated video plus the static image card — share both with your guests.' },
     ],
     /**
-     * Add-ons a customer can put on ANY package (the price is added to the package price).
-     * A design can override an add-on price in designs.json with the same id, e.g. "price": { "rsvp": 15 }.
+     * Add-ons a customer can put on a package (the price is added to the package price). `packages` limits an
+     * add-on to those packages (the PDF needs a video). A design can override an add-on price in designs.json with
+     * the same id, e.g. "price": { "rsvp": 15 }.
      */
     addons: [
       { id: 'rsvp', label: 'RSVP', price: rsvpPrice, text: 'Add RSVP for your guests to any package.' },
-    ],
+      { id: 'pdf', label: 'PDF of Video Invitation', price: pdfPrice, text: 'Every page of your video invitation as one PDF file, easy to share and print. With the Video or Combo package.', packages: ['video', 'video-image'] },
+    ] as Addon[],
     custom: {
       label: 'Custom Design',
       /** Starting price. RSVP is NOT included in it; RSVP is the same +RM15 add-on as for catalogue designs. */

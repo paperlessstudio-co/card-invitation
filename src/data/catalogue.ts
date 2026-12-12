@@ -84,6 +84,14 @@ export type PackageId = (typeof site.pricing.packages)[number]['id'];
 export const packages = site.pricing.packages;
 export const addons = site.pricing.addons;
 export const rsvpAddon = addons.find((a) => a.id === 'rsvp')!;
+/** True when an add-on can be put on this package (e.g. the PDF of the video needs the Video or Combo package). */
+export const addonFits = (id: string, pkg: string) => {
+  const a = addons.find((x) => x.id === id);
+  return !!a && (!a.packages || a.packages.includes(pkg));
+};
+/** The chosen add-ons that fit the package, in price-list order. */
+export const fittingAddons = (pkg: string, chosen: string[] = []) =>
+  addons.filter((a) => chosen.includes(a.id) && addonFits(a.id, pkg)).map((a) => a.id);
 
 /**
  * Price of one package for a design (per-design override, else the standard price list).
@@ -96,13 +104,17 @@ export const packagePrice = (d: Design, id: string): number | null =>
 export const addonPrice = (d: Design, id: string): number | null =>
   site.pricing.showPrices ? (d.price?.[id] ?? addons.find((a) => a.id === id)?.price ?? null) : null;
 
-/** Total for a package plus optional RSVP add-on. */
-export function totalPrice(d: Design, pkg: string, rsvp = false): number | null {
+/** Total for a package plus the chosen add-ons (ids; add-ons that don't fit the package are ignored). */
+export function totalPrice(d: Design, pkg: string, chosen: string[] = []): number | null {
   const base = packagePrice(d, pkg);
   if (base === null) return null;
-  if (!rsvp) return base;
-  const add = addonPrice(d, rsvpAddon.id);
-  return add === null ? null : base + add;
+  let total = base;
+  for (const id of fittingAddons(pkg, chosen)) {
+    const add = addonPrice(d, id);
+    if (add === null) return null;
+    total += add;
+  }
+  return total;
 }
 
 /** Lowest price for a design if pricing is switched on. */
@@ -117,9 +129,9 @@ export const money = (n: number) => `${site.pricing.currency}${n}`;
 /** True when a design has prices of its own (different from the standard list). */
 export const hasOwnPrices = (d: Design) => !!d.price && Object.keys(d.price).length > 0;
 
-/** "Combo Package (Video + Static Image) + RSVP add-on" */
-export const selectionLabel = (pkg: string, rsvp = false) =>
-  `${packages.find((p) => p.id === pkg)?.label ?? pkg}${rsvp ? ` + ${rsvpAddon.label} add-on` : ''}`;
+/** "Combo Package (Video + Static Image) + RSVP add-on + PDF of Video Invitation add-on" */
+export const selectionLabel = (pkg: string, chosen: string[] = []) =>
+  [packages.find((p) => p.id === pkg)?.label ?? pkg, ...fittingAddons(pkg, chosen).map((id) => `${addons.find((a) => a.id === id)!.label} add-on`)].join(' + ');
 
 /** Colour themes a customer can choose for a design: the colours as shown first, then the alternatives. */
 export const colourOptions = (d: Design): ColourOption[] => [

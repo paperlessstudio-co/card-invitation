@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { site } from '../config/site';
-import { addonPrice, byCode, colourOptions, colourPages, designPath, formatNames, labelText, money, packagePrice, packages, priceFrom, rsvpAddon, selectionLabel, similarDesigns, totalPrice, type ColourOption, type Design } from '../data/catalogue';
+import { addonFits, addonPrice, addons, byCode, colourOptions, colourPages, designPath, fittingAddons, formatNames, labelText, money, packagePrice, packages, priceFrom, rsvpAddon, selectionLabel, similarDesigns, totalPrice, type ColourOption, type Design } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, copyText, customMessage, cx, lockScroll, orderMessage } from '../lib/util';
 import { OrderButton } from './Order';
@@ -303,20 +303,21 @@ export function ColourThemePicker({ d, value, onChange }: { d: Design; value: st
 function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => void }) {
   const coll = collectionBySlug(d.collection);
   const [pkg, setPkg] = useState<string>(packages[0].id);
-  const [rsvp, setRsvp] = useState(false);
+  const [extras, setExtras] = useState<string[]>([]);
   const [colour, setColour] = useState(() => colourOptions(d)[0].name);
   const [text, setText] = useState(() => orderMessage(d, { pkg: packages[0].id }));
   const [copied, setCopied] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const selected = packages.find((p) => p.id === pkg) ?? packages[0];
-  const price = totalPrice(d, selected.id, rsvp);
-  const rsvpPrice = addonPrice(d, rsvpAddon.id);
+  const price = totalPrice(d, selected.id, extras);
   const similar = similarDesigns(d, 4);
   const cw = d.colourways[0];
   const chosen = colourOptions(d).find((o) => o.name === colour);
-  const choose = (id: string, withRsvp = rsvp, withColour = colour) => {
-    setPkg(id); setRsvp(withRsvp); setColour(withColour);
-    setText(orderMessage(d, { pkg: id, rsvp: withRsvp, colour: withColour }));
+  const choose = (id: string, withExtras = extras, withColour = colour) => {
+    // An add-on that doesn't fit the new package (the PDF needs a video) is dropped.
+    const fit = fittingAddons(id, withExtras);
+    setPkg(id); setExtras(fit); setColour(withColour);
+    setText(orderMessage(d, { pkg: id, addons: fit, colour: withColour }));
     setCopied(false);
   };
   useEffect(() => { if (!copied) return; const t = setTimeout(() => setCopied(false), 2200); return () => clearTimeout(t); }, [copied]);
@@ -356,7 +357,7 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
           </dl>
 
           <div className="mt-6 border-t border-line pt-5">
-            <ColourThemePicker d={d} value={colour} onChange={(c) => choose(pkg, rsvp, c)} />
+            <ColourThemePicker d={d} value={colour} onChange={(c) => choose(pkg, extras, c)} />
           </div>
 
           <fieldset className="mt-6 border-t border-line pt-5">
@@ -379,20 +380,26 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
               })}
             </div>
             <p className="mt-2.5 text-[0.82rem] text-ink-soft">{selected.text}</p>
-            <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 border border-dashed border-ink/30 px-4 py-3 transition-colors hover:border-ink/60 has-[:checked]:border-solid has-[:checked]:border-ink has-[:checked]:bg-ivory has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-mocha">
-              <span className="flex items-center gap-3">
-                <input type="checkbox" checked={rsvp} onChange={(e) => choose(pkg, e.target.checked)} className="size-4 shrink-0 accent-[var(--color-ink)]" />
-                <span>
-                  <span className="block text-[0.74rem] uppercase tracking-[0.12em]">Add {rsvpAddon.label}</span>
-                  <span className="block text-[0.78rem] text-ink-soft">{rsvpAddon.text}</span>
-                </span>
-              </span>
-              {rsvpPrice !== null && <span className="font-serif text-[1.2rem] leading-none">+{money(rsvpPrice)}</span>}
-            </label>
+            {addons.map((a, i) => {
+              const fits = addonFits(a.id, pkg);
+              const pr = addonPrice(d, a.id);
+              return (
+                <label key={a.id} className={cx('flex items-center justify-between gap-3 border border-dashed border-ink/30 px-4 py-3 transition-colors has-[:checked]:border-solid has-[:checked]:border-ink has-[:checked]:bg-ivory has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-mocha', i === 0 ? 'mt-4' : 'mt-2', fits ? 'cursor-pointer hover:border-ink/60' : 'cursor-not-allowed opacity-55')}>
+                  <span className="flex items-center gap-3">
+                    <input type="checkbox" checked={extras.includes(a.id)} disabled={!fits} onChange={(e) => choose(pkg, e.target.checked ? [...extras, a.id] : extras.filter((x) => x !== a.id))} className="size-4 shrink-0 accent-[var(--color-ink)]" />
+                    <span>
+                      <span className="block text-[0.74rem] uppercase tracking-[0.12em]">Add {a.label}</span>
+                      <span className="block text-[0.78rem] text-ink-soft">{a.text}</span>
+                    </span>
+                  </span>
+                  {pr !== null && <span className="whitespace-nowrap font-serif text-[1.2rem] leading-none">+{money(pr)}</span>}
+                </label>
+              );
+            })}
           </fieldset>
 
           <div className="mt-5 flex items-baseline justify-between gap-4 bg-ivory px-4 py-3.5" aria-live="polite">
-            <p className="text-[0.82rem] text-ink-soft">Selected: <strong className="font-medium text-ink">{selectionLabel(selected.id, rsvp)}</strong><span className="block">Colour theme: <strong className="font-medium text-ink">{colour}</strong></span></p>
+            <p className="text-[0.82rem] text-ink-soft">Selected: <strong className="font-medium text-ink">{selectionLabel(selected.id, extras)}</strong><span className="block">Colour theme: <strong className="font-medium text-ink">{colour}</strong></span></p>
             {price !== null && <p className="font-serif text-[1.6rem] leading-none">{money(price)}</p>}
           </div>
 

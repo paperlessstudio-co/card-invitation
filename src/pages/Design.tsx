@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { site } from '../config/site';
-import { addonPrice, colourOptions, colourPages, coverImage, designPath, designs, findDesign, isPortfolio, labelText, money, packagePrice, packages, rsvpAddon, selectionLabel, similarDesigns, totalPrice } from '../data/catalogue';
+import { addonFits, addonPrice, addons, colourOptions, colourPages, coverImage, designPath, designs, findDesign, fittingAddons, isPortfolio, labelText, money, packagePrice, packages, selectionLabel, similarDesigns, totalPrice } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, customMessage, cx, orderMessage } from '../lib/util';
 import { OrderButton } from '../components/Order';
@@ -21,11 +21,11 @@ export default function DesignPage() {
   const [cw, setCw] = useState(0);
   const [slide, setSlide] = useState(0);
   const [pkg, setPkg] = useState<string>(packages[0].id);
-  const [rsvp, setRsvp] = useState(false);
+  const [extras, setExtras] = useState<string[]>([]);
   const [colourName, setColourName] = useState(() => (d ? colourOptions(d)[0].name : ''));
   const [zoom, setZoom] = useState(false);
 
-  useEffect(() => { setCw(0); setSlide(0); setPkg(packages[0].id); setRsvp(false); setColourName(d ? colourOptions(d)[0].name : ''); }, [param]);
+  useEffect(() => { setCw(0); setSlide(0); setPkg(packages[0].id); setExtras([]); setColourName(d ? colourOptions(d)[0].name : ''); }, [param]);
   useSeo({
     title: d ? `${d.name} (${d.code}) — ${d.occasion}` : 'Design not found',
     description: d ? `${d.description ? d.description + ' ' : ''}Digital ${d.occasion.toLowerCase()} invitation, available as a static card or animated video. Design code ${d.code}.` : 'Design not found',
@@ -69,8 +69,9 @@ export default function DesignPage() {
   const related = similarDesigns(d, 4);
   const current = slides[slide];
   const selected = packages.find((p) => p.id === pkg) ?? packages[0];
-  const selectedPrice = totalPrice(d, selected.id, rsvp);
-  const rsvpPrice = addonPrice(d, rsvpAddon.id);
+  const selectedPrice = totalPrice(d, selected.id, extras);
+  // An add-on that doesn't fit the new package (the PDF needs a video) is dropped.
+  const choosePkg = (id: string) => { setPkg(id); setExtras((x) => fittingAddons(id, x)); };
   // Every colour option with artwork switches the gallery: a colourway, or a colour theme's colour preview.
   // The same page stays open; from the video or a mockup it jumps to the invitation in the new colours.
   const artIndex = d.mockups.length ? 1 : 0;
@@ -145,7 +146,7 @@ export default function DesignPage() {
                 {packages.map((p) => {
                   const pr = packagePrice(d, p.id);
                   return (
-                    <button key={p.id} type="button" role="radio" aria-checked={pkg === p.id} onClick={() => setPkg(p.id)}
+                    <button key={p.id} type="button" role="radio" aria-checked={pkg === p.id} onClick={() => choosePkg(p.id)}
                       className={cx('flex items-center justify-between gap-2 border px-3.5 py-3 text-left transition last:odd:col-span-2', pkg === p.id ? 'border-ink bg-ink text-paper' : 'border-line hover:border-ink/50')}>
                       <span className="text-[0.72rem] uppercase leading-snug tracking-[0.12em]">{p.short}</span>
                       {pr !== null && <span className="font-serif text-[1.25rem] leading-none">{money(pr)}</span>}
@@ -153,13 +154,19 @@ export default function DesignPage() {
                   );
                 })}
               </div>
-              <label className="mt-2 flex cursor-pointer items-center justify-between gap-3 border border-dashed border-ink/30 px-3.5 py-3 transition-colors hover:border-ink/60 has-[:checked]:border-solid has-[:checked]:border-ink has-[:checked]:bg-ivory has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-mocha">
-                <span className="flex items-center gap-3">
-                  <input type="checkbox" checked={rsvp} onChange={(e) => setRsvp(e.target.checked)} className="size-4 shrink-0 accent-[var(--color-ink)]" />
-                  <span className="text-[0.72rem] uppercase leading-snug tracking-[0.12em]">Add {rsvpAddon.label}<span className="block normal-case tracking-normal text-[0.78rem] text-ink-soft">{rsvpAddon.text}</span></span>
-                </span>
-                {rsvpPrice !== null && <span className="font-serif text-[1.2rem] leading-none">+{money(rsvpPrice)}</span>}
-              </label>
+              {addons.map((a) => {
+                const fits = addonFits(a.id, pkg);
+                const pr = addonPrice(d, a.id);
+                return (
+                  <label key={a.id} className={cx('mt-2 flex items-center justify-between gap-3 border border-dashed border-ink/30 px-3.5 py-3 transition-colors has-[:checked]:border-solid has-[:checked]:border-ink has-[:checked]:bg-ivory has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-mocha', fits ? 'cursor-pointer hover:border-ink/60' : 'cursor-not-allowed opacity-55')}>
+                    <span className="flex items-center gap-3">
+                      <input type="checkbox" checked={extras.includes(a.id)} disabled={!fits} onChange={(e) => setExtras((x) => (e.target.checked ? [...x, a.id] : x.filter((y) => y !== a.id)))} className="size-4 shrink-0 accent-[var(--color-ink)]" />
+                      <span className="text-[0.72rem] uppercase leading-snug tracking-[0.12em]">Add {a.label}<span className="block normal-case tracking-normal text-[0.78rem] text-ink-soft">{a.text}</span></span>
+                    </span>
+                    {pr !== null && <span className="whitespace-nowrap font-serif text-[1.2rem] leading-none">+{money(pr)}</span>}
+                  </label>
+                );
+              })}
               <p className="mt-3 text-[0.85rem] text-ink-soft">{selected.text} <span className="whitespace-nowrap">{site.pricing.note}.</span></p>
             </div>
 
@@ -172,10 +179,10 @@ export default function DesignPage() {
             </div>
 
             <div className="mt-7">
-              <p className="mb-3 flex items-baseline justify-between gap-4 bg-ivory px-4 py-3 text-[0.82rem] text-ink-soft" aria-live="polite">Selected: <span><strong className="font-medium text-ink">{selectionLabel(selected.id, rsvp)}</strong><span className="block">Colour theme: <strong className="font-medium text-ink">{colourName}</strong></span></span>{selectedPrice !== null && <span className="ml-auto font-serif text-[1.4rem] leading-none text-ink">{money(selectedPrice)}</span>}</p>
-              <OrderButton title={`Enquire about ${d.code}`} message={orderMessage(d, { pkg, rsvp, colour: colourName })} className="btn btn-solid w-full !py-4"><Icon.threads />Enquire via Threads{selectedPrice !== null ? ` · ${money(selectedPrice)}` : ''}</OrderButton>
+              <p className="mb-3 flex items-baseline justify-between gap-4 bg-ivory px-4 py-3 text-[0.82rem] text-ink-soft" aria-live="polite">Selected: <span><strong className="font-medium text-ink">{selectionLabel(selected.id, extras)}</strong><span className="block">Colour theme: <strong className="font-medium text-ink">{colourName}</strong></span></span>{selectedPrice !== null && <span className="ml-auto font-serif text-[1.4rem] leading-none text-ink">{money(selectedPrice)}</span>}</p>
+              <OrderButton title={`Enquire about ${d.code}`} message={orderMessage(d, { pkg, addons: extras, colour: colourName })} className="btn btn-solid w-full !py-4"><Icon.threads />Enquire via Threads{selectedPrice !== null ? ` · ${money(selectedPrice)}` : ''}</OrderButton>
               <OrderButton title="Request a custom design" message={customMessage(`${d.name} (${d.code})`)} className="btn btn-outline mt-3 w-full">Request Custom Design</OrderButton>
-              <p className="mt-3 text-[0.78rem] text-ink-soft">Opens our {site.ordering.channelName} profile {site.ordering.handle} and copies your enquiry (“{d.code} · {selectionLabel(selected.id, rsvp)} · {colourName}”). Nothing is sent automatically — tap Message, paste and send. Full payment is made after you message us, before design work begins — nothing is charged on this website. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
+              <p className="mt-3 text-[0.78rem] text-ink-soft">Opens our {site.ordering.channelName} profile {site.ordering.handle} and copies your enquiry (“{d.code} · {selectionLabel(selected.id, extras)} · {colourName}”). Nothing is sent automatically — tap Message, paste and send. Full payment is made after you message us, before design work begins — nothing is charged on this website. <Link to="/terms" className="underline underline-offset-2">Terms</Link></p>
             </div>
 
             <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-[0.88rem]">

@@ -93,7 +93,7 @@ Field notes:
 * **colourways** — add more blocks for extra colour versions (each with its own image). `swatches` are the colour chips shown on the page.
 * **price** *(optional)* — `"price": { "image": 10, "video": 15, "video-image": 20 }` overrides the standard price list for
   this design (keys are the package ids in `site.ts`: `image`, `video`, `video-image`; add `"rsvp"` only to change the
-  RSVP add-on for this design). Today only W02, W03, E05 and W06 have their own prices.
+  RSVP add-on for this design). Today only W02, W03, E05, W06 and E06 have their own prices.
 * **colourThemes** — 1–2 alternative colour themes customers can choose, each with a colour preview of the same
   artwork, e.g. `{ "name": "Sage & Ivory", "palette": "Sage & Green", "swatches": [...], "image":
   "portfolio/W01/themes/sage-and-ivory/invitation.webp", "thumb": ".../invitation-sm.webp" }` (+ `"pages"` when the
@@ -139,7 +139,8 @@ Open `src/config/site.ts`:
 
 * `pricing.packages` — the standard price list (Static Image RM8, Video RM12, Combo Package RM15).
   Change a `price`, rename a `label`, or add a package. `showPrices: false` hides all prices.
-* `pricing.addons` — RSVP add-on (+RM15), can be added to any package (the constant `rsvpPrice` at the top of the file).
+* `pricing.addons` — RSVP add-on (+RM15), can be added to any package (the constant `rsvpPrice` at the top of the file);
+  PDF of Video Invitation add-on (+RM2, constant `pdfPrice`), only with the Video and Combo packages (`packages` on the add-on).
 * `pricing.custom` — Custom Design "Starting from RM25", RSVP not included (RSVP add-on +RM15).
 * Per-design prices live in `designs.json` (`"price"`), see above. Every price on the site is read through
   `packagePrice()` / `addonPrice()` / `totalPrice()` in `src/data/catalogue.ts`.
