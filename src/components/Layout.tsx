@@ -123,6 +123,11 @@ export default function Layout() {
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">Skip to content</a>
       <OrderProvider>
+        {site.pricing.promo.active && (
+          <p className="bg-ink px-4 py-2 text-center text-[0.7rem] uppercase tracking-[0.18em] text-paper">
+            <Link to="/collections" className="hover:underline">{site.pricing.promo.banner}</Link>
+          </p>
+        )}
         <Header />
         <main id="main" key={loc.pathname} className="page-enter"><Outlet /></main>
         <DesignModalHost />

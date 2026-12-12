@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { designPath, designsIn, labelText, money, priceFrom, type Design } from '../data/catalogue';
+import { designPath, designsIn, labelText, money, onPromo, packagePrice, packages, priceFrom, type Design } from '../data/catalogue';
 import { collectionBySlug, type Collection } from '../data/collections';
+import { site } from '../config/site';
 import { asset, cx } from '../lib/util';
 import { Icon, Reveal } from './ui';
 import { plainClick, useDesignModal } from './DesignModal';
@@ -32,6 +33,7 @@ export function ProductCard({ d, delay = 0, priority = false }: { d: Design; del
           )}
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
             {d.labels?.map((l) => <span key={l} className="tag tag-label">{labelText[l]}</span>)}
+            {packages.filter((p) => onPromo(d, p.id)).map((p) => <span key={p.id} className="tag tag-promo">{site.pricing.promo.label} · Combo {money(packagePrice(d, p.id)!)}</span>)}
             {d.formats.includes('video') && <span className="tag inline-flex items-center gap-1"><Icon.film />Video</span>}
           </div>
           {d.kind !== 'portfolio' && <span className="absolute right-3 top-3 tag">Sample</span>}

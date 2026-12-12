@@ -71,6 +71,19 @@ export const site = {
    */
   pricing: {
     showPrices: true,
+    /**
+     * PROMO (owner, 2026-12-12): "promo for all combo video n static for only RM10".
+     * While `active` is true, every catalogue design's package listed in `prices` costs that amount (the normal
+     * price is shown crossed out). Custom designs are not included. To END the promo: set active to false.
+     */
+    promo: {
+      active: true,
+      label: 'Promo',
+      /** Promo price per package id, for every catalogue design. */
+      prices: { 'video-image': 10 } as Record<string, number>,
+      /** Line in the banner at the top of every page. */
+      banner: 'Promo: Combo Package (Video + Static Image) only RM10 for every design',
+    },
     currency: 'RM',
     /** Small print under the price list. */
     note: 'One event · one video · one image',

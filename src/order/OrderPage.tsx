@@ -4,8 +4,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { site } from '../config/site';
+import { PackagePrice } from '../components/ui';
 import { collections } from '../data/collections';
-import { addonFits, addonPrice, addons, byCode, colourOptions, designs, money, packagePrice, packages, priceFrom, type Design } from '../data/catalogue';
+import { addonFits, addonPrice, addons, byCode, onPromo, colourOptions, designs, money, packagePrice, packages, priceFrom, type Design } from '../data/catalogue';
 import { useSeo } from '../lib/seo';
 import { asset, cx } from '../lib/util';
 import { ApiError, checkFile, post, uploadFile, type UploadKind } from './api';
@@ -337,8 +338,9 @@ function StepPackage({ s, d, edit }: { s: State; d?: Design; edit: (fn: (o: Orde
         <div className="grid gap-2.5">
           {packages.map((p) => {
             const price = custom ? site.pricing.custom.packages[p.id] : d ? packagePrice(d, p.id) : null;
-            return <Choice key={p.id} name="pkg" checked={o.pkg === p.id} onSelect={() => choose(p.id)} title={p.label} text={p.text}
-              price={price != null ? <>{custom && <span className="mr-1 font-sans text-[0.75rem]">from</span>}{money(price)}</> : null} />;
+            const promo = !custom && d && onPromo(d, p.id);
+            return <Choice key={p.id} name="pkg" checked={o.pkg === p.id} onSelect={() => choose(p.id)} title={promo ? `${p.label} · ${site.pricing.promo.label}` : p.label} text={p.text}
+              price={price != null ? (promo ? <PackagePrice d={d!} id={p.id} /> : <>{custom && <span className="mr-1 font-sans text-[0.75rem]">from</span>}{money(price)}</>) : null} />;
           })}
         </div>
       </fieldset>

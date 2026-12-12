@@ -87,6 +87,7 @@
   .chip[aria-pressed='true'] { @apply border-ink bg-ink text-paper; }
   .tag { @apply inline-block text-[0.62rem] uppercase tracking-[0.2em] text-ink-soft border border-line/90 px-2 py-0.5 bg-paper/80 backdrop-blur-sm; }
   .tag-label { @apply border-mocha bg-mocha text-paper; }
+  .tag-promo { @apply border-ink bg-ink text-paper; }
 
   .field { @apply w-full border border-line bg-paper px-4 py-3 text-sm text-ink placeholder:text-taupe focus:border-mocha focus:outline-none; border-radius: 1px; }
 }

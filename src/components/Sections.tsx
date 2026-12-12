@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
-import { addonPrice, designs, hasOwnPrices, money, packagePrice, pick, type Design } from '../data/catalogue';
+import { addonPrice, designs, hasOwnPrices, money, onPromo, packagePrice, pick, promoPrice, regularPrice, type Design } from '../data/catalogue';
 import { asset, customOrderLink } from '../lib/util';
-import { Icon, Reveal, SectionHeading } from './ui';
+import { Icon, PromoTag, Reveal, SectionHeading } from './ui';
 
 /** Numbered ordering steps. */
 export function Steps() {
@@ -58,7 +58,9 @@ export function CustomBand() {
  */
 export function PriceList({ withCustom = true, design }: { withCustom?: boolean; design?: Design }) {
   const p = site.pricing;
-  const priceOf = (id: string, standard: number) => (design ? packagePrice(design, id) : p.showPrices ? standard : null);
+  const priceOf = (id: string, standard: number) => (design ? packagePrice(design, id) : p.showPrices ? (promoPrice(id) ?? standard) : null);
+  const promoOf = (id: string, standard: number) => (design ? onPromo(design, id) : p.showPrices && promoPrice(id) !== null && promoPrice(id)! < standard);
+  const normalOf = (id: string, standard: number) => (design ? regularPrice(design, id) : standard);
   const someOwn = !design && designs.some(hasOwnPrices);
   return (
     <div className="mx-auto max-w-3xl">
@@ -69,10 +71,10 @@ export function PriceList({ withCustom = true, design }: { withCustom?: boolean;
             <Reveal as="li" key={pk.id} delay={i * 80} className="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-5 border-b border-line py-6 sm:gap-x-8">
               <span className="min-w-[1.6rem] text-[0.7rem] tracking-[0.2em] text-taupe">{String(i + 1).padStart(2, '0')}</span>
               <span>
-                <span className="block font-serif text-[1.55rem] leading-tight sm:text-[1.9rem]">{pk.label}</span>
-                <span className="mt-1 block text-[0.9rem] text-ink-soft">{pk.text}</span>
+                <span className="block font-serif text-[1.55rem] leading-tight sm:text-[1.9rem]">{pk.label}{promoOf(pk.id, pk.price) && <PromoTag />}</span>
+                <span className="mt-1 block text-[0.9rem] text-ink-soft">{pk.text}{promoOf(pk.id, pk.price) && !design && <strong className="font-medium text-ink"> Promo: RM{pr} for every design.</strong>}</span>
               </span>
-              <span className="font-serif text-[1.9rem] leading-none sm:text-[2.4rem]">{pr !== null ? money(pr) : '—'}</span>
+              <span className="whitespace-nowrap font-serif text-[1.9rem] leading-none sm:text-[2.4rem]">{promoOf(pk.id, pk.price) && <s className="mr-2 font-sans text-[0.55em] opacity-60">{money(normalOf(pk.id, pk.price)!)}</s>}{pr !== null ? money(pr) : '—'}</span>
             </Reveal>
           );
         })}

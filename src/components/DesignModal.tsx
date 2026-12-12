@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { site } from '../config/site';
-import { addonFits, addonPrice, addons, byCode, colourOptions, colourPages, designPath, fittingAddons, formatNames, labelText, money, packagePrice, packages, priceFrom, rsvpAddon, selectionLabel, similarDesigns, totalPrice, type ColourOption, type Design } from '../data/catalogue';
+import { addonFits, addonPrice, addons, byCode, onPromo, colourOptions, colourPages, designPath, fittingAddons, formatNames, labelText, money, packagePrice, packages, priceFrom, rsvpAddon, selectionLabel, similarDesigns, totalPrice, type ColourOption, type Design } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, copyText, cx, lockScroll, orderMessage, orderLink, customOrderLink } from '../lib/util';
 import { OrderButton } from './Order';
-import { Icon } from './ui';
+import { Icon, PackagePrice, PromoTag } from './ui';
 
 /*
  * Design Details Modal.
@@ -372,9 +372,9 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
                     <input type="radio" name={`pkg-${d.code}`} value={p.id} checked={pkg === p.id} onChange={() => choose(p.id)} className="sr-only" />
                     <span className="flex items-center gap-3">
                       <span aria-hidden className={cx('grid size-4 shrink-0 place-items-center rounded-full border', pkg === p.id ? 'border-paper' : 'border-ink/40')}>{pkg === p.id && <span className="size-2 rounded-full bg-paper" />}</span>
-                      <span className="text-[0.74rem] uppercase leading-snug tracking-[0.12em]">{p.label}</span>
+                      <span className="text-[0.74rem] uppercase leading-snug tracking-[0.12em]">{p.label}{onPromo(d, p.id) && <PromoTag />}</span>
                     </span>
-                    {pr !== null && <span className="font-serif text-[1.3rem] leading-none">{money(pr)}</span>}
+                    {pr !== null && <PackagePrice d={d} id={p.id} className="font-serif text-[1.3rem] leading-none" />}
                   </label>
                 );
               })}

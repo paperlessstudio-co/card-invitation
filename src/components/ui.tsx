@@ -1,5 +1,22 @@
 import { useEffect, useRef, useState, type ReactNode, type ElementType } from 'react';
 import { cx } from '../lib/util';
+import { money, onPromo, packagePrice, regularPrice, type Design } from '../data/catalogue';
+
+/** A package price for a design; during a promo the normal price is shown crossed out before it. */
+export function PackagePrice({ d, id, className = '' }: { d: Design; id: string; className?: string }) {
+  const pr = packagePrice(d, id);
+  if (pr === null) return null;
+  const promo = onPromo(d, id);
+  return (
+    <span className={cx('whitespace-nowrap', className)}>
+      {promo && <s className="mr-1.5 font-sans text-[0.62em] opacity-60" aria-label={`Normal price ${money(regularPrice(d, id)!)}`}>{money(regularPrice(d, id)!)}</s>}
+      {money(pr)}
+    </span>
+  );
+}
+
+/** Small "Promo" tag next to a package on promo. */
+export const PromoTag = ({ className = '' }: { className?: string }) => <span className={cx('tag tag-promo ml-2 align-middle', className)}>{'Promo'}</span>;
 
 /** Fades/slides content in when it scrolls into view. */
 export function Reveal({ children, as: Tag = 'div', className = '', delay = 0, img = false }: { children: ReactNode; as?: ElementType; className?: string; delay?: number; img?: boolean }) {

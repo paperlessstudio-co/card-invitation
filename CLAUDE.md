@@ -57,6 +57,14 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 
 ## Pricing (owner's rules, 2026-12-07)
 
+* **PROMO ON (owner, 2026-12-12): "promo for all combo video n static for only RM10. later kalau dah habis promo i
+  will update u".** `site.ts` → `pricing.promo` (`active: true`, `prices: { 'video-image': 10 }`): the Combo Package
+  is RM10 on **every catalogue design** (standard and own-price designs; custom designs not included). `packagePrice()`
+  returns the promo price, `regularPrice()` the normal one (shown crossed out), `onPromo()` says if it applies. Shown as:
+  banner above the header, "Promo · Combo RM10" tag on cards, Promo tag + ~~normal~~ RM10 in the modal, design page,
+  price list and order form; the order's price line on the server says "(Promo)". Totals add RSVP/PDF on top
+  (Combo + RSVP = RM25). **To end the promo when the owner says so:** set `promo.active` to `false` in `site.ts`, and
+  `PROMO_COMBO = null` in `scripts/e2e.mjs` and `scripts/e2e-orders.mjs`; everything goes back to the normal prices below.
 * **Standard prices** (`site.ts` → `pricing.packages`, used by every design without its own prices):
   Static Image Invitation RM8 · Video Invitation RM12 · Combo Package (Video + Static Image) RM15.
 * **W02, W03, E05, W06, E06 only** have their own prices in `designs.json` (`"price"`):

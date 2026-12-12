@@ -53,6 +53,8 @@ try {
   const noSideScroll = async (label) => ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${label}: no sideways scroll at 390px`);
 
   /* ---------- catalogue order from a design link ---------- */
+  // PROMO (owner, 2026-12-12): every Combo RM10 (site.ts pricing.promo). Set PROMO_COMBO to null when it ends.
+  const PROMO_COMBO = 10, comboTotal = `RM${(PROMO_COMBO ?? 20) + 15 + 2}`;
   console.log('Catalogue order (E05 · Combo + RSVP + PDF)');
   await page.goto(BASE + '/order?code=E05&package=video-image&addons=rsvp,pdf', { waitUntil: 'networkidle' });
   ok(await page.getByText('You’re ordering').isVisible(), 'design from the link is shown on step 1');
@@ -66,7 +68,7 @@ try {
   ok(await page.getByText('E05 ·').first().isVisible(), 'step 2 shows the selected design');
   await cont();
   ok(await page.locator('input[name="addon-pdf"]').isChecked(), 'PDF add-on carried from the link');
-  ok((await page.getByTestId('order-total').textContent()) === 'RM37', 'running total RM37 (catalogue prices)');
+  ok((await page.getByTestId('order-total').textContent()) === comboTotal, `running total ${comboTotal} (catalogue prices)`);
   await cont();
   await page.selectOption('#o-ev-type', 'Kahwin / Wedding');
   ok(await page.locator('#o-ev-bride').isVisible() && await page.locator('#o-ev-main').count() === 0, 'wedding asks for bride and groom');
@@ -84,8 +86,8 @@ try {
   await page.fill('#o-ev-need', inDays(30));
   await cont();
   await page.getByTestId('review-total').waitFor();
-  ok((await page.getByTestId('review-total').textContent()) === 'RM37', 'review total from the server is RM37');
-  ok((await page.getByTestId('pay-amount').textContent()) === 'RM37', 'payment box asks for RM37');
+  ok((await page.getByTestId('review-total').textContent()) === comboTotal, `review total from the server is ${comboTotal}`);
+  ok((await page.getByTestId('pay-amount').textContent()) === comboTotal, `payment box asks for ${comboTotal}`);
   ok(await page.locator('img[src="/payment/duitnow-qr.jpg"]').first().isVisible(), 'studio QR shown');
   await page.getByRole('button', { name: 'Enlarge QR' }).click();
   ok(await page.getByRole('dialog', { name: 'Payment QR code' }).isVisible(), 'QR enlarges');

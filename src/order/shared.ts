@@ -4,7 +4,7 @@
  * show a different price than the design cards. The server recalculates every total with these functions.
  */
 import { site } from '../config/site';
-import { addons, byCode, colourOptions, fittingAddons, packagePrice, addonPrice, packages, type Design } from '../data/catalogue';
+import { addons, byCode, colourOptions, fittingAddons, onPromo, packagePrice, addonPrice, packages, type Design } from '../data/catalogue';
 
 export const EVENT_TYPES = ['Tunang / Engagement', 'Kahwin / Wedding', 'Aqiqah', 'Cukur Jambul', 'Birthday', 'Baby Shower', 'Gender Reveal', 'Other Events'] as const;
 /** Events that ask for the bride's and groom's names. */
@@ -171,7 +171,7 @@ export function priceOrder(o: OrderInput): Priced | null {
   if (!d) return null;
   const base = packagePrice(d, pkg.id);
   if (base === null) return null;
-  const lines: PriceLine[] = [{ label: `${d.code} · ${pkg.label}`, amount: base }];
+  const lines: PriceLine[] = [{ label: `${d.code} · ${pkg.label}${onPromo(d, pkg.id) ? ` (${site.pricing.promo.label})` : ''}`, amount: base }];
   for (const id of chosen) {
     const p = addonPrice(d, id);
     if (p === null) return null;

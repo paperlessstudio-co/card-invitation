@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { site } from '../config/site';
-import { addonFits, addonPrice, addons, colourOptions, colourPages, coverImage, designPath, designs, findDesign, fittingAddons, isPortfolio, labelText, money, packagePrice, packages, selectionLabel, similarDesigns, totalPrice } from '../data/catalogue';
+import { addonFits, addonPrice, addons, onPromo, colourOptions, colourPages, coverImage, designPath, designs, findDesign, fittingAddons, isPortfolio, labelText, money, packagePrice, packages, selectionLabel, similarDesigns, totalPrice } from '../data/catalogue';
 import { collectionBySlug } from '../data/collections';
 import { asset, cx, orderMessage, orderLink, customOrderLink } from '../lib/util';
 import { OrderButton } from '../components/Order';
@@ -10,7 +10,7 @@ import { ProductCard } from '../components/Cards';
 import { VideoPreview } from '../components/Media';
 import { PriceList } from '../components/Sections';
 import { ColourThemePicker, CopyCodeButton, ShareButton } from '../components/DesignModal';
-import { Icon, Reveal } from '../components/ui';
+import { Icon, PackagePrice, PromoTag, Reveal } from '../components/ui';
 import NotFound from './NotFound';
 
 type Slide = { kind: 'image'; src: string; thumb: string; alt: string } | { kind: 'video'; src: string; poster: string };
@@ -148,8 +148,8 @@ export default function DesignPage() {
                   return (
                     <button key={p.id} type="button" role="radio" aria-checked={pkg === p.id} onClick={() => choosePkg(p.id)}
                       className={cx('flex items-center justify-between gap-2 border px-3.5 py-3 text-left transition last:odd:col-span-2', pkg === p.id ? 'border-ink bg-ink text-paper' : 'border-line hover:border-ink/50')}>
-                      <span className="text-[0.72rem] uppercase leading-snug tracking-[0.12em]">{p.short}</span>
-                      {pr !== null && <span className="font-serif text-[1.25rem] leading-none">{money(pr)}</span>}
+                      <span className="text-[0.72rem] uppercase leading-snug tracking-[0.12em]">{p.short}{onPromo(d, p.id) && <PromoTag />}</span>
+                      {pr !== null && <PackagePrice d={d} id={p.id} className="font-serif text-[1.25rem] leading-none" />}
                     </button>
                   );
                 })}

@@ -97,8 +97,24 @@ export const fittingAddons = (pkg: string, chosen: string[] = []) =>
  * Price of one package for a design (per-design override, else the standard price list).
  * THE single source of every price shown on the site.
  */
-export const packagePrice = (d: Design, id: string): number | null =>
+export const packagePrice = (d: Design, id: string): number | null => {
+  const regular = regularPrice(d, id);
+  const promo = promoPrice(id);
+  return regular !== null && promo !== null && promo < regular ? promo : regular;
+};
+
+/** Normal price of a package for a design, without any promo (shown crossed out during a promo). */
+export const regularPrice = (d: Design, id: string): number | null =>
   site.pricing.showPrices ? (d.price?.[id] ?? packages.find((p) => p.id === id)?.price ?? null) : null;
+
+/** Promo price of a package while the promo in site.ts is on, else null. */
+export const promoPrice = (id: string): number | null => {
+  const pr = site.pricing.promo;
+  return pr.active ? (pr.prices[id] ?? null) : null;
+};
+
+/** True when this design's package is on promo right now (promo price lower than the normal price). */
+export const onPromo = (d: Design, id: string) => packagePrice(d, id) !== regularPrice(d, id);
 
 /** Price of an add-on (e.g. RSVP) for a design: per-design override, else the standard add-on price. */
 export const addonPrice = (d: Design, id: string): number | null =>
