@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom';
 import { site } from '../config/site';
 import { PackagePrice } from '../components/ui';
+import { Watermark } from '../components/Media';
 import { collections } from '../data/collections';
 import { addonFits, addonPrice, addons, byCode, customPricing, designPackages, onPromo, colourOptions, designs, money, packagePrice, packages, priceFrom, promoFor, subsOf, type Design } from '../data/catalogue';
 import { useSeo } from '../lib/seo';
@@ -311,7 +312,7 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
                   <li key={x.code}>
                     <button type="button" onClick={() => pick(x)} aria-pressed={x.code === o.design.code}
                       className={cx('block w-full overflow-hidden border bg-white text-left', x.code === o.design.code ? 'border-ink outline outline-1 outline-ink' : 'border-line hover:border-taupe')}>
-                      <span className="block aspect-[9/14] overflow-hidden bg-cream"><img src={asset(x.colourways[0].thumb)} alt="" loading="lazy" className="size-full object-cover object-top" /></span>
+                      <span className="relative block aspect-[9/14] overflow-hidden bg-cream"><img src={asset(x.colourways[0].thumb)} alt="" loading="lazy" className="size-full object-cover object-top" /><Watermark /></span>
                       <span className="block px-2.5 py-2 text-[0.86rem] leading-snug"><strong className="block font-medium">{x.code}</strong>{shortName(x)}{priceFrom(x) !== null && <span className="block text-ink-soft">from {money(priceFrom(x)!)}</span>}</span>
                     </button>
                   </li>

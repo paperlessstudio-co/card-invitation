@@ -186,6 +186,25 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   paperless.co tokens/fonts (suggested #F5EFE7 / #DED0BF / #604C3E / #FFFFFF are already matched by ivory/beige/mocha);
   no extra animations, clutter or oversized buttons.
 
+## Watermark on the website (owner, 2026-12-12)
+
+* Owner: "all design in my website can u put small watermark at every video n image — SAMPLE • paperlessstudio.co".
+  `<Watermark />` (`src/components/Media.tsx`, text `WATERMARK`, styles `.wm` / `.wm-md` in `index.css`) is a small
+  pill laid over the centre of every design picture and video on the public site: cards, collection covers, home
+  hero, modal (static + video), design page (gallery + zoom), similar designs, order-form design picker. Very small
+  thumbnails (page strips, prev/next, colour-option tiles, the order summary) have none. Put it inside the positioned
+  box that holds the picture (the picture is centred there). Not shown in the Studio Manager (/admin).
+* It is an on-screen overlay: the files themselves stay the clean web copies (originals never altered). Public videos
+  have `controlsList="nodownload nofullscreen"` and no picture-in-picture (fullscreen would hide the overlay);
+  right-click and iPhone long-press "Save" are blocked on watermarked media (`main.tsx`, `.wm` CSS).
+
+## Studio Manager typing fix (2026-12-12)
+
+* `Sheet` in `src/admin/kit.tsx` must only focus itself when it opens: callers pass a new `onClose` on every render,
+  so it is kept in a ref. Before the fix every key typed in the design editor (and every other admin sheet) moved
+  focus back to the sheet, so only one letter stayed and the phone keyboard closed. `npm run test:studio` types key
+  by key to catch this.
+
 ## Cataloguing uploaded designs (standing instruction from the owner)
 
 Whenever the owner uploads completed invitation designs (Google Drive folder *My Design*,

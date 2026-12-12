@@ -5,7 +5,7 @@ import { collections } from '../data/collections';
 import { asset } from '../lib/util';
 import { useSeo } from '../lib/seo';
 import { ArtFan, CollectionCard, ProductCard } from '../components/Cards';
-import { AmbientVideo } from '../components/Media';
+import { AmbientVideo, Watermark } from '../components/Media';
 import { CustomBand, PricingTeaser, Steps } from '../components/Sections';
 import { Icon, Reveal, SectionHeading } from '../components/ui';
 
@@ -36,16 +36,19 @@ function Hero() {
           {hero[0] && (
             <Reveal img className="absolute right-0 top-0 w-[46%] sm:w-[40%] z-10">
               <img src={asset(hero[0].colourways[0].image)} alt={`${hero[0].name} invitation`} width={1080} height={1920} fetchPriority="high" className="w-full drop-shadow-[0_30px_40px_rgba(40,25,15,.35)]" />
+              <Watermark />
             </Reveal>
           )}
           {heroVideo?.video && (
             <Reveal img delay={250} className="absolute left-0 top-[8%] w-[40%] sm:w-[34%] z-20 shadow-[0_30px_60px_-20px_rgba(40,25,15,.5)]">
               <AmbientVideo src={heroVideo.video.src} poster={heroVideo.video.poster} className="w-full aspect-[9/16] object-cover bg-cream" label={`${heroVideo.name} animated invitation`} />
+              <Watermark />
             </Reveal>
           )}
           {hero[2] && (
             <Reveal img delay={450} className="absolute bottom-0 left-[36%] sm:left-[38%] w-[30%] sm:w-[26%] z-30">
               <img src={asset(hero[2].colourways[0].thumb)} alt={`${hero[2].name} invitation`} width={540} height={960} className="w-full drop-shadow-[0_24px_32px_rgba(40,25,15,.4)]" />
+              <Watermark />
             </Reveal>
           )}
           <p className="absolute bottom-4 left-0 z-40 hidden sm:block font-script text-[2.5rem] leading-[1.05] text-mocha -rotate-6">Your moments,<br />beautifully invited.</p>

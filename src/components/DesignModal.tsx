@@ -6,6 +6,7 @@ import { collectionBySlug } from '../data/collections';
 import { asset, copyText, cx, lockScroll, orderMessage, orderLink, customOrderLink } from '../lib/util';
 import { OrderButton } from './Order';
 import { DesignNotes, Icon, PackagePrice, PromoNote, PromoTag } from './ui';
+import { Watermark } from './Media';
 
 /*
  * Design Details Modal.
@@ -215,6 +216,7 @@ function Preview({ d, colour }: { d: Design; colour?: ColourOption }) {
               <img key={current.image} src={asset(current.image)} alt={current.alt} decoding="async" onError={() => setImgError((m) => ({ ...m, [current.image]: true }))}
                 className="fade-in absolute inset-0 m-auto max-h-[92%] max-w-[90%] object-contain drop-shadow-[0_18px_28px_rgba(40,25,15,.25)]" />
             )}
+            {!imgError[current.image] && <Watermark size="md" />}
             <span className="absolute left-3 top-3 tag" data-colour-preview>{recoloured ? `Colour preview · ${colour.name}` : 'As shown'}</span>
           </div>
           {pages.length > 1 && (
@@ -235,8 +237,11 @@ function Preview({ d, colour }: { d: Design; colour?: ColourOption }) {
           <div className="relative h-[60vh] min-h-[340px] bg-ink sm:h-[min(66vh,640px)]">
             {!d.video || videoError ? <div className="absolute inset-0 bg-cream"><Fallback what="Video preview" /></div> : (
               // No autoplay: the visitor presses play. Videos have music, so sound only starts on their tap.
-              <video key={d.video.src} src={asset(d.video.src)} poster={asset(d.video.poster)} controls playsInline preload="metadata"
-                onError={() => setVideoError(true)} className="absolute inset-0 size-full object-contain" aria-label={`${d.name} video invitation preview`} />
+              <>
+                <video key={d.video.src} src={asset(d.video.src)} poster={asset(d.video.poster)} controls playsInline preload="metadata" controlsList="nodownload nofullscreen" disablePictureInPicture
+                  onError={() => setVideoError(true)} className="absolute inset-0 size-full object-contain" aria-label={`${d.name} video invitation preview`} />
+                <Watermark size="md" />
+              </>
             )}
           </div>
           {d.video && !videoError && (
@@ -463,6 +468,7 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
                   <Link to={designPath(x)} onClick={(e) => { if (plainClick(e)) { e.preventDefault(); onSelect(x); } }} className="group block" aria-label={`${x.name}, ${x.code}: view details`}>
                     <span className="relative block aspect-[4/5] overflow-hidden bg-cream">
                       <img src={asset(x.colourways[0].thumb)} alt="" loading="lazy" className="absolute inset-0 m-auto h-[86%] w-auto object-contain drop-shadow-[0_10px_14px_rgba(40,25,15,.22)] transition-transform duration-700 group-hover:scale-[1.04]" />
+                      <Watermark />
                       {x.labels?.map((l) => <span key={l} className="tag tag-label absolute left-2 top-2">{labelText[l]}</span>)}
                     </span>
                     <span className="mt-2 flex justify-between gap-2 text-[0.62rem] tracking-[0.2em] text-ink-soft"><span>{x.code}</span>{from !== null && <span className="tracking-normal text-[0.74rem] text-ink">from {money(from)}</span>}</span>

@@ -16,6 +16,13 @@ try {
   if (el?.textContent) { applyCatalogue(JSON.parse(el.textContent) as CatalogueData); live = true; }
 } catch (e) { console.error('Could not read the live catalogue; showing the built-in one.', e); }
 
+// No right-click "Save image / Save video" on watermarked design pictures (they carry the SAMPLE watermark on screen
+// only; the files themselves are the clean web copies).
+document.addEventListener('contextmenu', (e) => {
+  const t = e.target as Element | null;
+  try { if (t && (t.tagName === 'IMG' || t.tagName === 'VIDEO') && t.closest(':has(> [data-watermark])')) e.preventDefault(); } catch { /* old browser */ }
+});
+
 /** "Preview on website" from the admin: load drafts too (needs the admin sign-in), then draw the site again. */
 function Root() {
   const [key, setKey] = useState(0);

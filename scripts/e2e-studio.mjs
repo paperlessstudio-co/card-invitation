@@ -119,7 +119,12 @@ try {
   await dlg.getByLabel('Design code').fill('W01');
   ok(await dlg.getByText('W01 is already used by another design.').isVisible(), 'a used code is flagged');
   await dlg.getByLabel('Design code').fill('AQ01');
-  await dlg.getByLabel('Design name').fill('Aqiqah Test Bloom');
+  // Type key by key like a person (fill() pastes in one go and missed the bug where focus left the field after
+  // each letter, so only the first character stayed).
+  await dlg.getByLabel('Design name').click();
+  await dlg.getByLabel('Design name').pressSequentially('Aqiqah Test Bloom', { delay: 20 });
+  ok(await dlg.getByLabel('Design name').inputValue() === 'Aqiqah Test Bloom', 'typing in the design editor keeps every letter');
+  ok(await dlg.getByLabel('Design name').evaluate((el) => el === document.activeElement), 'the field keeps focus while typing');
   await dlg.getByLabel('Event type').fill('Majlis Aqiqah');
   await dlg.getByLabel('Short description (on cards)').fill('Soft sage florals for a little one');
   await dlg.getByLabel('Theme').fill('Sage floral');

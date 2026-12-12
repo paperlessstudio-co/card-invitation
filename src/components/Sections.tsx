@@ -3,6 +3,7 @@ import { site } from '../config/site';
 import { addonPrice, designs, hasOwnPrices, money, onPromo, packagePrice, pick, promoPrice, regularPrice, type Design, customPricing, designPackages, packages, addons, promotions, rsvpAddon } from '../data/catalogue';
 import { asset, customOrderLink } from '../lib/util';
 import { Icon, PromoTag, Reveal, SectionHeading } from './ui';
+import { Watermark } from './Media';
 
 /** Numbered ordering steps. */
 export function Steps() {
@@ -44,6 +45,7 @@ export function CustomBand() {
           {pickd.map((d, i) => (
             <Reveal key={d.code} delay={i * 140} img className={['absolute left-0 top-10 w-[46%] rotate-[-5deg]', 'absolute left-[27%] top-0 z-10 w-[48%]', 'absolute right-0 top-16 w-[44%] rotate-[6deg]'][i]}>
               <img src={asset(d.colourways[0].thumb)} alt={`${d.name} invitation`} loading="lazy" className="w-full drop-shadow-[0_18px_24px_rgba(50,30,20,.25)]" />
+              <Watermark />
             </Reveal>
           ))}
         </div>

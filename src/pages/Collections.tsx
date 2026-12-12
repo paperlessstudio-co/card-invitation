@@ -7,6 +7,7 @@ import Browser from '../components/Browser';
 import { CollectionArt } from '../components/Cards';
 import { CustomBand } from '../components/Sections';
 import { Icon, Reveal } from '../components/ui';
+import { Watermark } from '../components/Media';
 import NotFound from './NotFound';
 
 /** /collections — all designs with every filter. */
@@ -135,7 +136,7 @@ export function SubCategoryPage() {
             </div>
             {(() => { const d = designsInSub(c.slug, next.slug)[0]; const t = d?.mockups[0]?.thumb ?? d?.colourways[0]?.thumb; return t ? (
               <Link to={subPath(c.slug, next.slug)} className="group hidden w-44 sm:block" aria-label={`${next.name} designs`}>
-                <div className="aspect-[4/5] overflow-hidden bg-cream"><img src={asset(t)} alt="" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-[1400ms] group-hover:scale-[1.04]" /></div>
+                <div className="relative aspect-[4/5] overflow-hidden bg-cream"><img src={asset(t)} alt="" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-[1400ms] group-hover:scale-[1.04]" /><Watermark /></div>
               </Link>) : null; })()}
           </div>
         </section>

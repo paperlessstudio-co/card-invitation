@@ -3,6 +3,7 @@ import { designPackages, designPath, designsIn, labelText, money, onPromo, packa
 import { collectionBySlug, type Collection } from '../data/collections';
 import { asset, cx } from '../lib/util';
 import { Icon, Reveal } from './ui';
+import { Watermark } from './Media';
 import { plainClick, useDesignModal } from './DesignModal';
 
 /**
@@ -36,6 +37,7 @@ export function ProductCard({ d, delay = 0, priority = false }: { d: Design; del
             {d.featured && <span className="tag tag-label">Featured</span>}
             {d.formats.includes('video') && <span className="tag inline-flex items-center gap-1"><Icon.film />Video</span>}
           </div>
+          <Watermark />
           {d.kind !== 'portfolio' && <span className="absolute right-3 top-3 tag">Sample</span>}
           <span className="absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:opacity-100">
             <span className="btn btn-light w-full !py-3">View Details <Icon.arrow /></span>
@@ -69,6 +71,7 @@ export function ArtFan({ items, className = '', eager = false, top = false }: { 
         <img key={d.code} src={asset(d.colourways[0].thumb)} alt={`${d.name} invitation`} loading={eager ? 'eager' : 'lazy'} decoding="async"
           className={cx('absolute w-auto drop-shadow-[0_18px_26px_rgba(40,25,15,.28)] transition-transform duration-[1200ms] ease-[var(--ease-soft)] group-hover:scale-[1.03]', top ? 'top-[7%]' : 'top-1/2 -translate-y-1/2', fit(pos[i]))} />
       ))}
+      <Watermark />
     </div>
   );
 }
@@ -76,11 +79,11 @@ export function ArtFan({ items, className = '', eager = false, top = false }: { 
 /** Cover visual for a collection: its cover mockup photo, or a fan of its portfolio cards. */
 export function CollectionArt({ c, mockup = 0, className = '', eager = false, top = false }: { c: Collection; mockup?: number; className?: string; eager?: boolean; top?: boolean }) {
   const list = designsIn(c.slug);
-  if (c.coverImage) return <div className={cx('overflow-hidden bg-cream', className)}><img src={asset(c.coverImage)} alt={`${c.name} collection`} loading={eager ? 'eager' : 'lazy'} decoding="async" className="size-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-soft)] group-hover:scale-[1.04]" /></div>;
+  if (c.coverImage) return <div className={cx(/\babsolute\b/.test(className) ? '' : 'relative', 'overflow-hidden bg-cream', className)}><img src={asset(c.coverImage)} alt={`${c.name} collection`} loading={eager ? 'eager' : 'lazy'} decoding="async" className="size-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-soft)] group-hover:scale-[1.04]" /><Watermark /></div>;
   const cover = list.find((d) => d.code === c.cover) ?? list[0];
   if (!cover) return <div className={cx('bg-cream', className)} />;
   const m = cover.mockups[mockup] ?? cover.mockups[0];
-  if (m) return <div className={cx('overflow-hidden bg-cream', className)}><img src={asset(m.image)} alt={`${c.name} collection`} loading={eager ? 'eager' : 'lazy'} decoding="async" className="size-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-soft)] group-hover:scale-[1.04]" /></div>;
+  if (m) return <div className={cx(/\babsolute\b/.test(className) ? '' : 'relative', 'overflow-hidden bg-cream', className)}><img src={asset(m.image)} alt={`${c.name} collection`} loading={eager ? 'eager' : 'lazy'} decoding="async" className="size-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-soft)] group-hover:scale-[1.04]" /><Watermark /></div>;
   return <ArtFan items={[cover, ...list.filter((d) => d !== cover)]} className={className} eager={eager} top={top} />;
 }
 

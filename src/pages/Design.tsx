@@ -7,7 +7,7 @@ import { asset, cx, orderMessage, orderLink, customOrderLink } from '../lib/util
 import { OrderButton } from '../components/Order';
 import { useSeo } from '../lib/seo';
 import { ProductCard } from '../components/Cards';
-import { VideoPreview } from '../components/Media';
+import { VideoPreview, Watermark } from '../components/Media';
 import { PriceList } from '../components/Sections';
 import { ColourThemePicker, CopyCodeButton, ShareButton } from '../components/DesignModal';
 import { DesignNotes, Icon, PackagePrice, PromoNote, PromoTag, Reveal } from '../components/ui';
@@ -101,7 +101,8 @@ export default function DesignPage() {
               <VideoPreview src={current.src} poster={current.poster} title={d.name} contain={!!d.video?.aspect && d.video.aspect !== '4/5'} sound={!!d.video?.audio} />
             ) : (
               <button type="button" onClick={() => setZoom(true)} className="block w-full cursor-zoom-in" aria-label="View larger image">
-                <div className="aspect-[4/5] flex items-center justify-center overflow-hidden">
+                <div className="relative aspect-[4/5] flex items-center justify-center overflow-hidden">
+                  <Watermark size="md" />
                   <img key={current.src} src={asset(current.src)} alt={current.alt} className={cx('fade-in', current.src.includes('mockup') ? 'size-full object-cover' : 'h-[90%] w-auto object-contain drop-shadow-[0_20px_30px_rgba(40,25,15,.25)]')} />
                 </div>
               </button>
@@ -231,7 +232,10 @@ export default function DesignPage() {
 
       {zoom && current.kind === 'image' && (
         <div role="dialog" aria-modal="true" aria-label={current.alt} className="fixed inset-0 z-50 flex items-center justify-center bg-ink/92 p-4 fade-in" onClick={() => setZoom(false)}>
-          <img src={asset(current.src)} alt={current.alt} className="max-h-full max-w-full object-contain" onClick={(e) => e.stopPropagation()} />
+          <div className="relative flex max-h-full max-w-full" onClick={(e) => e.stopPropagation()}>
+            <img src={asset(current.src)} alt={current.alt} className="max-h-[calc(100vh-2rem)] max-w-full object-contain" />
+            <Watermark size="md" />
+          </div>
           <button type="button" onClick={() => setZoom(false)} className="absolute right-4 top-4 grid size-11 place-items-center bg-paper text-ink" aria-label="Close" autoFocus><Icon.close /></button>
           <button type="button" onClick={(e) => { e.stopPropagation(); go(-1); }} className="absolute left-4 top-1/2 grid size-11 -translate-y-1/2 place-items-center bg-paper/90" aria-label="Previous image"><Icon.back /></button>
           <button type="button" onClick={(e) => { e.stopPropagation(); go(1); }} className="absolute right-4 top-1/2 grid size-11 -translate-y-1/2 place-items-center bg-paper/90" aria-label="Next image"><Icon.arrow /></button>

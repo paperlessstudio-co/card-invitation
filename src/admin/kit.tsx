@@ -223,15 +223,20 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
 
 export function Sheet({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  // The latest onClose, kept in a ref: callers pass a new function on every render (every key typed in a form), and
+  // the effect below must run only when the sheet opens. Otherwise it moved focus back to the sheet after each
+  // letter, so typing in any field stopped after one character (and the phone keyboard closed).
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
     window.addEventListener('keydown', key);
     ref.current?.focus();
     return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', key); };
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[60] flex justify-end bg-ink/30" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>

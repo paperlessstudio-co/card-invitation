@@ -7,6 +7,7 @@ import { OrderButton } from '../components/Order';
 import { useSeo } from '../lib/seo';
 import { PriceList, Steps, TermsList, WhatToPrepare } from '../components/Sections';
 import { Icon, Reveal, SectionHeading } from '../components/ui';
+import { Watermark } from '../components/Media';
 
 const byCode = (c: string) => designs.find((d) => d.code === c);
 
@@ -30,7 +31,7 @@ export function About() {
         <Reveal img className="md:col-span-7"><ArtFan items={a} className="aspect-[4/5] md:aspect-auto md:h-full md:min-h-[560px]" /></Reveal>
         <div className="md:col-span-5 grid gap-6">
           {kids.length > 0 && <Reveal img delay={120}><ArtFan items={kids} className="aspect-[4/3]" /></Reveal>}
-          {c?.mockups[1] && <Reveal img delay={220}><img src={asset(c.mockups[1].image)} alt={c.mockups[1].alt} className="w-full aspect-[4/3] object-cover" /></Reveal>}
+          {c?.mockups[1] && <Reveal img delay={220} className="relative"><img src={asset(c.mockups[1].image)} alt={c.mockups[1].alt} className="w-full aspect-[4/3] object-cover" /><Watermark /></Reveal>}
           {!c?.mockups[1] && <ArtFan items={pick('E01', 'E03')} className="aspect-[4/3]" />}
         </div>
       </section>

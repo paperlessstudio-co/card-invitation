@@ -12,11 +12,15 @@ function OrderDialog({ req, onClose }: { req: OrderRequest; onClose: () => void 
   const [copied, setCopied] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  // Latest onClose in a ref, so the focus/keyboard set-up below runs once (not again after each re-render, which
+  // would move focus away from the message box while the customer is editing it).
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     panel.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     const on = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') closeRef.current();
       if (e.key === 'Tab' && panel.current) {
         const f = [...panel.current.querySelectorAll<HTMLElement>('a,button,textarea')];
         if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
@@ -26,7 +30,7 @@ function OrderDialog({ req, onClose }: { req: OrderRequest; onClose: () => void 
     document.addEventListener('keydown', on);
     const unlock = lockScroll();
     return () => { document.removeEventListener('keydown', on); unlock(); prev?.focus(); };
-  }, [onClose]);
+  }, []);
 
   const [auto, setAuto] = useState<boolean | null>(null);
   useEffect(() => { req.copied?.then(setAuto); }, [req.copied]);

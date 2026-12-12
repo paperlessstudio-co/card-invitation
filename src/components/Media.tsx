@@ -2,6 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { asset, cx } from '../lib/util';
 import { Icon } from './ui';
 
+/** Text of the watermark on every design picture and video of the public website (owner, 2026-12-12). */
+export const WATERMARK = 'SAMPLE • paperlessstudio.co';
+
+/**
+ * Small "SAMPLE • paperlessstudio.co" label laid over the centre of a design picture or video. Put it inside the
+ * positioned box that holds the picture (the picture is centred in that box, so the label sits on the artwork).
+ * Taps go through it. `size`: sm on cards, md for the big previews.
+ */
+export function Watermark({ size = 'sm' }: { size?: 'sm' | 'md' }) {
+  return <span aria-hidden className={cx('wm', size === 'md' && 'wm-md')} data-watermark>{WATERMARK}</span>;
+}
+
 /**
  * Video preview that only downloads the MP4 after the visitor asks for it
  * (poster image is shown until then). Native controls once playing.
@@ -14,7 +26,7 @@ export function VideoPreview({ src, poster, title, className = '', contain = fal
   return (
     <div className={cx('relative aspect-[4/5] overflow-hidden bg-ink', className)}>
       {active ? (
-        <video ref={ref} key={src} src={asset(src)} poster={asset(poster)} controls playsInline loop muted className={cx('size-full fade-in', contain ? 'object-contain' : 'object-cover')} aria-label={`${title} — animated preview`} />
+        <video ref={ref} key={src} src={asset(src)} poster={asset(poster)} controls playsInline loop muted controlsList="nodownload nofullscreen" disablePictureInPicture className={cx('size-full fade-in', contain ? 'object-contain' : 'object-cover')} aria-label={`${title} — animated preview`} />
       ) : (
         <button type="button" onClick={() => setActive(true)} className="group absolute inset-0 size-full" aria-label={`Play ${title} video preview`}>
           <img src={asset(poster)} alt="" loading="lazy" className={cx('size-full transition-transform duration-1000 group-hover:scale-[1.03]', contain ? 'object-contain' : 'object-cover')} />
@@ -25,6 +37,7 @@ export function VideoPreview({ src, poster, title, className = '', contain = fal
           <span className="absolute bottom-4 left-4 tag !bg-paper/90">{sound ? 'Full video · tap 🔊 for music' : '7 sec · video preview'}</span>
         </button>
       )}
+      <Watermark size="md" />
     </div>
   );
 }
@@ -44,5 +57,5 @@ export function AmbientVideo({ src, poster, className = '', label }: { src: stri
     return () => io.disconnect();
   }, []);
   useEffect(() => { if (load) ref.current?.play().catch(() => {}); }, [load]);
-  return <video ref={ref} className={className} poster={asset(poster)} src={load ? asset(src) : undefined} muted loop playsInline preload="none" aria-label={label} />;
+  return <video ref={ref} className={className} poster={asset(poster)} src={load ? asset(src) : undefined} muted loop playsInline preload="none" controlsList="nodownload" disablePictureInPicture aria-label={label} />;
 }
