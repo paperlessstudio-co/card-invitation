@@ -1,0 +1,73 @@
+{
+  "order": "PS-SRTW7Q",
+  "design": "W04 Wedding Wine Songket Hibiscus",
+  "colourway": "Wine Red, Olive & Cream",
+  "package": "Combo Package (Video + Static Image)",
+  "event": "Kahwin / Wedding",
+  "needed_by": "2026-12-18",
+  "as_received": {
+    "bride": "SITI NUR AISHAH BIN NORIZAN",
+    "groom": "MUHAMMAD HARITH DANIAL BIN JASNI (NAMA BAPA PENGANTIN - JASNI BIN MD SAID NAMA IBU PENGANTIN - ISIZZATI BINTI ISHAK)",
+    "date": "2 Jan 2027",
+    "time": "11.30 am - 4.30 pm",
+    "venue": "NO 1 KAMPUNG LAPIS LAUT PESERAI , 83000 BATU PAHAT JOHOR",
+    "phones": [
+      "+60 11 7259 9079 (ISRA)",
+      "016 768 9194 (HAZIM)",
+      "011 6451 4060 (HEDZIR)",
+      "018-9834962 (ISMA)"
+    ],
+    "music": "AKU MEMILIHMU - BRISIA JODIE & FABIO",
+    "music_link": "https://vt.tiktok.com/ZSGBXbHyS/"
+  },
+  "card": {
+    "monogram": [
+      "H",
+      "A"
+    ],
+    "short_names": [
+      "Harith",
+      "Aishah"
+    ],
+    "groom": "Muhammad Harith Danial",
+    "groom_full": "Muhammad Harith Danial bin Jasni",
+    "bride": "Siti Nur Aishah",
+    "bride_full": "Siti Nur Aishah binti Norizan",
+    "father": "Jasni bin Md Said",
+    "mother": "Isizzati binti Ishak",
+    "child": "putera",
+    "day": "Sabtu",
+    "dd": "02",
+    "month": "Januari",
+    "yyyy": "2027",
+    "date_dots": "02 · 01 · 2027",
+    "time": "11.30 Pagi – 4.30 Petang",
+    "venue": [
+      "No. 1, Kampung Lapis Laut Peserai,",
+      "83000 Batu Pahat, Johor"
+    ],
+    "venue_short": "Kampung Lapis Laut Peserai, Batu Pahat",
+    "contacts": [
+      [
+        "Isra",
+        "011-7259 9079"
+      ],
+      [
+        "Hazim",
+        "016-768 9194"
+      ],
+      [
+        "Hedzir",
+        "011-6451 4060"
+      ],
+      [
+        "Isma",
+        "018-983 4962"
+      ]
+    ]
+  },
+  "video": {
+    "audio": "audio/music.wav",
+    "audio_note": "TikTok sound (30s) extended to 41.9s by one phrase jump 19.21s -> 7.37s (lag 11.84s); see tools/loop_audio.py"
+  }
+}

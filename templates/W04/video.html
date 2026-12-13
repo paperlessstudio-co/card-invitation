@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>W04 video</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+  :root { --wine:#6b1f2e; --olive:#6c7040; --gold:#c9a35a; --gold-d:#a8813f; --muted:#8a7866; --cream:#f3ecdf; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:720px; height:1280px; overflow:hidden; background:#1c0509; }
+  #stage { position:relative; width:720px; height:1280px; overflow:hidden; }
+  .layer, .scene { position:absolute; inset:0; }
+  .abs { position:absolute; }
+  .row { position:absolute; left:0; width:720px; text-align:center; }
+  #bg { position:absolute; inset:0; background:url(plates/bg.png) 0 0/720px 1280px; transform-origin:50% 45%; }
+  #shade { position:absolute; inset:0; background:#1c0509; pointer-events:none; }
+  .sparkle { position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; }
+  .script { font-family:'Pinyon Script',cursive; white-space:nowrap; line-height:1.15; }
+  .gold-text { background:linear-gradient(180deg,#f1dca6 0%,#d6b06a 45%,#b48a48 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .serif { font-family:'Cormorant Garamond',serif; }
+  .sc { font-family:'Cormorant SC','Cormorant Garamond',serif; }
+  .sans { font-family:'Jost',sans-serif; font-weight:400; text-transform:uppercase; }
+  .wine { color:var(--wine); } .olive { color:var(--olive); } .muted { color:var(--muted); }
+  img.plate { position:absolute; display:block; }
+  .fx { will-change:transform,opacity,filter; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="sparkles" class="layer"></div>
+
+  <!-- S1 envelope -->
+  <div id="s1" class="scene">
+    <div id="s1-title" class="row sans fx" style="top:270px;font-size:15px;letter-spacing:.5em;color:#e2c58a">Walimatulurus</div>
+    <div id="s1-names" class="row script gold-text fx" style="top:300px;font-size:64px"></div>
+    <div id="s1-date" class="row sans fx" style="top:935px;font-size:15px;letter-spacing:.45em;color:#e2c58a"></div>
+    <div id="env" class="abs fx" style="left:73px;top:467px;width:573px;height:399px;perspective:1400px">
+      <svg id="env-back" class="abs" width="573" height="399" viewBox="0 0 573 399" style="left:0;top:0">
+        <defs>
+          <linearGradient id="gBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0b15"/><stop offset="1" stop-color="#5a1424"/></linearGradient>
+        </defs>
+        <rect x="0" y="0" width="573" height="399" rx="4" fill="url(#gBack)" opacity=".96"/>
+      </svg>
+      <div id="card" class="abs" style="left:41px;top:40px;width:491px;height:345px;background:#f4eee2;box-shadow:0 6px 18px rgba(0,0,0,.35)">
+        <svg class="abs" width="491" height="345" style="left:0;top:0">
+          <rect x="10" y="10" width="471" height="325" fill="none" stroke="#c9a35a" stroke-width="1.2"/>
+          <circle cx="245.5" cy="122" r="62" fill="none" stroke="#c9a35a" stroke-width="1.4"/>
+          <circle cx="245.5" cy="122" r="55" fill="none" stroke="#c9a35a" stroke-width=".7" stroke-dasharray="1.5 3.5"/>
+          <path d="M150 46 q40 -24 80 0 M341 46 q-40 -24 -80 0" fill="none" stroke="#c9a35a" stroke-width="1.1"/>
+          <circle cx="245.5" cy="44" r="5" fill="#c9a35a"/>
+          <line x1="150" y1="248" x2="341" y2="248" stroke="#c9a35a" stroke-width="1"/>
+        </svg>
+        <div id="card-mono" class="abs serif" style="left:0;top:70px;width:491px;text-align:center;font-size:72px;line-height:1;color:var(--gold-d)"></div>
+        <div class="abs sans" style="left:0;top:206px;width:491px;text-align:center;font-size:13px;letter-spacing:.42em;color:var(--wine)">Majlis Perkahwinan</div>
+      </div>
+      <svg id="env-front" class="abs" width="573" height="399" viewBox="0 0 573 399" style="left:0;top:0;overflow:visible">
+        <defs>
+          <linearGradient id="gFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e2238" stop-opacity="1"/><stop offset="1" stop-color="#6c1629" stop-opacity="1"/></linearGradient>
+          <pattern id="songket" x="6" y="350" width="40" height="47" patternUnits="userSpaceOnUse">
+            <path d="M3 42 L20 7 L37 42Z" fill="#6a703f" stroke="#c9a35a" stroke-width="1.2"/>
+            <path d="M12 42 L20 25 L28 42Z" fill="#5a1424" stroke="#c9a35a" stroke-width=".6"/>
+            <line x1="0" y1="44.5" x2="40" y2="44.5" stroke="#c9a35a" stroke-width=".8"/>
+          </pattern>
+        </defs>
+        <path d="M0 0 L286.5 236 L573 0 L573 399 L0 399Z" fill="url(#gFront)" stroke="#c9a35a" stroke-width="1.4"/>
+        <rect x="1" y="349" width="571" height="49" fill="#4a0f1c"/>
+        <rect x="6" y="350" width="561" height="47" fill="url(#songket)"/>
+        <line x1="0" y1="349" x2="573" y2="349" stroke="#c9a35a" stroke-width="1.2"/>
+      </svg>
+      <div id="flap" class="abs" style="left:0;top:0;width:573px;height:240px;transform-origin:50% 0;transform-style:preserve-3d">
+        <svg width="573" height="240" viewBox="0 0 573 240" style="display:block;overflow:visible">
+          <defs><linearGradient id="gFlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a1c30" stop-opacity=".88"/><stop offset="1" stop-color="#9a2840" stop-opacity=".9"/></linearGradient></defs>
+          <path d="M0 0 L573 0 L286.5 236Z" fill="url(#gFlap)" stroke="#c9a35a" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div id="seal" class="abs" style="left:248px;top:198px;width:77px;height:77px;border-radius:50%;
+           background:radial-gradient(circle at 40% 35%,#c23a52 0%,#9b2238 45%,#6e1426 100%);box-shadow:0 3px 8px rgba(0,0,0,.45)">
+        <div class="abs" style="inset:9px;border-radius:50%;border:1.3px solid rgba(240,200,140,.75)"></div>
+        <div id="seal-mono" class="abs serif" style="left:0;top:19px;width:77px;text-align:center;font-size:32px;line-height:1;color:#f0cf96"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S2 cover page -->
+  <div id="s2" class="scene">
+    <img class="plate" src="plates/cover.jpg" style="left:0;top:0;width:720px;height:1280px">
+    <div id="s2-bism" class="row fx" style="top:138px;font-family:Amiri,serif;font-size:34px;color:var(--wine);direction:rtl">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+    <svg id="s2-ring" class="abs" width="180" height="180" style="left:270px;top:245px"><circle cx="90" cy="90" r="74" fill="none" stroke="#c9a35a" stroke-width="1.4"/><circle cx="90" cy="90" r="67" fill="none" stroke="#c9a35a" stroke-width=".7" stroke-dasharray="1.5 3.5"/></svg>
+    <div id="s2-mono" class="row serif fx" style="top:290px;font-size:84px;line-height:1"></div>
+    <div id="s2-label" class="row sans fx olive" style="top:466px;font-size:14px;letter-spacing:.45em">Majlis Perkahwinan</div>
+    <div id="s2-n1" class="row script fx wine" style="top:500px;font-size:96px"></div>
+    <div id="s2-amp" class="row script fx" style="top:612px;font-size:46px;color:var(--gold)">&amp;</div>
+    <div id="s2-n2" class="row script fx wine" style="top:660px;font-size:96px"></div>
+    <svg id="s2-div" class="abs fx" width="260" height="20" style="left:230px;top:832px"><line x1="0" y1="10" x2="112" y2="10" stroke="#c9a35a"/><line x1="148" y1="10" x2="260" y2="10" stroke="#c9a35a"/><circle cx="130" cy="10" r="6" fill="#8e2238"/><circle cx="130" cy="10" r="2" fill="#e2c58a"/></svg>
+    <div id="s2-date" class="row sc fx wine" style="top:872px;font-size:24px;letter-spacing:.22em"></div>
+    <div id="s2-venue" class="row serif fx muted" style="top:912px;font-size:19px;font-style:italic"></div>
+  </div>
+
+  <!-- S3 couple -->
+  <div id="s3" class="scene">
+    <img id="s3-couple" class="plate fx" src="plates/couple.png">
+    <div id="s3-n1" class="row script gold-text fx" style="top:962px;font-size:62px"></div>
+    <div id="s3-dp" class="row serif fx" style="top:1046px;font-size:19px;font-style:italic;color:#e2c58a">dengan pasangannya</div>
+    <div id="s3-n2" class="row script gold-text fx" style="top:1070px;font-size:62px"></div>
+  </div>
+
+  <!-- S4 wording -->
+  <div id="s4" class="scene">
+    <div id="s4-page" class="abs" style="left:0;top:0;width:720px;height:1280px;background:url(plates/wording.jpg) -0px 0/720px 1280px;clip-path:inset(0 50px 0 50px)"></div>
+    <div id="s4-sl" class="abs" style="left:0;top:0;width:50px;height:1280px;background:url(plates/wording.jpg) 0 0/720px 1280px"></div>
+    <div id="s4-sr" class="abs" style="left:670px;top:0;width:50px;height:1280px;background:url(plates/wording.jpg) -670px 0/720px 1280px"></div>
+    <div id="s4-w1" class="row serif fx" style="top:203px;font-size:23px;font-style:italic;color:#8a7d55">Assalamualaikum &amp; Salam Sejahtera</div>
+    <div id="s4-w2" class="row sans fx olive" style="top:258px;font-size:12.5px;letter-spacing:.42em">Dengan penuh kesyukuran</div>
+    <div id="s4-f" class="row sc fx wine" style="top:286px;font-size:29px;letter-spacing:.16em"></div>
+    <div id="s4-amp" class="row serif fx" style="top:326px;font-size:22px;font-style:italic;color:var(--gold)">&amp;</div>
+    <div id="s4-m" class="row sc fx wine" style="top:352px;font-size:29px;letter-spacing:.16em"></div>
+    <svg id="s4-line" class="abs fx" width="300" height="4" style="left:210px;top:432px"><line x1="0" y1="2" x2="300" y2="2" stroke="#c9a35a" stroke-width="1"/></svg>
+    <div id="s4-inv" class="row serif fx" style="top:462px;font-size:20.5px;font-style:italic;color:#4d3a33;line-height:1.55"></div>
+    <div id="s4-n1" class="row script fx wine" style="top:540px;font-size:56px"></div>
+    <div id="s4-b1" class="row sc fx wine" style="top:612px;font-size:20px;letter-spacing:.2em"></div>
+    <div id="s4-dp" class="row serif fx muted" style="top:652px;font-size:19px;font-style:italic">dengan pasangannya</div>
+    <div id="s4-n2" class="row script fx wine" style="top:676px;font-size:56px"></div>
+    <div id="s4-b2" class="row sc fx wine" style="top:748px;font-size:20px;letter-spacing:.2em"></div>
+    <img id="s4-sprig" class="plate fx" src="plates/wording_sprig.png">
+  </div>
+
+  <!-- S5 date arch -->
+  <div id="s5" class="scene">
+    <div id="s5-arch" class="abs fx" style="left:0;top:0;width:720px;height:1280px">
+      <img class="plate" src="plates/arch.png" style="left:83px;top:199px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))">
+    </div>
+    <div id="s5-l1" class="row sans fx olive" style="top:420px;font-size:13px;letter-spacing:.4em">Majlis akan berlangsung pada</div>
+    <div id="s5-day" class="abs sc fx wine" style="left:130px;width:150px;top:540px;text-align:center;font-size:23px;letter-spacing:.2em"></div>
+    <div id="s5-v1" class="abs fx" style="left:290px;top:486px;width:1px;height:132px;background:var(--gold)"></div>
+    <div id="s5-dd" class="abs serif fx wine" style="left:290px;width:140px;top:490px;text-align:center;font-size:94px;line-height:1;font-weight:500"></div>
+    <div id="s5-v2" class="abs fx" style="left:430px;top:486px;width:1px;height:132px;background:var(--gold)"></div>
+    <div id="s5-mon" class="abs sc fx wine" style="left:440px;width:150px;top:526px;text-align:center;font-size:23px;letter-spacing:.2em;line-height:1.3"></div>
+    <div id="s5-time" class="row serif fx wine" style="top:650px;font-size:28px;font-weight:500"></div>
+    <svg id="s5-div" class="abs fx" width="260" height="20" style="left:230px;top:716px"><line x1="0" y1="10" x2="112" y2="10" stroke="#c9a35a"/><line x1="148" y1="10" x2="260" y2="10" stroke="#c9a35a"/><circle cx="130" cy="10" r="6" fill="#8e2238"/><circle cx="130" cy="10" r="2" fill="#e2c58a"/></svg>
+    <div id="s5-l2" class="row sans fx olive" style="top:762px;font-size:13px;letter-spacing:.4em">Bertempat di</div>
+    <div id="s5-venue" class="row serif fx wine" style="top:794px;font-size:24px;font-weight:600;line-height:1.4"></div>
+    <img id="s5-fl" class="plate fx" src="plates/arch_flowers.png">
+  </div>
+
+  <!-- S6 contacts arch -->
+  <div id="s6" class="scene">
+    <div id="s6-arch" class="abs fx" style="left:0;top:0;width:720px;height:1280px">
+      <img class="plate" src="plates/arch.png" style="left:83px;top:199px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))">
+    </div>
+    <div id="s6-l1" class="row sans fx olive" style="top:420px;font-size:13px;letter-spacing:.4em">Untuk sebarang pertanyaan</div>
+    <div id="s6-l2" class="row serif fx muted" style="top:444px;font-size:20px;font-style:italic">sila hubungi</div>
+    <div id="s6-list"></div>
+    <img id="s6-fl" class="plate fx" src="plates/arch_flowers.png">
+  </div>
+
+  <!-- S7 wreath + doa -->
+  <div id="s7" class="scene">
+    <div id="s7-disc" class="abs fx"><img src="plates/wreath.png" style="display:block"></div>
+    <div id="s7-wr" class="abs fx"><img src="plates/wreath.png" style="display:block"></div>
+    <svg id="s7-ring" class="abs" width="260" height="260"><circle cx="130" cy="130" r="112" fill="none" stroke="#c9a35a" stroke-width="1.4"/><circle cx="130" cy="130" r="104" fill="none" stroke="#c9a35a" stroke-width=".7" stroke-dasharray="1.5 3.5"/></svg>
+    <div id="s7-mono" class="row serif gold-text fx" style="font-size:112px;line-height:1"></div>
+    <div id="s7-date" class="row sans fx" style="font-size:14px;letter-spacing:.42em;color:#a8813f"></div>
+    <img id="s7-doa" class="plate" src="plates/doa.png" style="left:0;top:957px">
+  </div>
+
+  <div id="shade"></div>
+</div>
+<script>
+const O = window.ORDER.card;
+const M = window.MANIFEST;
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => 1 - Math.pow(1 - clamp(x), 3);
+const easeIO = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const easeBack = x => { x = clamp(x); const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const prog = (t, t0, d) => clamp((t - t0) / d);
+const place = (el, item) => Object.assign(el.style, { left: item.x + 'px', top: item.y + 'px', width: item.w + 'px', height: item.h + 'px' });
+
+// ---------- content ----------
+const [m1, m2] = O.monogram;
+$('s1-names').textContent = `${O.short_names[0]} & ${O.short_names[1]}`;
+$('s1-date').textContent = `${O.day} · ${O.date_dots}`;
+$('seal-mono').innerHTML = `${m1}<i>${m2}</i>`;
+$('card-mono').innerHTML = `${m1}<i style="margin-left:-.06em">${m2}</i>`;
+$('s2-mono').innerHTML = `<span class="gold-text">${m1}</span><span class="gold-text" style="font-style:italic;margin-left:-.06em">${m2}</span>`;
+$('s2-n1').textContent = O.short_names[0];
+$('s2-n2').textContent = O.short_names[1];
+$('s2-date').textContent = `${O.day} · ${+O.dd} ${O.month} ${O.yyyy}`;
+$('s2-venue').textContent = O.venue_short;
+$('s3-n1').textContent = O.groom; $('s3-n2').textContent = O.bride;
+$('s4-f').textContent = O.father; $('s4-m').textContent = O.mother;
+$('s4-inv').innerHTML = `menjemput Dato' / Datin / Tuan / Puan / Encik / Cik<br>ke majlis perkahwinan ${O.child} kami`;
+$('s4-n1').textContent = O.groom; $('s4-n2').textContent = O.bride;
+$('s4-b1').textContent = O.groom_full.slice(O.groom.length).trim();
+$('s4-b2').textContent = O.bride_full.slice(O.bride.length).trim();
+$('s5-day').textContent = O.day; $('s5-dd').textContent = O.dd;
+$('s5-mon').innerHTML = `${O.month}<br>${O.yyyy}`;
+$('s5-time').innerHTML = O.time.replace('–', '&nbsp;–&nbsp;');
+$('s5-venue').innerHTML = O.venue.join('<br>');
+$('s6-list').innerHTML = O.contacts.map(([n, p], i) =>
+  `<div id="s6-c${i}" class="row fx" style="top:${500 + i * 92}px">
+     <div class="serif muted" style="font-size:20px;font-style:italic;line-height:1.2">${n}</div>
+     <div class="serif wine" style="font-size:31px;font-weight:600;letter-spacing:.04em;line-height:1.2">${p}</div></div>`).join('');
+$('s7-mono').innerHTML = `${m1}<span style="font-style:italic;margin-left:-.06em">${m2}</span>`;
+$('s7-date').textContent = O.date_dots;
+
+// plates placement
+for (const [k, item] of Object.entries(M.cover_flowers)) {
+  const im = document.createElement('img'); im.id = 's2-fl-' + k; im.className = 'plate fx'; im.src = 'plates/' + item.file;
+  place(im, item); im.style.transformOrigin = { tr: '30% 40%', ml: '40% 50%', bl: '30% 70%', br: '60% 50%' }[k];
+  $('s2').insertBefore(im, $('s2-bism'));
+}
+place($('s3-couple'), M.couple);
+place($('s4-sprig'), M.wording_sprig);
+place($('s5-fl'), M.arch_flowers); place($('s6-fl'), M.arch_flowers);
+const W = M.wreath, D = M.wreath_disc;
+for (const id of ['s7-disc', 's7-wr']) place($(id), W);
+// disc only / flowers only via radial masks (in wreath-image coordinates)
+const dcx = D.cx - W.x, dcy = D.cy - W.y, R = D.r;
+$('s7-disc').style.webkitMaskImage = $('s7-disc').style.maskImage = `radial-gradient(circle ${R + 1}px at ${dcx}px ${dcy}px, #000 98%, transparent 100%)`;
+$('s7-wr').style.webkitMaskImage = $('s7-wr').style.maskImage = `radial-gradient(circle ${R + 1}px at ${dcx}px ${dcy}px, transparent 97%, #000 100%)`;
+for (const id of ['s7-disc', 's7-wr']) $(id).style.transformOrigin = `${dcx}px ${dcy}px`;
+Object.assign($('s7-ring').style, { left: D.cx - 130 + 'px', top: D.cy - 130 + 'px' });
+$('s7-mono').style.top = D.cy - 66 + 'px';
+$('s7-date').style.top = D.cy + 70 + 'px';
+
+// sparkles (deterministic)
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const SP = [];
+for (let i = 0; i < 26; i++) {
+  const s = document.createElement('div'); s.className = 'sparkle';
+  s.innerHTML = '<svg width="14" height="14" viewBox="-7 -7 14 14"><path d="M0-7 L1.2-1.2 L7 0 L1.2 1.2 L0 7 L-1.2 1.2 L-7 0 L-1.2-1.2Z" fill="#f3d79a"/></svg>';
+  const sp = { el: s, x: rnd() * 720, y: rnd() * 1280, ph: rnd() * 10, per: 2.2 + rnd() * 2.5, sc: .35 + rnd() * .6 };
+  s.style.left = sp.x + 'px'; s.style.top = sp.y + 'px'; $('sparkles').appendChild(s); SP.push(sp);
+}
+
+// fit script names to width (after fonts load)
+function fit(id, maxW, maxPx) {
+  const el = $(id); let fs = maxPx; el.style.fontSize = fs + 'px';
+  const r = document.createRange(); r.selectNodeContents(el);
+  while (r.getBoundingClientRect().width > maxW && fs > 20) { fs--; el.style.fontSize = fs + 'px'; }
+  return fs;
+}
+function fitPair(a, b, maxW, maxPx) { const f = Math.min(fit(a, maxW, maxPx), fit(b, maxW, maxPx)); $(a).style.fontSize = $(b).style.fontSize = f + 'px'; }
+
+// ---------- animation helpers ----------
+const show = (id, t, t0, d = .9, kind = 'blur') => {
+  const el = typeof id === 'string' ? $(id) : id, p = ease(prog(t, t0, d));
+  el.style.opacity = p;
+  if (kind === 'blur') { el.style.filter = p < 1 ? `blur(${(1 - p) * 7}px)` : 'none'; el.style.transform = `translateY(${(1 - p) * 10}px)`; }
+  else if (kind === 'rise') { el.style.transform = `translateY(${(1 - p) * 26}px)`; el.style.filter = 'none'; }
+  else if (kind === 'grow') { el.style.transform = `scale(${.55 + .45 * easeBack(prog(t, t0, d * 1.1))})`; }
+  else if (kind === 'wipe') { el.style.clipPath = `inset(0 ${(1 - p) * 50}% 0 ${(1 - p) * 50}%)`; el.style.opacity = 1 * (p > 0); }
+  else if (kind === 'fade') { el.style.filter = 'none'; el.style.transform = 'none'; }
+};
+const drawRing = (svg, t, t0, d) => {
+  for (const c of $(svg).querySelectorAll('circle')) {
+    const L = 2 * Math.PI * +c.getAttribute('r'); const p = easeIO(prog(t, t0, d));
+    if (c.getAttribute('stroke-dasharray') && !c.dataset.dash) c.dataset.dash = c.getAttribute('stroke-dasharray');
+    if (c.dataset.dash) { c.style.opacity = p; continue; }
+    c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - p);
+  }
+};
+const scene = (id, t, a, b) => { $(id).style.display = (t >= a && t < b) ? 'block' : 'none'; };
+
+// ---------- timeline ----------
+const T = { s1: [0, 6.35], s2: [5.7, 12.1], s3: [12.0, 18.25], s4: [18.2, 25.65], s5: [25.6, 31.65], s6: [31.6, 36.45], s7: [36.4, 99] };
+window.DURATION = 41.86;
+// dark dips between scenes: [centre, half-width]
+const DIPS = [[12.05, .45], [18.22, .45], [25.62, .45], [31.62, .45], [36.42, .45]];
+
+function render(t) {
+  // background slow push-in + sparkles
+  $('bg').style.transform = `scale(${1.02 + .05 * (t / window.DURATION)})`;
+  for (const s of SP) { const v = Math.max(0, Math.sin((t + s.ph) / s.per * Math.PI * 2)); s.el.style.opacity = v * v * .9; s.el.style.transform = `scale(${s.sc * (.6 + .4 * v)}) rotate(${t * 20}deg)`; }
+  let shade = 1 - ease(prog(t, 0, .8));
+  for (const [c, w] of DIPS) shade = Math.max(shade, 1 - clamp(Math.abs(t - c) / w));
+  shade = Math.max(shade, ease(prog(t, window.DURATION - .9, .9)));
+  $('shade').style.opacity = shade;
+  for (const k in T) scene(k, t, ...T[k]);
+
+  // ---- S1 envelope ----
+  if (t < T.s1[1]) {
+    const env = $('env');
+    const pin = ease(prog(t, .3, 1.1));
+    // zoom into the card at the end
+    const z = easeIO(prog(t, 5.25, 1.0));
+    const cardTop = 40 - 330 * easeIO(prog(t, 4.05, 1.15)); // card rises
+    $('card').style.top = cardTop + 'px';
+    $('card').style.opacity = clamp(prog(t, 3.35, .35));
+    const ccx = 73 + 41 + 245.5, ccy = 467 + cardTop + 172;
+    const sc = 1 + 2.6 * z;
+    env.style.transformOrigin = `${ccx - 73}px ${ccy - 467}px`;
+    env.style.transform = `translate(${(360 - ccx) * z}px, ${(640 - ccy) * z}px) translateY(${(1 - pin) * 40}px) scale(${sc})`;
+    env.style.opacity = pin;
+    // flap opening (rotateX around the top edge); goes behind the card once past 90°
+    const fa = 180 * easeIO(prog(t, 3.25, .9));
+    $('flap').style.transform = `rotateX(${fa}deg)`;
+    $('flap').style.zIndex = fa > 90 ? 0 : 5;
+    $('env-back').style.zIndex = 0; $('card').style.zIndex = 1; $('env-front').style.zIndex = 2; $('seal').style.zIndex = 6;
+    $('flap').style.filter = `brightness(${1 - .35 * Math.sin(fa / 180 * Math.PI)})`;
+    const so = prog(t, 2.9, .45);
+    $('seal').style.opacity = 1 - so; $('seal').style.transform = `scale(${1 + .25 * so})`;
+    for (const [id, t0] of [['s1-title', 1.0], ['s1-names', 1.35], ['s1-date', 1.8]]) {
+      show(id, t, t0, .9); $(id).style.opacity *= 1 - ease(prog(t, 3.0, .5));
+    }
+    // cover fades in over the zoomed card
+    $('s1').style.opacity = 1;
+  }
+  // ---- S2 cover ----
+  if (t >= T.s2[0] && t < T.s2[1]) {
+    $('s2').style.opacity = ease(prog(t, 5.75, .55));
+    show('s2-bism', t, 6.4, 1.0);
+    drawRing('s2-ring', t, 6.8, 1.1);
+    show('s2-mono', t, 7.1, .9);
+    show('s2-label', t, 7.6, .8);
+    const fl = M.cover_flowers;
+    let i = 0;
+    for (const k of ['tr', 'ml', 'br', 'bl']) {
+      const el = $('s2-fl-' + k); show(el, t, 7.4 + i * .22, 1.1, 'grow'); i++;
+    }
+    show('s2-n1', t, 8.2, 1.0);
+    show('s2-amp', t, 8.7, .8);
+    show('s2-n2', t, 9.0, 1.0);
+    show('s2-div', t, 9.6, .8, 'wipe');
+    show('s2-date', t, 9.9, .9);
+    show('s2-venue', t, 10.3, .9);
+  }
+  // ---- S3 couple ----
+  if (t >= T.s3[0] && t < T.s3[1]) {
+    const p = ease(prog(t, 12.2, 1.3));
+    const c = $('s3-couple');
+    c.style.opacity = clamp(p * 1.4);
+    c.style.transform = `translateY(${(1 - p) * 30}px) scale(${.94 + .06 * p})`;
+    c.style.clipPath = `inset(0 0 ${(1 - easeIO(prog(t, 12.2, 1.5))) * 100}% 0)`;
+    show('s3-n1', t, 13.6, 1.0);
+    show('s3-dp', t, 14.2, .8);
+    show('s3-n2', t, 14.5, 1.0);
+  }
+  // ---- S4 wording ----
+  if (t >= T.s4[0] && t < T.s4[1]) {
+    const ps = ease(prog(t, 18.55, .8));
+    $('s4-sl').style.transform = `translateX(${-(1 - ps) * 55}px)`;
+    $('s4-sr').style.transform = `translateX(${(1 - ps) * 55}px)`;
+    const seq = [['s4-w1', 19.0], ['s4-w2', 19.4], ['s4-f', 19.75], ['s4-amp', 20.05], ['s4-m', 20.25], ['s4-inv', 20.95],
+                 ['s4-n1', 21.55], ['s4-b1', 21.9], ['s4-dp', 22.2], ['s4-n2', 22.45], ['s4-b2', 22.8]];
+    for (const [id, t0] of seq) show(id, t, t0, .9);
+    show('s4-line', t, 20.6, .7, 'wipe');
+    $('s4-sprig').style.transformOrigin = '50% 70%';
+    show('s4-sprig', t, 23.3, 1.1, 'grow');
+  }
+  // ---- S5 date ----
+  if (t >= T.s5[0] && t < T.s5[1]) {
+    const pa = ease(prog(t, 25.75, 1.0));
+    $('s5-arch').style.opacity = pa; $('s5-arch').style.transform = `translateY(${(1 - pa) * 40}px)`;
+    show('s5-l1', t, 26.5, .8);
+    show('s5-dd', t, 26.9, 1.0);
+    show('s5-day', t, 27.2, .8); show('s5-mon', t, 27.2, .8);
+    for (const v of ['s5-v1', 's5-v2']) { const p = easeIO(prog(t, 27.0, .8)); $(v).style.transform = `scaleY(${p})`; $(v).style.opacity = p ? .85 : 0; }
+    show('s5-time', t, 27.6, .9);
+    show('s5-div', t, 28.0, .7, 'wipe');
+    show('s5-l2', t, 28.3, .8);
+    show('s5-venue', t, 28.6, .9);
+    $('s5-fl').style.transformOrigin = '50% 100%';
+    show('s5-fl', t, 29.0, 1.1, 'grow');
+  }
+  // ---- S6 contacts ----
+  if (t >= T.s6[0] && t < T.s6[1]) {
+    const pa = ease(prog(t, 31.75, 1.0));
+    $('s6-arch').style.opacity = pa; $('s6-arch').style.transform = `translateY(${(1 - pa) * 40}px)`;
+    show('s6-l1', t, 32.4, .8); show('s6-l2', t, 32.6, .8);
+    O.contacts.forEach((_, i) => show('s6-c' + i, t, 32.9 + i * .3, .9));
+    $('s6-fl').style.transformOrigin = '50% 100%';
+    show('s6-fl', t, 33.3, 1.1, 'grow');
+  }
+  // ---- S7 wreath ----
+  if (t >= T.s7[0]) {
+    const pd = easeBack(prog(t, 36.6, .8));
+    $('s7-disc').style.opacity = clamp(prog(t, 36.6, .3)); $('s7-disc').style.transform = `scale(${Math.max(0, pd)})`;
+    const pw = ease(prog(t, 37.0, 1.3));
+    $('s7-wr').style.opacity = pw; $('s7-wr').style.transform = `rotate(${(1 - pw) * -25}deg) scale(${.8 + .2 * pw})`;
+    drawRing('s7-ring', t, 37.3, 1.1);
+    show('s7-mono', t, 37.6, 1.0);
+    show('s7-date', t, 38.1, .9);
+    const pb = easeIO(prog(t, 38.7, 1.1));
+    $('s7-doa').style.transform = `translateY(${(1 - pb) * 330}px)`;
+  }
+}
+window.render = render;
+window.READY = document.fonts.ready.then(() => {
+  fit('s1-names', 560, 64);
+  fit('s2-n1', 520, 96); fit('s2-n2', 520, 96); fitPair('s2-n1', 's2-n2', 520, 96);
+  fitPair('s3-n1', 's3-n2', 600, 62);
+  fitPair('s4-n1', 's4-n2', 520, 56);
+  render(0); return true;
+});
+</script>
+</body>
+</html>

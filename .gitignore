@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+node_modules/
+# licensed music is fetched per order, not committed
+orders/*/audio/*.wav
+orders/*/output/stills/
