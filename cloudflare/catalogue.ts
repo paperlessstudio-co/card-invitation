@@ -387,6 +387,30 @@ function cleanDesign(r: Row, prev: Design | null, cats: Collection[], pricing: P
   if (enabled.some((id) => id !== 'image')) formats.push('video');
 
   const firstCw = prev?.colourways[0];
+  const mainColour = str(r.colourName, 80) || firstCw?.name || 'As shown';
+  // Colour options customers can choose (owner, 2026-12-13: edited in the admin). Only replaced when the admin sends
+  // the list; otherwise the design keeps the ones it has.
+  let colourThemes = prev?.colourThemes;
+  if (Array.isArray(r.colourThemes)) {
+    const seen = new Set([mainColour.toLowerCase()]);
+    colourThemes = (r.colourThemes as Row[]).slice(0, 6).map((t, i) => {
+      const tName = str(t?.name, 80);
+      if (tName.length < 2) errors[`colourThemes.${i}`] = `Colour option ${i + 1} needs a name.`;
+      else if (seen.has(tName.toLowerCase())) errors[`colourThemes.${i}`] = `“${tName}” is used twice. Each colour option needs its own name.`;
+      seen.add(tName.toLowerCase());
+      const image = mediaPath(t?.image, `colourThemes.${i}`, errors);
+      const tPages = image ? (Array.isArray(t?.pages) ? t.pages : []).slice(0, 12).map((p: Row, j: number) => ({
+        image: mediaPath(p?.image, `colourThemes.${i}`, errors), thumb: mediaPath(p?.thumb || p?.image, `colourThemes.${i}`, errors), alt: `${name} · ${tName} · page ${j + 2}`,
+      })).filter((p: Row) => p.image) : [];
+      return {
+        name: tName, palette: str(t?.palette, 80) || tName,
+        swatches: list(t?.swatches, 8, 9).filter((h) => /^#[0-9a-fA-F]{6}$/.test(h)),
+        ...(image ? { image, thumb: mediaPath(t?.thumb || t?.image, `colourThemes.${i}`, errors) || image } : {}),
+        ...(tPages.length ? { pages: tPages } : {}),
+      };
+    });
+    if (!colourThemes.length) colourThemes = undefined;
+  }
   return {
     ...(prev ?? {}),
     code, catalogueCode: code, category: cat?.code ?? prev?.category, kind: prev?.kind ?? 'portfolio',
@@ -401,7 +425,7 @@ function cleanDesign(r: Row, prev: Design | null, cats: Collection[], pricing: P
     labels, featured: bool(r.featured), homepage: bool(r.homepage),
     formats, added: prev?.added ?? nowIso().slice(0, 10), order: prev?.order ?? 0,
     colourways: [
-      { name: str(r.colourName, 80) || firstCw?.name || 'As shown', palette: str(r.palette, 80) || firstCw?.palette || '', swatches: swatches.length ? swatches : firstCw?.swatches ?? [], image: cover.image, thumb: cover.thumb },
+      { name: mainColour, palette: str(r.palette, 80) || firstCw?.palette || '', swatches: swatches.length ? swatches : firstCw?.swatches ?? [], image: cover.image, thumb: cover.thumb },
       ...(prev?.colourways.slice(1) ?? []),
     ],
     mockups: prev?.mockups ?? [],
@@ -411,6 +435,7 @@ function cleanDesign(r: Row, prev: Design | null, cats: Collection[], pricing: P
     disabledPackages: disabled.length ? disabled : undefined,
     rsvp: r.rsvp === false ? false : undefined,
     fromPrice: fromPrice ?? undefined,
+    colourThemes,
   };
 }
 

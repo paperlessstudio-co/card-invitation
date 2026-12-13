@@ -107,10 +107,12 @@ function Designs({ data, reload }: { data: AdminCatalogue; reload: () => void })
 }
 
 interface Pic { image: string; thumb: string; alt?: string }
+/** A colour option customers can choose (besides the colours as shown), with its own pictures. */
+interface ThemeForm { key: string; name: string; palette: string; swatches: string[]; cover: Pic | null; pages: Pic[] }
 interface Form {
   code: string; name: string; collection: string; sub: string; occasion: string; summary: string; description: string; theme: string; palette: string; colourName: string;
   swatches: string[]; styles: string; language: string; notes: string; packageInfo: string; promoText: string; labels: string[]; featured: boolean; homepage: boolean;
-  cover: Pic | null; pages: Pic[]; video: { src: string; aspect: string } | null;
+  cover: Pic | null; pages: Pic[]; video: { src: string; aspect: string } | null; themes: ThemeForm[];
   priceMode: 'standard' | 'own'; price: Record<string, string>; disabledPackages: string[]; rsvp: boolean; fromPrice: string;
 }
 
@@ -120,7 +122,12 @@ const formOf = (d: AdminDesign | null, cat: string, code: string): Form => ({
   styles: d?.styles.join(', ') ?? '', language: d?.language ?? 'Bahasa Melayu', notes: d?.notes ?? '', packageInfo: d?.packageInfo ?? '', promoText: d?.promoText ?? '',
   labels: d?.labels ?? [], featured: !!d?.featured, homepage: !!d?.homepage,
   cover: d?.colourways[0]?.image ? { image: d.colourways[0].image, thumb: d.colourways[0].thumb } : null,
-  pages: (d?.pages ?? []).map((p) => ({ ...p })), video: d?.video?.src ? { src: d.video.src, aspect: d.video.aspect ?? '9/16' } : null,
+  pages: (d?.pages ?? []).map((p) => ({ ...p })),
+  themes: (d?.colourThemes ?? []).map((t, i) => ({
+    key: `t${i}-${t.name}`, name: t.name, palette: t.palette === t.name ? '' : t.palette ?? '', swatches: [...(t.swatches ?? [])],
+    cover: t.image ? { image: t.image, thumb: t.thumb ?? t.image } : null, pages: (t.pages ?? []).map((p) => ({ image: p.image, thumb: p.thumb ?? p.image })),
+  })),
+  video: d?.video?.src ? { src: d.video.src, aspect: d.video.aspect ?? '9/16' } : null,
   priceMode: d?.price && Object.keys(d.price).length ? 'own' : 'standard',
   price: Object.fromEntries(Object.entries(d?.price ?? {}).map(([k, v]) => [k, String(v)])),
   disabledPackages: d?.disabledPackages ?? [], rsvp: d?.rsvp !== false, fromPrice: d?.fromPrice != null ? String(d.fromPrice) : '',
@@ -158,12 +165,24 @@ function DesignEditor({ data, design, onClose, onSaved, onStatus }: {
     palette: f.palette, colourName: f.colourName, swatches: f.swatches, styles: f.styles.split(',').map((s) => s.trim()).filter(Boolean), language: f.language,
     notes: f.notes, packageInfo: f.packageInfo, promoText: f.promoText, labels: f.labels, featured: f.featured, homepage: f.homepage,
     cover: f.cover, pages: f.pages, video: f.video ? { src: f.video.src, aspect: f.video.aspect } : null,
+    colourThemes: f.themes.map((t) => ({ name: t.name.trim(), palette: t.palette.trim(), swatches: t.swatches, image: t.cover?.image ?? '', thumb: t.cover?.thumb ?? '', pages: t.cover ? t.pages : [] })),
     price: f.priceMode === 'own' ? Object.fromEntries(Object.entries(f.price).filter(([, v]) => v.trim() !== '')) : {},
     disabledPackages: f.disabledPackages, rsvp: f.rsvp, fromPrice: f.fromPrice.trim(),
   });
 
+  const themeError = (() => {
+    const names = [f.colourName.trim().toLowerCase() || 'as shown'];
+    for (const [i, t] of f.themes.entries()) {
+      const n = t.name.trim().toLowerCase();
+      if (n.length < 2) return `Colour option ${i + 1} needs a name.`;
+      if (names.includes(n)) return `“${t.name.trim()}” is used twice. Each colour option needs its own name.`;
+      names.push(n);
+    }
+    return '';
+  })();
   const save = async (status?: DesignStatus) => {
     if (codeError && !codeLocked) { toast(codeError, 'bad'); return; }
+    if (themeError) { toast(themeError, 'bad'); return; }
     setBusy(true); setErrors({});
     const r = await send<{ ok: boolean; code: string; status: string }>(design ? `/api/admin/designs/${design.code}` : '/api/admin/designs',
       { design: body(), ...(status ? { status } : {}) },
@@ -231,16 +250,8 @@ function DesignEditor({ data, design, onClose, onSaved, onStatus }: {
           <Input label="Colour name customers choose" value={f.colourName} onChange={(v) => set('colourName', v)} help="Usually “As shown”." />
         </div>
         <p className="sm-label mt-4">Colour swatches</p>
-        <div className="flex flex-wrap items-center gap-2">
-          {f.swatches.map((s, i) => (
-            <span key={i} className="flex items-center gap-1 rounded-full border border-line bg-white py-1 pl-1 pr-2">
-              <input type="color" value={s} onChange={(e) => set('swatches', f.swatches.map((x, j) => (j === i ? e.target.value : x)))} className="size-7 cursor-pointer rounded-full border-0 bg-transparent p-0" aria-label={`Swatch ${i + 1}`} />
-              <button type="button" onClick={() => set('swatches', f.swatches.filter((_, j) => j !== i))} className="text-[0.8rem] text-ink-soft" aria-label={`Remove swatch ${i + 1}`}>✕</button>
-            </span>
-          ))}
-          {f.swatches.length < 8 && <button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => set('swatches', [...f.swatches, '#e8d9c8'])}>+ Add colour</button>}
-        </div>
-        {!!design?.colourThemes?.length && <p className="mt-3 text-[0.8rem] text-ink-soft">This design also offers {design.colourThemes.map((t) => t.name).join(' and ')} (colour previews made by the studio). They are kept as they are.</p>}
+        <Swatches value={f.swatches} onChange={(v) => set('swatches', v)} />
+        <ColourOptions themes={f.themes} onChange={(v) => set('themes', v)} mainName={f.colourName || 'As shown'} error={themeError} />
       </Section>
 
       <Section title="3. Pictures & video">
@@ -318,6 +329,126 @@ function Radio({ checked, onChange, label, sub }: { checked: boolean; onChange: 
       <input type="radio" checked={checked} onChange={onChange} className="mt-1 accent-[var(--color-ink)]" />
       <span><span className="block text-[0.94rem]">{label}</span>{sub && <span className="block text-[0.8rem] text-ink-soft">{sub}</span>}</span>
     </label>
+  );
+}
+
+/** Colour swatch editor (up to 8 colours). */
+function Swatches({ value, onChange, label = 'Swatch' }: { value: string[]; onChange: (v: string[]) => void; label?: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {value.map((s, i) => (
+        <span key={i} className="flex items-center gap-1 rounded-full border border-line bg-white py-1 pl-1 pr-2">
+          <input type="color" value={s} onChange={(e) => onChange(value.map((x, j) => (j === i ? e.target.value : x)))} className="size-7 cursor-pointer rounded-full border-0 bg-transparent p-0" aria-label={`${label} ${i + 1}`} />
+          <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="text-[0.8rem] text-ink-soft" aria-label={`Remove ${label.toLowerCase()} ${i + 1}`}>✕</button>
+        </span>
+      ))}
+      {value.length < 8 && <button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => onChange([...value, '#e8d9c8'])}>+ Add colour</button>}
+    </div>
+  );
+}
+
+/**
+ * Colour options customers can choose besides the colours as shown: name, swatches and the design's pictures in that
+ * colour (cover + more pages). On the website, choosing one switches the big preview to its pictures.
+ */
+function ColourOptions({ themes, onChange, mainName, error }: { themes: ThemeForm[]; onChange: (v: ThemeForm[]) => void; mainName: string; error: string }) {
+  const edit = (i: number, patch: Partial<ThemeForm>) => onChange(themes.map((t, j) => (j === i ? { ...t, ...patch } : t)));
+  const move = (i: number, dir: -1 | 1) => { const j = i + dir; if (j < 0 || j >= themes.length) return; const n = [...themes]; [n[i], n[j]] = [n[j], n[i]]; onChange(n); };
+  return (
+    <div className="mt-6" data-testid="colour-options">
+      <p className="sm-label">Colour options customers can choose</p>
+      <p className="mb-3 text-[0.82rem] text-ink-soft">
+        The first choice is always “{mainName}” (the pictures above). Add other colours here with the same design in that colour:
+        when a customer picks one on the website, the big preview switches to its pictures. Same price for every colour.
+      </p>
+      <ul className="grid gap-3">
+        {themes.map((t, i) => (
+          <li key={t.key} className="sm-card grid gap-3 p-3" data-option={i}>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-medium">Colour option {i + 2}</span>
+              <span className="flex-1" />
+              <button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move colour option ${i + 2} up`}>↑</button>
+              <button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => move(i, 1)} disabled={i === themes.length - 1} aria-label={`Move colour option ${i + 2} down`}>↓</button>
+              <button type="button" className="sm-btn sm-btn-danger sm-btn-sm" onClick={() => { if (window.confirm(`Remove the colour option “${t.name || 'new colour'}”? Customers won’t be able to choose it any more.`)) onChange(themes.filter((_, j) => j !== i)); }}>Remove</button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input label="Colour name customers see" value={t.name} onChange={(v) => edit(i, { name: v })} placeholder="e.g. Soft Pink & Cream" required />
+              <Input label="Palette (optional)" value={t.palette} onChange={(v) => edit(i, { palette: v })} placeholder="e.g. Blush & Rose" help="Used to find similar designs." />
+            </div>
+            <div>
+              <p className="sm-label">Swatches</p>
+              <Swatches value={t.swatches} onChange={(v) => edit(i, { swatches: v })} label={`Option ${i + 2} swatch`} />
+            </div>
+            <ThemePictures t={t} onChange={(patch) => edit(i, patch)} index={i} />
+          </li>
+        ))}
+      </ul>
+      {error && themes.length > 0 && <p role="alert" className="mt-2 text-[0.84rem] text-[#8a3a1e]">{error}</p>}
+      {themes.length < 6 && (
+        <button type="button" className="sm-btn sm-btn-line mt-3 w-full sm:w-auto" data-testid="add-colour-option"
+          onClick={() => onChange([...themes, { key: 'new' + Date.now(), name: '', palette: '', swatches: [], cover: null, pages: [] }])}>+ Add colour option</button>
+      )}
+    </div>
+  );
+}
+
+/** The pictures of one colour option: its cover (shown first) and more pages, uploaded like the design's own. */
+function ThemePictures({ t, onChange, index }: { t: ThemeForm; onChange: (patch: Partial<ThemeForm>) => void; index: number }) {
+  const toast = useToast();
+  const [progress, setProgress] = useState('');
+  const coverIn = useRef<HTMLInputElement>(null), pagesIn = useRef<HTMLInputElement>(null);
+  const busy = !!progress;
+  const upload = async (files: FileList | null, as: 'cover' | 'pages') => {
+    if (!files?.length) return;
+    const list = [...files];
+    try {
+      let cover = t.cover, pages = t.pages;
+      for (let i = 0; i < list.length; i++) {
+        const up = await uploadPicture(list[i], (p) => setProgress(`Uploading picture ${i + 1} of ${list.length}… ${p}%`));
+        const pic = { image: up.image, thumb: up.thumb };
+        if (as === 'cover' && i === 0) cover = pic; else pages = [...pages, pic];
+      }
+      onChange({ cover, pages });
+      toast('Picture uploaded. Remember to save.');
+    } catch (e) { toast((e as Error).message, 'bad'); }
+    setProgress('');
+  };
+  const movePage = (i: number, dir: -1 | 1) => { const p = [...t.pages]; const j = i + dir; if (j < 0 || j >= p.length) return; [p[i], p[j]] = [p[j], p[i]]; onChange({ pages: p }); };
+  const accept = 'image/jpeg,image/png,image/webp,image/heic,image/heif';
+  return (
+    <div>
+      <input ref={coverIn} type="file" accept={accept} className="sr-only" onChange={(e) => { upload(e.target.files, 'cover'); e.target.value = ''; }} data-testid={`option-cover-input-${index}`} />
+      <input ref={pagesIn} type="file" multiple accept={accept} className="sr-only" onChange={(e) => { upload(e.target.files, 'pages'); e.target.value = ''; }} data-testid={`option-pages-input-${index}`} />
+      {progress && <p role="status" className="mb-2 rounded-xl bg-[#f7ebd2] px-3 py-2 text-[0.86rem] text-[#765512]">{progress}</p>}
+      <p className="sm-label">Pictures in this colour</p>
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+        <li>
+          {t.cover ? (
+            <div className="rounded-xl border border-line bg-white p-1.5">
+              <a href={mediaUrl(t.cover.image)} target="_blank" rel="noopener"><img src={mediaUrl(t.cover.thumb || t.cover.image)} alt={`${t.name || 'Colour option'} cover`} className="aspect-[4/5] w-full rounded-lg bg-ivory object-cover" /></a>
+              <div className="mt-1 flex flex-wrap justify-center gap-1 text-[0.72rem]">
+                <button type="button" disabled={busy} onClick={() => coverIn.current?.click()} className="rounded px-1.5 py-1 hover:bg-ivory">Replace</button>
+                <button type="button" onClick={() => { if (window.confirm('Remove the pictures of this colour? Customers will see the original pictures with these swatches.')) onChange({ cover: null, pages: [] }); }} className="rounded px-1.5 py-1 text-[#8a3a1e] hover:bg-[#fbf1ec]" aria-label="Remove pictures of this colour">✕</button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" disabled={busy} onClick={() => coverIn.current?.click()} className="grid aspect-[4/5] w-full place-items-center rounded-xl border-2 border-dashed border-line bg-white p-2 text-center text-[0.8rem] text-ink-soft hover:border-taupe">+ Upload main picture</button>
+          )}
+        </li>
+        {t.cover && t.pages.map((p, i) => (
+          <li key={p.image + i} className="rounded-xl border border-line bg-white p-1.5">
+            <a href={mediaUrl(p.image)} target="_blank" rel="noopener"><img src={mediaUrl(p.thumb || p.image)} alt={`${t.name || 'Colour option'} page ${i + 2}`} className="aspect-[4/5] w-full rounded-lg bg-ivory object-cover" /></a>
+            <div className="mt-1 flex flex-wrap justify-center gap-1 text-[0.72rem]">
+              <button type="button" onClick={() => movePage(i, -1)} disabled={i === 0} className="rounded px-1.5 py-1 hover:bg-ivory disabled:opacity-30" aria-label="Move left">←</button>
+              <button type="button" onClick={() => movePage(i, 1)} disabled={i === t.pages.length - 1} className="rounded px-1.5 py-1 hover:bg-ivory disabled:opacity-30" aria-label="Move right">→</button>
+              <button type="button" onClick={() => onChange({ pages: t.pages.filter((_, j) => j !== i) })} className="rounded px-1.5 py-1 text-[#8a3a1e] hover:bg-[#fbf1ec]" aria-label="Remove page">✕</button>
+            </div>
+          </li>
+        ))}
+        {t.cover && <li><button type="button" disabled={busy} onClick={() => pagesIn.current?.click()} className="grid aspect-[4/5] w-full place-items-center rounded-xl border-2 border-dashed border-line bg-white text-[0.8rem] text-ink-soft hover:border-taupe">+ Add pages</button></li>}
+      </ul>
+      {!t.cover && <p className="mt-1.5 text-[0.78rem] text-ink-soft">Without a picture, customers see the original pictures with these swatches.</p>}
+    </div>
   );
 }
 

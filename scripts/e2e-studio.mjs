@@ -170,6 +170,49 @@ try {
   const sitemap = await (await fetch(BASE + '/sitemap.xml')).text();
   ok(sitemap.includes('/designs/aq01-test-bloom') && sitemap.includes('/collections/aqiqah'), 'sitemap includes the new design and category');
 
+  // Colour options (owner, 2026-12-13): added in the editor with their own pictures; customers can pick them.
+  console.log('Colour options');
+  await dlg.getByTestId('add-colour-option').click();
+  const opt = dlg.getByTestId('colour-options').locator('li[data-option="0"]');
+  await page.getByTestId('save-design').click();
+  ok(await page.getByRole('alert').filter({ hasText: 'Colour option 1 needs a name.' }).first().waitFor({ timeout: 8000 }).then(() => true, () => false), 'a colour option without a name is refused');
+  await opt.getByLabel('Colour name customers see').fill('Blush Pink Test');
+  await opt.getByRole('button', { name: '+ Add colour', exact: true }).click();
+  await page.getByTestId('option-cover-input-0').setInputFiles(path.join(root, 'public/portfolio/W01/themes/sage-and-ivory/invitation.webp'));
+  await opt.getByRole('img', { name: 'Blush Pink Test cover' }).waitFor({ timeout: 20000 });
+  await page.getByTestId('option-pages-input-0').setInputFiles([path.join(root, 'public/portfolio/W01/invitation-sm.webp')]);
+  await opt.getByRole('img', { name: 'Blush Pink Test page 2' }).waitFor({ timeout: 20000 });
+  ok(true, 'colour option pictures uploaded (main picture + a page)');
+  await page.getByTestId('save-design').click();
+  await toast('Changes saved');
+  const theme = async () => (await publicCat()).designs.find((d) => d.code === 'AQ01')?.colourThemes?.find((t) => t.name === 'Blush Pink Test');
+  ok(await until(async () => !!(await theme())?.image, 'theme public'), 'the colour option is on the website');
+  const th = await theme();
+  ok(/^media\//.test(th.image) && th.pages?.length === 1 && th.swatches.length === 1, `with its picture, 1 page and swatch (${JSON.stringify(th)})`);
+  await cust.goto(BASE + '/designs/aq01-test-bloom', { waitUntil: 'networkidle' });
+  await cust.locator('label', { has: cust.locator('input[value="Blush Pink Test"]') }).first().click();
+  ok(await cust.locator('img[alt*="Blush Pink Test"]').first().waitFor({ timeout: 8000 }).then(() => true, () => false), 'customer picks the colour and the big preview switches to its picture');
+  const order = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Test Buyer', phone: '0123456780', threads: '@test.buyer' }, design: { code: 'AQ01', colour: 'Blush Pink Test' }, pkg: 'image', addons: [],
+    ev: { type: 'Aqiqah', main: 'Baby Aisyah', date: inDays(40), time: '11 am', venue: 'Rumah, Shah Alam', need: inDays(20) } } });
+  ok(order.status === 200, `the new colour can be ordered (${order.status} ${JSON.stringify(order.data.fields ?? '')})`);
+  // Remove it again.
+  await opt.getByRole('button', { name: 'Remove', exact: true }).click();
+  await page.getByTestId('save-design').click();
+  await toast('Changes saved');
+  ok(await until(async () => !(await theme()), 'theme removed'), 'removed colour option leaves the website');
+  // Existing designs keep their colour options when saved from the new editor.
+  const w01 = async () => (await api('/api/admin/catalogue')).data.designs.find((d) => d.code === 'W01').colourThemes.map(({ name, palette, swatches, image, thumb, pages }) => ({ name, palette, swatches, image, thumb, pages: (pages ?? []).map((x) => x.image) }));
+  const before = JSON.stringify(await w01());
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await page.locator('li[data-code="W01"]').getByRole('button', { name: 'Edit' }).click();
+  await dlg.getByTestId('colour-options').locator('li[data-option="1"]').waitFor({ timeout: 8000 }).catch(() => {});
+  ok(await dlg.getByTestId('colour-options').locator('li[data-option]').count() === 2 && await dlg.getByLabel('Colour name customers see').first().inputValue() === 'Sage & Ivory', 'W01 shows its 2 colour options in the editor');
+  await page.getByTestId('save-design').click();
+  await toast('Changes saved');
+  ok(JSON.stringify(await w01()) === before, 'saving W01 keeps its colour options exactly as they were');
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await page.locator('li[data-code="AQ01"]').getByRole('button', { name: 'Edit' }).click();
+
   // Ordering it: the server prices it from the live catalogue.
   const draft = await api('/api/orders/draft', { order: { type: 'catalogue', you: { name: 'Test Buyer', phone: '0123456780', threads: '@test.buyer' }, design: { code: 'AQ01' }, pkg: 'video-image', addons: [],
     ev: { type: 'Aqiqah', main: 'Baby Aisyah', date: inDays(40), time: '11 am', venue: 'Rumah, Shah Alam', need: inDays(20) } } });

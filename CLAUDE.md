@@ -177,6 +177,14 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 * **Song/music can be changed on every design** (video invitations).
 * If the owner later supplies real recoloured artwork, add it as an extra entry in `colourways` (with image/thumb):
   `colourOptions()` lists colourways first, and the design page gallery switches to that artwork.
+* **Since 2026-12-13 the owner edits colour options in the admin** (owner: "dekat mana nak edit gambar for colour
+  options" → "ya buatkan"): Catalogue → Edit design → 2. Colours → "Colour options customers can choose"
+  (`ColourOptions` / `ThemePictures` in `src/admin/Catalogue.tsx`): add (max 6), name, palette, swatches, main
+  picture + pages (uploaded like design pictures, `media/…`), reorder, remove. Saved as the design's `colourThemes`
+  in D1 (`cleanDesign` in `cloudflare/catalogue.ts`: names required and unique incl. the "as shown" name; pages only
+  with a main picture; the list is only replaced when the admin sends `colourThemes`). Existing `portfolio/…` theme
+  previews stay valid. So the live colour options are in D1: `colourThemes` in `designs.json` and `recolour.py` are
+  only starting data for new seed designs. `npm run test:studio` covers add/upload/order/remove and W01 round trip.
 * When adding a new design, also add 1–2 `colourThemes` that suit the artwork (and show them to the owner), add their
   rules to `scripts/colour-themes.json` and generate the colour previews.
 

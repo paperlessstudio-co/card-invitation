@@ -46,6 +46,16 @@ It's at the top of **Overview**, and on its own page under **My Checklist** in t
    shows exactly what customers will pay today, promotions included.
 6. Tap **Save as draft** to check it first, or **Save & publish** to put it on the website straight away.
 
+### Colour options (other colours customers can choose)
+1. **Catalogue Management → Edit** on the design → **2. Colours**.
+2. Under **Colour options customers can choose**, tap **+ Add colour option**.
+3. Type the **colour name customers see** (e.g. Soft Pink & Cream) and add its **swatches**.
+4. **+ Upload main picture**: the same design in that colour. **+ Add pages** for its other pages.
+5. Tap **Save changes**. On the website the customer can pick it, and the big preview switches to its pictures.
+- **Replace** changes a picture, ✕ removes it, ← → change the page order, ↑ ↓ change the order of the colours.
+- **Remove** takes the colour off (customers can't choose it any more). Orders already placed keep their colour.
+- Without a picture, customers see the original pictures with that colour's swatches.
+
 ### Sub-categories (Wedding → Floral, Fairy Tale…)
 Each category can be split into sub-categories. On the website the category page has buttons at the top
 (All Wedding · Floral · Fairy Tale…) and shows the designs grouped under each sub-category, and every
