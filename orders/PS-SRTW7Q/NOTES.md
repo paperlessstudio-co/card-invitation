@@ -2,10 +2,12 @@
 
 Combo package. Needed by 18 Dec 2026.
 
-| File | What |
+| Stage | Files |
 |---|---|
-| `output/PS-SRTW7Q-static.png` / `.jpg` | Static card, 1080×1920 |
-| `output/PS-SRTW7Q-video.mp4` | Video card, 1080×1920, 30 fps, ~42 s, with music |
+| Draft (watermarked "PREVIEW • paperlessstudio.co") | `output/draft/DRAFT_PS-SRTW7Q_Video.mp4`, `output/draft/DRAFT_PS-SRTW7Q_Card Invitation.png` |
+| Final (after approval, no watermark) | `output/final/PS-SRTW7Q_Video_FINAL.mp4`, `output/final/PS-SRTW7Q_Card Invitation_FINAL.png` |
+
+Both are 1080×1920; the video is 30 fps, 41.9 s, with music. Draft and final come from the same render; the only difference is the watermark.
 
 ## Please confirm with the customer
 
