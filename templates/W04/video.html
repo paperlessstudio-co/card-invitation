@@ -266,17 +266,23 @@ const scene = (id, t, a, b) => { $(id).style.display = (t >= a && t < b) ? 'bloc
 
 // ---------- timeline ----------
 const T = { s1: [0, 6.35], s2: [5.7, 12.1], s3: [12.0, 18.25], s4: [18.2, 25.65], s5: [25.6, 31.65], s6: [31.6, 36.45], s7: [36.4, 99] };
-window.DURATION = 41.86;
+const RAW_DURATION = 41.86;
+// Optional scenes the order can leave out (order.video.omit_scenes). Each cut runs from one
+// full-dark dip to the next, so the edit is invisible.
+const CUTS = { couple: [12.05, 18.22] };
+const cuts = ((window.ORDER.video || {}).omit_scenes || []).map(k => CUTS[k]).filter(Boolean).sort((a, b) => a[0] - b[0]);
+window.DURATION = RAW_DURATION - cuts.reduce((s, [a, b]) => s + (b - a), 0);
+const remap = t => { for (const [a, b] of cuts) if (t >= a) t += b - a; return t; };
 // dark dips between scenes: [centre, half-width]
 const DIPS = [[12.05, .45], [18.22, .45], [25.62, .45], [31.62, .45], [36.42, .45]];
 
-function render(t) {
+function renderRaw(t) {
   // background slow push-in + sparkles
-  $('bg').style.transform = `scale(${1.02 + .05 * (t / window.DURATION)})`;
+  $('bg').style.transform = `scale(${1.02 + .05 * (t / RAW_DURATION)})`;
   for (const s of SP) { const v = Math.max(0, Math.sin((t + s.ph) / s.per * Math.PI * 2)); s.el.style.opacity = v * v * .9; s.el.style.transform = `scale(${s.sc * (.6 + .4 * v)}) rotate(${t * 20}deg)`; }
   let shade = 1 - ease(prog(t, 0, .8));
   for (const [c, w] of DIPS) shade = Math.max(shade, 1 - clamp(Math.abs(t - c) / w));
-  shade = Math.max(shade, ease(prog(t, window.DURATION - .9, .9)));
+  shade = Math.max(shade, ease(prog(t, RAW_DURATION - .9, .9)));
   $('shade').style.opacity = shade;
   for (const k in T) scene(k, t, ...T[k]);
 
@@ -387,13 +393,13 @@ function render(t) {
     $('s7-doa').style.transform = `translateY(${(1 - pb) * 330}px)`;
   }
 }
-window.render = render;
+window.render = t => renderRaw(remap(t));
 window.READY = document.fonts.ready.then(() => {
   fit('s1-names', 560, 64);
   fit('s2-n1', 520, 96); fit('s2-n2', 520, 96); fitPair('s2-n1', 's2-n2', 520, 96);
   fitPair('s3-n1', 's3-n2', 600, 62);
   fitPair('s4-n1', 's4-n2', 520, 56);
-  render(0); return true;
+  window.render(0); return true;
 });
 </script>
 </body>

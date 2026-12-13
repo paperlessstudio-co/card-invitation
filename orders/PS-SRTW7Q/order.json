@@ -67,7 +67,10 @@
     ]
   },
   "video": {
+    "omit_scenes": [
+      "couple"
+    ],
     "audio": "audio/music.wav",
-    "audio_note": "TikTok sound (30s) extended to 41.9s by one phrase jump 19.21s -> 7.37s (lag 11.84s); see tools/loop_audio.py"
+    "audio_note": "TikTok sound (30s) extended by one phrase jump 19.21s -> 7.37s (lag 11.84s), trimmed to 35.69s; see tools/loop_audio.py"
   }
 }
