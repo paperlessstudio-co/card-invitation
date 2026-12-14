@@ -195,7 +195,7 @@ def build_pages():
     p.star(600)
     items = [('11.00 PAGI', 'Majlis Tahlil Bermula'),
              ('12.00 TENGAH HARI', 'Jamuan Makan'),
-             ('2.00 PETANG', 'Ketibaan Rombongan Meminang'),
+             ('3.00 PETANG', 'Ketibaan Rombongan Meminang'),
              ('5.00 PETANG', 'Majlis Bersurai')]
     y = 690
     for i, (tm, ev) in enumerate(items):
