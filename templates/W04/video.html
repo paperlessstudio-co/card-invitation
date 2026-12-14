@@ -207,8 +207,10 @@ $('s5-day').textContent = O.day; $('s5-dd').textContent = O.dd;
 $('s5-mon').innerHTML = `${O.month}<br>${O.yyyy}`;
 O.times.forEach(([l, v], i) => { $('s5-tl' + i).textContent = l; $('s5-tv' + i).innerHTML = v.replace('–', '&nbsp;–&nbsp;'); });
 $('s5-venue').innerHTML = O.venue.join('<br>');
-$('s6-list').innerHTML = O.contacts.map(([n, p], i) =>
-  `<div id="s6-c${i}" class="row fx" style="top:${500 + i * 92}px">
+const VC = O.contacts_video || O.contacts;          // the video may list more numbers than the card
+const VSTEP = VC.length > 4 ? 78 : 92;
+$('s6-list').innerHTML = VC.map(([n, p], i) =>
+  `<div id="s6-c${i}" class="row fx" style="top:${(VC.length > 4 ? 494 : 500) + i * VSTEP}px">
      <div class="serif muted" style="font-size:20px;font-style:italic;line-height:1.2">${n}</div>
      <div class="serif wine" style="font-size:31px;font-weight:600;letter-spacing:.04em;line-height:1.2">${p}</div></div>`).join('');
 $('s7-mono').innerHTML = `${m1}<span style="font-style:italic;margin-left:-.06em">${m2}</span>`;
@@ -387,7 +389,7 @@ function renderRaw(t) {
     const pa = ease(prog(t, 31.75, 1.0));
     $('s6-arch').style.opacity = pa; $('s6-arch').style.transform = `translateY(${(1 - pa) * 40}px)`;
     show('s6-l1', t, 32.4, .8); show('s6-l2', t, 32.6, .8);
-    O.contacts.forEach((_, i) => show('s6-c' + i, t, 32.9 + i * .3, .9));
+    VC.forEach((_, i) => show('s6-c' + i, t, 32.9 + i * (VC.length > 4 ? .25 : .3), .9));
     $('s6-fl').style.transformOrigin = '50% 100%';
     show('s6-fl', t, 33.3, 1.1, 'grow');
   }
