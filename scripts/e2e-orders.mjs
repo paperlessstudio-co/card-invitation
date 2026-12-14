@@ -259,6 +259,35 @@ try {
   ok(await seen(page.getByText('All done for today ✿').first()), 'own task deleted: all done for today');
   await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
   ok(await page.getByTestId('checklist').first().isVisible(), 'the checklist is on the dashboard');
+  // Day 7 after delivery (the "save files by" day): "Delete files from Google Drive" comes on the checklist by itself.
+  const mytDay = (n) => new Date(Date.now() + 8 * 3600_000 + n * 86400_000).toISOString().slice(0, 10);
+  const post = (url, body) => page.evaluate(async ([u, b]) => (await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })).json(), [url, body]);
+  await post(`/api/admin/orders/${ref}/delivery`, { status: 'Delivered', deliveredOn: mytDay(-6), links: { drive: 'https://drive.google.com/drive/folders/e2e' } });
+  await page.goto(BASE + '/admin?view=checklist', { waitUntil: 'networkidle' });
+  ok((await task('files').count()) === 0, 'delivered 6 days ago: no "delete files" task yet');
+  await post(`/api/admin/orders/${ref}/delivery`, { status: 'Delivered', deliveredOn: mytDay(-7), links: { drive: 'https://drive.google.com/drive/folders/e2e' } });
+  await page.getByTestId('refresh').first().click();
+  ok(await seen(task('files')) && (await task('files').innerText()).includes('Delete files from Google Drive'), 'day 7 after delivery: "Delete files from Google Drive" is on today’s checklist');
+  ok(await task('files').getByRole('link', { name: 'Open Drive folder ↗' }).isVisible(), 'it has the order’s Drive folder link');
+  const ov = await page.evaluate(async () => (await fetch('/api/admin/overview')).json());
+  ok(ov.notifications.some((n) => n.kind === 'files' && n.ref === ref), 'it is in Notifications too');
+  ok(ov.today.filesToRemove.some((n) => n.ref === ref), 'and in Today’s "Files to remove from Google Drive"');
+  await tick('files', 'Files deleted ✓ Order marked “Files removed”.');
+  let od = await page.evaluate(async (r) => (await fetch(`/api/admin/orders/${r}`)).json(), ref);
+  ok(od.order.delivery.status === 'Files removed', 'ticking it marks the order’s delivery "Files removed"');
+  const ov2 = await page.evaluate(async () => (await fetch('/api/admin/overview')).json());
+  ok(!ov2.notifications.some((n) => n.kind === 'files' && n.ref === ref) && !ov2.today.filesToRemove.some((n) => n.ref === ref), 'files removed: gone from Notifications and Today');
+  await page.getByTestId('checklist-done').locator(`li[data-ref="${ref}"][data-task="files"]`).getByRole('checkbox').click();
+  await page.getByText('Unticked.', { exact: true }).waitFor();
+  od = await page.evaluate(async (r) => (await fetch(`/api/admin/orders/${r}`)).json(), ref);
+  ok(od.order.delivery.status === 'Delivered' && await seen(task('files')), 'unticking puts it back to "Delivered" and on the list');
+  await post(`/api/admin/orders/${ref}/delivery`, { status: 'Delivered', deliveredOn: mytDay(-7), downloadBy: mytDay(2), links: { drive: 'https://drive.google.com/drive/folders/e2e' } });
+  await page.getByTestId('refresh').first().click();
+  await page.waitForTimeout(800);
+  ok((await task('files').count()) === 0, 'a later "save files by" day moves the task to that day');
+  await post(`/api/admin/orders/${ref}/delivery`, { status: 'Files removed', deliveredOn: mytDay(-7), links: { drive: 'https://drive.google.com/drive/folders/e2e' } });
+  const cl = await page.evaluate(async () => (await fetch('/api/admin/checklist')).json());
+  ok(cl.done.some((t) => t.ref === ref && t.kind === 'files') && !cl.later.some((t) => t.kind === 'files'), '"Files removed" in the order ticks the task');
 
   /* ---------- custom request ---------- */
   console.log('Custom request');

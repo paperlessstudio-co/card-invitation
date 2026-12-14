@@ -3,7 +3,7 @@
 // in worker.ts). Catalogue, prices and promotions are in catalogue.ts.
 import { EVENT_TYPES, INCLUDED_REVISIONS, PAYMENT, PROGRESS, REF_PATTERN, REQUEST_STATUSES, isCoupleEvent, normalisePhone, packageLabel, todayInMalaysia } from '../src/order/shared';
 import { DEFAULT_TEMPLATES, type Template } from '../src/order/templates';
-import { addOrderTask, openTaskCount } from './checklist';
+import { addOrderTask, openTaskCount, syncFileDeletionTask } from './checklist';
 import { customPricing } from '../src/data/catalogue';
 import { HttpError, addEvent, cleanFileName, extFor, json, logActivity, nowIso, randomId, rateLimit, readJson, safeEqual, sha256, sniffType, visitorKey, type Env } from './lib';
 
@@ -340,6 +340,7 @@ export async function setDelivery(req: Request, env: Env, ref: string) {
   const progress = status === 'Delivered' && o.progress !== 'Delivered' && o.progress !== 'Cancelled' ? 'Delivered' : o.progress;
   await env.DB.prepare('UPDATE orders SET delivery = ?, progress = ?, updated_at = ? WHERE ref = ?').bind(JSON.stringify(dl), progress, nowIso(), ref).run();
   await addEvent(env, ref, 'admin', 'delivery', `Delivery: ${status}${deliveredOn ? ` · delivered ${deliveredOn}, files to be saved by ${dl.downloadBy}` : ''}`);
+  await syncFileDeletionTask(env, ref, status, dl.downloadBy);
   if (progress !== o.progress) await addEvent(env, ref, 'admin', 'progress', `${o.progress} → ${progress}`, progress);
   return orderDetail(env, ref);
 }
@@ -615,6 +616,8 @@ async function notifications(env: Env, orders: Row[]) {
     if (open && o.draft_due && o.draft_due <= today && !o.draft_sent_at && o.progress !== 'Quotation Pending') out.push({ kind: 'draft', tone: 'warn', text: `Draft due ${o.draft_due} · ${o.name}`, ref: o.ref, at: o.draft_due + 'T00:00:00.000Z' });
     if (o.progress === 'Awaiting Customer Approval' && o.draft_sent_at && Date.now() - Date.parse(o.draft_sent_at) > 2 * 86400_000) out.push({ kind: 'approval', tone: 'info', text: `Waiting for ${o.name}’s approval for 2+ days`, ref: o.ref, at: o.draft_sent_at });
     if (o.type === 'custom' && o.progress === 'Quotation Approved' && o.payment_status === PAYMENT.awaiting) out.push({ kind: 'approval', tone: 'info', text: `${o.name} approved the quotation · waiting for payment`, ref: o.ref, at: o.updated_at });
+    const dl = JSON.parse(o.delivery || '{}');
+    if (dl.status === 'Delivered' && dl.downloadBy && dl.downloadBy <= today && o.progress !== 'Cancelled') out.push({ kind: 'files', tone: dl.downloadBy < today ? 'urgent' : 'warn', text: `${dl.downloadBy === today ? 'Day 7 today' : `7 days ended ${dl.downloadBy}`} · delete ${o.name}’s files from Google Drive`, ref: o.ref, at: dl.downloadBy + 'T00:00:00.000Z' });
     if (ev.date && open && ev.date >= today && ev.date <= soon) out.push({ kind: 'event', tone: 'info', text: `Event on ${ev.date} · ${o.name}`, ref: o.ref, at: ev.date + 'T00:00:00.000Z' });
   }
   const promos = await env.DB.prepare('SELECT id, data FROM promotions WHERE enabled = 1 AND archived = 0').all<Row>();
@@ -645,7 +648,8 @@ function todayList(os: Row[]) {
     deliveries: os.filter((o) => open(o) && due(o) && due(o) <= today && !['Quotation Pending', 'Quotation Sent'].includes(o.progress))
       .map((o) => item(o, due(o) < today ? `Overdue · was needed ${shortDay(due(o))}` : 'Needed today')),
     reminders: os.filter((o) => dl(o).status === 'Delivered' && dl(o).reminderOn === today).map((o) => item(o, `Remind to save the files by ${shortDay(dl(o).downloadBy)}`)),
-    filesToRemove: os.filter((o) => dl(o).status === 'Delivered' && dl(o).downloadBy && dl(o).downloadBy < today).map((o) => item(o, `Files kept until ${shortDay(dl(o).downloadBy)} · remove from Google Drive`)),
+    // From the "save files by" day itself (day 7 after delivery) until the files are marked removed.
+    filesToRemove: os.filter((o) => dl(o).status === 'Delivered' && dl(o).downloadBy && dl(o).downloadBy <= today).map((o) => item(o, dl(o).downloadBy === today ? 'Day 7 today · delete the files from Google Drive' : `Files kept until ${shortDay(dl(o).downloadBy)} · remove from Google Drive`)),
     quotes: os.filter((o) => o.quote_status === 'sent' && o.quote_valid_until && Date.parse(o.quote_valid_until) > now && Date.parse(o.quote_valid_until) - now < 86400_000 && o.progress !== 'Cancelled')
       .map((o) => item(o, `Quotation ${money(o.quote_amount)} expires ${new Date(o.quote_valid_until).toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: 'numeric', minute: '2-digit', weekday: 'short' })}`)),
   };

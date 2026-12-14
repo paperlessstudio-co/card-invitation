@@ -94,6 +94,14 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 * UI `src/admin/Checklist.tsx`: card at the top of Overview + page "My Checklist" (nav, badge = open tasks
   `counts.checklist`). Morning notification counts open tasks. Routes `GET/POST /api/admin/checklist`,
   `POST /api/admin/checklist/:id {action: done|undo|delete|move}`. Tests in `scripts/e2e-orders.mjs`.
+* **Delete files on day 7** (owner, 2026-12-14: "kalau expired file dalam masa 7 hari. tarikh hari ketujuh automatik
+  letak reminder dekat checklist n notifications untuk delete files"): task kind `files` ("Delete files from Google
+  Drive"), due = the order's `delivery.downloadBy` (7 days after delivery). Added by `addFileDeletionTasks` (cron at
+  0 UTC = 8.23 am MYT, and on every checklist load; delivered orders with downloadBy from 7 days ago up to today, once
+  per order) and the 0 UTC cron sends its own push (tag `files-delete`, url `/admin?view=checklist`). In-app:
+  `notifications()` kind `files`, Today list `filesToRemove` now from the day itself (`<= today`). Ticking it sets
+  `delivery.status` to `Files removed` (untick → `Delivered`); `setDelivery` keeps it in step
+  (`syncFileDeletionTask`: new downloadBy moves it, Files removed ticks it, earlier status removes it).
 
 ## Online orders (built 2026-12-12; see docs/ORDERS.md)
 

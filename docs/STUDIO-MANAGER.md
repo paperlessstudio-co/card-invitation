@@ -27,7 +27,12 @@ It's at the top of **Overview**, and on its own page under **My Checklist** in t
 - Ticked by mistake? Tap the tick again to untick it.
 - **Add a task for myself…**: type it, pick the day (today is already chosen), tap **Add**. Your own tasks have
   **Next day →** and **Delete**.
-- Ticking only marks your list. It doesn't change the order's status or message the customer.
+- **Delete files from Google Drive · PS-XXXXXX** comes by itself on the order's **"save files by" day** (day 7
+  after delivery, from the order's Delivery section). You also get a phone notification that morning (about 8.30 am)
+  and it shows in **Notifications**. It has **Open Drive folder ↗**. Delete the files in Drive, then tick it: the
+  order's delivery becomes **Files removed**. (Change the "save files by" day in the order and the task moves too.)
+- Ticking only marks your list. It doesn't change the order's status or message the customer (only the
+  Delete files tick sets the delivery to "Files removed").
 
 ### Add a new design
 1. **Catalogue Management → + Add New Design**.

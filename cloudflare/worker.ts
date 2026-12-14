@@ -6,7 +6,7 @@
 import { serveVideo } from './video';
 import { HttpError, addEvent, checkSameSite, ensureSchema, errorResponse, json, logActivity, type Env } from './lib';
 import { approveQuote, saveDraft, submit, track, trackReceipt, upload } from './orders';
-import { addTask, listTasks, taskAction } from './checklist';
+import { addFileDeletionTasks, addTask, listTasks, openFileDeletionTasks, taskAction } from './checklist';
 import { notifyStudio, pushInfo, pushSubscribe, pushTest, pushUnsubscribe } from './push';
 import {
   activity, addExpense, autoCancelUnpaid, backupNow, downloadBackup, listBackups, monthlyBackup, morningSummary, setAutoCancel, approveQuoteAsAdmin, deleteExpense, exportCsv, file, finance, getTemplates, listCustomers, listOrders, logMessage, login, logout,
@@ -155,7 +155,8 @@ export default {
   /**
    * Every hour: switch off promotions that reached their end date.
    * 3.23 am Malaysia time: clean-up, auto-cancel (if switched on) and, on the 1st of the month, the backup.
-   * 8.23 am Malaysia time: the morning summary notification.
+   * 8.23 am Malaysia time: the morning summary notification, and "delete files" (day 7 after delivery) on the
+   * checklist with its own notification.
    */
   async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil((async () => {
@@ -168,7 +169,17 @@ export default {
         if (cancelled.length) await notifyStudio(env, { title: `${cancelled.length} unpaid order${cancelled.length === 1 ? '' : 's'} cancelled`, body: `No payment after 3 days: ${cancelled.join(', ')}`, url: '/admin?view=orders', tag: 'auto-cancel' });
         await monthlyBackup(env);
       }
-      if (hour === 0) { const m = await morningSummary(env); if (m) await notifyStudio(env, m); }
+      if (hour === 0) {
+        // Day 7 after delivery: "Delete files from Google Drive" goes on the checklist, then its own notification.
+        await addFileDeletionTasks(env);
+        const files = await openFileDeletionTasks(env);
+        const m = await morningSummary(env); if (m) await notifyStudio(env, m);
+        if (files.length) await notifyStudio(env, {
+          title: `🗑 Delete files from Google Drive · ${files.length} order${files.length === 1 ? '' : 's'}`,
+          body: `Customers’ 7 days to save their files are up: ${files.map((f) => `${f.ref} (${f.name})`).join(', ')}. Delete them in Drive, then tick it in My Checklist.`,
+          url: '/admin?view=checklist', tag: 'files-delete',
+        });
+      }
     })());
   },
 } satisfies ExportedHandler<Env>;
