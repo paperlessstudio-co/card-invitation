@@ -288,6 +288,15 @@ try {
   await post(`/api/admin/orders/${ref}/delivery`, { status: 'Files removed', deliveredOn: mytDay(-7), links: { drive: 'https://drive.google.com/drive/folders/e2e' } });
   const cl = await page.evaluate(async () => (await fetch('/api/admin/checklist')).json());
   ok(cl.done.some((t) => t.ref === ref && t.kind === 'files') && !cl.later.some((t) => t.kind === 'files'), '"Files removed" in the order ticks the task');
+  // Draft messages: reply within 24 hours, no reply = approved (owner, 2026-12-14). A saved copy of the old wording follows the new one.
+  const tplText = async () => (await page.evaluate(async () => (await fetch('/api/admin/templates')).json())).templates.find((t) => t.id === 'draft-ready').text;
+  ok((await tplText()).includes('reply within 24 hours') && (await tplText()).includes('take the draft as approved'), 'draft message asks for a reply within 24 hours, else approved');
+  const OLD_DRAFT = 'Hi {firstName}! Your draft for order {ref} is ready. Please check every detail (names, date, time, venue) and let us know if it’s approved or what you’d like changed. You have {revisionsLeft} minor revision(s) included.';
+  await post('/api/admin/templates', { templates: [{ id: 'draft-ready', text: OLD_DRAFT }] });
+  ok((await tplText()).includes('reply within 24 hours'), 'an unchanged saved copy of the old draft message shows the new wording');
+  await post('/api/admin/templates', { templates: [{ id: 'draft-ready', text: 'My own draft wording {ref}' }] });
+  ok((await tplText()) === 'My own draft wording {ref}', 'the studio’s own edited wording is kept');
+  await post('/api/admin/templates', { templates: [] });
 
   /* ---------- custom request ---------- */
   console.log('Custom request');

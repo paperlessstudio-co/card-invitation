@@ -307,3 +307,14 @@ originals are on branch `claude/gracious-franklin-uv24wf` (`final/AienFaisal-sta
 stills from the video (parents card 22 s, couple names 30.5 s, date/time/venue 41 s, doa 48.5 s). Prices from RM10
 (RM10/15/20). No colour themes yet (in `ORIGINAL_ONLY` in `scripts/e2e.mjs`); if the owner wants 1–2, add rules to
 `scripts/colour-themes.json`, run `python3 scripts/recolour.py E06` and remove it from `ORIGINAL_ONLY`.
+
+## Draft reply within 24 hours (owner, 2026-12-14)
+
+* Owner: "copy messages untuk hantar draft tu ubah sikit ayat mesti reply nk ubah apa in 24 hours selepas hntr draft,
+  after 24 hours kita anggap approve dan prepare final terus". Templates `draft-ready`, `updated-draft`,
+  `revision-done` (`src/order/templates.ts`) ask the customer to reply within 24 hours and say no reply = approved,
+  final files go ahead. The admin stores every template's text when Messages is saved, so `PREVIOUS_DEFAULTS` lists
+  old default wordings: a saved text equal to one of them is served as the current default (`getTemplates`). When you
+  change a default again, add its old text there. Notification (kind `approval`): 24h after `draft_sent_at` with the
+  order still Awaiting Customer Approval → "take it as approved, prepare the final" (was 2 days).
+

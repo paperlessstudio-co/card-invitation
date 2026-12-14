@@ -2,7 +2,7 @@
 // Admin side of the order system (Studio Manager). Every route here checks the admin session first (see requireAdmin
 // in worker.ts). Catalogue, prices and promotions are in catalogue.ts.
 import { EVENT_TYPES, INCLUDED_REVISIONS, PAYMENT, PROGRESS, REF_PATTERN, REQUEST_STATUSES, isCoupleEvent, normalisePhone, packageLabel, todayInMalaysia } from '../src/order/shared';
-import { DEFAULT_TEMPLATES, type Template } from '../src/order/templates';
+import { DEFAULT_TEMPLATES, PREVIOUS_DEFAULTS, type Template } from '../src/order/templates';
 import { addOrderTask, openTaskCount, syncFileDeletionTask } from './checklist';
 import { customPricing } from '../src/data/catalogue';
 import { HttpError, addEvent, cleanFileName, extFor, json, logActivity, nowIso, randomId, rateLimit, readJson, safeEqual, sha256, sniffType, visitorKey, type Env } from './lib';
@@ -614,7 +614,8 @@ async function notifications(env: Env, orders: Row[]) {
     if (open && due && due < today) out.push({ kind: 'overdue', tone: 'urgent', text: `Overdue · ${o.name} needed it by ${due}`, ref: o.ref, at: due + 'T00:00:00.000Z' });
     else if (open && due && due <= soon) out.push({ kind: 'deadline', tone: 'warn', text: `Deadline ${due === today ? 'today' : due} · ${o.name}`, ref: o.ref, at: due + 'T00:00:00.000Z' });
     if (open && o.draft_due && o.draft_due <= today && !o.draft_sent_at && o.progress !== 'Quotation Pending') out.push({ kind: 'draft', tone: 'warn', text: `Draft due ${o.draft_due} · ${o.name}`, ref: o.ref, at: o.draft_due + 'T00:00:00.000Z' });
-    if (o.progress === 'Awaiting Customer Approval' && o.draft_sent_at && Date.now() - Date.parse(o.draft_sent_at) > 2 * 86400_000) out.push({ kind: 'approval', tone: 'info', text: `Waiting for ${o.name}’s approval for 2+ days`, ref: o.ref, at: o.draft_sent_at });
+    // Studio rule (owner, 2026-12-14): no reply within 24 hours of the draft = approved, prepare the final.
+    if (o.progress === 'Awaiting Customer Approval' && o.draft_sent_at && Date.now() - Date.parse(o.draft_sent_at) > 86400_000) out.push({ kind: 'approval', tone: 'warn', text: `No reply from ${o.name} 24h after the draft · take it as approved, prepare the final`, ref: o.ref, at: o.draft_sent_at });
     if (o.type === 'custom' && o.progress === 'Quotation Approved' && o.payment_status === PAYMENT.awaiting) out.push({ kind: 'approval', tone: 'info', text: `${o.name} approved the quotation · waiting for payment`, ref: o.ref, at: o.updated_at });
     const dl = JSON.parse(o.delivery || '{}');
     if (dl.status === 'Delivered' && dl.downloadBy && dl.downloadBy <= today && o.progress !== 'Cancelled') out.push({ kind: 'files', tone: dl.downloadBy < today ? 'urgent' : 'warn', text: `${dl.downloadBy === today ? 'Day 7 today' : `7 days ended ${dl.downloadBy}`} · delete ${o.name}’s files from Google Drive`, ref: o.ref, at: dl.downloadBy + 'T00:00:00.000Z' });
@@ -771,7 +772,9 @@ export async function activity(env: Env, url: URL) {
 export async function getTemplates(env: Env) {
   const row = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'templates'`).first<Row>();
   const saved: Template[] = row ? JSON.parse(row.value) : [];
-  return json({ templates: DEFAULT_TEMPLATES.map((t) => ({ ...t, text: saved.find((s) => s.id === t.id)?.text ?? t.text })), defaults: DEFAULT_TEMPLATES });
+  // A saved text that is an earlier default (never edited by the studio) follows the current default.
+  const text = (t: Template) => { const own = saved.find((s) => s.id === t.id)?.text; return own && !PREVIOUS_DEFAULTS[t.id]?.includes(own) ? own : t.text; };
+  return json({ templates: DEFAULT_TEMPLATES.map((t) => ({ ...t, text: text(t) })), defaults: DEFAULT_TEMPLATES });
 }
 
 /** POST /api/admin/templates { templates: [{id, text}] } */
