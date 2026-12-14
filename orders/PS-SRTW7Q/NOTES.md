@@ -34,3 +34,4 @@ The contacts scene is new: the template has no place for phone numbers, so it re
 - **2026-12-14: rev 3 draft video sent for approval.** `PS-SRTW7Q_Video_FINAL.mp4` is the approved rev 2 and does **not** yet have the two new numbers; it will be re-rendered once rev 3 is approved. The card final is unaffected.
 - **2026-12-14: rev 3 approved.** `PS-SRTW7Q_Video_FINAL.mp4` re-rendered with all 6 contacts and no watermark. `PS-SRTW7Q_Card Invitation_FINAL.png` is unchanged (rev 2, 4 contacts). Both finals are ready to deliver.
 - **2026-12-14: rev 4 draft card sent for approval.** `PS-SRTW7Q_Card Invitation_FINAL.png` still has 4 numbers until this is approved. `PS-SRTW7Q_Video_FINAL.mp4` is current.
+- **2026-12-14: rev 4 approved.** `PS-SRTW7Q_Card Invitation_FINAL.png` re-rendered with all 6 contacts and no watermark. Both finals (video rev 3, card rev 4) now carry the same 6 numbers and are ready to deliver.
