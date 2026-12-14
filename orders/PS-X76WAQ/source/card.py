@@ -27,19 +27,19 @@ ITAL = lambda: font('serif_i', 26, b'Medium Italic')
 
 LAYOUT = [
     (468, 'star'),
-    (548, 'text', 'MAJLIS TAHLIL, KESYUKURAN', ('cinzel', 36, 600), NAVY, 5),
-    (600, 'text', '& DOA SELAMAT', ('cinzel', 36, 600), NAVY, 5),
-    (652, 'star'),
-    (772, 'text', 'Abdul Karim', ('script', 100), NAVY, 0),
-    (846, 'text', 'Bin Abdul Rafar', ('script', 64), NAVY, 0),
-    (930, 'text', '&', ('script', 76), OLIVE, 0),
-    (1040, 'text', 'Norsiah', ('script', 100), NAVY, 0),
-    (1114, 'text', 'Binti Abu Bakar', ('script', 64), NAVY, 0),
-    (1170, 'star'),
-    (1228, 'text', 'AHAD', ('cinzel', 26, 600), GOLD, 8),
-    (1300, 'text', '3 / 1 / 2027', ('cinzel', 58, 400), INK, 10),
-    (1366, 'text', 'Lot 14702, Jalan Expo Luar Kamunting Baru Tambahan,', ('serif', 27, b'SemiBold'), BROWN, 0),
-    (1400, 'text', '34600 Kamunting Perak.', ('serif', 27, b'SemiBold'), BROWN, 0),
+    (532, 'text', 'JEMPUTAN KE', ('cinzel', 26, 600), NAVY, 6),
+    (672, 'text', 'Majlis Tahlil', ('script', 120), NAVY, 0),
+    (760, 'text', '&', ('script', 84), OLIVE, 0),
+    (885, 'text', 'Kesyukuran', ('script', 120), NAVY, 0),
+    (975, 'text', 'DAN DOA SELAMAT', ('cinzel', 33, 600), NAVY, 5),
+    (1036, 'star'),
+    (1094, 'text', 'ABDUL KARIM BIN ABDUL RAFAR', ('cinzel', 23, 600), INK, 2),
+    (1134, 'text', '&', ('script', 40), OLIVE, 0),
+    (1172, 'text', 'NORSIAH BINTI ABU BAKAR', ('cinzel', 23, 600), INK, 2),
+    (1236, 'text', 'AHAD', ('cinzel', 24, 600), GOLD, 8),
+    (1300, 'text', '3 / 1 / 2027', ('cinzel', 54, 400), INK, 10),
+    (1362, 'text', 'Lot 14702, Jalan Expo Luar Kamunting Baru Tambahan,', ('serif', 27, b'SemiBold'), BROWN, 0),
+    (1396, 'text', '34600 Kamunting Perak.', ('serif', 27, b'SemiBold'), BROWN, 0),
 ]
 
 CONTACTS = [('Karim', '012-5243954'), ('Hidayah', '011-65483954'), ('Alisa', '013-2942877')]
