@@ -29,19 +29,32 @@
       "Harith",
       "Aishah"
     ],
+    "event_label": "Majlis Bertandang",
     "groom": "Muhammad Harith Danial",
     "groom_full": "Muhammad Harith Danial bin Jasni",
     "bride": "Siti Nur Aishah",
     "bride_full": "Siti Nur Aishah binti Norizan",
     "father": "Jasni bin Md Said",
     "mother": "Isizzati binti Ishak",
-    "child": "putera",
+    "grandfather": "Ishak bin Yacoob",
+    "grandmother": "Junaidah binti Md Yatim",
+    "child": "cucunda dan putera",
     "day": "Sabtu",
     "dd": "02",
     "month": "Januari",
     "yyyy": "2027",
     "date_dots": "02 · 01 · 2027",
     "time": "11.30 Pagi – 4.30 Petang",
+    "times": [
+      [
+        "Waktu Majlis",
+        "11.30 Pagi – 4.30 Petang"
+      ],
+      [
+        "Waktu Bertandang",
+        "12.30 Tengahari"
+      ]
+    ],
     "venue": [
       "No. 1, Kampung Lapis Laut Peserai,",
       "83000 Batu Pahat, Johor"
@@ -72,5 +85,16 @@
     ],
     "audio": "audio/music.wav",
     "audio_note": "TikTok sound (30s) extended by one phrase jump 19.21s -> 7.37s (lag 11.84s), trimmed to 35.69s; see tools/loop_audio.py"
-  }
+  },
+  "revisions": [
+    {
+      "rev": 2,
+      "date": "2026-12-14",
+      "requested": [
+        "majlis perkahwinan -> majlis bertandang",
+        "letak nama atuk nenek sekali: NAMA DATUK - ISHAK BIN YACOOB, NAMA NENDA - JUNAIDAH BINTI MD YATIM",
+        "WAKTU MAJLIS - 11.30 PAGI - 4.30 PETANG; WAKTU BERTANDANG - 12.30 TENGAHARI"
+      ]
+    }
+  ]
 }
