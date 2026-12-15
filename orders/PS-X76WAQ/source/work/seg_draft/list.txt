@@ -1,4 +1,0 @@
-file '/home/user/card-invitation/orders/PS-X76WAQ/source/work/seg_draft/s0.mp4'
-file '/home/user/card-invitation/orders/PS-X76WAQ/source/work/seg_draft/s1.mp4'
-file '/home/user/card-invitation/orders/PS-X76WAQ/source/work/seg_draft/s2.mp4'
-file '/home/user/card-invitation/orders/PS-X76WAQ/source/work/seg_draft/s3.mp4'
