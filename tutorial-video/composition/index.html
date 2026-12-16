@@ -94,8 +94,7 @@ html, body { background: #222; }
 
 /* finger */
 #finger { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 90; pointer-events: none; }
-#finger svg { position: absolute; left: -70px; top: -14px; overflow: visible; filter: drop-shadow(0 14px 18px rgba(51,37,29,.30)); transform-origin: 70px 14px; }
-#finger .hand { transform: scale(.88); transform-origin: 0 0; }
+
 .ripple { position: absolute; border-radius: 50%; border: 2.5px solid rgba(51,37,29,.45); background: rgba(196,148,139,.18); z-index: 89; display: none; }
 
 /* overlays on the stage */
@@ -121,6 +120,41 @@ html, body { background: #222; }
 #urlpill { position: absolute; left: 0; width: 1080px; text-align: center; z-index: 112; top: 1680px; opacity: 0; }
 #urlpill .u { display: inline-block; background: var(--ink); color: var(--paper); font-size: 31px; letter-spacing: .03em; padding: 22px 38px; border-radius: 999px; box-shadow: 0 20px 40px rgba(51,37,29,.25); }
 #urlpill .h { margin-top: 18px; font-size: 29px; color: var(--ink-soft); letter-spacing: .06em; background: rgba(251,248,243,.92); display: inline-block; padding: 8px 22px; border-radius: 999px; }
+/* 3D hand sprite */
+#finger .hand img { position: absolute; display: none; filter: drop-shadow(0 16px 22px rgba(51,37,29,.28)); }
+/* floating 3D decorations */
+.decor { position: absolute; width: 0; height: 0; display: none; }
+.decor img { position: absolute; transform: translate(-50%, -50%); filter: drop-shadow(0 18px 24px rgba(51,37,29,.18)); }
+#decorBack { position: absolute; inset: 0; z-index: 4; } #decorFront { position: absolute; inset: 0; z-index: 96; }
+/* stickers */
+.stk { position: absolute; z-index: 116; display: none; white-space: nowrap; }
+.stk .in { display: inline-flex; align-items: center; gap: 14px; background: #fffdf9; color: var(--ink); font-size: 33px; font-weight: 500; letter-spacing: .01em;
+  padding: 14px 30px 14px 16px; border-radius: 999px; border: 2px solid var(--ink); box-shadow: 0 16px 34px rgba(51,37,29,.18); }
+.stk .in img { width: 62px; height: 62px; }
+.stk .in.dark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+/* chat (generic messaging illustration) */
+#chat { position: absolute; left: 0; top: 47px; width: 390px; height: 797px; background: #fbf8f3; z-index: 42; display: none; font-family: 'Jost'; }
+#chat .hd { position: absolute; left: 0; top: 0; width: 390px; height: 62px; border-bottom: 1px solid var(--line); background: #fffdf9; }
+#chat .hd .av { position: absolute; left: 40px; top: 10px; width: 42px; height: 42px; border-radius: 50%; background: #fff; border: 1px solid var(--line); overflow: hidden; }
+#chat .hd .av img { width: 64px; position: absolute; left: -11px; top: 5px; }
+#chat .hd b { position: absolute; left: 94px; top: 11px; font-size: 16px; font-weight: 600; color: #1d1d1d; }
+#chat .hd span { position: absolute; left: 94px; top: 33px; font-size: 12.5px; color: #8e8e93; }
+#chat .hd i { position: absolute; left: 14px; top: 16px; font-style: normal; font-size: 24px; color: #1d1d1d; }
+#chat .area { position: absolute; left: 0; top: 62px; width: 390px; overflow: hidden; }
+#chat .list { position: absolute; left: 0; top: 0; width: 390px; padding: 14px 14px 10px; }
+.msg { overflow: hidden; }
+.msg .b { display: inline-block; max-width: 270px; font-size: 15.5px; line-height: 1.38; padding: 10px 14px; border-radius: 20px; margin: 4px 0; }
+.msg.studio .b { background: #efe6d8; color: #2b211b; border-bottom-left-radius: 6px; }
+.msg.me { text-align: right; } .msg.me .b { background: var(--ink); color: #fbf8f3; border-bottom-right-radius: 6px; text-align: left; }
+.msg .pic { position: relative; display: inline-block; margin: 4px 0; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); }
+.msg .pic img { width: 158px; height: 281px; object-fit: cover; display: block; }
+.msg .pic em { position: absolute; left: 10px; top: 10px; font-style: normal; font-size: 11px; letter-spacing: .14em; background: rgba(51,37,29,.85); color: #fbf8f3; padding: 4px 9px; border-radius: 999px; }
+.msg .dots { display: inline-flex; gap: 5px; padding: 14px 16px; background: #efe6d8; border-radius: 20px; border-bottom-left-radius: 6px; margin: 4px 0; }
+.msg .dots u { width: 8px; height: 8px; border-radius: 50%; background: #a8998a; display: block; }
+#chat .comp { position: absolute; left: 0; width: 390px; height: 58px; background: #fffdf9; border-top: 1px solid var(--line); }
+#chat .comp .fld { position: absolute; left: 12px; right: 60px; top: 9px; height: 40px; border-radius: 20px; border: 1px solid var(--line); background: #fff; font-size: 15.5px; padding: 9px 14px; color: #1d1d1d; white-space: nowrap; overflow: hidden; }
+#chat .comp .fld.ph { color: #a8998a; }
+#chat .comp .snd { position: absolute; right: 12px; top: 9px; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fbf8f3; font-size: 20px; display: flex; align-items: center; justify-content: center; }
 #hud { position: fixed; left: 10px; top: 10px; color: #fff; font: 14px monospace; z-index: 999; }
 </style>
 </head>
@@ -133,6 +167,7 @@ html, body { background: #222; }
     <div id="grain"></div>
   </div>
 
+  <div id="decorBack"></div>
   <div id="phone">
     <div id="frame"></div>
     <div class="btn-side" style="left:-3px;top:190px;height:34px"></div>
@@ -161,6 +196,9 @@ html, body { background: #222; }
       </div>
       <div id="pill"><div class="in"><svg class="mag" width="18" height="18" viewBox="0 0 18 18"><circle cx="7.5" cy="7.5" r="5.8" stroke="#8e8e93" stroke-width="2" fill="none"/><path d="M12 12l4.5 4.5" stroke="#8e8e93" stroke-width="2" stroke-linecap="round"/></svg><div class="clip"><span class="ph">Search or enter website name</span><span class="txt"></span></div></div></div>
       <div id="kb"><div class="acc"><span style="position:absolute;left:18px;top:9px;font-size:20px">&#8963;</span><span style="position:absolute;left:52px;top:9px;font-size:20px">&#8964;</span><span style="position:absolute;right:18px;top:11px;font-weight:600">Done</span></div><div class="keys" id="keys"></div></div>
+      <div id="chat"><div class="hd"><i>&#8249;</i><div class="av"><img src="../assets/logo-lockup.webp"></div><b>paperlessstudio.co</b><span>Message on Threads</span></div>
+        <div class="area"><div class="list" id="chatList"></div></div>
+        <div class="comp"><div class="fld ph">Message…</div><div class="snd">&#8593;</div></div></div>
       <div id="menu"></div>
       <div id="sheetDim"></div>
       <div id="sheet"><div class="hd"><span>Cancel</span><b>Photos</b></div><div class="rec">Recents</div><div class="grid" id="grid"></div></div>
@@ -168,35 +206,17 @@ html, body { background: #222; }
       <div class="homeind"></div>
     </div>
     <div id="ripples"></div>
-    <div id="finger"><div class="hand">
-      <svg width="200" height="360" viewBox="-70 -14 200 360">
-        <defs>
-          <linearGradient id="skin" x1="-60" y1="0" x2="120" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f6d3b6"/><stop offset=".55" stop-color="#eab994"/><stop offset="1" stop-color="#d9a07c"/></linearGradient>
-          <linearGradient id="sleeve" x1="0" y1="250" x2="0" y2="340" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ead2c9"/><stop offset="1" stop-color="#dcbcb0"/></linearGradient>
-        </defs>
-        <g transform="rotate(-14)">
-          <rect x="-41" y="128" width="30" height="92" rx="15" fill="url(#skin)" transform="rotate(28 -26 174)"/>
-          <rect x="-23" y="112" width="114" height="150" rx="44" fill="url(#skin)"/>
-          <rect x="66" y="118" width="26" height="54" rx="13" fill="url(#skin)"/>
-          <rect x="42" y="104" width="29" height="60" rx="14.5" fill="url(#skin)"/>
-          <rect x="14" y="94" width="31" height="64" rx="15.5" fill="url(#skin)"/>
-          <rect x="-16" y="0" width="32" height="160" rx="16" fill="url(#skin)"/>
-          <rect x="-10" y="5" width="20" height="25" rx="9" fill="#fbe7da" opacity=".85"/>
-          <path d="M-9 62q9 4 18 0M-10 100q10 4 20 0" stroke="#c98d6a" stroke-width="1.6" fill="none" opacity=".45" stroke-linecap="round"/>
-          <path d="M21 120q8 3 16 0M48 128q7 3 14 0" stroke="#c98d6a" stroke-width="1.4" fill="none" opacity=".35" stroke-linecap="round"/>
-          <rect x="-28" y="250" width="124" height="96" rx="16" fill="url(#sleeve)"/>
-          <path d="M-26 262h120" stroke="#cfa999" stroke-width="2" opacity=".6"/>
-        </g>
-      </svg>
-    </div></div>
+    <div id="finger"><div class="hand" id="handImgs"></div></div>
   </div>
 
+  <div id="decorFront"></div>
   <div id="captop"></div>
+  <div id="stks"></div>
   <div id="caps"></div>
   <div id="chips"></div>
   <div id="logo"><img src="../assets/logo-lockup.webp"></div>
   <div id="veil"></div>
-  <div id="badge"><div class="c"></div><svg width="250" height="250" viewBox="0 0 250 250"><path id="tick" d="M78 128l32 32 62-66" stroke="#fbf8f3" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></div>
+  <div id="badge"><img src="../assets/sprites/check.png" style="position:absolute;left:-190px;top:-190px;width:380px;height:380px;filter:drop-shadow(0 30px 40px rgba(51,37,29,.25))"></div>
   <div id="spks"></div>
   <div id="urlpill"><div class="u">card-invitation.paperlessstudioco.workers.dev</div><br><div class="h">Threads · @paperlessstudio.co</div></div>
 </div>
@@ -246,9 +266,9 @@ mk('fx', 470); mk('fy', 980); mk('fo', 0); mk('fp', 0);
 mk('cz', 1); mk('cfx', CX); mk('cfy', CY); mk('cax', 540); mk('cay', BASE_AY); mk('po', 1);
 mk('kb', 0); mk('kbMode', 'abc'); mk('pill', 0); mk('pillUp', 0); mk('compact', 1); mk('newtab', 0);
 mk('menu', 0); mk('menuHl', -1); mk('sheet', 0);
-mk('veil', 0); mk('badge', 0); mk('tick', 0);
+mk('veil', 0); mk('badge', 0); mk('tick', 0); mk('chat', 0); mk('bbarO', 1);
 mk('chips', 0); mk('chipIdx', 0); mk('logoO', 0); mk('logoY', 900); mk('logoS', 1); mk('urlO', 0); mk('bgO', 0);
-const RIPPLES = [], TYPES = [], CAPS = [], SFX = [], BURSTS = [];
+const RIPPLES = [], TYPES = [], CAPS = [], SFX = [], BURSTS = [], DECOR = [], STK = [], CHAT = [];
 const sfx = (t, type, gain = 1) => SFX.push({ t: +t.toFixed(3), type, gain });
 
 // ---------------- builder helpers (used by timeline.js) ----------------
@@ -293,9 +313,10 @@ function swipe(t, toY, dur = 1.0, { x = 250, y0 = 590, drag = 230 } = {}) {
 let lastType = null;
 function typeText(t0, target, text, cps = 18) {
   if (lastType && lastType.focus1 > 1e8) lastType.focus1 = t0 - .12;
-  const ev = { t0, text, cps, t1: t0 + text.length / cps, target, hide0: 1e9, hide1: 1e9 + 1, focus0: t0 - .3, focus1: 1e9 };
+  const chars = Array.from(text);
+  const ev = { t0, text, chars, cps, t1: t0 + chars.length / cps, target, hide0: 1e9, hide1: 1e9 + 1, focus0: t0 - .3, focus1: 1e9 };
   TYPES.push(ev); lastType = ev;
-  for (let i = 0; i < text.length; i++) sfx(t0 + i / cps, 'key', .8);
+  for (let i = 0; i < chars.length; i++) sfx(t0 + i / cps, 'key', .8);
   return ev.t1;
 }
 function kbUp(t, mode = 'abc') { T.kbMode.set(t, mode); T.kb.to(t, t + .32, 1, 'out'); return t + .32; }
@@ -305,8 +326,15 @@ function cap(t0, t1, html, { top = 150, cls = '' } = {}) { CAPS.push({ t0, t1, h
 function zoom(t0, t1, z, fx, fy, ax = 540, ay = 1110, e = 'io') { T.cz.to(t0, t1, z, e); T.cfx.to(t0, t1, fx, e); T.cfy.to(t0, t1, fy, e); T.cax.to(t0, t1, ax, e); T.cay.to(t0, t1, ay, e); return t1; }
 function unzoom(t0, t1, ay = BASE_AY) { return zoom(t0, t1, 1, CX, CY, 540, ay); }
 function setBar(t, name) { T.bar.set(t, name); }
+// floating 3D decoration: sprite name, stage x/y, size(px)
+function decor(t0, t1, sprite, x, y, size = 170, { front = false, rot = 0, sound = true } = {}) { DECOR.push({ t0, t1, sprite, x, y, size, front, rot, ph: DECOR.length * 1.7 }); if (sound) sfx(t0, 'bubble', .35); }
+// sticker callout: text, optional 3D icon, stage x/y (centre)
+function sticker(t0, t1, text, x, y, { icon = null, rot = -2.5, dark = false } = {}) { STK.push({ t0, t1, text, x, y, icon, rot, dark }); sfx(t0, 'sparkle', .45); }
+// chat message (generic messaging illustration); typing dots before studio messages
+function chatMsg(t, who, html, { pic = null, typing = who === 'studio' } = {}) { CHAT.push({ t, who, html, pic, typing }); sfx(t, who === 'me' ? 'msgOut' : 'msgIn', .6); }
 </script>
 <script src="../assets/screens/meta.js"></script>
+<script src="../assets/sprites/sprites.js"></script>
 <script src="timeline.js"></script>
 <script>
 // ---------------- build DOM from timeline ----------------
@@ -324,12 +352,24 @@ for (const n of SCREENS) if (META.screens[n].bar) {
 }
 // typed overlays
 for (const ev of TYPES) {
-  if (ev.target === 'url') continue;
+  if (ev.target === 'url' || ev.target === 'chat') continue;
   const b = box(ev.target.page, ev.target.key);
   const d = document.createElement('div'); d.className = 'tf' + (ev.target.multi ? ' multi' : '');
   Object.assign(d.style, { left: b.x + 1 + 'px', width: b.w - 2 + 'px', height: b.h - 2 + 'px' });
   $('types').appendChild(d); ev.el = d; ev.top = b.y + 1;
 }
+// 3D hand frames
+const HS = window.SPRITES.hand, HK = .52;
+const HANDS = HS.frames.map((tip, i) => { const im = document.createElement('img'); im.src = `../assets/sprites/hand_${i}.png`;
+  Object.assign(im.style, { width: HS.size[0] * HK + 'px', left: -tip.x * HK + 'px', top: -tip.y * HK + 'px' }); $('handImgs').appendChild(im); return im; });
+for (const d of DECOR) { const w = document.createElement('div'); w.className = 'decor'; w.innerHTML = `<img src="../assets/sprites/${d.sprite}.png" style="width:${d.size}px">`;
+  (d.front ? $('decorFront') : $('decorBack')).appendChild(w); d.el = w; }
+for (const k of STK) { const w = document.createElement('div'); w.className = 'stk';
+  w.innerHTML = `<div class="in ${k.dark ? 'dark' : ''}">${k.icon ? `<img src="../assets/sprites/${k.icon}.png">` : ''}<span>${k.text}</span></div>`; $('stks').appendChild(w); k.el = w; }
+for (const m of CHAT) { const w = document.createElement('div'); w.className = 'msg ' + m.who;
+  w.innerHTML = m.pic ? `<div class="pic"><img src="../assets/w01-invitation.webp"><em>${m.pic}</em></div>` : `<div class="b">${m.html}</div>`;
+  $('chatList').appendChild(w); m.el = w;
+  if (m.typing) { const d = document.createElement('div'); d.className = 'msg studio'; d.innerHTML = '<div class="dots"><u></u><u></u><u></u></div>'; $('chatList').insertBefore(d, w); m.dots = d; } }
 // ripples
 for (const r of RIPPLES) { const d = document.createElement('div'); d.className = 'ripple'; $('ripples').appendChild(d); r.el = d; }
 // captions
@@ -367,8 +407,9 @@ buildKeys();
 // sparkles
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 for (const bu of BURSTS) { const r = rng(bu.seed || 7); bu.items = [];
-  for (let i = 0; i < 22; i++) { const a = r() * Math.PI * 2, d = 200 + r() * 300, col = ['#c4948b', '#8a6a56', '#a7b098', '#e3c3b5', '#d9b38c'][i % 5], s = .5 + r() * .9;
-    const el = document.createElement('div'); el.className = 'spk'; el.innerHTML = `<svg width="28" height="28" viewBox="-14 -14 28 28"><path d="M0-13C1.5-3 3-1.5 13 0 3 1.5 1.5 3 0 13-1.5 3-3 1.5-13 0-3-1.5-1.5-3 0-13z" fill="${col}"/></svg>`;
+  for (let i = 0; i < 16; i++) { const a = r() * Math.PI * 2, d = 260 + r() * 260, col = ['#c4948b', '#8a6a56', '#a7b098', '#e3c3b5', '#d9b38c'][i % 5], s = .5 + r() * .9;
+    const spr = ['heart', 'sparkle', 'flower', 'pearl', 'sparkle'][i % 5], sz = 60 + r() * 50;
+    const el = document.createElement('div'); el.className = 'spk'; el.innerHTML = `<img src="../assets/sprites/${spr}.png" style="position:absolute;width:${sz}px;left:${-sz / 2}px;top:${-sz / 2}px">`;
     $('spks').appendChild(el); bu.items.push({ el, a, d, s, rot: r() * 180, delay: r() * .12 }); } }
 
 // ---------------- render ----------------
@@ -402,9 +443,9 @@ function render(t) {
 
   // typed overlays
   for (const ev of TYPES) {
-    const n = t < ev.t0 ? 0 : Math.min(ev.text.length, Math.floor((t - ev.t0) * ev.cps) + 1);
+    const n = t < ev.t0 ? 0 : Math.min(ev.chars.length, Math.floor((t - ev.t0) * ev.cps) + 1);
     const focused = t >= ev.focus0 && t < ev.focus1;
-    if (ev.target === 'url') continue;
+    if (ev.target === 'url' || ev.target === 'chat') continue;
     const page = ev.target.page, visible = (page === A || (page === B && mix > 0)) && (n > 0 || focused) && t < ev.hide1;
     if (!visible) { ev.el.style.display = 'none'; continue; }
     const sc = page === A ? sA : sB;
@@ -412,11 +453,11 @@ function render(t) {
     ev.el.style.opacity = 1 - clamp((t - ev.hide0) / (ev.hide1 - ev.hide0));
     const caretOn = focused && (Math.floor((t - ev.focus0) * 1.8) % 2 === 0 || (t > ev.t0 && t < ev.t1 + .1));
     ev.el.style.background = n > 0 ? 'var(--paper)' : 'transparent';
-    ev.el.innerHTML = escapeHtml(ev.text.slice(0, n)) + (caretOn ? '<span class="caret"></span>' : '');
+    ev.el.innerHTML = escapeHtml(ev.chars.slice(0, n).join('')) + (caretOn ? '<span class="caret"></span>' : '');
   }
   // url pill
   const pill = T.pill.at(t), pillUp = T.pillUp.at(t), kb = T.kb.at(t), mode = T.kbMode.at(t);
-  const KH = 256 + (mode === 'url' ? 0 : 44);
+  const noAcc = mode === 'url' || mode === 'chat', KH = 256 + (noAcc ? 0 : 44), kset = mode === 'chat' ? 'abc' : mode;
   $('pill').style.display = pill > 0 ? 'block' : 'none'; $('pill').style.opacity = pill;
   $('pill').style.top = (767 - pillUp * (KH - 10 + 0)) + 'px';
   const uev = TYPES.find(e => e.target === 'url' && t >= e.focus0 && t < e.hide1);
@@ -429,13 +470,13 @@ function render(t) {
   $('bbar').querySelector('.compact').style.opacity = T.compact.at(t);
   // keyboard
   $('kb').style.top = (844 - kb * KH) + 'px'; $('kb').style.height = KH + 'px';
-  $('kb').querySelector('.acc').style.display = mode === 'url' ? 'none' : 'block';
-  $('keys').style.top = (mode === 'url' ? 0 : 44) + 'px';
-  for (const m of ['abc', 'url', 'tel']) $('ks-' + m).style.display = m === mode ? 'block' : 'none';
+  $('kb').querySelector('.acc').style.display = noAcc ? 'none' : 'block';
+  $('keys').style.top = (noAcc ? 0 : 44) + 'px';
+  for (const m of ['abc', 'url', 'tel']) $('ks-' + m).style.display = m === kset ? 'block' : 'none';
   document.querySelectorAll('.key.on').forEach(k => k.classList.remove('on'));
   const act = TYPES.find(e => t >= e.t0 && t < e.t1 + .05);
   if (act && kb > .9) { const i = Math.floor((t - act.t0) * act.cps), f = (t - act.t0) * act.cps - i;
-    if (f < .55) { let ch = (act.text[i] || '').toLowerCase(); const k = KEYS['ks-' + mode]?.[ch]; if (k) k.classList.add('on'); } }
+    if (f < .55) { let ch = (act.chars[i] || '').toLowerCase(); const k = KEYS['ks-' + kset]?.[ch]; if (k) k.classList.add('on'); } }
   // select menu
   const mn = T.menu.at(t), mt = window.MENU_TOP || 470;
   $('menu').style.display = mn > 0 ? 'block' : 'none'; $('menu').style.opacity = mn; $('menu').style.top = mt + 'px';
@@ -446,15 +487,46 @@ function render(t) {
   $('sheetDim').style.display = sh > 0 ? 'block' : 'none'; $('sheetDim').style.opacity = sh;
 
   // finger + ripples
-  const fp = T.fp.at(t);
-  $('finger').style.transform = `translate(${T.fx.at(t) + 14}px, ${T.fy.at(t) + 14 + fp * 3}px)`;
+  const fp = T.fp.at(t), fi = Math.round(clamp(fp) * (HANDS.length - 1));
+  $('finger').style.transform = `translate(${T.fx.at(t) + 14}px, ${T.fy.at(t) + 14 + fp * 2}px)`;
   $('finger').style.opacity = T.fo.at(t);
-  $('finger').querySelector('svg').style.transform = `scale(${1 - fp * .06})`;
-  $('finger').querySelector('svg').style.filter = `drop-shadow(0 ${14 - fp * 8}px ${18 - fp * 8}px rgba(51,37,29,${.3 - fp * .08}))`;
+  HANDS.forEach((im, i) => { im.style.display = i === fi ? 'block' : 'none'; });
+  HANDS[fi].style.filter = `drop-shadow(0 ${16 - fp * 9}px ${22 - fp * 9}px rgba(51,37,29,${.28 - fp * .08}))`;
   for (const r of RIPPLES) { const u = (t - r.t) / .55;
     if (u < 0 || u > 1) { r.el.style.display = 'none'; continue; }
     const rad = 10 + 26 * EASE.out(u); Object.assign(r.el.style, { display: 'block', left: (r.x + 14 - rad) + 'px', top: (r.y + 14 - rad) + 'px', width: rad * 2 + 'px', height: rad * 2 + 'px', opacity: 1 - u }); }
 
+  // decorations
+  for (const d of DECOR) { const ui = clamp((t - d.t0) / .55), uo = clamp((d.t1 - t) / .35), o = Math.min(ui, uo);
+    if (o <= 0) { d.el.style.display = 'none'; continue; }
+    const sc = Math.min(EASE.back(ui), EASE.out(uo)), bob = Math.sin((t - d.t0) * 1.25 + d.ph) * 12, rr = d.rot + Math.sin((t - d.t0) * .9 + d.ph) * 6;
+    Object.assign(d.el.style, { display: 'block', left: d.x + 'px', top: d.y + bob + 'px', opacity: clamp(o * 1.5), transform: `scale(${sc}) rotate(${rr}deg)` }); }
+  // stickers
+  for (const k of STK) { const ui = clamp((t - k.t0) / .45), uo = clamp((k.t1 - t) / .3), o = Math.min(ui, uo);
+    if (o <= 0) { k.el.style.display = 'none'; continue; }
+    k.el.style.display = 'block'; const w = k.el.offsetWidth, h = k.el.offsetHeight;
+    Object.assign(k.el.style, { left: k.x - w / 2 + 'px', top: k.y - h / 2 + Math.sin((t - k.t0) * 1.6) * 4 + 'px', opacity: o, transform: `scale(${Math.min(EASE.back(ui), .9 + .1 * uo)}) rotate(${k.rot}deg)` }); }
+  // chat illustration
+  const ch2 = T.chat.at(t); $('chat').style.display = ch2 > 0 ? 'block' : 'none'; $('chat').style.opacity = ch2;
+  $('bbar').style.opacity = T.bbarO.at(t);
+  if (ch2 > 0) {
+    const kbH = kb * KH, compTop = 797 - 58 - kbH;
+    $('chat').querySelector('.comp').style.top = compTop + 'px';
+    const area = $('chat').querySelector('.area'); area.style.height = (compTop - 62) + 'px';
+    for (const m of CHAT) {
+      const u = clamp((t - m.t) / .35);
+      if (m.dots) { const on = t >= m.t - 1.0 && t < m.t; m.dots.style.display = on ? 'block' : 'none';
+        if (on) [...m.dots.querySelectorAll('u')].forEach((d, i) => d.style.opacity = .35 + .65 * (Math.sin(t * 9 - i * .9) * .5 + .5)); }
+      m.el.style.display = u > 0 ? 'block' : 'none'; m.el.style.opacity = u; m.el.style.transform = `translateY(${(1 - EASE.out(u)) * 14}px)`;
+    }
+    const list = $('chatList'), over = Math.max(0, list.scrollHeight - (compTop - 62));
+    list.style.transform = `translateY(${-over}px)`;
+    const cev = TYPES.find(e => e.target === 'chat' && t >= e.focus0 && t < e.hide1), fld = $('chat').querySelector('.fld');
+    if (cev) { const n = t < cev.t0 ? 0 : Math.min(cev.chars.length, Math.floor((t - cev.t0) * cev.cps) + 1);
+      fld.classList.toggle('ph', !n); fld.innerHTML = n ? '<span class="tx">' + escapeHtml(cev.chars.slice(0, n).join('')) + '</span><span class="caret"></span>' : 'Message…';
+      const tx = fld.querySelector('.tx'); if (tx) { const ov = fld.scrollWidth - fld.clientWidth; tx.style.marginLeft = (ov > 0 ? -ov : 0) + 'px'; }
+    } else { fld.classList.add('ph'); fld.textContent = 'Message…'; }
+  }
   // captions
   for (const c of CAPS) { const ui = clamp((t - c.t0) / .55), uo = clamp((c.t1 - t) / .4), o = Math.min(ui, uo);
     c.el.style.display = o > 0 ? 'block' : 'none'; c.el.style.opacity = o;
@@ -471,7 +543,7 @@ function render(t) {
   // confirmation
   const v = T.veil.at(t); $('veil').style.display = v > 0 ? 'block' : 'none'; $('veil').style.opacity = v;
   const bd = T.badge.at(t); $('badge').style.display = bd > 0 ? 'block' : 'none'; $('badge').style.opacity = clamp(bd * 2);
-  $('badge').style.transform = `scale(${bd})`; $('tick').setAttribute('stroke-dashoffset', 1 - T.tick.at(t));
+  $('badge').style.transform = `scale(${bd}) rotate(${(1 - clamp(bd)) * -25 + Math.sin(t * 2) * 3}deg)`;
   for (const bu of BURSTS) for (const it of bu.items) { const u = (t - bu.t - it.delay) / 1.4;
     if (u < 0 || u > 1) { it.el.style.display = 'none'; continue; }
     const e = EASE.out(u), x = bu.x + Math.cos(it.a) * it.d * e, y = bu.y + Math.sin(it.a) * it.d * e + 60 * u * u;

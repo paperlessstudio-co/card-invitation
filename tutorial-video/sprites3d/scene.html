@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body>
+<script type="module">
+// Clay-style 3D models rendered to transparent PNG sprites (see make_sprites.js).
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = .92;
+renderer.setClearColor(0x000000, 0);
+document.body.appendChild(renderer.domElement);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envTex = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+
+const mat = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: .5, clearcoat: .35, clearcoatRoughness: .35, sheen: .6, sheenColor: new THREE.Color('#fff0e6'), sheenRoughness: .5, envMapIntensity: .35, ...o });
+const SKIN = () => mat('#f0ad85', { roughness: .5, clearcoat: .25, sheenColor: new THREE.Color('#ffd2bd') });
+const cap = (r, len, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 12, 32), m);
+const sph = (r, m) => new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), m);
+const rbox = (w, h, d, r, m) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 6, r), m);
+const at = (o, x, y, z, rx = 0, ry = 0, rz = 0, s) => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); if (s) o.scale.set(...s); return o; };
+
+function lights(scene) {
+  scene.environment = envTex;
+  scene.add(new THREE.HemisphereLight('#fff7ef', '#b07e6a', .62));
+  const key = new THREE.DirectionalLight('#fff3ea', 2.25); key.position.set(-3, 5, 6); scene.add(key);
+  const rim = new THREE.DirectionalLight('#ffcbb8', 1.4); rim.position.set(4, 3, -5); scene.add(rim);
+  const fill = new THREE.DirectionalLight('#ffffff', .55); fill.position.set(5, -1, 3); scene.add(fill);
+}
+
+// ---------- hand (Disney-style: smooth sculpted SDF, meshed with marching cubes) ----------
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+function sdRoundCone(p, a, b, r1, r2) {           // tapered capsule (Inigo Quilez)
+  const ba = b.clone().sub(a), l2 = ba.dot(ba), rr = r1 - r2, a2 = l2 - rr * rr, il2 = 1 / l2;
+  const pa = p.clone().sub(a), y = pa.dot(ba), z = y - l2;
+  const xv = pa.clone().multiplyScalar(l2).sub(ba.clone().multiplyScalar(y)), x2 = xv.dot(xv);
+  const y2 = y * y * l2, z2 = z * z * l2, k = Math.sign(rr) * rr * rr * x2;
+  if (Math.sign(z) * a2 * z2 > k) return Math.sqrt(x2 + z2) * il2 - r2;
+  if (Math.sign(y) * a2 * y2 < k) return Math.sqrt(x2 + y2) * il2 - r1;
+  return (Math.sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;
+}
+const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
+function sdRoundBox(p, h, r) { const qx = Math.abs(p.x) - h.x, qy = Math.abs(p.y) - h.y, qz = Math.abs(p.z) - h.z;
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r; }
+function fingerChain(base, angles, lens, radii, splay) {    // curl = rotation about x towards -z (palm side)
+  const pts = [base.clone()]; let a = 0;
+  for (let i = 0; i < 3; i++) { a += angles[i] * Math.PI / 180;
+    const d = v3(Math.sin(splay) * Math.cos(a), Math.cos(splay) * Math.cos(a), -Math.sin(a));
+    pts.push(pts[i].clone().add(d.multiplyScalar(lens[i]))); }
+  return { pts, radii };
+}
+const HAND = (() => {
+  const F = {
+    index:  fingerChain(v3(-.29, .50, .02), [-4, 9, 8],    [.46, .29, .23], [.158, .148, .138, .13], .07),
+    middle: fingerChain(v3(-.05, .53, .00), [78, 100, 55], [.50, .31, .23], [.145, .133, .122, .112], 0),
+    ring:   fingerChain(v3(.18, .50, .00),  [82, 100, 55], [.46, .29, .22], [.138, .127, .117, .107], -.04),
+    pinky:  fingerChain(v3(.38, .40, .00),  [86, 100, 55], [.36, .23, .19], [.122, .112, .104, .098], -.1),
+  };
+  const thumb = { pts: [v3(-.30, -.30, -.06), v3(-.60, -.02, -.20), v3(-.52, .24, -.42), v3(-.30, .30, -.56)], radii: [.21, .165, .15, .135] };
+  const chains = [...Object.values(F), thumb];
+  const sd = p => {
+    let palm = sdRoundBox(p.clone().sub(v3(0, .02, 0)), v3(.38, .42, .1), .15);
+    palm = smin(palm, sdRoundCone(p, v3(0, -.42, -.02), v3(.02, -1.3, -.02), .37, .33), .18);
+    let fingers = 1e9;
+    for (const c of chains) { let d = 1e9; for (let i = 0; i < 3; i++) d = smin(d, sdRoundCone(p, c.pts[i], c.pts[i + 1], c.radii[i], c.radii[i + 1]), .03); fingers = Math.min(fingers, d); }
+    return smin(palm, fingers, .085);
+  };
+  // rosy accents near knuckles & fingertips
+  const rosy = [...chains.flatMap(c => c.pts.slice(1)), v3(-.29, .5, .1), v3(-.05, .53, .1), v3(.18, .5, .1), v3(.38, .4, .1)];
+  return { F, sd, rosy };
+})();
+let HAND_GEO = null;
+function buildHandMesh() {
+  const N = 150, L = 3.3, C = v3(-.08, .12, -.12);
+  const skinMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, emissive: new THREE.Color('#ff8a6a'), emissiveIntensity: .035, roughness: .52, clearcoat: .12, clearcoatRoughness: .5, sheen: .55, sheenColor: new THREE.Color('#ffcdb5'), sheenRoughness: .45, envMapIntensity: .3 });
+  const mc = new MarchingCubes(N, skinMat, false, true, 400000);
+  mc.isolation = 80;
+  const base = new THREE.Color('#f7c8a8'), rose = new THREE.Color('#f2a38f');
+  const p = v3(0, 0, 0), half = N / 2;
+  for (let z = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    p.set(C.x + (x - half) / half * L / 2, C.y + (y - half) / half * L / 2, C.z + (z - half) / half * L / 2);
+    const d = HAND.sd(p), i = x + y * N + z * N * N;
+    mc.field[i] = 80 - d * 2500;
+    if (d < .05) { let m = 0; for (const r of HAND.rosy) m = Math.max(m, 1 - p.distanceTo(r) / .16);
+      const c = base.clone().lerp(rose, Math.max(0, m) * .55); mc.palette[i * 3] = c.r; mc.palette[i * 3 + 1] = c.g; mc.palette[i * 3 + 2] = c.b; }
+  }
+  mc.update();
+  mc.scale.setScalar(L / 2); mc.position.copy(C);
+  return mc;
+}
+function makeHand(press) {
+  const g = new THREE.Group();
+  if (!HAND_GEO) HAND_GEO = buildHandMesh();
+  g.add(HAND_GEO);
+  // fingernail
+  const c = HAND.F.index, a = c.pts[2], b = c.pts[3], dir = b.clone().sub(a).normalize();
+  const nail = sph(1, mat('#f9cbbd', { roughness: .22, clearcoat: 1, clearcoatRoughness: .08, sheen: 0 }));
+  nail.scale.set(.085, .11, .035);
+  nail.position.copy(a.clone().lerp(b, .72)).add(v3(0, 0, c.radii[3] * .93));
+  nail.quaternion.setFromUnitVectors(v3(0, 1, 0), dir); nail.rotateX(-.12);
+  g.add(nail);
+  // knit cuff with ribs
+  const cuffGeo = new THREE.CylinderGeometry(.47, .52, 1.6, 96, 8, true);
+  const pos = cuffGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i), ang = Math.atan2(z, x), k = 1 + Math.sin(ang * 30) * .025;
+    pos.setX(i, x * k); pos.setZ(i, z * k); }
+  cuffGeo.computeVertexNormals();
+  const knit = mat('#e4b5a7', { roughness: .9, clearcoat: 0, sheen: .8, sheenColor: new THREE.Color('#fff0ea'), side: THREE.DoubleSide });
+  g.add(at(new THREE.Mesh(cuffGeo, knit), .02, -1.67, -.02));
+  g.add(at(new THREE.Mesh(new THREE.TorusGeometry(.48, .075, 24, 96), knit), .02, -.87, -.02, Math.PI / 2));
+  const heart = makeHeartMesh(mat('#c27a70', { roughness: .35, clearcoat: .9 }), .07); at(heart, .05, -1.15, .5); g.add(heart);
+  g.rotation.set(window.HROT[0] + press * .06, window.HROT[1], window.HROT[2]);
+  g.position.z = -press * .35;
+  return { g, tip: () => { const t = b.clone().add(dir.clone().multiplyScalar(c.radii[3] * .9)).add(v3(0, 0, .02)); return g.localToWorld(t); } };
+}
+function heartShape(s) {
+  const p = new THREE.Shape(); p.moveTo(0, -1 * s);
+  p.bezierCurveTo(-.15 * s, -.8 * s, -1 * s, -.35 * s, -1 * s, .25 * s);
+  p.bezierCurveTo(-1 * s, .75 * s, -.4 * s, 1 * s, 0, .55 * s);
+  p.bezierCurveTo(.4 * s, 1 * s, 1 * s, .75 * s, 1 * s, .25 * s);
+  p.bezierCurveTo(1 * s, -.35 * s, .15 * s, -.8 * s, 0, -1 * s); return p;
+}
+function makeHeartMesh(m, s = 1) {
+  const geo = new THREE.ExtrudeGeometry(heartShape(s), { depth: .35 * s, bevelEnabled: true, bevelSize: .28 * s, bevelThickness: .3 * s, bevelSegments: 10, curveSegments: 32 });
+  geo.center(); return new THREE.Mesh(geo, m);
+}
+
+// ---------- decorations ----------
+const MODELS = {
+  bow() {
+    const g = new THREE.Group(), m = mat('#d0867c', { roughness: .42, clearcoat: .6 });
+    [-1, 1].forEach(sx => {
+      const loop = at(new THREE.Mesh(new THREE.TorusGeometry(.62, .2, 24, 64), m), sx * .66, .12, 0, 0, sx * .5, sx * .25, [1, .72, 1]); g.add(loop);
+      const tail = at(cap(.17, .9, m), sx * .34, -.72, .05, 0, 0, sx * .35); g.add(tail);
+    });
+    g.add(at(sph(.3, m), 0, 0, .1, 0, 0, 0, [1, 1.1, .9])); g.rotation.set(.25, 0, 0); return g;
+  },
+  envelope() {
+    const g = new THREE.Group();
+    g.add(rbox(2.1, 1.4, .22, .12, mat('#f1dfc8', { roughness: .7 })));
+    const s = new THREE.Shape(); s.moveTo(-1.02, .66); s.lineTo(1.02, .66); s.lineTo(0, -.12); s.lineTo(-1.02, .66);
+    const flap = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: .04, bevelEnabled: true, bevelSize: .05, bevelThickness: .04, bevelSegments: 4 }), mat('#e3c9ab', { roughness: .7 }));
+    flap.position.z = .1; g.add(flap);
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, .1, 48), mat('#b5534b', { roughness: .35, clearcoat: 1 })), 0, -.08, .2, Math.PI / 2));
+    const h = makeHeartMesh(mat('#d47a70', { roughness: .3, clearcoat: 1 }), .1); at(h, 0, -.08, .28); g.add(h);
+    g.rotation.set(-.2, .35, -.12); return g;
+  },
+  heart() { const h = makeHeartMesh(mat('#d9786f', { roughness: .32, clearcoat: 1 }), 1); h.rotation.set(-.15, .4, .12); return h; },
+  sparkle() {
+    const s = new THREE.Shape(), k = .22; s.moveTo(0, 1);
+    s.quadraticCurveTo(k, k, 1, 0); s.quadraticCurveTo(k, -k, 0, -1); s.quadraticCurveTo(-k, -k, -1, 0); s.quadraticCurveTo(-k, k, 0, 1);
+    const geo = new THREE.ExtrudeGeometry(s, { depth: .1, bevelEnabled: true, bevelSize: .1, bevelThickness: .14, bevelSegments: 8 }); geo.center();
+    const m = new THREE.Mesh(geo, mat('#e0b36b', { metalness: .35, roughness: .3, clearcoat: 1 })); m.rotation.set(-.25, .35, .1); return m;
+  },
+  flower() {
+    const g = new THREE.Group(), pm = mat('#eaa7a0', { roughness: .45 });
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; g.add(at(sph(.5, pm), Math.cos(a) * .62, Math.sin(a) * .62, 0, 0, 0, a, [1.15, .78, .45])); }
+    g.add(at(sph(.36, mat('#e8c58f', { roughness: .4, clearcoat: .6 })), 0, 0, .18, 0, 0, 0, [1, 1, .6]));
+    g.rotation.set(-.4, .3, 0); return g;
+  },
+  pearl() { return sph(.8, mat('#f6efe6', { roughness: .15, clearcoat: 1, clearcoatRoughness: .05, sheen: 1, sheenColor: new THREE.Color('#ffe7f0'), iridescence: .6 })); },
+  gift() {
+    const g = new THREE.Group(), box = mat('#f0dcc4', { roughness: .6 }), rib = mat('#c27a70', { roughness: .4, clearcoat: .7 });
+    g.add(rbox(1.5, 1.2, 1.5, .1, box)); g.add(at(rbox(1.66, .32, 1.66, .1, box), 0, .7, 0));
+    g.add(rbox(.26, 1.25, 1.54, .06, rib)); g.add(rbox(1.54, 1.25, .26, .06, rib));
+    g.add(at(rbox(.3, .36, 1.7, .08, rib), 0, .7, 0)); g.add(at(rbox(1.7, .36, .3, .08, rib), 0, .7, 0));
+    [-1, 1].forEach(sx => g.add(at(new THREE.Mesh(new THREE.TorusGeometry(.32, .11, 16, 48), rib), sx * .32, 1.08, 0, 0, sx * .5, sx * .4, [1, .8, 1])));
+    g.add(at(sph(.16, rib), 0, .95, 0));
+    g.rotation.set(.35, -.6, 0); return g;
+  },
+  pencil() {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(.28, .28, 2.0, 6), mat('#e9b86c', { roughness: .5 })));
+    g.add(at(new THREE.Mesh(new THREE.ConeGeometry(.28, .5, 6), mat('#f3dcc0', { roughness: .7 })), 0, -1.25, 0, Math.PI));
+    g.add(at(new THREE.Mesh(new THREE.ConeGeometry(.09, .16, 24), mat('#33251d')), 0, -1.43, 0, Math.PI));
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(.29, .29, .22, 32), mat('#c9c3bd', { metalness: .6, roughness: .3 })), 0, 1.1, 0));
+    g.add(at(cap(.27, .15, mat('#e7a39b', { roughness: .6 })), 0, 1.32, 0));
+    g.rotation.set(.2, .3, -.75); return g;
+  },
+  coin() {
+    const g = new THREE.Group(), gold = mat('#d9a74f', { metalness: .55, roughness: .28, clearcoat: 1 });
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .26, 64), gold), 0, 0, 0, Math.PI / 2));
+    g.add(at(new THREE.Mesh(new THREE.TorusGeometry(.78, .06, 16, 64), mat('#c99d58', { metalness: .6, roughness: .3 })), 0, 0, .14));
+    const h = makeHeartMesh(mat('#c99d58', { metalness: .6, roughness: .3 }), .28); at(h, 0, 0, .16, 0, 0, 0, [1, 1, .4]); g.add(h);
+    g.rotation.set(-.2, .5, .1); return g;
+  },
+  magnifier() {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(.72, .17, 24, 64), mat('#8a6a56', { roughness: .4, clearcoat: .8 })));
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(.68, .68, .06, 64).rotateX(Math.PI / 2), mat('#dff0f2', { roughness: .05, transmission: .6, thickness: .2, transparent: true, opacity: .7, clearcoat: 1 })));
+    g.add(at(cap(.17, .9, mat('#b97c71', { roughness: .45 })), .92, -.92, 0, 0, 0, Math.PI / 4));
+    g.rotation.set(-.1, .35, .1); return g;
+  },
+  check() {
+    const g = new THREE.Group();
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .36, 64), mat('#8f9c7c', { roughness: .4, clearcoat: .8 })), 0, 0, 0, Math.PI / 2));
+    const w = mat('#fbf8f3', { roughness: .4 });
+    g.add(at(cap(.13, .42, w), -.25, -.05, .25, 0, 0, Math.PI / 4)); g.add(at(cap(.13, .85, w), .2, .14, .25, 0, 0, -Math.PI / 5.2));
+    g.rotation.set(-.15, .35, 0); return g;
+  },
+  chat() {
+    const g = new THREE.Group(), m = mat('#fbf8f3', { roughness: .5 });
+    g.add(rbox(2.1, 1.4, .5, .45, m));
+    const t = at(new THREE.Mesh(new THREE.ConeGeometry(.28, .6, 32), m), -.6, -.82, 0, 0, 0, .5); g.add(t);
+    [-.5, 0, .5].forEach(x => g.add(at(sph(.15, mat('#c4948b', { roughness: .4, clearcoat: .8 })), x, .02, .27)));
+    g.rotation.set(-.15, .35, .05); return g;
+  },
+};
+
+window.renderSprite = (name, size, press = 0) => {
+  const scene = new THREE.Scene(); lights(scene);
+  let obj, tipFn;
+  if (name === 'hand') { const h = makeHand(press); obj = h.g; tipFn = h.tip; } else obj = MODELS[name]();
+  scene.add(obj);
+  const [w, h] = size; renderer.setSize(w, h);
+  const cam = new THREE.PerspectiveCamera(name === 'hand' ? 24 : 26, w / h, .1, 100);
+  if (name === 'hand') { cam.position.set(-.1, .05, 11); cam.lookAt(-.1, .1, 0); }
+  else { const b = new THREE.Box3().setFromObject(obj), c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()).length() / 2;
+    cam.position.set(c.x, c.y, c.z + r / Math.tan(THREE.MathUtils.degToRad(13)) * 1.08); cam.lookAt(c); }
+  renderer.render(scene, cam);
+  let tip = null;
+  if (tipFn) { obj.updateMatrixWorld(true); const p = tipFn().project(cam); tip = { x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h }; }
+  return { tip, data: renderer.domElement.toDataURL('image/png') };
+};
+window.HROT = [-.35, .5, .3];
+window.ready3d = true;
+</script></body></html>

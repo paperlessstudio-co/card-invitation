@@ -51,7 +51,22 @@ def s_upload():
     n = int(.5 * SR); x = np.zeros(n); x += bell(1046.5, n, .2, .2); o = int(.09 * SR); x[o:] += bell(1396.9, n - o, .25, .2); return x
 def s_load():
     n = int(.25 * SR); return bell(880, n, .12, .12)
-SYN = dict(tap=s_tap, key=s_key, swipe=s_swipe, whoosh=s_whoosh, rise=s_rise, chime=s_chime, select=s_select, pop=s_pop, upload=s_upload, load=s_load)
+def s_bubble():   # soft "bloop" when a 3D decoration pops in
+    n = int(.22 * SR); t = np.arange(n) / SR; f = 380 + 520 * (1 - np.exp(-t / .03))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, .003, .05) * .32
+def s_sparkle():  # twinkle for stickers
+    n = int(.7 * SR); x = np.zeros(n)
+    for i, f in enumerate([2093, 2637, 3136, 3951]):
+        o = int(i * .045 * SR); x[o:] += tone(f, n - o) * env(n - o, .001, .12) * .07
+    return x + hp(rng.standard_normal(n), 7000) * env(n, .002, .06) * .04
+def s_msgIn():
+    n = int(.4 * SR); x = bell(987.77, n, .16, .22); o = int(.07 * SR); x[o:] += bell(1318.5, n - o, .2, .2); return x
+def s_msgOut():
+    n = int(.25 * SR); t = np.arange(n) / SR; f = 700 + 700 * t / .25
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, .002, .05) * .25 + bp(rng.standard_normal(n), 2000, 6000) * env(n, .001, .01) * .2
+def s_coin():
+    n = int(.6 * SR); x = bell(1975.5, n, .1, .16); o = int(.08 * SR); x[o:] += bell(2637, n - o, .3, .18); return x
+SYN = dict(bubble=s_bubble, sparkle=s_sparkle, msgIn=s_msgIn, msgOut=s_msgOut, coin=s_coin, tap=s_tap, key=s_key, swipe=s_swipe, whoosh=s_whoosh, rise=s_rise, chime=s_chime, select=s_select, pop=s_pop, upload=s_upload, load=s_load)
 
 fx = np.zeros(N)
 for cue in json.load(open('output/sfx.json')):
@@ -91,6 +106,19 @@ if not a.no_music:
                 o = int((t0 + i * beat / 2) * SR); n = int(.08 * SR)
                 x = hp(rng.standard_normal(n), 6000) * env(n, .004, .02) * (.035 if i % 2 else .02)
                 if 0 <= o < N: e = min(N, o + n); music[o:e] += x[:e - o]
+    # music-box melody (original 8-bar tune over the chords), from bar 3
+    def mbox(f, n, vel):
+        t = np.arange(n) / SR
+        return (tone(f, n) + .3 * tone(f * 3.01, n) * np.exp(-t * 6) + .1 * tone(f * 5.43, n) * np.exp(-t * 12)) * env(n, .001, .55) * vel
+    MEL = [[(0, 72), (1.5, 69), (2, 72), (3, 76)], [(0, 77), (1, 76), (2, 74), (3, 72)],
+           [(0, 74), (1.5, 72), (2, 70), (3, 69)], [(0, 67), (2, 72), (3, 70)],
+           [(0, 72), (1, 77), (2, 76), (3, 72)], [(0, 74), (1.5, 72), (2, 69), (3, 72)],
+           [(0, 70), (1, 74), (2, 77), (3, 74)], [(0, 76), (1, 74), (2, 72)]]
+    for b in range(2, nb):
+        if (b - 2) % 16 >= 8 and (b - 2) % 16 < 10: continue      # breathe now and then
+        for bt, m in MEL[(b - 2) % 8]:
+            o = int((b * bar + bt * beat - T0) * SR); x = mbox(midi(m + 12), int(1.6 * SR), .055)
+            if 0 <= o < N: e = min(N, o + len(x)); music[o:e] += x[:e - o]
     # simple stereo-ish room: a few feedback delays
     wet = np.zeros(N)
     for d, g in [(.031, .35), (.047, .3), (.071, .25), (.113, .2)]:

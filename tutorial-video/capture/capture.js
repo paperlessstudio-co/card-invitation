@@ -16,7 +16,7 @@ const OUT = path.join(__dirname, '..', 'assets', 'screens');
 const RECEIPT = path.join(__dirname, '..', 'assets', 'sample-receipt.png');
 const DPR = 3;
 const VIEW = { width: 390, height: 720 }; // page area inside the phone (below status bar, above browser bar)
-const REF = 'PS-SAMPLE';
+const REF = 'PS-7K2M4Q'; // realistic-looking but fictional order number
 
 // Fictional sample customer
 const SAMPLE = {
@@ -31,9 +31,11 @@ const SAMPLE = {
   need: '2027-02-20',
 };
 
+// Suggested customer-facing stages (labels from the site's own stage list)
+const STEPS = ['Order Received', 'Payment Verification', 'Payment Confirmed', 'In Design', 'Draft Sent', 'Awaiting Approval', 'Completed', 'Delivered'];
 const TRACK_VIEW = {
   ref: REF, stage: 'Payment Verification', type: 'catalogue',
-  steps: ['Order Received', 'Payment Verification', 'Payment Confirmed', 'In Design', 'Draft Sent', 'Completed', 'Delivered'],
+  steps: STEPS,
   when: { 'Order Received': '2026-12-16T02:26:00Z', 'Payment Verification': '2026-12-16T02:26:00Z' },
   design: { code: 'W01', name: 'Wedding Blush Rose Garden', colour: 'Blush & Ivory' },
   package: 'Combo Package (Video + Static Image)', addons: [], total: 10,
@@ -44,8 +46,12 @@ const MOCKS = [
   ['/api/orders/draft', { ref: REF, token: 'mock', total: 10, lines: [{ label: 'W01 · Combo Package (Video + Static Image) (Promo)', amount: 10 }], estimate: false }],
   ['/api/uploads', { id: 'mock-upload' }],
   ['/api/orders/submit', { ref: REF, type: 'catalogue', payment: 'Pending Verification' }],
-  ['/api/track', TRACK_VIEW],
+  ['/api/track', null], // answered from currentTrack below
 ];
+let currentTrack = TRACK_VIEW;
+const TRACK_DRAFT = { ...TRACK_VIEW, stage: 'Awaiting Approval', payment: 'Payment Confirmed',
+  when: { 'Order Received': '2026-12-16T02:26:00Z', 'Payment Verification': '2026-12-16T02:26:00Z', 'Payment Confirmed': '2026-12-16T06:10:00Z',
+    'In Design': '2026-12-17T01:30:00Z', 'Draft Sent': '2026-12-18T03:05:00Z', 'Awaiting Approval': '2026-12-18T03:05:00Z' } };
 
 const meta = { dpr: DPR, view: VIEW, sample: SAMPLE, screens: {} };
 let blocked = 0;
@@ -60,7 +66,7 @@ let blocked = 0;
   await ctx.route('**/api/**', route => {
     const url = route.request().url();
     const hit = MOCKS.find(([k]) => url.includes(k));
-    if (hit) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(hit[1]) });
+    if (hit) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(hit[1] ?? currentTrack) });
     blocked++;
     return route.abort();
   });
@@ -217,6 +223,13 @@ let blocked = 0;
   await shoot('track_filled', { boxes: tBoxes() });
   await p.getByRole('button', { name: /track order/i }).click(); await settle(1500);
   await shoot('track_result', { boxes: { ref: p.getByTestId('track-ref'), stage: p.getByTestId('track-stage'), payment: p.getByTestId('track-payment'), steps: p.locator('main ol') } });
+
+  // later state: draft sent, waiting for the customer's approval
+  currentTrack = TRACK_DRAFT;
+  await p.goto(BASE + '/order/track', { waitUntil: 'networkidle' }); await settle(800);
+  await p.locator('main input').first().fill(REF); await p.locator('main input[type=tel]').fill(SAMPLE.phone);
+  await p.getByRole('button', { name: /track order/i }).click(); await settle(1500);
+  await shoot('track_draft', { boxes: { ref: p.getByTestId('track-ref'), stage: p.getByTestId('track-stage'), payment: p.getByTestId('track-payment'), steps: p.locator('main ol') } });
 
   fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify(meta, null, 2));
   fs.writeFileSync(path.join(OUT, 'meta.js'), 'window.META = ' + JSON.stringify(meta) + ';\n');

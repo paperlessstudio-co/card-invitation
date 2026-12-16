@@ -1,0 +1,15 @@
+{
+  "name": "tutorial-video",
+  "version": "1.0.0",
+  "description": "A 1080×1920 vertical phone-POV tutorial built from real captures of https://card-invitation.paperlessstudioco.workers.dev.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}
