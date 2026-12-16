@@ -12,7 +12,7 @@ https://card-invitation.paperlessstudioco.workers.dev.
 | `composition/timeline.js` | The scene script: timing, taps, swipes, typed text and **all caption, sticker and chat wording**. Edit this to change text or pacing. |
 | `render/render.js` | Renders stills or the video frame by frame through headless Chromium and ffmpeg. |
 | `audio/make_audio.py` | Synthesises the sound effects at the composition’s cue times, plus an original music bed (electric piano + music-box melody). `--no-music` gives an effects-only track. |
-| `final/` | The finished MP4. |
+| `final/` | The finished MP4 (sound effects only, no music). |
 | `render/mux.sh` | Combines video and audio, normalised to −14 LUFS. |
 | `storyboard/` | Storyboard for approval and a motion test. |
 
@@ -23,6 +23,11 @@ node render/render.js --stills 10,20,30                  # preview frames -> out
 node render/render.js --out output/video-only.mp4        # full video (about 10 min)
 python3 audio/make_audio.py --out output/audio.wav       # soundtrack (needs numpy + scipy)
 render/mux.sh output/video-only.mp4 output/audio.wav output/paperless-studio-how-to-order.mp4
+# final/ uses the effects-only version (no music), at -16 LUFS:
+python3 audio/make_audio.py --no-music --out output/audio-sfx-only.wav
+ffmpeg -i output/video-only.mp4 -i output/audio-sfx-only.wav -map 0:v -map 1:a -c:v copy \
+  -af "loudnorm=I=-16:TP=-3:LRA=11" -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart \
+  final/paperless-studio-how-to-order.mp4
 ```
 Live preview in a browser: `python3 -m http.server`, then open
 `http://localhost:8000/composition/?t=20` (a still at 20 s) or `?play` (real time).
