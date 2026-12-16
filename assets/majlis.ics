@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Kad Kahwin Wardah & Nasrul//MS
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:wardah-nasrul-20261010@kad-kahwin
+DTSTAMP:20261216T000000Z
+DTSTART:20261010T030000Z
+DTEND:20261010T080000Z
+SUMMARY:Majlis Perkahwinan Wardah & Nasrul
+LOCATION:Teratak Bahagia Event Hall\, Kemaman\, Terengganu
+DESCRIPTION:Semanis Ikatan Cinta. Ketibaan pengantin 11:30 pagi. #WarDAHjumpaNasrul
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Esok: Majlis Perkahwinan Wardah & Nasrul
+END:VALARM
+END:VEVENT
+END:VCALENDAR
