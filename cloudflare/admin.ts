@@ -4,6 +4,7 @@
 import { EVENT_TYPES, INCLUDED_REVISIONS, PAYMENT, PROGRESS, REF_PATTERN, REQUEST_STATUSES, isCoupleEvent, normalisePhone, packageLabel, todayInMalaysia } from '../src/order/shared';
 import { DEFAULT_TEMPLATES, PREVIOUS_DEFAULTS, type Template } from '../src/order/templates';
 import { addOrderTask, openTaskCount, syncFileDeletionTask } from './checklist';
+import { ensureReceiptNo, quotationPdf, receiptPdf } from './documents';
 import { customPricing } from '../src/data/catalogue';
 import { HttpError, addEvent, cleanFileName, extFor, json, logActivity, nowIso, randomId, rateLimit, readJson, safeEqual, sha256, sniffType, visitorKey, type Env } from './lib';
 
@@ -198,8 +199,12 @@ export async function setPayment(req: Request, env: Env, ref: string) {
   await addEvent(env, ref, 'admin', 'payment', `${status}${amt}${n ? ' · ' + n : ''}`, status);
   if (progress !== o.progress) await addEvent(env, ref, 'admin', 'progress', `${o.progress} → ${progress}`, progress);
   await logActivity(env, 'payments', `${ref}: ${status}${amt}`, ref);
-  // Payment confirmed: "Draft" for this order goes on the studio's checklist for today (only once per order).
-  if (key === 'confirmed' && o.progress !== 'Cancelled') await addOrderTask(env, ref, 'draft');
+  // Payment confirmed: "Draft" for this order goes on the studio's checklist for today (only once per order), and the
+  // order gets its receipt number. The receipt PDF is then on Track Order for the customer to download.
+  if (key === 'confirmed' && o.progress !== 'Cancelled') {
+    await addOrderTask(env, ref, 'draft');
+    await ensureReceiptNo(env, o);
+  }
   return orderDetail(env, ref);
 }
 
@@ -391,6 +396,16 @@ export async function approveQuoteAsAdmin(env: Env, ref: string) {
     .bind(PAYMENT.awaiting, nowIso(), ref).run();
   await addEvent(env, ref, 'admin', 'progress', `Quotation RM${o.quote_amount} marked approved by admin`, 'Quotation Approved');
   return orderDetail(env, ref);
+}
+
+/**
+ * GET /api/admin/orders/:ref/receipt | quotation — the same PDF the customer gets on Track Order, to send by hand.
+ * Opens in the browser; ?download=1 saves it.
+ */
+export async function orderDocument(env: Env, ref: string, kind: 'receipt' | 'quotation', url: URL) {
+  const o = await getOrder(env, ref);
+  const inline = !url.searchParams.get('download');
+  return kind === 'receipt' ? receiptPdf(env, o, url.origin, inline) : quotationPdf(env, o, url.origin, inline);
 }
 
 /** GET /api/admin/export.csv — every submitted order, for the studio's own records. */

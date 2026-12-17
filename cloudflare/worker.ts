@@ -5,11 +5,11 @@
 // Pictures, fonts and code files are served directly by Cloudflare as static files, as before.
 import { serveVideo } from './video';
 import { HttpError, addEvent, checkSameSite, ensureSchema, errorResponse, json, logActivity, type Env } from './lib';
-import { approveQuote, saveDraft, submit, track, trackReceipt, upload } from './orders';
+import { approveQuote, saveDraft, submit, track, trackDocument, trackDocumentFile, trackReceipt, upload } from './orders';
 import { addFileDeletionTasks, addTask, listTasks, openFileDeletionTasks, taskAction } from './checklist';
 import { notifyStudio, pushInfo, pushSubscribe, pushTest, pushUnsubscribe } from './push';
 import {
-  activity, addExpense, autoCancelUnpaid, backupNow, downloadBackup, listBackups, monthlyBackup, morningSummary, setAutoCancel, approveQuoteAsAdmin, deleteExpense, exportCsv, file, finance, getTemplates, listCustomers, listOrders, logMessage, login, logout,
+  activity, addExpense, autoCancelUnpaid, backupNow, downloadBackup, listBackups, monthlyBackup, morningSummary, setAutoCancel, approveQuoteAsAdmin, deleteExpense, orderDocument, exportCsv, file, finance, getTemplates, listCustomers, listOrders, logMessage, login, logout,
   orderDetail, overview, requireAdmin, saveCustomer, saveTemplates, setDelivery, setDetails, setNotes, setPayment, setProgress, setQuote, setRequestStatus,
   setRevision, uploadOrderFile,
 } from './admin';
@@ -32,6 +32,9 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
   if (m === 'POST' && p === '/api/track') return track(req, env);
   if (m === 'POST' && p === '/api/track/approve') return approveQuote(req, env, ctx);
   if (m === 'POST' && p === '/api/track/receipt') return trackReceipt(req, env, url, ctx);
+  if (m === 'POST' && p === '/api/track/document') return trackDocument(req, env);
+  let d: RegExpExecArray | null;
+  if (m === 'GET' && (d = /^\/api\/track\/document\/(PS-[2-9A-HJKMNP-Z]{6})\/(receipt|quotation)\/(\d{9,11})\/([A-Za-z0-9_-]{20,64})$/.exec(p))) return trackDocumentFile(env, url, d[1], d[2] as 'receipt' | 'quotation', d[3], d[4]);
 
   // Admin
   if (m === 'POST' && p === '/api/admin/login') return login(req, env);
@@ -95,6 +98,7 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
       if (m === 'POST' && action === 'files') return uploadOrderFile(req, env, ref, url);
       if (m === 'POST' && action === 'quote') return setQuote(req, env, ref);
       if (m === 'POST' && action === 'quote-approve') return approveQuoteAsAdmin(env, ref);
+      if (m === 'GET' && (action === 'receipt' || action === 'quotation')) return orderDocument(env, ref, action, url);
     }
   }
   throw new HttpError(404, 'Not found.');

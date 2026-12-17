@@ -8,6 +8,7 @@ import { addons, colourOptions } from '../src/data/catalogue';
 import { useLiveCatalogue } from './catalogue';
 import { HttpError, addEvent, cleanFileName, emailAdmin, extFor, json, newRef, nowIso, randomId, rateLimit, readJson, sha256, sniffType, visitorKey, type Env } from './lib';
 import { notifyStudio } from './push';
+import { checkDocumentLink, documentLink, quotationPdf, quotationReady, receiptPdf, receiptReady } from './documents';
 
 type Row = Record<string, any>;
 
@@ -192,7 +193,38 @@ async function publicView(env: Env, o: Row) {
     quote: o.quote_status ? { amount: o.quote_amount, note: o.quote_note, validUntil: o.quote_valid_until, status: o.quote_status, expired: quoteExpired(o) } : null,
     payment: o.payment_status, stage, steps: customerSteps(o.type, stage), when,
     canApprove, canUpload, amountDue,
+    // PDFs the customer can download here: the receipt once the studio confirms the payment, the quotation once set.
+    documents: { receipt: receiptReady(o), receiptNo: receiptReady(o) ? o.receipt_no ?? null : null, quotation: quotationReady(o) },
   };
+}
+
+/**
+ * POST /api/track/document { ref, phone, kind: 'receipt' | 'quotation' } — same check as Track Order, then gives a
+ * short signed link to the PDF ({ url }), which the page opens.
+ */
+export async function trackDocument(req: Request, env: Env) {
+  const body = await readJson(req);
+  const o = await findForCustomer(req, env, body);
+  if (body.kind !== 'receipt' && body.kind !== 'quotation') throw new HttpError(400, 'Unknown document.');
+  if (body.kind === 'receipt' ? !receiptReady(o) : !quotationReady(o)) throw new HttpError(409, body.kind === 'receipt' ? 'Your receipt is ready once we confirm your payment.' : 'There is no quotation on this order yet.');
+  return json({ url: await documentLink(env, o.ref, body.kind) });
+}
+
+/** GET /api/track/document/:ref/:kind/:exp/:sig — the PDF itself, from a link made above (valid 15 minutes). */
+export async function trackDocumentFile(env: Env, url: URL, ref: string, kind: 'receipt' | 'quotation', exp: string, sig: string) {
+  try {
+    await checkDocumentLink(env, ref, kind, exp, sig);
+    const o = await env.DB.prepare(`SELECT * FROM orders WHERE ref = ? AND state = 'submitted'`).bind(ref).first<Row>();
+    if (!o) throw new HttpError(404, 'Order not found.');
+    return await (kind === 'receipt' ? receiptPdf(env, o, url.origin, true) : quotationPdf(env, o, url.origin, true));
+  } catch (e) {
+    // The customer opened this address in their browser: answer with a small readable page, not JSON.
+    if (!(e instanceof HttpError)) throw e;
+    const text = e.message.replace(/[<>&]/g, '');
+    return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Download</title>
+<body style="font-family:system-ui,sans-serif;max-width:32rem;margin:15vh auto;padding:0 1.2rem;color:#2b2420"><p>${text}</p><p><a href="/order/track?ref=${ref}" style="color:#9c7a55">Back to Track Order</a></p></body>`,
+      { status: e.status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
+  }
 }
 
 /** POST /api/track { ref, phone } */

@@ -48,7 +48,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   Cron (hourly :23): 19 UTC = clean-up (incl. files of orders ended 90+ days ago), auto-cancel, backup on the 1st;
   0 UTC = morning summary notification.
 * **The live catalogue is in D1, not in the code.** Tables `categories`, `designs`, `settings` (pricing, templates),
-  `promotions`, `media`, `activity`, `payments`, `expenses`, `customers`, `meta` (additive migration v2 in `lib.ts`,
+  `promotions`, `media`, `activity`, `payments`, `expenses`, `customers`, `meta` (additive migrations v2, v3 in `lib.ts`,
   never destructive). On first run it was seeded from `designs.json`, `collections.ts` and `site.ts` (Combo Special
   RM10 seeded ON). After that **`designs.json`, `collections.ts` and the prices/promo in `site.ts` are only
   starting data / pre-render data**; editing them does NOT change prices or promotions on the live site. The one
@@ -119,6 +119,16 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   pays by QR → uploads receipt → admin verifies. Custom starting prices `pricing.custom.packages`: Static RM25, Video
   RM35, Combo RM45; add-ons as for catalogue. The QR is the owner's exact image `public/payment/duitnow-qr.jpg` (static
   DuitNow, no amount inside; never regenerate it).
+* **Receipt & quotation PDFs (owner, 2026-12-17: receipt downloadable on Track Order after the owner approves the
+  payment, owner can also get it to send by hand; quotation automatic for custom).** `cloudflare/documents.ts`
+  writes the PDF itself (no library: one A4 page, built-in Helvetica with WinAnsi text, logo
+  `public/brand/logo-document.jpg` read through ASSETS). Receipt only while `payment_status` = Payment Confirmed and
+  not Cancelled; number `RC-YYYY-NNNN` (counter `meta receipt_seq:YYYY`, columns `orders.receipt_no/receipt_at`,
+  schema v3) given in `setPayment` on confirm, or on first open for older orders. Quotation (`QT-` + ref) when
+  `quote_status` is sent/approved. Customer: `POST /api/track/document {ref, phone, kind}` → `{url}` = signed link
+  `GET /api/track/document/:ref/:kind/:exp/:sig` (HMAC, key in `meta document_link_key`, 15 min), opened in the same
+  tab so it works in the Threads/Instagram in-app browsers. Admin: `GET /api/admin/orders/:ref/receipt|quotation`
+  (`?download=1`). Never emailed or messaged automatically. Tests in `scripts/e2e-orders.mjs`.
 * Links into the form: `orderLink(d, {pkg, addons, colour})` → `/order?code=…` (not `?design=`, which opens the design
   modal), `customOrderLink(d?)` → `/order?type=custom&from=…`. Tests: `npm run test:orders`.
 

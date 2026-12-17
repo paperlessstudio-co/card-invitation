@@ -245,6 +245,16 @@ function PaymentCard({ d, act }: { d: OrderDetail; act: Act }) {
           </div>
         </>
       ) : <p className="mt-2 text-[0.86rem] text-ink-soft">No payment yet. The customer pays after approving the quotation.</p>}
+      {o.payment_status === PAYMENT.confirmed && o.progress !== 'Cancelled' && (
+        <div className="mt-4 rounded-xl border border-[#cfe0cf] bg-[#eef5ee] p-3" data-testid="receipt-card">
+          <p className="text-[0.9rem]"><b className="font-medium">Receipt {o.receipt_no ?? ''}</b> <span className="text-ink-soft">· the customer can download it on Track Order.</span></p>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <a href={`/api/admin/orders/${o.ref}/receipt`} target="_blank" rel="noopener" className="sm-btn sm-btn-line !px-2 text-center">Open receipt (PDF)</a>
+            <a href={`/api/admin/orders/${o.ref}/receipt?download=1`} className="sm-btn sm-btn-line !px-2 text-center">Download</a>
+          </div>
+          <p className="mt-2 text-[0.78rem] text-ink-soft">If the customer can’t find it, download it here and send it to them on Threads.</p>
+        </div>
+      )}
       {d.payments.length > 0 && (
         <div className="mt-4 border-t border-line pt-3">
           <p className="text-[0.82rem] text-ink-soft">Payment history</p>
@@ -307,7 +317,7 @@ function QuoteCard({ d, act, hello }: { d: OrderDetail; act: Act; hello: string 
   const [note, setNote] = useState(o.quote_note ?? '');
   const approved = o.quote_status === 'approved';
   const expired = !!o.quote_valid_until && o.quote_valid_until < new Date().toISOString();
-  const message = o.quote_amount ? `${hello} Your quotation for custom invitation ${o.ref} is ${rm(o.quote_amount)}.${o.quote_note ? ` ${o.quote_note}` : ''} It's valid until ${when(o.quote_valid_until)}.\n\nTo approve and pay, open Track Order with your order number and phone number:\n${trackLink(o.ref)}` : '';
+  const message = o.quote_amount ? `${hello} Your quotation for custom invitation ${o.ref} is ${rm(o.quote_amount)}.${o.quote_note ? ` ${o.quote_note}` : ''} It's valid until ${when(o.quote_valid_until)}.\n\nTo approve and pay, open Track Order with your order number and phone number (you can also download the quotation as a PDF there):\n${trackLink(o.ref)}` : '';
   return (
     <Card title="Quotation" className="!border-taupe">
       <Select label="Request stage" value={o.request_status ?? 'New Request'} onChange={(v) => (v !== 'Rejected' || window.confirm('Reject this request? The order is cancelled.')) && act('request-status', { status: v }, `Stage: ${v}.`)} options={REQUEST_STATUSES.map((s) => s as string)} />
@@ -323,6 +333,12 @@ function QuoteCard({ d, act, hello }: { d: OrderDetail; act: Act; hello: string 
       )}
       {message && !approved && <div className="mt-3 border-t border-line pt-3"><CopyBtn label="Copy quotation message" text={message} /></div>}
       {o.quote_status === 'sent' && !expired && <button type="button" className="sm-btn sm-btn-line mt-3 w-full" onClick={() => window.confirm('Mark this quotation as approved by the customer (e.g. they approved on Threads)?') && act('quote-approve', {}, 'Quotation marked approved. Customer can now pay on Track Order.')}>Customer approved on Threads</button>}
+      {(o.quote_status === 'sent' || approved) && o.quote_amount != null && (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <a href={`/api/admin/orders/${o.ref}/quotation`} target="_blank" rel="noopener" className="sm-btn sm-btn-line !px-2 text-center">Open quotation (PDF)</a>
+          <a href={`/api/admin/orders/${o.ref}/quotation?download=1`} className="sm-btn sm-btn-line !px-2 text-center">Download</a>
+        </div>
+      )}
       {approved && <p className="mt-3 text-[0.84rem] text-ink-soft">Approved. Once you confirm the payment, this request becomes an order automatically (no need to enter anything again).</p>}
     </Card>
   );

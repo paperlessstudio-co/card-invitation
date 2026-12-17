@@ -127,6 +127,12 @@ Tap an order to see everything:
   customer ordered, and later price or promotion changes never change it.
 - **Payment:** see the receipt, compare the amount, then **Confirm payment**, **Partially paid**,
   **Payment issue** or **Refund**. Record the amount, date and method. A receipt alone never counts as payment.
+- **Receipt (PDF):** when you tap **Confirm payment**, the order gets a receipt number (RC-2026-0001, RC-2026-0002…)
+  and the customer can download the receipt on **Track Order** straight away. Nothing is sent by itself: the
+  *Payment confirmed* message tells them where to find it. If they can't find it, tap **Open receipt (PDF)** or
+  **Download** under Payment and send the file to them on Threads. A cancelled or refunded order has no receipt.
+- **Quotation (PDF, custom requests):** after **Set quotation**, the customer can download the quotation on Track
+  Order. You can also **Open quotation (PDF)** under Quotation and send it yourself.
 - **Progress:** New Order → … → Completed / Delivered / Cancelled.
 - **Draft, approval & revisions:**
   - mark the first draft as sent;

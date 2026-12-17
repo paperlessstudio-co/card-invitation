@@ -188,6 +188,37 @@ try {
   await page.getByRole('button', { name: 'Confirm payment' }).click();
   await page.getByText('Payment confirmed.', { exact: true }).waitFor();
   ok(true, 'payment confirmed by the admin');
+
+  // Receipt (PDF): numbered when the payment is confirmed, for the admin and on Track Order for the customer.
+  const year = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 4);
+  await page.getByTestId('receipt-card').waitFor();
+  ok((await page.getByTestId('receipt-card').textContent()).includes(`RC-${year}-0001`), `receipt number RC-${year}-0001 given on confirmation`);
+  // Fetched from inside the signed-in page (the admin cookie is only sent there).
+  const adminGet = (path) => page.evaluate(async (u) => { const r = await fetch(u); const b = new Uint8Array(await r.arrayBuffer()); let t = ''; for (const x of b) t += String.fromCharCode(x); return { status: r.status, type: r.headers.get('content-type'), text: t }; }, path);
+  const adminPdf = await adminGet(`/api/admin/orders/${ref}/receipt`);
+  ok(adminPdf.status === 200 && adminPdf.type === 'application/pdf' && adminPdf.text.startsWith('%PDF-'), 'admin opens the receipt PDF');
+  ok(adminPdf.text.includes(`RC-${year}-0001`) && adminPdf.text.includes('Aina Test') && adminPdf.text.includes('/DCTDecode'), 'receipt PDF has the number, the customer and the logo');
+  ok((await fetch(BASE + `/api/admin/orders/${ref}/receipt`)).status === 401, 'admin receipt link is private without the login');
+  const docLink = async (body) => fetch(BASE + '/api/track/document', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const linkRes = await docLink({ ref, phone: '0123456789', kind: 'receipt' });
+  const { url: rcUrl } = await linkRes.json();
+  ok(linkRes.status === 200 && /^\/api\/track\/document\/PS-\w{6}\/receipt\/\d+\/[\w-]+$/.test(rcUrl), 'Track Order gives a short receipt link');
+  const custPdf = await fetch(BASE + rcUrl);
+  ok(custPdf.status === 200 && custPdf.headers.get('content-type') === 'application/pdf' && Buffer.from(await custPdf.arrayBuffer()).includes(Buffer.from(`RC-${year}-0001`)), 'customer opens the same receipt (same number)');
+  ok((await docLink({ ref, phone: '0199999999', kind: 'receipt' })).status === 404, 'wrong phone number: no receipt link');
+  ok((await fetch(BASE + rcUrl.replace(/\/[\w-]+$/, '/' + 'x'.repeat(43)))).status === 410, 'a changed link is refused');
+  ok((await fetch(BASE + rcUrl.replace(/\/receipt\//, '/quotation/'))).status === 410, 'a receipt link can’t be turned into another document');
+  {
+    const tp = await ctx.newPage();
+    await tp.goto(BASE + `/order/track?ref=${ref}`, { waitUntil: 'networkidle' });
+    await tp.fill('#t-phone', '012-345 6789');
+    await tp.getByRole('button', { name: 'Track order' }).click();
+    await tp.getByTestId('download-receipt').waitFor();
+    ok(await tp.getByText(`RC-${year}-0001`, { exact: false }).isVisible(), 'Track Order shows “Your receipt is ready” with its number');
+    const [resp] = await Promise.all([tp.waitForResponse((r) => r.url().includes('/receipt/')), tp.getByTestId('download-receipt').click()]);
+    ok(resp.status() === 200 && resp.headers()['content-type'] === 'application/pdf', 'Download receipt button opens the PDF');
+    await tp.close();
+  }
   await page.getByLabel('Status', { exact: true }).selectOption('In Design');
   await page.getByRole('button', { name: 'Update progress' }).click();
   await page.getByText('Progress updated to In Design.', { exact: true }).waitFor();
@@ -347,6 +378,9 @@ try {
   await page.getByText(/Quotation RM55 saved/).waitFor();
   ok(await page.getByRole('button', { name: 'Copy quotation message' }).isVisible(), 'quotation message ready to copy');
   ok(await page.getByRole('button', { name: 'Confirm payment' }).count() === 0, 'no payment to confirm before a receipt');
+  const qPdf = await adminGet(`/api/admin/orders/${cref}/quotation`);
+  ok(qPdf.status === 200 && qPdf.text.includes('QUOTATION'), 'admin opens the quotation PDF');
+  ok((await adminGet(`/api/admin/orders/${cref}/receipt`)).status === 409, 'no receipt before the payment is confirmed');
 
   // Customer approves and pays on Track Order.
   await cpage.goto(BASE + `/order/track?ref=${cref}`, { waitUntil: 'networkidle' });
@@ -354,6 +388,15 @@ try {
   await cpage.fill('#t-phone', '011-123 4567');
   await cpage.getByRole('button', { name: 'Track order' }).click();
   ok((await cpage.getByTestId('track-stage').textContent()) === 'Quotation Ready', 'customer sees Quotation Ready');
+  ok(await cpage.getByTestId('download-quotation').isVisible() && await cpage.getByTestId('download-receipt').count() === 0, 'customer can download the quotation (no receipt yet)');
+  {
+    const r = await fetch(BASE + '/api/track/document', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: cref, phone: '0111234567', kind: 'quotation' }) });
+    const q = await fetch(BASE + (await r.json()).url);
+    const qb = Buffer.from(await q.arrayBuffer());
+    ok(q.status === 200 && qb.includes(Buffer.from('RM55.00')) && qb.includes(Buffer.from('Combo with illustrated arch')), 'quotation PDF has the amount and what’s included');
+    const rr = await fetch(BASE + '/api/track/document', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: cref, phone: '0111234567', kind: 'receipt' }) });
+    ok(rr.status === 409, 'customer gets no receipt before the payment is confirmed');
+  }
   await cpage.getByRole('button', { name: 'Approve quotation · RM55' }).click();
   await cpage.getByTestId('pay-amount').waitFor();
   ok((await cpage.getByTestId('pay-amount').textContent()) === 'RM55', 'payment box asks for the quoted RM55');

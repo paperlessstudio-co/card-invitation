@@ -21,6 +21,15 @@ export async function post<T = any>(path: string, body: unknown): Promise<T> {
   return parse(r);
 }
 
+/**
+ * Opens the customer's receipt or quotation PDF. The server checks the order number and phone number, then gives
+ * a short-lived link; opening it in this tab works in every browser, also inside the Threads and Instagram apps.
+ */
+export async function openDocument(body: { ref: string; phone: string; kind: 'receipt' | 'quotation' }) {
+  const { url } = await post<{ url: string }>('/api/track/document', body);
+  window.location.assign(url);
+}
+
 export async function get<T = any>(path: string): Promise<T> {
   let r: Response;
   try { r = await fetch(path, { credentials: 'same-origin' }); } catch { throw new ApiError(OFFLINE); }

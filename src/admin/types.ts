@@ -19,6 +19,7 @@ export interface Delivery { links?: Record<string, string>; status?: string; del
 export interface OrderDetail {
   order: Omit<OrderRow, 'event_type' | 'event_date' | 'event_names'> & {
     package_id: string; price_lines: { label: string; amount: number }[]; notes: string; quote_note: string | null; quote_valid_until: string | null;
+    receipt_no: string | null; receipt_at: string | null;
     event: Record<string, string>; custom: { desc: string; theme: string; palette: string } | null; revisions: { at: string; text: string }[]; included_revisions: number;
   };
   files: { id: string; kind: string; name: string; mime: string; size: number; created_at: string }[];

@@ -5,7 +5,7 @@ import { site } from '../config/site';
 import { money } from '../data/catalogue';
 import { useSeo } from '../lib/seo';
 import { cx } from '../lib/util';
-import { ApiError, post, prepareFile, uploadFile } from './api';
+import { ApiError, openDocument, post, prepareFile, uploadFile } from './api';
 import { Alert, Field, Note, PaymentBox, Uploader, niceDate, niceTime, type UploadItem } from './parts';
 
 interface View {
@@ -15,6 +15,7 @@ interface View {
   quote: { amount: number; note: string; validUntil: string; status: string; expired: boolean } | null;
   payment: string; stage: string; steps: string[]; when: Record<string, string>;
   canApprove: boolean; canUpload: boolean; amountDue: number | null;
+  documents?: { receipt: boolean; receiptNo: string | null; quotation: boolean };
 }
 
 export default function TrackPage() {
@@ -89,6 +90,12 @@ function Result({ view: v, phone, onChange, onBack }: { view: View; phone: strin
       .then((u) => setReceipt((r) => (r?.key === item.key ? { ...r, id: u.id, progress: 100 } : r)))
       .catch((e: ApiError) => setReceipt((r) => (r?.key === item.key ? { ...r, error: e.message } : r)));
   };
+  const [getting, setGetting] = useState('');
+  const download = async (kind: 'receipt' | 'quotation') => {
+    setGetting(kind); setErr('');
+    try { await openDocument({ ref: v.ref, phone, kind }); setTimeout(() => setGetting(''), 4000); }
+    catch (e) { setErr((e as ApiError).message); setGetting(''); }
+  };
   const sendReceipt = async () => {
     if (!receipt?.id) { setErr(receipt && !receipt.error ? 'Please wait for your receipt to finish uploading.' : 'Please upload your payment receipt.'); return; }
     setBusy(true); setErr('');
@@ -114,6 +121,16 @@ function Result({ view: v, phone, onChange, onBack }: { view: View; phone: strin
 
       {done && <p role="status" className="mt-5 border border-sage bg-[#eef1ea] px-4 py-3 text-[0.94rem]">{done}</p>}
 
+      {v.documents?.receipt && (
+        <section className="mt-6 border border-sage bg-[#eef1ea] p-5" aria-labelledby="rc-title">
+          <p className="eyebrow !text-[0.62rem]">Payment confirmed</p>
+          <h2 id="rc-title" className="mt-1 font-serif text-[1.7rem] leading-tight">Your receipt is ready</h2>
+          <p className="mt-2 text-[0.94rem] text-ink-soft">Download your official receipt{v.documents.receiptNo ? ` (${v.documents.receiptNo})` : ''} as a PDF and keep it for your records.</p>
+          <p className="mt-1 text-[0.84rem] text-ink-soft">Can’t open it? Message us on Threads {site.ordering.handle} and we’ll send it to you.</p>
+          <button type="button" onClick={() => download('receipt')} disabled={!!getting} className="btn btn-solid mt-4 w-full" data-testid="download-receipt">{getting === 'receipt' ? 'Preparing…' : 'Download receipt (PDF)'}</button>
+        </section>
+      )}
+
       {v.quote && v.quote.status === 'sent' && (
         <section className="mt-6 border border-ink bg-white p-5" aria-labelledby="q-title">
           <p className="eyebrow !text-[0.62rem]">Your quotation</p>
@@ -126,7 +143,12 @@ function Result({ view: v, phone, onChange, onBack }: { view: View; phone: strin
               <button type="button" onClick={approve} disabled={busy || !v.canApprove} className="btn btn-solid mt-5 w-full">{busy ? 'Approving…' : `Approve quotation · ${money(v.quote.amount)}`}</button>
               <p className="mt-2 text-[0.84rem] text-ink-soft">Want changes first? Message us on Threads before approving.</p>
             </>}
+          {v.documents?.quotation && !v.quote.expired && <button type="button" onClick={() => download('quotation')} disabled={!!getting} className="btn btn-outline mt-4 w-full" data-testid="download-quotation">{getting === 'quotation' ? 'Preparing…' : 'Download quotation (PDF)'}</button>}
         </section>
+      )}
+
+      {v.documents?.quotation && v.quote?.status === 'approved' && !v.documents.receipt && (
+        <button type="button" onClick={() => download('quotation')} disabled={!!getting} className="btn btn-outline mt-6 w-full" data-testid="download-quotation">{getting === 'quotation' ? 'Preparing…' : 'Download quotation (PDF)'}</button>
       )}
 
       {v.canUpload && v.amountDue != null && (

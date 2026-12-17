@@ -9,12 +9,15 @@ The website takes orders at **/order**. Customers track them at **/order/track**
 2. They see the exact amount and your DuitNow QR.
 3. They pay and upload the receipt. Or they submit without a receipt: the order is saved as **Awaiting Payment**, and they pay and upload the receipt later on Track Order. The **Copy payment reminder** button in /admin helps you follow up.
 4. You check that the money arrived, then tap **Confirm payment**.
+5. The order gets a receipt number and the customer can download the **receipt (PDF)** on Track Order.
 
 **Custom request:**
 1. The customer sends a free request.
-2. You set a quotation in /admin and send it to them on Threads (there's a copy button). The quotation is valid for 3 days.
+2. You set a quotation in /admin and send it to them on Threads (there's a copy button). The quotation is valid for 3 days. The customer can also download it as a **quotation (PDF)** on Track Order.
 3. The customer approves it on Track Order, pays by QR and uploads the receipt.
-4. You confirm the payment.
+4. You confirm the payment, and the **receipt (PDF)** is on Track Order for them.
+
+**Receipts and quotations (PDF):** made from the order each time they are opened, so they always match it. The receipt is only there after *you* confirm the payment (never for a receipt that is still Pending Verification, and not for cancelled or refunded orders). Receipt numbers count up per year: RC-2026-0001, RC-2026-0002… Older orders confirmed before this feature get their number the first time their receipt is opened. In /admin, every confirmed order has **Open receipt (PDF)** / **Download** under Payment, to send it by hand on Threads.
 
 **What the website never does:**
 - It never confirms a payment by itself. A receipt only means **Pending Verification**. You can also confirm an order with no receipt in the system (for example, one sent on Threads) after checking your account.
@@ -112,7 +115,7 @@ Put /admin behind Cloudflare Access (free for up to 50 users): **Zero Trust → 
 
 ## For developers
 
-- Server code: `cloudflare/worker.ts`, plus `orders.ts`, `admin.ts`, `push.ts` and `lib.ts`. Code shared with the pages is in `src/order/shared.ts`, including validation, prices and statuses.
+- Server code: `cloudflare/worker.ts`, plus `orders.ts`, `admin.ts`, `push.ts`, `documents.ts` (receipt and quotation PDFs) and `lib.ts`. Code shared with the pages is in `src/order/shared.ts`, including validation, prices and statuses.
 - Local run: `npm run build`, then `npx wrangler dev --var ADMIN_PASSWORD:anything` (uses a local database and local storage).
 - Phone notifications: `cloudflare/push.ts` (Web Push, RFC 8291 encryption and VAPID with WebCrypto) and `public/admin-sw.js`. `npm run test:push` checks the encryption against the RFC's example.
 - Tests: `npm run test:studio` checks the Studio Manager (catalogue, uploads, publishing, promotions, expiry, security, phone layout). `npm run test:orders` starts the Worker locally with an empty database. It goes through a catalogue order, a custom request, Track Order and the admin, in a real browser.

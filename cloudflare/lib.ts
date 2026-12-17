@@ -118,17 +118,22 @@ export async function ensureSchema(env: Env) {
   await env.DB.batch([...SCHEMA, ...SCHEMA_V2].map((s) => env.DB.prepare(s)));
   const v = Number((await env.DB.prepare(`SELECT value FROM meta WHERE key = 'schema'`).first<{ value: string }>())?.value ?? 1);
   if (v < 2) await migrateV2(env);
+  if (v < 3) await migrateV3(env);
   schemaReady = true;
 }
 
-async function migrateV2(env: Env) {
+async function addOrderColumns(env: Env, columns: [string, string][]) {
   const cols = new Set((await env.DB.prepare('PRAGMA table_info(orders)').all<{ name: string }>()).results.map((c) => c.name));
-  for (const [c, t] of ORDER_COLUMNS_V2) {
+  for (const [c, t] of columns) {
     if (cols.has(c)) continue;
     // Another copy of the Worker may be doing the same step at the same moment: a "duplicate column" is fine.
     try { await env.DB.prepare(`ALTER TABLE orders ADD COLUMN ${c} ${t}`).run(); }
     catch (e) { if (!/duplicate column/i.test(String(e))) throw e; }
   }
+}
+
+async function migrateV2(env: Env) {
+  await addOrderColumns(env, ORDER_COLUMNS_V2);
   const now = nowIso();
   await env.DB.batch([
     // Orders confirmed before this upgrade: record the confirmed amount as a payment, so revenue reports include them.
@@ -148,6 +153,15 @@ async function migrateV2(env: Env) {
         ELSE 'New Request' END WHERE type = 'custom' AND request_status IS NULL`),
     env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '2')`),
   ]);
+}
+
+/**
+ * Schema version 3: receipt number (RC-YYYY-NNNN, given when the studio confirms the payment, see documents.ts)
+ * and when it was given. Orders confirmed earlier get their number the first time their receipt is opened.
+ */
+async function migrateV3(env: Env) {
+  await addOrderColumns(env, [['receipt_no', 'TEXT'], ['receipt_at', 'TEXT']]);
+  await env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '3')`).run();
 }
 
 /** Records a studio action in the activity log. */
