@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { site } from '../config/site';
-import { designs, featured, homepageDesigns, pick, portfolio } from '../data/catalogue';
+import { byCode, designPath, designs, featured, homepageDesigns, pick, portfolio, reviews } from '../data/catalogue';
 import { collections } from '../data/collections';
 import { asset } from '../lib/util';
 import { useSeo } from '../lib/seo';
@@ -107,6 +107,29 @@ function Studio() {
   );
 }
 
+/** Customer reviews the studio approved in /admin → Reviews (hidden while there are none). */
+function Reviews() {
+  const list = reviews.slice(0, 6);
+  if (!list.length) return null;
+  return (
+    <section className="container-x pb-24" data-testid="home-reviews">
+      <SectionHeading eyebrow="Kind words" title={<>From our <em>customers</em></>} />
+      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {list.map((r, i) => {
+          const d = r.design ? byCode(r.design) : undefined;
+          return (
+            <Reveal key={r.id} delay={(i % 3) * 80} className="flex flex-col rounded-[1.4rem] border border-line bg-paper p-6 sm:p-7">
+              <p className="text-[1.05rem] tracking-[0.18em] text-mocha" aria-label={`${r.rating} out of 5 stars`}>{'★'.repeat(r.rating)}<span className="text-line">{'★'.repeat(5 - r.rating)}</span></p>
+              <blockquote className="mt-4 flex-1 font-serif text-[1.12rem] leading-relaxed text-ink">“{r.text}”</blockquote>
+              <p className="mt-5 text-[0.86rem] text-ink-soft">— {r.name}{d && <> · <Link to={designPath(d)} className="underline decoration-line underline-offset-4 hover:text-mocha">{d.name}</Link></>}</p>
+            </Reveal>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   useSeo({ description: `${site.name} — curated digital wedding, engagement, birthday, aqiqah and baby invitations. Static cards and animated video invitations, personalised and ordered by message.`, path: '/' });
   return (
@@ -115,6 +138,7 @@ export default function Home() {
       <Featured />
       <Portfolio />
       <Studio />
+      <Reviews />
       <section className="container-x pb-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeading eyebrow="How it works" title={<>Four simple <em>steps</em></>} />

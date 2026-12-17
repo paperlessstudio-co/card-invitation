@@ -235,6 +235,13 @@ export function priceOrder(o: OrderInput): Priced | null {
   return { lines, total, estimate: false, original, discount: r2(original - total), promotions };
 }
 
+/** Express add-on (owner, 2026-12-17): first draft within 24 hours of the payment being confirmed. Orders keep add-on labels. */
+export const isExpress = (addonLabels: string[] | string | null | undefined) => {
+  let list: unknown = addonLabels;
+  if (typeof list === 'string') { try { list = JSON.parse(list); } catch { list = []; } }
+  return Array.isArray(list) && list.some((l) => typeof l === 'string' && /^Express\b/.test(l));
+};
+
 export const packageLabel = (id: string) => packages.find((p) => p.id === id)?.label ?? id;
 export const addonLabels = (pkg: string, ids: string[], d?: Design) => fittingAddons(pkg, ids, d).map((id) => addons.find((a) => a.id === id)!.label);
 

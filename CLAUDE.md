@@ -48,7 +48,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   Cron (hourly :23): 19 UTC = clean-up (incl. files of orders ended 90+ days ago), auto-cancel, backup on the 1st;
   0 UTC = morning summary notification.
 * **The live catalogue is in D1, not in the code.** Tables `categories`, `designs`, `settings` (pricing, templates),
-  `promotions`, `media`, `activity`, `payments`, `expenses`, `customers`, `meta` (additive migrations v2, v3 in `lib.ts`,
+  `promotions`, `media`, `activity`, `payments`, `expenses`, `customers`, `reviews`, `stats`, `meta` (additive migrations v2, v3, v4 in `lib.ts`,
   never destructive). On first run it was seeded from `designs.json`, `collections.ts` and `site.ts` (Combo Special
   RM10 seeded ON). After that **`designs.json`, `collections.ts` and the prices/promo in `site.ts` are only
   starting data / pre-render data**; editing them does NOT change prices or promotions on the live site. The one
@@ -317,6 +317,37 @@ originals are on branch `claude/gracious-franklin-uv24wf` (`final/AienFaisal-sta
 stills from the video (parents card 22 s, couple names 30.5 s, date/time/venue 41 s, doa 48.5 s). Prices from RM10
 (RM10/15/20). No colour themes yet (in `ORIGINAL_ONLY` in `scripts/e2e.mjs`); if the owner wants 1–2, add rules to
 `scripts/colour-themes.json`, run `python3 scripts/recolour.py E06` and remove it from `ORIGINAL_ONLY`.
+
+## After-payment features (owner approved, 2026-12-17)
+
+* Owner picked from my suggestions ("2. ✅ 3. ✅ 4. ✅ 5. ✅ 6. ✅ 8. ✅ 9. ✅"; domain and promo end date "nanti dulu").
+* **Draft on Track Order** (owner: "Gambar draft di Track Order"): `cloudflare/customer.ts` → `customerExtras` adds
+  `draft` (files kind `draft`, newest 8, signed links `/api/track/file/:id/:exp/:sig`, 2 h, `signLink`/`verifyLink`
+  in `documents.ts`), `delivery` (links + downloadBy once Delivered) and `review` to the Track Order view.
+  `POST /api/track/draft {action approve|changes, text}` (only while `approval_status` = Awaiting approval):
+  approve = Approved/Completed, changes = revision `{by:'customer'}` + progress Revision; push to the studio, nothing
+  sent to customers. `draft_round_at` (schema v4) = when the latest draft was sent; the 24 h reply and the
+  "take it as approved" notification count from it. UI `src/order/TrackExtras.tsx` (`.draft-mark` overlay).
+* **Reviews** (owner: "Customer tulis + you approve"): D1 `reviews` (one per order, `pending` until the studio
+  publishes; `source` customer|studio). `POST /api/track/review` (after delivery, consent required),
+  admin `GET/POST /api/admin/reviews`, `POST /api/admin/reviews/:id {publish|hide|delete|edit}`. Published ones go
+  into the live catalogue (`reviews`) and the home page "From our customers" (`Reviews` in `Home.tsx`, max 6; hidden
+  when none, so the static/pre-rendered pages have none). Admin page `src/admin/Reviews.tsx`, badge `counts.reviews`.
+* **Express add-on** (owner: "+RM5, siap 24 jam"): add-on id `express` RM5 in `site.ts`, added once to the live D1
+  pricing by `ensureExpressAddon` (meta `addon_express_added`). `isExpress()` in `shared.ts`. Confirming the payment
+  sets `draft_due` to the MYT date of now + 24 h and notes "⚡ Express" on the Draft task; ⚡ in lists and push.
+  Pricing saves keep an add-on's price when the page didn't send it.
+* **Unfinished orders**: draft-state orders (filled up to Review & pay) of the last 3 days, not followed up/dismissed,
+  no later submitted order from the same phone → Overview "Started but not submitted" (copy message, I sent it,
+  Dismiss; column `orders.followup`). Nothing is sent automatically.
+* **Website Stats** (owner: "Dalam Studio Manager"): `cloudflare/stats.ts`, D1 `stats(day, kind, key, count)`;
+  `POST /api/stats` (no cookies, bots ignored, 300/h per visitor), `GET /api/admin/stats?days=7|30|90`, rows kept
+  400 days. Client `src/lib/stats.ts` counts only on the live Worker pages (needs `#ps-catalogue`) and never on a
+  device that signed in to /admin (`ps-studio` in localStorage). Page `src/admin/Stats.tsx`.
+* **Own backup habit**: after the monthly backup (1st), `backupReminder` adds the own task "Save this month’s backup
+  to Google Drive" once per month (meta `backup_task:YYYY-MM`).
+* Templates draft-ready / updated-draft / revision-done / thank-you now point to Track Order (old texts in
+  `PREVIOUS_DEFAULTS`). Tests in `scripts/e2e-orders.mjs` (set `SHOTS=dir` for screenshots).
 
 ## Draft reply within 24 hours (owner, 2026-12-14)
 

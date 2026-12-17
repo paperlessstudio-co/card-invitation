@@ -6,6 +6,7 @@ import { bannerPromotions, previewMode, promoUntil } from '../data/catalogue';
 import { cx, helloMessage } from '../lib/util';
 import { OrderButton, OrderProvider } from './Order';
 import { DesignModalHost } from './DesignModal';
+import { countPage } from '../lib/stats';
 import { Icon, Wordmark } from './ui';
 
 const nav = [
@@ -120,6 +121,12 @@ function Footer() {
 export default function Layout() {
   const loc = useLocation();
   useEffect(() => { if (!loc.hash) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, [loc.pathname, loc.hash]);
+  // Website Stats in the Studio Manager (anonymous counters; not in the admin preview).
+  const designParam = new URLSearchParams(loc.search).get('design');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!previewMode) countPage(loc.pathname, loc.search); }, [loc.pathname]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!previewMode && designParam) countPage(loc.pathname, loc.search, false); }, [designParam]);
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">Skip to content</a>

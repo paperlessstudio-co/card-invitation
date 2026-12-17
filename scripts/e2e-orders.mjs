@@ -407,6 +407,169 @@ try {
   ok((await cpage.getByTestId('track-payment').textContent()) === 'Pending Verification', 'custom payment now Pending Verification');
   await noSideScroll('track');
 
+  /* ---------- 2026-12-17: Express add-on, draft on Track Order, delivery links, reviews, unfinished orders, stats ---------- */
+  console.log('Express · draft approval · delivery · review');
+  await sql('DELETE FROM rate_limits');
+  const xctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const xp = await xctx.newPage();
+  xp.on('pageerror', (e) => errors.push(e.message));
+  xp.on('dialog', (d) => d.accept());
+  const xcont = () => xp.getByRole('button', { name: /^(Continue|Review order)$/ }).click();
+  await xp.goto(BASE + '/order?code=W01&package=image&addons=express', { waitUntil: 'networkidle' });
+  await xp.fill('#o-you-name', 'Farah Express'); await xp.fill('#o-you-phone', '0135556666'); await xp.fill('#o-you-threads', 'farah.x');
+  await xcont(); await xcont();
+  ok(await xp.locator('input[name="addon-express"]').isChecked(), 'Express add-on carried from the link');
+  ok((await xp.getByTestId('order-total').textContent()) === 'RM13', 'Static RM8 + Express RM5 = RM13');
+  await xcont();
+  await xp.selectOption('#o-ev-type', 'Aqiqah');
+  await xp.fill('#o-ev-main', 'Baby Hana'); await xp.fill('#o-ev-date', inDays(10)); await xp.fill('#o-ev-time', '10 am');
+  await xp.fill('#o-ev-venue', 'Rumah, Bangi'); await xp.fill('#o-ev-need', inDays(5));
+  await xcont();
+  await xp.getByTestId('review-total').waitFor();
+  await xp.locator('#o-terms').check();
+  await xcont();
+  await xp.locator('input[type=file]').setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: PNG });
+  await xp.getByText('✓ Uploaded').waitFor();
+  await xp.getByRole('button', { name: 'Submit order' }).click();
+  await xp.waitForURL('**/order/success');
+  const xref = (await xp.getByTestId('success-ref').textContent()).trim();
+  ok(/^PS-/.test(xref), `express order ${xref} submitted`);
+
+  await page.goto(BASE + '/admin?view=orders', { waitUntil: 'networkidle' });
+  ok(await page.getByTestId('order-list').locator('li', { hasText: xref }).getByText('⚡ Express').isVisible(), 'order list marks it ⚡ Express');
+  await page.getByTestId('order-list').getByText(xref).click();
+  await page.getByTestId('detail-ref').waitFor();
+  await page.getByRole('button', { name: 'Confirm payment' }).click();
+  await page.getByText('Payment confirmed.', { exact: true }).waitFor();
+  let xd = await page.evaluate(async (r) => (await fetch(`/api/admin/orders/${r}`)).json(), xref);
+  const in24 = new Date(Date.now() + 8 * 3600_000 + 86400_000).toISOString().slice(0, 10);
+  ok(xd.order.express === true && xd.order.draft_due === in24, `express: draft due within 24 hours (${xd.order.draft_due})`);
+  const xcl = await page.evaluate(async () => (await fetch('/api/admin/checklist')).json());
+  ok(xcl.open.some((t) => t.ref === xref && t.kind === 'draft' && /Express/.test(t.note || '')), 'its Draft task says ⚡ Express');
+
+  // The studio uploads the draft (Files → Drafts) and marks it sent: the customer sees it on Track Order.
+  const adminPost = (u, b) => page.evaluate(async ([u, b]) => { const r = await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); return { status: r.status, body: await r.json().catch(() => null) }; }, [u, b]);
+  const uploadDraft = () => page.evaluate(async ([u, bytes]) => (await fetch(u, { method: 'POST', body: new Uint8Array(bytes), headers: { 'x-file-name': 'draft.png' } })).status, [`/api/admin/orders/${xref}/files?kind=draft`, [...PNG]]);
+  ok((await uploadDraft()) === 200, 'draft picture uploaded');
+  await adminPost(`/api/admin/orders/${xref}/revision`, { action: 'draft-sent' });
+  const track = async () => {
+    await xp.goto(BASE + `/order/track?ref=${xref}`, { waitUntil: 'networkidle' });
+    await xp.fill('#t-phone', '013-555 6666');
+    await xp.getByRole('button', { name: 'Track order' }).click();
+    await xp.getByTestId('track-stage').waitFor();
+  };
+  await track();
+  ok(await seen(xp.getByTestId('draft-section')), 'Track Order shows “Please check your draft”');
+  const dimg = xp.getByTestId('draft-section').locator('img').first();
+  ok(await dimg.evaluate((el) => el.complete ? el.naturalWidth > 0 : new Promise((r) => { el.onload = () => r(el.naturalWidth > 0); el.onerror = () => r(false); })), 'the draft picture loads');
+  ok(await xp.locator('.draft-mark').first().isVisible(), 'with a DRAFT mark over it');
+  if (process.env.SHOTS) await xp.getByTestId('draft-section').screenshot({ path: process.env.SHOTS + '/track-draft.png' });
+  const dsrc = await dimg.getAttribute('src');
+  ok((await fetch(BASE + dsrc.replace(/\/[\w-]+$/, '/' + 'x'.repeat(43)))).status === 410, 'a changed draft link is refused');
+  await xp.getByRole('button', { name: 'Request changes' }).click();
+  await xp.getByRole('button', { name: 'Send changes' }).click();
+  ok(await seen(xp.getByText('Please tell us what you’d like to change.')), 'changes need a note');
+  await xp.fill('#dr-text', 'Please change the time to 11 am');
+  await xp.getByRole('button', { name: 'Send changes' }).click();
+  ok(await seen(xp.getByText('We’ve received your changes')), 'customer sends changes from Track Order');
+  ok((await xp.getByTestId('draft-section').count()) === 0, 'the draft waits for the update');
+  xd = await page.evaluate(async (r) => (await fetch(`/api/admin/orders/${r}`)).json(), xref);
+  ok(xd.order.progress === 'Revision' && xd.order.revisions.at(-1).text === 'Please change the time to 11 am' && xd.order.revisions.at(-1).by === 'customer', 'the order shows Revision with the customer’s note');
+  await adminPost(`/api/admin/orders/${xref}/revision`, { action: 'draft-sent' });
+  await track();
+  ok(await seen(xp.getByTestId('draft-section')) && await xp.getByText('1 of 2 left').isVisible(), 'updated draft: 1 of 2 revisions left');
+  await xp.getByRole('button', { name: 'Approve draft' }).click();
+  ok(await seen(xp.getByText('Thank you for approving your draft!')), 'customer approves the draft');
+  ok(await xp.getByTestId('approved-note').isVisible(), 'Track Order then says the final files are being prepared');
+  xd = await page.evaluate(async (r) => (await fetch(`/api/admin/orders/${r}`)).json(), xref);
+  ok(xd.order.approval_status === 'Approved' && xd.order.progress === 'Completed', 'order marked Approved / Completed');
+  const again = await fetch(BASE + '/api/track/draft', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: xref, phone: '0135556666', action: 'changes', text: 'one more' }) });
+  ok(again.status === 409, 'no more answers once approved');
+
+  // Delivered: final links on Track Order, then the review form.
+  ok((await fetch(BASE + '/api/track/review', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: xref, phone: '0135556666', rating: 5, text: 'Too early to review', name: 'Farah', consent: true }) })).status === 409, 'no review before delivery');
+  await adminPost(`/api/admin/orders/${xref}/delivery`, { status: 'Delivered', deliveredOn: mytDay(0), links: { drive: 'https://drive.google.com/drive/folders/final-e2e' } });
+  await track();
+  ok(await seen(xp.getByTestId('delivery-section')), 'Track Order shows “Your invitation is ready”');
+  ok(await xp.getByTestId('delivery-section').locator('a[href="https://drive.google.com/drive/folders/final-e2e"]').isVisible(), 'with the Google Drive link');
+  ok(await xp.getByTestId('delivery-section').getByText('Please download and save your files by').isVisible(), 'and the save-by date');
+  const rf = xp.getByTestId('review-form');
+  if (process.env.SHOTS) await xp.screenshot({ path: process.env.SHOTS + '/track-delivered.png', fullPage: true });
+  ok(await rf.isVisible() && (await xp.inputValue('#rv-name')) === 'Farah', 'review form, name prefilled with the first name');
+  await rf.getByRole('radio', { name: '5 stars' }).click();
+  await xp.fill('#rv-text', 'So pretty and done in a day, thank you!');
+  await rf.getByRole('button', { name: 'Send review' }).click();
+  ok(await seen(xp.getByText('Please tick the box to let us show your review.')), 'consent is required');
+  await rf.getByRole('checkbox').check();
+  await rf.getByRole('button', { name: 'Send review' }).click();
+  ok(await seen(xp.getByTestId('review-thanks')) && await xp.getByText('We read every review before it goes on our website.').isVisible(), 'review received, waits for the studio');
+  const ov3 = await page.evaluate(async () => (await fetch('/api/admin/overview')).json());
+  ok(ov3.counts.reviews === 1, 'dashboard counts 1 review to check');
+  await xp.goto(BASE + '/', { waitUntil: 'networkidle' });
+  ok((await xp.getByTestId('home-reviews').count()) === 0, 'not on the website before the studio publishes it');
+  await page.goto(BASE + '/admin?view=reviews', { waitUntil: 'networkidle' });
+  const pend = page.getByTestId('reviews-pending');
+  await pend.getByText('So pretty and done in a day').waitFor();
+  await pend.getByRole('button', { name: 'Publish' }).click();
+  await page.getByTestId('reviews-done').getByText('So pretty and done in a day').waitFor();
+  ok(true, 'studio publishes it in Reviews');
+  await xp.goto(BASE + '/', { waitUntil: 'networkidle' });
+  ok(await seen(xp.getByTestId('home-reviews').getByText('So pretty and done in a day')), 'the review is on the home page');
+  ok(await xp.getByTestId('home-reviews').getByText('— Farah').isVisible(), 'with the name the customer chose');
+  if (process.env.SHOTS) { await xp.getByTestId('home-reviews').scrollIntoViewIfNeeded(); await xp.waitForTimeout(900); await xp.getByTestId('home-reviews').screenshot({ path: process.env.SHOTS + '/home-reviews.png' }); }
+  const added = await adminPost('/api/admin/reviews', { name: 'Aina & Hakim', rating: 5, text: 'Beautiful invitation, everyone loved it.' });
+  ok(added.status === 200, 'studio can add a review by hand');
+  const allRv = (await page.evaluate(async () => (await fetch('/api/admin/reviews')).json())).reviews;
+  const hand = allRv.find((r) => r.name === 'Aina & Hakim');
+  ok(hand?.status === 'published' && hand.source === 'studio', 'added review is published');
+  await adminPost(`/api/admin/reviews/${hand.id}`, { action: 'hide' });
+  await xp.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await xp.getByTestId('home-reviews').waitFor();
+  ok((await xp.getByTestId('home-reviews').getByText('Beautiful invitation').count()) === 0, 'a hidden review leaves the website');
+  await xctx.close();
+
+  /* ---------- unfinished orders (filled in, not submitted) ---------- */
+  console.log('Unfinished orders');
+  const uctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const up = await uctx.newPage();
+  const ucont = () => up.getByRole('button', { name: /^(Continue|Review order)$/ }).click();
+  await up.goto(BASE + '/order?code=W01&package=video', { waitUntil: 'networkidle' });
+  await up.fill('#o-you-name', 'Lina Unfinished'); await up.fill('#o-you-phone', '0147778888'); await up.fill('#o-you-threads', 'lina.u');
+  await ucont(); await ucont(); await ucont();
+  await up.selectOption('#o-ev-type', 'Birthday');
+  await up.fill('#o-ev-main', 'Lina'); await up.fill('#o-ev-date', inDays(30)); await up.fill('#o-ev-time', '3 pm');
+  await up.fill('#o-ev-venue', 'Rumah, Kajang'); await up.fill('#o-ev-need', inDays(20));
+  await ucont();
+  await up.getByTestId('review-total').waitFor();
+  await uctx.close();
+  await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+  const unf = page.getByTestId('unfinished');
+  ok(await seen(unf.getByText('Lina Unfinished')), 'dashboard lists the order that was filled in but not submitted');
+  const lina = unf.locator('li', { hasText: 'Lina Unfinished' });
+  ok((await lina.innerText()).includes('W01') && (await lina.innerText()).includes('Threads @lina.u'), 'with the design, total and Threads username');
+  await lina.getByRole('button', { name: 'I sent it' }).click();
+  ok(await seen(lina.getByText('Messaged', { exact: true })), '“I sent it” marks it Messaged');
+  await lina.getByRole('button', { name: 'Dismiss' }).click();
+  await page.getByText('Removed from the list.', { exact: true }).waitFor();
+  ok((await unf.getByText('Lina Unfinished').count()) === 0, 'Dismiss takes it off the list');
+
+  /* ---------- website stats ---------- */
+  console.log('Website stats');
+  const beat = (events, ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1') => fetch(BASE + '/api/stats', { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': ua }, body: JSON.stringify({ events }) });
+  ok((await beat([{ kind: 'visit' }, { kind: 'page', key: 'home' }, { kind: 'design', key: 'W01' }, { kind: 'funnel', key: 'order' }])).status === 204, 'a visit is counted');
+  await beat([{ kind: 'design', key: 'W01' }]);
+  ok((await beat([{ kind: 'visit' }], 'Googlebot/2.1')).status === 204, 'search robots are ignored');
+  ok((await beat([{ kind: 'nope', key: '<script>' }])).status === 400, 'unknown events are refused');
+  ok((await fetch(BASE + '/api/admin/stats')).status === 401, 'stats need the admin login');
+  const st = await page.evaluate(async () => (await fetch('/api/admin/stats?days=7')).json());
+  ok(st.totals.visits === 1 && st.totals.order === 1, `visits 1 (robot not counted), order form opened 1 (${st.totals.visits}, ${st.totals.order})`);
+  const w01 = st.designs.find((d) => d.code === 'W01');
+  ok(w01?.views === 2 && w01.orders >= 2 && w01.paid >= 1, `W01: 2 views, ${w01?.orders} orders, ${w01?.paid} paid`);
+  ok(st.totals.submit >= 4 && st.totals.paid >= 2, `orders submitted ${st.totals.submit}, paid ${st.totals.paid}`);
+  await page.goto(BASE + '/admin?view=stats', { waitUntil: 'networkidle' });
+  ok(await seen(page.getByTestId('stats-totals')) && await page.getByTestId('stats-designs').getByText('W01').first().isVisible(), 'Website Stats page shows the numbers and designs');
+  if (process.env.SHOTS) { await page.setViewportSize({ width: 390, height: 900 }); await page.waitForTimeout(500); await page.screenshot({ path: process.env.SHOTS + '/stats.png', fullPage: true }); await page.goto(BASE + '/admin?view=reviews', { waitUntil: 'networkidle' }); await page.screenshot({ path: process.env.SHOTS + '/reviews-admin.png', fullPage: true }); await page.setViewportSize({ width: 1280, height: 900 }); }
+
   ok(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await browser.close();
 } catch (e) {

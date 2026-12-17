@@ -5,11 +5,14 @@
 // Pictures, fonts and code files are served directly by Cloudflare as static files, as before.
 import { serveVideo } from './video';
 import { HttpError, addEvent, checkSameSite, ensureSchema, errorResponse, json, logActivity, type Env } from './lib';
+import { draftReply, trackFile, writeReview } from './customer';
+import { addReview, listReviews, reviewAction } from './reviews';
+import { recordStats, statsReport, trimStats } from './stats';
 import { approveQuote, saveDraft, submit, track, trackDocument, trackDocumentFile, trackReceipt, upload } from './orders';
 import { addFileDeletionTasks, addTask, listTasks, openFileDeletionTasks, taskAction } from './checklist';
 import { notifyStudio, pushInfo, pushSubscribe, pushTest, pushUnsubscribe } from './push';
 import {
-  activity, addExpense, autoCancelUnpaid, backupNow, downloadBackup, listBackups, monthlyBackup, morningSummary, setAutoCancel, approveQuoteAsAdmin, deleteExpense, orderDocument, exportCsv, file, finance, getTemplates, listCustomers, listOrders, logMessage, login, logout,
+  activity, addExpense, autoCancelUnpaid, backupNow, downloadBackup, listBackups, monthlyBackup, morningSummary, setAutoCancel, approveQuoteAsAdmin, deleteExpense, orderDocument, unfinishedAction, exportCsv, file, finance, getTemplates, listCustomers, listOrders, logMessage, login, logout,
   orderDetail, overview, requireAdmin, saveCustomer, saveTemplates, setDelivery, setDetails, setNotes, setPayment, setProgress, setQuote, setRequestStatus,
   setRevision, uploadOrderFile,
 } from './admin';
@@ -33,6 +36,11 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
   if (m === 'POST' && p === '/api/track/approve') return approveQuote(req, env, ctx);
   if (m === 'POST' && p === '/api/track/receipt') return trackReceipt(req, env, url, ctx);
   if (m === 'POST' && p === '/api/track/document') return trackDocument(req, env);
+  if (m === 'POST' && p === '/api/track/draft') return draftReply(req, env, ctx);
+  if (m === 'POST' && p === '/api/track/review') return writeReview(req, env, ctx);
+  if (m === 'POST' && p === '/api/stats') return recordStats(req, env);
+  let tf: RegExpExecArray | null;
+  if (m === 'GET' && (tf = /^\/api\/track\/file\/([A-Za-z0-9_-]{16,40})\/(\d{9,11})\/([A-Za-z0-9_-]{20,64})$/.exec(p))) return trackFile(req, env, tf[1], tf[2], tf[3]);
   let d: RegExpExecArray | null;
   if (m === 'GET' && (d = /^\/api\/track\/document\/(PS-[2-9A-HJKMNP-Z]{6})\/(receipt|quotation)\/(\d{9,11})\/([A-Za-z0-9_-]{20,64})$/.exec(p))) return trackDocumentFile(env, url, d[1], d[2] as 'receipt' | 'quotation', d[3], d[4]);
 
@@ -59,6 +67,9 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
     if (m === 'POST' && p === '/api/admin/push/test') return pushTest(env);
     if (m === 'POST' && p === '/api/admin/settings/auto-cancel') return setAutoCancel(req, env);
     if (m === 'GET' && p === '/api/admin/checklist') return listTasks(env);
+    if (m === 'GET' && p === '/api/admin/reviews') return listReviews(env);
+    if (m === 'POST' && p === '/api/admin/reviews') return addReview(req, env);
+    if (m === 'GET' && p === '/api/admin/stats') return statsReport(env, url);
     if (m === 'POST' && p === '/api/admin/checklist') return addTask(req, env);
     // Backups
     if (m === 'GET' && p === '/api/admin/backups') return listBackups(env);
@@ -81,6 +92,8 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
     if (m === 'POST' && (r = /^\/api\/admin\/categories\/([a-z0-9-]{1,80})(?:\/(status))?$/.exec(p))) return r[2] ? setCategoryStatus(req, env, r[1]) : saveCategory(req, env, r[1]);
     if (m === 'POST' && (r = /^\/api\/admin\/promotions\/([a-z0-9-]{1,60})(?:\/(state))?$/.exec(p))) return r[2] ? promotionAction(req, env, r[1]) : savePromotion(req, env, r[1]);
     if (m === 'POST' && (r = /^\/api\/admin\/expenses\/(\d+)\/delete$/.exec(p))) return deleteExpense(env, r[1]);
+    if (m === 'POST' && (r = /^\/api\/admin\/reviews\/(\d{1,10})$/.exec(p))) return reviewAction(req, env, r[1]);
+    if (m === 'POST' && (r = /^\/api\/admin\/unfinished\/(PS-[2-9A-HJKMNP-Z]{6})$/.exec(p))) return unfinishedAction(req, env, r[1]);
     if (m === 'POST' && (r = /^\/api\/admin\/customers\/([0-9+]{9,14})$/.exec(p))) return saveCustomer(req, env, r[1]);
     if (m === 'GET' && (r = /^\/api\/admin\/files\/([^/]+)$/.exec(p))) return file(env, r[1], url);
     if (m === 'GET' && (r = /^\/api\/admin\/backups\/([^/]+)$/.exec(p))) return downloadBackup(env, r[1]);
@@ -169,6 +182,7 @@ export default {
       const hour = new Date(event.scheduledTime).getUTCHours();
       if (hour === 19) {
         await cleanup(env);
+        await trimStats(env);
         const cancelled = await autoCancelUnpaid(env);
         if (cancelled.length) await notifyStudio(env, { title: `${cancelled.length} unpaid order${cancelled.length === 1 ? '' : 's'} cancelled`, body: `No payment after 3 days: ${cancelled.join(', ')}`, url: '/admin?view=orders', tag: 'auto-cancel' });
         await monthlyBackup(env);

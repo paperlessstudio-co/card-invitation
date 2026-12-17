@@ -12,6 +12,7 @@ import {
 import type { Collection, SubCategory } from '../src/data/collections';
 import { HttpError, cleanFileName, extFor, json, logActivity, nowIso, randomId, readJson, sniffType, type Env } from './lib';
 import { bufferResponse } from './video';
+import { publishedReviews } from './reviews';
 
 type Row = Record<string, any>;
 export type PromoState = 'active' | 'scheduled' | 'inactive' | 'expired' | 'archived';
@@ -63,7 +64,28 @@ async function ensureSeeded(env: Env) {
     }
   }
   await ensureSubCategories(env);
+  await ensureExpressAddon(env);
   seeded = true;
+}
+
+/**
+ * Once (owner, 2026-12-17): adds the Express add-on (first draft within 24 hours, +RM5) to the live price list,
+ * which was copied into the database before it existed. Its price is then changed in /admin → Prices.
+ */
+async function ensureExpressAddon(env: Env) {
+  if (await env.DB.prepare(`SELECT 1 FROM meta WHERE key = 'addon_express_added'`).first()) return;
+  const row = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'pricing'`).first<Row>();
+  const seed = seedCatalogue().pricing.addons.find((a) => a.id === 'express');
+  if (row && seed) {
+    const pricing = JSON.parse(row.value) as Pricing;
+    if (!pricing.addons.some((a) => a.id === 'express')) {
+      pricing.addons.push(seed);
+      await env.DB.prepare(`UPDATE settings SET value = ?, updated_at = ? WHERE key = 'pricing'`).bind(JSON.stringify(pricing), nowIso()).run();
+      await logActivity(env, 'prices', `New add-on: ${seed.label} +RM${seed.price}`);
+      await changed(env);
+    }
+  }
+  await env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('addon_express_added', ?)`).bind(nowIso()).run();
 }
 
 /**
@@ -163,6 +185,7 @@ export async function loadCatalogue(env: Env, preview = false): Promise<Catalogu
     designs: a.designs.filter((d) => slugs.has(d.collection) && (preview ? d.status !== 'archived' : d.status === 'published')).map(publicDesign),
     pricing: a.pricing,
     promotions: a.promotions.filter((p) => p.state === 'active').map(publicPromotion),
+    reviews: await publishedReviews(env).catch(() => []),
     ...(preview ? { preview: true } : {}),
   };
 }
@@ -182,6 +205,9 @@ export async function useLiveCatalogue(env: Env) {
   applyCatalogue(data);
   return data;
 }
+
+/** Something on the website changed outside the catalogue editor (e.g. a review was published). */
+export const catalogueChanged = (env: Env) => changed(env);
 
 /** Marks the catalogue as changed: pages get the new version straight away. */
 async function changed(env: Env) {
@@ -682,6 +708,7 @@ export async function savePricing(req: Request, env: Env) {
     else if (v !== p.price) { changes.push(`${p.short}: RM${p.price} → RM${v}`); p.price = v; }
   }
   for (const ad of next.addons) {
+    if (body.addons?.[ad.id] === undefined) continue; // an add-on the page didn't send (e.g. added since it loaded) keeps its price
     const v = price(body.addons?.[ad.id], `addons.${ad.id}`, errors);
     if (v === null) errors[`addons.${ad.id}`] ??= 'Enter a price.';
     else if (v !== ad.price) { changes.push(`${ad.label} add-on: RM${ad.price} → RM${v}`); ad.price = v; }

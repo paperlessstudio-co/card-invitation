@@ -138,7 +138,11 @@ export interface CatalogueData {
   promotions: Promotion[];
   /** True when this is the admin's preview (drafts included). */
   preview?: boolean;
+  /** Published customer reviews (newest first), shown on the home page. */
+  reviews?: PublicReview[];
 }
+
+export interface PublicReview { id: number; name: string; rating: number; text: string; design?: string; date: string }
 
 /* ================= starting data ================= */
 
@@ -192,6 +196,7 @@ export let packages: PackageDef[] = [];
 export let addons: AddonDef[] = [];
 export let customPricing: CustomPricing = { from: 25, packages: {} };
 export let promotions: Promotion[] = [];
+export let reviews: PublicReview[] = [];
 export let portfolio: Design[] = [];
 export let featured: Design[] = [];
 export let allStyles: string[] = [];
@@ -225,6 +230,7 @@ export function applyCatalogue(data: CatalogueData) {
   rsvpAddon = addons.find((a) => a.id === 'rsvp') ?? { id: 'rsvp', label: 'RSVP', price: 15, text: '' };
   customPricing = data.pricing.custom;
   promotions = data.promotions;
+  reviews = data.reviews ?? [];
   clockOffset = data.now ? Date.parse(data.now) - Date.now() : 0;
   portfolio = designs.filter(isPortfolio);
   featured = designs.filter((d) => d.featured);

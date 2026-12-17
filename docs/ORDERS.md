@@ -10,6 +10,12 @@ The website takes orders at **/order**. Customers track them at **/order/track**
 3. They pay and upload the receipt. Or they submit without a receipt: the order is saved as **Awaiting Payment**, and they pay and upload the receipt later on Track Order. The **Copy payment reminder** button in /admin helps you follow up.
 4. You check that the money arrived, then tap **Confirm payment**.
 5. The order gets a receipt number and the customer can download the **receipt (PDF)** on Track Order.
+6. You upload the draft (Files → Drafts) and mark it sent: the customer sees it on Track Order (with a DRAFT mark)
+   and taps **Approve draft** or **Request changes**.
+7. You save the delivery links: the customer sees them on Track Order, and can then write a **review**, which
+   goes on the home page only after you publish it (Studio Manager → Reviews).
+
+Add-ons: RSVP +RM15, PDF of the video +RM2 (Video / Combo only), **⚡ Express +RM5** (first draft within 24 hours).
 
 **Custom request:**
 1. The customer sends a free request.
@@ -89,6 +95,7 @@ The full guide to the Studio Manager (catalogue, prices, promotions, payments, r
 - **Refresh** (top right on a phone, top left on a computer) checks for new orders without reloading. The app also refreshes by itself when you come back to it after 30 seconds away.
 - **Overview → Today** lists what needs doing today: receipts to verify, drafts due, orders due, quotations expiring in 24 hours, download reminders to send and Google Drive folders to clear (7 days after delivery).
 - **Overview → Waiting for payment** lists orders still unpaid after 24 hours, each with **Copy reminder** to send on Threads.
+- **Overview → Started but not submitted** lists order forms filled in up to "Review & pay" but not sent (last 3 days), with a **Copy message** to follow up on Threads.
 - **Guest wording:** on an order, **Message the customer** → choose *Guest wording (with RSVP)* or *(without RSVP)*. The wording itself is in Malay, for the guests. Names, parents, date (in Malay), time and venue are filled in from the order. Choose **Which family is hosting?** (Bride’s family or Groom’s family), fill in the [brackets] (RSVP date, contacts, Maps links) in the box, then **Copy message** and send it to the client with the finished card. The 🔗 line uses Delivery → *Invitation link (website / RSVP)*. Change the wording itself in **Message Templates**.
 - **Finance → Best sellers** shows the designs, packages and add-ons of paid orders, for this month, this year or all time.
 

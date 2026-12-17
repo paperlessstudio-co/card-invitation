@@ -19,10 +19,19 @@ interface OverviewData {
   notifications: Notice[];
   today: Record<'receipts' | 'drafts' | 'deliveries' | 'reminders' | 'filesToRemove' | 'quotes', TodayItem[]>;
   unpaid: { ref: string; name: string; type: string; amount: number | null; since: string; hours: number; threads: string }[];
+  unfinished: Unfinished[];
   autoCancel: boolean;
   autoCancelDays: number;
 }
 interface TodayItem { ref: string; name: string; note: string }
+interface Unfinished { ref: string; type: string; name: string; phone: string; threads: string; design_code: string | null; design_name: string | null; package: string; addons: string[]; total: number | null; estimate: number | null; created_at: string; updated_at: string; followup: string | null }
+
+/** Message for a customer who filled in the order form but didn't submit it (sent by hand on Threads). */
+export const followUpMessage = (u: Unfinished) => {
+  const link = `${window.location.origin}/order${u.type === 'custom' ? '?type=custom' : u.design_code ? `?code=${u.design_code}` : ''}`;
+  const what = u.type === 'custom' ? 'a custom design request' : `${u.design_code} ${u.design_name ?? ''} · ${u.package}`.replace(/\s+/g, ' ');
+  return `Hi ${u.name.split(' ')[0]}! We saw you started an order on paperless.co (${what}) but it wasn’t sent yet. Can we help with anything, e.g. the payment or the details? You can finish it here:\n${link}\n\nOr just reply here and we’ll help you 🤍`;
+};
 
 const TODAY: [keyof OverviewData['today'], string][] = [
   ['receipts', 'Receipts to verify'], ['drafts', 'Drafts to send'], ['deliveries', 'Orders due'], ['quotes', 'Quotations expiring (24 hours)'],
@@ -103,6 +112,9 @@ export default function Overview({ go }: { go: Go }) {
               {data.unpaid.length > 10 && <li className="text-[0.8rem] text-ink-soft"><button type="button" className="underline underline-offset-4" onClick={() => go('orders', { f: 'unpaid' })}>See all {data.unpaid.length}</button></li>}
             </ul>
           ) : <Empty>No unpaid orders older than 24 hours.</Empty>}
+          <div className="mt-4 border-t border-line pt-3">
+            <UnfinishedList list={data.unfinished ?? []} onChange={(u) => setData({ ...data, unfinished: u })} />
+          </div>
           <div className="mt-4 border-t border-line pt-3">
             <Toggle on={data.autoCancel} onChange={setAuto} label={`Cancel unpaid orders after ${data.autoCancelDays} days`}
               sub="Every night. Only orders with no receipt uploaded and no payment recorded. Off by default." />
@@ -203,5 +215,34 @@ function Bars({ data }: { data: OverviewData['monthly'] }) {
       <table className="sr-only"><caption>Confirmed payments per month</caption><thead><tr><th>Month</th><th>Received</th><th>Orders</th></tr></thead>
         <tbody>{data.map((d) => <tr key={d.month}><td>{monthName(d.month)}</td><td>{rm(d.amount)}</td><td>{d.orders}</td></tr>)}</tbody></table>
     </figure>
+  );
+}
+
+/** Orders filled in up to "Review & pay" but never submitted (last 3 days), to follow up on Threads. */
+function UnfinishedList({ list, onChange }: { list: Unfinished[]; onChange: (u: Unfinished[]) => void }) {
+  const send = useSend();
+  const act = async (ref: string, action: 'messaged' | 'dismiss') => {
+    const r = await send<{ unfinished: Unfinished[] }>(`/api/admin/unfinished/${ref}`, { action }, action === 'messaged' ? 'Marked as followed up.' : 'Removed from the list.');
+    if (r) onChange(r.unfinished);
+  };
+  return (
+    <div data-testid="unfinished">
+      <p className="text-[0.92rem] font-medium">Started but not submitted{list.length > 0 && <span className="ml-2 align-middle sm-pill sm-tone-dark">{list.length}</span>}</p>
+      <p className="mb-3 mt-1 text-[0.84rem] text-ink-soft">Customers who filled in the order form up to “Review & pay” in the last 3 days but didn’t send it. A friendly message often helps.</p>
+      {list.length ? (
+        <ul className="grid gap-2">{list.map((u) => (
+          <li key={u.ref} className="rounded-xl border border-line px-3 py-2">
+            <span className="block truncate text-[0.92rem]">{u.name} · {u.type === 'custom' ? `Custom · from ${rm(u.estimate)}` : `${u.design_code} · ${rm(u.total)}`}{u.followup === 'messaged' && <span className="ml-2 sm-pill sm-tone-good">Messaged</span>}</span>
+            <span className="block text-[0.78rem] text-ink-soft">{u.package}{u.addons.length ? ` + ${u.addons.join(', ')}` : ''} · {when(u.updated_at)}{u.threads ? ` · Threads ${u.threads}` : ''}</span>
+            <span className="mt-2 flex flex-wrap gap-2">
+              <CopyBtn label="Copy message" text={followUpMessage(u)} />
+              {u.threads && <a href={threadsUrl(u.threads)} target="_blank" rel="noopener noreferrer" className="sm-btn sm-btn-soft sm-btn-sm">Threads ↗</a>}
+              {u.followup !== 'messaged' && <button type="button" className="sm-btn sm-btn-line sm-btn-sm" onClick={() => act(u.ref, 'messaged')}>I sent it</button>}
+              <button type="button" className="sm-btn sm-btn-line sm-btn-sm" onClick={() => act(u.ref, 'dismiss')}>Dismiss</button>
+            </span>
+          </li>))}
+        </ul>
+      ) : <Empty>No unfinished orders right now.</Empty>}
+    </div>
   );
 }

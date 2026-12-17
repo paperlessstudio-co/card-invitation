@@ -102,6 +102,8 @@ export const site = {
     addons: [
       { id: 'rsvp', label: 'RSVP', price: rsvpPrice, text: 'Add RSVP for your guests to any package.' },
       { id: 'pdf', label: 'PDF of Video Invitation', price: pdfPrice, text: 'Every page of your video invitation as one PDF file, easy to share and print. With the Video or Combo package.', packages: ['video', 'video-image'] },
+      // Owner, 2026-12-17: Express +RM5, first draft within 24 hours after the payment is confirmed.
+      { id: 'express', label: 'Express (draft in 24 hours)', price: 5, text: 'Your first draft within 24 hours after your payment is confirmed. Perfect when your event is close.' },
     ] as Addon[],
     custom: {
       label: 'Custom Design',

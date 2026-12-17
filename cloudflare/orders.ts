@@ -1,13 +1,15 @@
 /// <reference types="@cloudflare/workers-types" />
 // Customer side of the order system: uploads, drafts, submission, Track Order and custom quotation approval.
 import {
-  CUSTOMER_STAGE, LIMITS, PAYMENT, REF_PATTERN, addonLabels, cleanOrder, customerSteps, emptyOrder, normalisePhone, orderDesign, packageLabel,
+  CUSTOMER_STAGE, LIMITS, isExpress, PAYMENT, REF_PATTERN, addonLabels, cleanOrder, customerSteps, emptyOrder, normalisePhone, orderDesign, packageLabel,
   priceOrder, todayInMalaysia, validateOrder, type Progress,
 } from '../src/order/shared';
 import { addons, colourOptions } from '../src/data/catalogue';
 import { useLiveCatalogue } from './catalogue';
 import { HttpError, addEvent, cleanFileName, emailAdmin, extFor, json, newRef, nowIso, randomId, rateLimit, readJson, sha256, sniffType, visitorKey, type Env } from './lib';
 import { notifyStudio } from './push';
+import { customerExtras } from './customer';
+import { countStat } from './stats';
 import { checkDocumentLink, documentLink, quotationPdf, quotationReady, receiptPdf, receiptReady } from './documents';
 
 type Row = Record<string, any>;
@@ -101,6 +103,7 @@ export async function saveDraft(req: Request, env: Env) {
   stmts.push(env.DB.prepare(`UPDATE files SET ref = NULL WHERE ref = ? AND kind = 'reference'`).bind(ref));
   if (o.refs.length) stmts.push(env.DB.prepare(`UPDATE files SET ref = ? WHERE kind = 'reference' AND id IN (${o.refs.map(() => '?').join(',')})`).bind(ref, ...o.refs));
   await env.DB.batch(stmts);
+  if (token) await countStat(env, 'funnel', 'review'); // a new order reached "Review & pay"
   return json({ ref, token, total: priced.total, lines: priced.lines, estimate: priced.estimate, original: priced.original, discount: priced.discount });
 }
 
@@ -146,11 +149,12 @@ export async function submit(req: Request, env: Env, url: URL, ctx: ExecutionCon
     [`${o.type === 'custom' ? 'New custom design request' : hasReceipt ? 'New order — payment receipt to verify' : 'New order — no receipt yet (Awaiting Payment)'}`, '', `Order: ${o.ref}`, what, `Customer: ${o.name} · ${o.phone}${o.threads ? ' · Threads ' + o.threads : ''}`,
       `Event date: ${JSON.parse(o.event).date} · needed by ${o.need_by}`, '', `Open it: ${url.origin}/admin?order=${o.ref}`].join('\n')));
   ctx.waitUntil(notifyStudio(env, {
-    title: o.type === 'custom' ? `New custom request · ${o.ref}` : `New order · ${o.ref}`,
+    title: `${isExpress(o.addons) ? '⚡ Express · ' : ''}${o.type === 'custom' ? `New custom request · ${o.ref}` : `New order · ${o.ref}`}`,
     body: o.type === 'custom' ? `${o.name} · ${packageLabel(o.package)} · quotation needed`
       : `${o.name} · ${o.design_code} · RM${o.total} · ${hasReceipt ? 'receipt to verify' : 'not paid yet'}`,
     url: `/admin?order=${o.ref}`, tag: o.ref,
   }));
+  await countStat(env, 'funnel', 'submit');
   return json({ ref: o.ref, type: o.type, payment });
 }
 
@@ -163,7 +167,7 @@ async function alert(env: Env, ref: string, subject: string, text: string) {
 
 const NOT_FOUND = 'We couldn’t find an order with that order number and phone number. Please check both and try again.';
 
-async function findForCustomer(req: Request, env: Env, body: any) {
+export async function findForCustomer(req: Request, env: Env, body: any) {
   await rateLimit(env, 'track:' + (await visitorKey(req)), 20, 900);
   const ref = typeof body.ref === 'string' ? body.ref.trim().toUpperCase() : '';
   const phone = typeof body.phone === 'string' ? normalisePhone(body.phone) : '';
@@ -176,7 +180,7 @@ async function findForCustomer(req: Request, env: Env, body: any) {
 const quoteExpired = (o: Row) => !!o.quote_valid_until && o.quote_valid_until < nowIso();
 
 /** Only what the customer needs: never the address, notes, receipts or anyone else's data. */
-async function publicView(env: Env, o: Row) {
+export async function publicView(env: Env, o: Row) {
   const events = await env.DB.prepare(`SELECT at, value FROM events WHERE ref = ? AND kind = 'progress' ORDER BY id`).bind(o.ref).all<Row>();
   const stage = CUSTOMER_STAGE[o.progress as Progress] ?? o.progress;
   const when: Record<string, string> = {};
@@ -186,7 +190,7 @@ async function publicView(env: Env, o: Row) {
   const canUpload = o.progress !== 'Cancelled' && ((o.type === 'custom' && o.quote_status === 'approved' && (o.payment_status === PAYMENT.awaiting || o.payment_status === PAYMENT.issue))
     || (o.type === 'catalogue' && (o.payment_status === PAYMENT.awaiting || o.payment_status === PAYMENT.issue)));
   return {
-    ref: o.ref, type: o.type, submittedAt: o.submitted_at,
+    ref: o.ref, type: o.type, submittedAt: o.submitted_at, firstName: String(o.name || '').trim().split(/\s+/)[0] ?? '',
     design: o.design_code ? { code: o.design_code, name: o.design_name, colour: o.colour } : null,
     package: packageLabel(o.package), addons: JSON.parse(o.addons),
     total: o.total, estimate: o.estimate || null,
@@ -195,6 +199,8 @@ async function publicView(env: Env, o: Row) {
     canApprove, canUpload, amountDue,
     // PDFs the customer can download here: the receipt once the studio confirms the payment, the quotation once set.
     documents: { receipt: receiptReady(o), receiptNo: receiptReady(o) ? o.receipt_no ?? null : null, quotation: quotationReady(o) },
+    // After payment: the draft to approve, the final files and the review form (customer.ts).
+    ...(await customerExtras(env, o)),
   };
 }
 

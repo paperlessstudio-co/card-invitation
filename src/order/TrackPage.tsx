@@ -7,6 +7,7 @@ import { useSeo } from '../lib/seo';
 import { cx } from '../lib/util';
 import { ApiError, openDocument, post, prepareFile, uploadFile } from './api';
 import { Alert, Field, Note, PaymentBox, Uploader, niceDate, niceTime, type UploadItem } from './parts';
+import { DeliverySection, DraftSection, ReviewSection, type DeliveryView, type DraftView, type ReviewView } from './TrackExtras';
 
 interface View {
   ref: string; type: 'catalogue' | 'custom'; submittedAt: string;
@@ -16,6 +17,8 @@ interface View {
   payment: string; stage: string; steps: string[]; when: Record<string, string>;
   canApprove: boolean; canUpload: boolean; amountDue: number | null;
   documents?: { receipt: boolean; receiptNo: string | null; quotation: boolean };
+  firstName?: string;
+  draft?: DraftView | null; delivery?: DeliveryView | null; review?: ReviewView; approved?: boolean;
 }
 
 export default function TrackPage() {
@@ -146,6 +149,11 @@ function Result({ view: v, phone, onChange, onBack }: { view: View; phone: strin
           {v.documents?.quotation && !v.quote.expired && <button type="button" onClick={() => download('quotation')} disabled={!!getting} className="btn btn-outline mt-4 w-full" data-testid="download-quotation">{getting === 'quotation' ? 'Preparing…' : 'Download quotation (PDF)'}</button>}
         </section>
       )}
+
+      {v.draft && <DraftSection<View> d={v.draft} orderRef={v.ref} phone={phone} onChange={(x) => { onChange(x); setDone(x.approved ? 'Thank you for approving your draft! We’re preparing your final files.' : 'Thank you! We’ve received your changes and will send you an updated draft.'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
+      {!v.draft && v.approved && !v.delivery && !cancelled && <p className="mt-6 border border-line bg-white px-4 py-3 text-[0.94rem]" data-testid="approved-note">You approved your design. We’re preparing your final files.</p>}
+      {v.delivery && <DeliverySection d={v.delivery} />}
+      {v.review && <ReviewSection<View> r={v.review} orderRef={v.ref} phone={phone} firstName={v.firstName ?? ''} onChange={onChange} />}
 
       {v.documents?.quotation && v.quote?.status === 'approved' && !v.documents.receipt && (
         <button type="button" onClick={() => download('quotation')} disabled={!!getting} className="btn btn-outline mt-6 w-full" data-testid="download-quotation">{getting === 'quotation' ? 'Preparing…' : 'Download quotation (PDF)'}</button>

@@ -98,6 +98,14 @@ const SCHEMA_V2 = [
     due TEXT NOT NULL, done_at TEXT, done_on TEXT, created_at TEXT NOT NULL)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS tasks_step ON tasks (ref, kind) WHERE ref IS NOT NULL`,
   `CREATE INDEX IF NOT EXISTS tasks_open ON tasks (done_at, due)`,
+  // Customer reviews (testimonials): written on Track Order after delivery (status 'pending' until the studio
+  // publishes them) or added by the studio itself (source 'studio'). Only 'published' ones are on the website.
+  `CREATE TABLE IF NOT EXISTS reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, ref TEXT UNIQUE, name TEXT NOT NULL, rating INTEGER NOT NULL, text TEXT NOT NULL,
+    design_code TEXT, status TEXT NOT NULL DEFAULT 'pending', source TEXT NOT NULL DEFAULT 'customer', created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS reviews_status ON reviews (status, created_at)`,
+  // Website statistics (stats.ts): one counter per day (Malaysia), kind and key. No visitor data is kept.
+  `CREATE TABLE IF NOT EXISTS stats (day TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL DEFAULT '', count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, kind, key))`,
 ];
 
 /** Columns added to orders in schema version 2 (all optional or with a default, so old orders stay valid). */
@@ -119,6 +127,7 @@ export async function ensureSchema(env: Env) {
   const v = Number((await env.DB.prepare(`SELECT value FROM meta WHERE key = 'schema'`).first<{ value: string }>())?.value ?? 1);
   if (v < 2) await migrateV2(env);
   if (v < 3) await migrateV3(env);
+  if (v < 4) await migrateV4(env);
   schemaReady = true;
 }
 
@@ -162,6 +171,16 @@ async function migrateV2(env: Env) {
 async function migrateV3(env: Env) {
   await addOrderColumns(env, [['receipt_no', 'TEXT'], ['receipt_at', 'TEXT']]);
   await env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '3')`).run();
+}
+
+/**
+ * Schema version 4: when the latest draft was sent (customers reply on Track Order within 24 hours of it) and the
+ * follow-up of orders started but never submitted ('messaged' or 'dismissed').
+ */
+async function migrateV4(env: Env) {
+  await addOrderColumns(env, [['draft_round_at', 'TEXT'], ['followup', 'TEXT']]);
+  await env.DB.prepare(`UPDATE orders SET draft_round_at = draft_sent_at WHERE draft_round_at IS NULL AND draft_sent_at IS NOT NULL`).run();
+  await env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '4')`).run();
 }
 
 /** Records a studio action in the activity log. */

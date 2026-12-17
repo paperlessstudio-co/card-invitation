@@ -108,6 +108,13 @@
 @media (min-width: 640px) { .wm { font-size: 9.5px; } .wm-md { font-size: 12.5px; } }
 /* No "Save image" on long-press (iPhone) for watermarked pictures. */
 :has(> .wm) img, :has(> .wm) video { -webkit-touch-callout: none; }
+/* "DRAFT" across a customer's draft on Track Order (on screen only; the studio's file is unchanged). */
+.draft-mark {
+  position: absolute; left: 50%; top: 50%; z-index: 5; transform: translate(-50%, -50%) rotate(-28deg);
+  pointer-events: none; user-select: none; -webkit-user-select: none; white-space: nowrap;
+  font-family: var(--font-sans); font-weight: 600; font-size: clamp(18px, 7vw, 34px); letter-spacing: .2em;
+  color: rgba(255, 255, 255, .55); text-shadow: 0 0 6px rgba(40, 28, 20, .45); text-transform: uppercase;
+}
 
 .reveal-img { clip-path: inset(0 0 100% 0); transition: clip-path 1.4s var(--ease-editorial); }
 .reveal-img.in { clip-path: inset(0 0 0 0); }

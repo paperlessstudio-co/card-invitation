@@ -59,21 +59,31 @@ async function linkKey(env: Env) {
 const b64url = (b: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
+/** Signs `payload` with an expiry: returns { exp, sig } for a link. */
+export async function signLink(env: Env, payload: string, minutes = LINK_MINUTES) {
+  const exp = Math.floor(Date.now() / 1000) + minutes * 60;
+  const sig = b64url(await crypto.subtle.sign('HMAC', await linkKey(env), new TextEncoder().encode(`${payload}|${exp}`)));
+  return { exp, sig };
+}
+
+/** Checks a link made with signLink(); throws 410 when it is wrong or too old. */
+export async function verifyLink(env: Env, payload: string, exp: string, sig: string, message = 'This link has expired. Please open Track Order again.') {
+  const expired = new HttpError(410, message);
+  if (!/^\d{9,11}$/.test(exp) || Number(exp) < Date.now() / 1000) throw expired;
+  let ok = false;
+  try { ok = await crypto.subtle.verify('HMAC', await linkKey(env), fromB64url(sig), new TextEncoder().encode(`${payload}|${exp}`)); } catch { ok = false; }
+  if (!ok) throw expired;
+}
+
 /** A signed address for one order's receipt or quotation, valid for 15 minutes. */
 export async function documentLink(env: Env, ref: string, kind: 'receipt' | 'quotation') {
-  const exp = Math.floor(Date.now() / 1000) + LINK_MINUTES * 60;
-  const sig = b64url(await crypto.subtle.sign('HMAC', await linkKey(env), new TextEncoder().encode(`${ref}|${kind}|${exp}`)));
+  const { exp, sig } = await signLink(env, `${ref}|${kind}`);
   return `/api/track/document/${ref}/${kind}/${exp}/${sig}`;
 }
 
 /** Checks a link made by documentLink(); throws when it is wrong or too old. */
-export async function checkDocumentLink(env: Env, ref: string, kind: string, exp: string, sig: string) {
-  const expired = new HttpError(410, 'This download link has expired. Please open Track Order again and tap Download.');
-  if (!/^\d{9,11}$/.test(exp) || Number(exp) < Date.now() / 1000) throw expired;
-  let ok = false;
-  try { ok = await crypto.subtle.verify('HMAC', await linkKey(env), fromB64url(sig), new TextEncoder().encode(`${ref}|${kind}|${exp}`)); } catch { ok = false; }
-  if (!ok) throw expired;
-}
+export const checkDocumentLink = (env: Env, ref: string, kind: string, exp: string, sig: string) =>
+  verifyLink(env, `${ref}|${kind}`, exp, sig, 'This download link has expired. Please open Track Order again and tap Download.');
 
 /* ---------------- responses ---------------- */
 

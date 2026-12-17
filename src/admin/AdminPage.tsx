@@ -7,6 +7,7 @@ import { cx } from '../lib/util';
 import { ApiError, get, post } from '../order/api';
 import { RefreshTick, SignedOut, ToastHost, useApi } from './kit';
 import { registerNotifications } from './Push';
+import { markStudioDevice } from '../lib/stats';
 
 const Overview = lazy(() => import('./Overview'));
 const Orders = lazy(() => import('./Orders'));
@@ -21,19 +22,23 @@ const Finance = lazy(() => import('./Finance'));
 const Activity = lazy(() => import('./Activity'));
 const Messages = lazy(() => import('./Messages'));
 const Checklist = lazy(() => import('./Checklist'));
+const Reviews = lazy(() => import('./Reviews'));
+const Stats = lazy(() => import('./Stats'));
 
-type View = 'overview' | 'checklist' | 'orders' | 'payments' | 'requests' | 'customers' | 'calendar' | 'catalogue' | 'pricing' | 'promotions' | 'finance' | 'activity' | 'messages';
+type View = 'overview' | 'checklist' | 'orders' | 'payments' | 'requests' | 'customers' | 'calendar' | 'catalogue' | 'pricing' | 'promotions' | 'finance' | 'activity' | 'messages' | 'reviews' | 'stats';
 const NAV: { group: string; items: [View, string, string][] }[] = [
   { group: '', items: [['overview', 'Overview', '⌂'], ['checklist', 'My Checklist', '☑']] },
-  { group: 'Website', items: [['catalogue', 'Catalogue Management', '❀'], ['pricing', 'Prices', '¤'], ['promotions', 'Promotions & Discounts', '✦']] },
+  { group: 'Website', items: [['catalogue', 'Catalogue Management', '❀'], ['pricing', 'Prices', '¤'], ['promotions', 'Promotions & Discounts', '✦'], ['reviews', 'Reviews', '★']] },
   { group: 'Business', items: [['orders', 'Orders', '▤'], ['payments', 'Payments', '◈'], ['requests', 'Custom Requests', '✎'], ['customers', 'Customers', '☺'], ['calendar', 'Calendar', '▦']] },
-  { group: 'Insights', items: [['finance', 'Finance', '∑'], ['activity', 'Notifications & Activity', '◉'], ['messages', 'Message Templates', '✉']] },
+  { group: 'Insights', items: [['stats', 'Website Stats', '↗'], ['finance', 'Finance', '∑'], ['activity', 'Notifications & Activity', '◉'], ['messages', 'Message Templates', '✉']] },
 ];
 const MOBILE: [View, string, string][] = [['overview', 'Home', '⌂'], ['orders', 'Orders', '▤'], ['catalogue', 'Designs', '❀'], ['promotions', 'Promos', '✦']];
 
 export default function AdminPage() {
   const [state, setState] = useState<'checking' | 'out' | 'in'>('checking');
   useEffect(() => { get('/api/admin/session').then(() => setState('in')).catch(() => setState('out')); }, []);
+  // This phone/computer is the studio's: leave it out of Website Stats.
+  useEffect(() => { if (state === 'in') markStudioDevice(); }, [state]);
   const signOut = useCallback(() => setState('out'), []);
   return (
     <ToastHost>
@@ -110,7 +115,7 @@ function Shell({ onOut }: { onOut: () => void }) {
   const go = useCallback((v: View, extra: Record<string, string> = {}) => { setParams({ view: v, ...extra }); setMenu(false); }, [setParams]);
   const counts: Partial<Record<View, number>> = badge ? {
     checklist: badge.counts.checklist, orders: badge.counts.newOrders, payments: badge.counts.pendingVerification, requests: badge.counts.customRequests,
-    activity: badge.notifications.filter((n) => n.tone !== 'info').length,
+    activity: badge.notifications.filter((n) => n.tone !== 'info').length, reviews: badge.counts.reviews,
   } : {};
 
   const signOut = async (everywhere: boolean) => {
@@ -149,7 +154,7 @@ function Shell({ onOut }: { onOut: () => void }) {
 
   const pages: Record<View, ReactNode> = {
     overview: <Overview go={go} />, checklist: <Checklist go={go} />, orders: <Orders />, catalogue: <Catalogue />, pricing: <Pricing />, promotions: <Promotions />,
-    customers: <Customers />, payments: <Payments />, requests: <Requests />, calendar: <Calendar />, finance: <Finance />, activity: <Activity />, messages: <Messages />,
+    customers: <Customers />, payments: <Payments />, requests: <Requests />, calendar: <Calendar />, finance: <Finance />, activity: <Activity />, messages: <Messages />, reviews: <Reviews go={go} />, stats: <Stats />,
   };
 
   return (

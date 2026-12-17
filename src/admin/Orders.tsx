@@ -101,7 +101,7 @@ function OrderList() {
               <li key={o.ref}>
                 <button type="button" onClick={() => setParams({ view: 'orders', order: o.ref })} className={cx('sm-card grid w-full gap-1 p-3.5 text-left transition hover:border-taupe sm:grid-cols-[150px_minmax(0,1fr)_auto] sm:items-center sm:gap-4', o.is_new && '!border-[#c9973a]')}>
                   <span>
-                    <span className="font-medium tracking-wide">{o.ref}</span> {o.is_new && <Pill tone="warn">New</Pill>}
+                    <span className="font-medium tracking-wide">{o.ref}</span> {o.is_new && <Pill tone="warn">New</Pill>} {o.express && <Pill tone="bad">⚡ Express</Pill>}
                     <span className="block text-[0.78rem] text-ink-soft">{when(o.submitted_at)}</span>
                   </span>
                   <span className="min-w-0">
@@ -147,6 +147,7 @@ function OrderPage({ ref_, onBack }: { ref_: string; onBack: () => void }) {
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="font-serif text-[2.3rem] leading-none" data-testid="detail-ref">{o.ref}</h1>
         {custom && <Pill tone="dark">Custom request</Pill>}
+        {o.express && <Pill tone="bad" className="!text-[0.8rem]">⚡ Express · draft in 24 hours</Pill>}
         <StatusPill s={o.payment_status} /><StatusPill s={o.progress} />
       </div>
       <p className="mt-1 text-[0.86rem] text-ink-soft">Received {when(o.submitted_at)} · Customer sees “{CUSTOMER_STAGE[o.progress as Progress] ?? o.progress}” on Track Order</p>
@@ -295,7 +296,8 @@ function RevisionCard({ d, act }: { d: OrderDetail; act: Act }) {
         <li>{o.final_approved_at ? '✓' : '○'} Customer approved {o.final_approved_at ? `· ${when(o.final_approved_at)}` : ''}</li>
       </ol>
       {used > inc && <p className="mt-2 rounded-xl bg-[#f7ebd2] px-3 py-2 text-[0.82rem] text-[#5f4510]">{used - inc} revision(s) beyond the included {inc}. Nothing is charged automatically; agree any extra with the customer yourself.</p>}
-      {o.revisions.length > 0 && <ul className="mt-2 grid gap-1 text-[0.84rem] text-ink-soft">{o.revisions.map((r, i) => <li key={i}>#{i + 1} · {when(r.at)} · {r.text}</li>)}</ul>}
+      {o.revisions.length > 0 && <ul className="mt-2 grid gap-1 text-[0.84rem] text-ink-soft">{o.revisions.map((r, i) => <li key={i}>#{i + 1} · {when(r.at)}{r.by === 'customer' ? ' · from Track Order' : ''} · {r.text}</li>)}</ul>}
+      <p className="mt-2 rounded-xl bg-ivory px-3 py-2 text-[0.8rem] text-ink-soft">On Track Order the customer sees the pictures under <b className="font-medium">Files → Drafts</b> (with a DRAFT mark) once you tap <b className="font-medium">{o.draft_sent_at ? 'Sent an updated draft' : 'Mark first draft sent'}</b>, and can tap Approve or Request changes. Their answer shows here and on your phone.</p>
       <div className="mt-3 grid gap-2">
         <button type="button" className="sm-btn sm-btn-line" onClick={() => act('revision', { action: 'draft-sent' }, o.draft_sent_at ? 'Updated draft recorded.' : 'First draft recorded as sent.')}>{o.draft_sent_at ? 'Sent an updated draft' : 'Mark first draft sent'}</button>
         <TextArea label="Customer asked to change…" value={text} onChange={setText} rows={2} />

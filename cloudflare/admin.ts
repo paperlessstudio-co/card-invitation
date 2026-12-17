@@ -1,10 +1,11 @@
 /// <reference types="@cloudflare/workers-types" />
 // Admin side of the order system (Studio Manager). Every route here checks the admin session first (see requireAdmin
 // in worker.ts). Catalogue, prices and promotions are in catalogue.ts.
-import { EVENT_TYPES, INCLUDED_REVISIONS, PAYMENT, PROGRESS, REF_PATTERN, REQUEST_STATUSES, isCoupleEvent, normalisePhone, packageLabel, todayInMalaysia } from '../src/order/shared';
+import { EVENT_TYPES, INCLUDED_REVISIONS, PAYMENT, isExpress, PROGRESS, REF_PATTERN, REQUEST_STATUSES, isCoupleEvent, normalisePhone, packageLabel, todayInMalaysia } from '../src/order/shared';
 import { DEFAULT_TEMPLATES, PREVIOUS_DEFAULTS, type Template } from '../src/order/templates';
 import { addOrderTask, openTaskCount, syncFileDeletionTask } from './checklist';
 import { ensureReceiptNo, quotationPdf, receiptPdf } from './documents';
+import { pendingReviewCount } from './reviews';
 import { customPricing } from '../src/data/catalogue';
 import { HttpError, addEvent, cleanFileName, extFor, json, logActivity, nowIso, randomId, rateLimit, readJson, safeEqual, sha256, sniffType, visitorKey, type Env } from './lib';
 
@@ -64,6 +65,7 @@ const listRow = (r: Row, paid: number) => {
     ...r, phone_norm: undefined, event: undefined,
     package: packageLabel(r.package), addons: JSON.parse(r.addons), promotions: JSON.parse(r.promotions || '[]'), delivery: JSON.parse(r.delivery || '{}'), is_new: !!r.is_new,
     event_type: ev.type ?? '', event_date: ev.date ?? '', event_names: ev.bride || ev.groom ? `${ev.bride} & ${ev.groom}` : ev.main ?? '', paid,
+    express: isExpress(r.addons),
   };
 };
 
@@ -104,7 +106,7 @@ export async function orderDetail(env: Env, ref: string) {
     order: {
       ...rest, package: packageLabel(o.package), package_id: o.package, addons: JSON.parse(o.addons), price_lines: JSON.parse(o.price_lines), event: JSON.parse(o.event),
       custom: o.custom ? JSON.parse(o.custom) : null, is_new: !!o.is_new, promotions: JSON.parse(o.promotions || '[]'), revisions: JSON.parse(o.revisions || '[]'),
-      delivery: JSON.parse(o.delivery || '{}'), paid, included_revisions: INCLUDED_REVISIONS,
+      delivery: JSON.parse(o.delivery || '{}'), paid, included_revisions: INCLUDED_REVISIONS, express: isExpress(o.addons),
     },
     files: files.results, events: events.results, payments: payments.results, customer: customer ?? null,
   });
@@ -204,6 +206,17 @@ export async function setPayment(req: Request, env: Env, ref: string) {
   if (key === 'confirmed' && o.progress !== 'Cancelled') {
     await addOrderTask(env, ref, 'draft');
     await ensureReceiptNo(env, o);
+    // Express (first draft within 24 hours): the draft is due 24 hours from now, shown on the checklist and in Today.
+    if (isExpress(o.addons) && !o.draft_sent_at) {
+      const by = new Date(Date.now() + 24 * 3600_000);
+      const byDay = todayInMalaysia(by);
+      const byText = by.toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+      await env.DB.batch([
+        env.DB.prepare('UPDATE orders SET draft_due = ? WHERE ref = ? AND (draft_due IS NULL OR draft_due > ?)').bind(byDay, ref, byDay),
+        env.DB.prepare(`UPDATE tasks SET note = ? WHERE ref = ? AND kind = 'draft' AND done_at IS NULL`).bind(`⚡ Express: send the draft by ${byText}`, ref),
+      ]);
+      await addEvent(env, ref, 'system', 'progress', `⚡ Express: first draft due by ${byText}`);
+    }
   }
   return orderDetail(env, ref);
 }
@@ -289,8 +302,9 @@ export async function setRevision(req: Request, env: Env, ref: string) {
   let msg = '';
   switch (body.action) {
     case 'draft-sent':
-      await env.DB.prepare(`UPDATE orders SET draft_sent_at = ?, approval_status = 'Awaiting approval', progress = CASE WHEN progress IN ('Payment Confirmed', 'In Design', 'Revision') THEN 'Awaiting Customer Approval' ELSE progress END, updated_at = ? WHERE ref = ?`)
-        .bind(o.draft_sent_at ?? now, now, ref).run();
+      // draft_round_at: when this draft was sent (the customer's 24 hours to reply on Track Order start then).
+      await env.DB.prepare(`UPDATE orders SET draft_sent_at = ?, draft_round_at = ?, approval_status = 'Awaiting approval', final_approved_at = NULL, progress = CASE WHEN progress IN ('Payment Confirmed', 'In Design', 'Revision', 'Draft Sent') THEN 'Awaiting Customer Approval' ELSE progress END, updated_at = ? WHERE ref = ?`)
+        .bind(o.draft_sent_at ?? now, now, now, ref).run();
       msg = o.draft_sent_at ? 'Updated draft sent to the customer' : 'First draft sent to the customer';
       break;
     case 'request': {
@@ -483,6 +497,20 @@ export async function monthlyBackup(env: Env) {
   if (!today.endsWith('-01') || (await env.FILES.get(`backups/${today}-orders.csv`, 'stream').then((r) => { r?.cancel(); return !!r; }))) return;
   await makeBackup(env, today);
   await logActivity(env, 'backups', `Monthly backup saved (${today})`);
+  await backupReminder(env, today);
+}
+
+/**
+ * Owner, 2026-12-17: keep an own copy. On the 1st, after the backup, "Save this month's backup to Google Drive"
+ * goes on the owner's checklist for that day (once a month); the morning summary counts it with the other open tasks.
+ */
+export async function backupReminder(env: Env, today = todayInMalaysia()) {
+  const key = `backup_task:${today.slice(0, 7)}`;
+  const r = await env.DB.prepare(`INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)`).bind(key, nowIso()).run();
+  if (!r.meta?.changes) return false;
+  await env.DB.prepare(`INSERT INTO tasks (kind, ref, title, note, due, created_at) VALUES ('own', NULL, ?, ?, ?, ?)`)
+    .bind('Save this month’s backup to Google Drive', 'Finance → Backups → Download both files (orders + money), then upload them to your own Google Drive.', today, nowIso()).run();
+  return true;
 }
 
 /** GET /api/admin/backups */
@@ -630,7 +658,8 @@ async function notifications(env: Env, orders: Row[]) {
     else if (open && due && due <= soon) out.push({ kind: 'deadline', tone: 'warn', text: `Deadline ${due === today ? 'today' : due} · ${o.name}`, ref: o.ref, at: due + 'T00:00:00.000Z' });
     if (open && o.draft_due && o.draft_due <= today && !o.draft_sent_at && o.progress !== 'Quotation Pending') out.push({ kind: 'draft', tone: 'warn', text: `Draft due ${o.draft_due} · ${o.name}`, ref: o.ref, at: o.draft_due + 'T00:00:00.000Z' });
     // Studio rule (owner, 2026-12-14): no reply within 24 hours of the draft = approved, prepare the final.
-    if (o.progress === 'Awaiting Customer Approval' && o.draft_sent_at && Date.now() - Date.parse(o.draft_sent_at) > 86400_000) out.push({ kind: 'approval', tone: 'warn', text: `No reply from ${o.name} 24h after the draft · take it as approved, prepare the final`, ref: o.ref, at: o.draft_sent_at });
+    const sentAt = o.draft_round_at || o.draft_sent_at; // the latest draft (an updated draft starts a new 24 hours)
+    if (o.progress === 'Awaiting Customer Approval' && sentAt && Date.now() - Date.parse(sentAt) > 86400_000) out.push({ kind: 'approval', tone: 'warn', text: `No reply from ${o.name} 24h after the draft · take it as approved, prepare the final`, ref: o.ref, at: sentAt });
     if (o.type === 'custom' && o.progress === 'Quotation Approved' && o.payment_status === PAYMENT.awaiting) out.push({ kind: 'approval', tone: 'info', text: `${o.name} approved the quotation · waiting for payment`, ref: o.ref, at: o.updated_at });
     const dl = JSON.parse(o.delivery || '{}');
     if (dl.status === 'Delivered' && dl.downloadBy && dl.downloadBy <= today && o.progress !== 'Cancelled') out.push({ kind: 'files', tone: dl.downloadBy < today ? 'urgent' : 'warn', text: `${dl.downloadBy === today ? 'Day 7 today' : `7 days ended ${dl.downloadBy}`} · delete ${o.name}’s files from Google Drive`, ref: o.ref, at: dl.downloadBy + 'T00:00:00.000Z' });
@@ -725,6 +754,34 @@ export async function morningSummary(env: Env) {
 }
 
 /** GET /api/admin/overview — the dashboard's numbers, charts, tasks and activity (real data only). */
+/* ---------------- orders started but not submitted ---------------- */
+
+/**
+ * Orders a customer filled in up to "Review & pay" but never submitted (owner, 2026-12-17: follow them up). Only
+ * the last 3 days (older unfinished orders are removed by the daily clean-up), not the ones followed up or dismissed,
+ * and not when the same phone number submitted an order afterwards.
+ */
+export async function unfinishedOrders(env: Env) {
+  const since = new Date(Date.now() - 3 * 86400_000).toISOString();
+  const rows = await env.DB.prepare(`SELECT d.ref, d.type, d.name, d.phone, d.threads, d.design_code, d.design_name, d.package, d.addons, d.total, d.estimate, d.created_at, d.updated_at, d.followup
+    FROM orders d WHERE d.state = 'draft' AND d.updated_at >= ? AND COALESCE(d.followup, '') != 'dismissed'
+      AND NOT EXISTS (SELECT 1 FROM orders s WHERE s.state = 'submitted' AND s.phone_norm = d.phone_norm AND s.submitted_at >= d.created_at)
+    ORDER BY d.updated_at DESC LIMIT 50`).bind(since).all<Row>();
+  return rows.results.map((r) => ({ ...r, package: packageLabel(r.package), addons: JSON.parse(r.addons || '[]') }));
+}
+
+/** POST /api/admin/unfinished/:ref { action: 'messaged' | 'dismiss' } */
+export async function unfinishedAction(req: Request, env: Env, ref: string) {
+  if (!REF_PATTERN.test(ref)) throw new HttpError(404, 'Not found.');
+  const body = await readJson(req);
+  const value = body.action === 'messaged' ? 'messaged' : body.action === 'dismiss' ? 'dismissed' : null;
+  if (!value) throw new HttpError(400, 'Unknown action.');
+  const r = await env.DB.prepare(`UPDATE orders SET followup = ? WHERE ref = ? AND state = 'draft'`).bind(value, ref).run();
+  if (!r.meta?.changes) throw new HttpError(404, 'This unfinished order is gone (submitted or cleaned up).');
+  await logActivity(env, 'orders', `Unfinished order ${ref}: ${value === 'messaged' ? 'followed up on Threads' : 'dismissed'}`, ref);
+  return json({ unfinished: await unfinishedOrders(env) });
+}
+
 export async function overview(env: Env) {
   const [orders, paid, act, events] = await Promise.all([
     env.DB.prepare(`SELECT ${LIST_COLS} FROM orders WHERE state = 'submitted' ORDER BY submitted_at DESC LIMIT 3000`).all<Row>(),
@@ -764,11 +821,13 @@ export async function overview(env: Env) {
       customRequests: count((o) => o.type === 'custom' && !['Converted to Order', 'Rejected'].includes(o.request_status ?? '') && o.progress !== 'Cancelled'),
       overdue: count((o) => !DONE.includes(o.progress) && !!(o.deadline || o.need_by) && (o.deadline || o.need_by) < today),
       checklist: await openTaskCount(env),
+      reviews: await pendingReviewCount(env),
+      unfinished: (await unfinishedOrders(env)).length,
     },
     money: { revenue, pendingAmount, thisMonth: r2(paid.results.find((r) => r.month === month)?.amount ?? 0) },
     statusCounts, monthly, upcoming, recent,
     notifications: (await notifications(env, os)).slice(0, 40),
-    today: todayList(os), unpaid: unpaidList(os), autoCancel: await autoCancelOn(env), autoCancelDays: AUTO_CANCEL_DAYS,
+    today: todayList(os), unpaid: unpaidList(os), unfinished: await unfinishedOrders(env), autoCancel: await autoCancelOn(env), autoCancelDays: AUTO_CANCEL_DAYS,
     customFrom: customPricing.from,
   });
 }

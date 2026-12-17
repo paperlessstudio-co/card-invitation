@@ -135,11 +135,15 @@ Tap an order to see everything:
   Order. You can also **Open quotation (PDF)** under Quotation and send it yourself.
 - **Progress:** New Order → … → Completed / Delivered / Cancelled.
 - **Draft, approval & revisions:**
-  - mark the first draft as sent;
+  - upload the draft picture (or video / PDF) under **Files → Drafts**, then mark the draft as sent. The customer
+    sees it on **Track Order** with a DRAFT mark over it and taps **Approve draft** or **Request changes** (what they
+    write appears under Revisions as "from Track Order", and you get a phone notification). Approving there marks
+    the order Approved / Completed. They have 24 hours; no answer = approved, as before;
   - add each revision the customer asks for (2 minor revisions are included);
   - record the customer's approval.
   - Extra revisions are only shown, never charged automatically.
-- **Delivery:** Google Drive and file links, the delivery date, and "save files by" (7 days later).
+- **Delivery:** Google Drive and file links, the delivery date, and "save files by" (7 days later). Once you save
+  it as Delivered, the links and the save-by date are on the customer's **Track Order** too, with a review form.
 - **Files:** upload drafts and final files. They are private.
 - **Message the customer:** pick a template, **Copy message**, paste it in Threads and send it yourself. Then
   tap **I sent it** to keep a record. The system never sends messages by itself.
@@ -160,6 +164,22 @@ Tap an order to see everything:
   - what needs attention now;
   - a log of every change to designs, prices, promotions, orders and payments.
 - **Message Templates:** edit the wording of the copy-and-paste messages.
+- **Reviews** (menu → Website): customers write a review on Track Order after delivery (stars, a few words, the name
+  to show, and a tick that lets you show it). It waits under **Waiting for you** until you tap **Publish**; then it
+  is on the home page ("From our customers", the 6 newest). **Hide** takes it off, **Edit** fixes a typo, **Add a
+  review** puts in one a customer sent you on Threads. The menu badge counts reviews waiting.
+- **Website Stats** (menu → Insights): visits per day, pages, which designs people open, and the steps to an
+  order (opened the form → reached "Review & pay" → submitted → paid), for 7, 30 or 90 days. No cookies and nothing
+  about the visitor is kept. Your own phone/computer is not counted once you've signed in to /admin on it.
+  Counting started on 17 Dec 2026.
+- **Overview → Started but not submitted:** customers who filled in the order form up to "Review & pay" in the
+  last 3 days but didn't send it (not shown if the same phone number ordered afterwards). **Copy message**, send it
+  on Threads, then **I sent it**; **Dismiss** takes it off the list.
+- **⚡ Express (+RM5):** an add-on: first draft within 24 hours of your payment confirmation. Express orders have a
+  ⚡ mark in Orders and in the phone notification, and confirming the payment sets the draft due to tomorrow with
+  "⚡ Express" on the Draft checklist task.
+- **Monthly backup:** on the 1st of each month a CSV backup is made and "Save this month’s backup to Google Drive"
+  is added to My Checklist. Download it from Finance → Backups and keep it in your own Google Drive.
 
 ## Where everything is stored
 Everything stays in the same Cloudflare resources the order system already uses. Nothing new was created.
