@@ -33,30 +33,31 @@ cap(1.7, 3.95, `<div class="big" style="font-size:100px">Your perfect invitation
 cap(4.05, 6.45, `<div class="big" style="font-size:100px">Here’s how to order with <em>Paperless Studio!</em></div>`, { top: 150 });
 sfx(1.55, 'rise', .7);
 
-// ───────────── SCENE 2 · VISIT OUR WEBSITE ─────────────
+// ───────────── SCENE 2 · VISIT OUR WEBSITE (link in the Threads bio) ─────────────
+// The profile is an illustration built from the real public profile
+// (threads.com/@paperlessstudio.co): name, bio, link and pinned post text.
 T.cay.to(6.45, 7.3, BASE_AY, 'io');
-cap(6.75, 13.45, step('01', 'Visit Our <em>Website</em>', 'card-invitation.paperlessstudioco.workers.dev'));
-T.newtab.to(6.6, 6.85, 1, 'linear'); T.pill.to(6.6, 6.85, 1, 'linear'); T.compact.to(6.6, 6.8, 0, 'linear');
-tap(7.8, { x: 195, y: 798 });
-kbUp(7.95, 'url'); T.pillUp.to(7.95, 8.27, 1, 'out');
-fingerOut(8.05);
-zoom(8.1, 8.9, 1.5, 195, 600, 540, 1180);
-const urlEnd = typeText(8.45, 'url', 'card-invitation.paperlessstudioco.workers.dev', 23);
-const urlEv = lastType;
-tap(urlEnd + .35, { x: 347, y: 779 });                       // "go"
-t = urlEnd + .5;
-kbDown(t); T.pillUp.to(t, t + .28, 0, 'in'); T.pill.to(t + .1, t + .3, 0, 'linear'); T.compact.to(t + .15, t + .4, 1, 'linear');
-urlEv.hide0 = t + .1; urlEv.hide1 = t + .3; urlEv.focus1 = t;
-unzoom(t, t + .8);
-T.progO.to(t, t + .05, 1, 'linear'); T.prog.to(t + .05, t + .8, 1, 'out'); T.progO.to(t + .8, t + .95, 0, 'linear');
-T.newtab.to(t + .45, t + .8, 0, 'linear');
+T.tprof.to(6.5, 6.85, 1, 'io'); T.bbarO.to(6.5, 6.8, 0, 'linear');
+sfx(6.5, 'whoosh', .4);
+const cap2 = (cap(6.75, 0, step('01', 'Visit Our <em>Website</em>', 'Tap the link in our Threads bio · @paperlessstudio.co')), CAPS[CAPS.length - 1]);
+zoom(7.5, 8.3, 1.45, 195, 47 + 190, 540, 900);
+sticker(8.1, 10.0, 'Tap the link in our bio', 540, STK_Y, { icon: 'sparkle' });
+const linkPt = { x: 150, y: 47 + 221 };
+T.tlink.to(9.22, 9.3, 1, 'out'); T.tlink.to(9.55, 9.8, 0, 'linear');
+t = tap(9.3, linkPt);
+// the link opens the website
+unzoom(t + .1, t + .9);
+T.tprof.to(t + .15, t + .55, 0, 'io'); T.bbarO.to(t + .2, t + .5, 1, 'linear');
+T.progO.to(t + .1, t + .15, 1, 'linear'); T.prog.to(t + .15, t + .95, 1, 'out'); T.progO.to(t + .95, t + 1.1, 0, 'linear');
 fingerOut(t + .1);
-sfx(t + .75, 'load', .6);
-decor(7.0, t + 1.3, 'sparkle', L, 640, 120);
-decor(7.2, t + 1.3, 'heart', R, 660, 130, { rot: 6 });
+sfx(t + .9, 'load', .6);
+t += 2.0;
+cap2.t1 = t - .1;
+decor(t - 1.15, t + 1.2, 'sparkle', L, 640, 120);      // after the zoom, so the profile stays clear
+decor(t - 1.0, t + 1.2, 'heart', R, 660, 130, { rot: 6 });
 
 // ───────────── SCENE 3 · CHOOSE YOUR DESIGN ─────────────
-t = 13.55;
+t += .1;
 const s3 = t;
 cap(t, 0, step('02', 'Choose Your <em>Design</em>'));
 const cap3 = CAPS[CAPS.length - 1];
