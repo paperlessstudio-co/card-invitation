@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<title>W05 video</title>
+<!-- W05 Wedding Sage Calla Arch: the catalogue video's own scene and timeline (branch claude/youthful-darwin-4740l9, v2/scene.html +
+     scene.js + assets-def.js), with the order's text in place of the sample couple's. 540×960 CSS px, rendered at 2× = 1080×1920, 44 s.
+     window.render(t) draws the frame at t seconds; window.READY resolves once fonts, pictures and the name pictures are ready. -->
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+html,body{margin:0;background:#000;width:540px;height:960px;overflow:hidden}
+#stage{position:relative;width:540px;height:960px;overflow:hidden;background:#CBBFAA}
+#world{position:absolute;left:0;top:0;width:540px;height:960px;transform-origin:0 0}
+.abs{position:absolute;left:0;top:0;display:block}
+#linen{position:absolute;left:-700px;top:-1300px;width:1940px;height:3400px;background:#D7CCB8}
+#linen i{position:absolute;inset:0;background:url(tex/linen.png) 0 0/540px 960px;mix-blend-mode:multiply;opacity:.9}
+#env{position:absolute;left:0;top:0;width:540px;height:960px;perspective:1500px;perspective-origin:270px 30px}
+#env img{position:absolute;left:0;top:0;width:540px;height:960px}
+#flapOpen{height:660px!important;top:-620px!important;transform-origin:270px 650px}
+#flapClosed{transform-origin:270px 30px}
+#seal{width:150px!important;height:150px!important}
+#card{position:absolute;left:44px;top:110px;width:540px;height:960px;transform-origin:0 0;overflow:hidden;box-shadow:0 18px 40px rgba(42,27,16,.35),0 2px 4px rgba(42,27,16,.2)}
+#card img.L{position:absolute;left:0;top:0;width:540px;height:960px;transform-origin:270px 1000px}
+#content{position:absolute;left:0;top:0;width:540px;height:960px;transform-origin:270px 560px}
+.ln{position:absolute;left:0;width:540px;text-align:center;color:#3B281F;white-space:nowrap;will-change:transform,opacity,filter}
+.serif{font-family:'Cormorant Garamond',serif}
+.it{font-style:italic}
+.caps{font-family:Jost,sans-serif;text-transform:uppercase}
+.lp{text-shadow:0 .7px 0 rgba(255,255,255,.75),0 -.4px 0 rgba(60,40,20,.25)}
+.gold{background:linear-gradient(100deg,#8A6B38 0%,#C9AE72 18%,#F3E6BE 30%,#A9894F 44%,#E4D09C 60%,#9E7F47 76%,#D9C189 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .6px 0 rgba(255,255,255,.6)) drop-shadow(0 -.3px 0 rgba(90,60,20,.35))}
+#vellum{position:absolute;left:95px;top:330px;width:350px;height:560px}
+#vellum .sheet{position:absolute;inset:0;background:rgba(252,249,241,.42);backdrop-filter:blur(5px) brightness(1.04);-webkit-backdrop-filter:blur(5px);clip-path:path('M0 560 L0 238 C0 112 154 56 175 0 C196 56 350 112 350 238 L350 560 Z')}
+#vellum svg{position:absolute;left:0;top:0}
+#parts{position:absolute;inset:0;pointer-events:none}
+.fl{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#F4EEDD 60%,#D3C8AC);box-shadow:1px 2px 3px rgba(42,27,16,.25)}
+.pt{position:absolute;left:0;top:0;width:9px;height:13px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:linear-gradient(#fff,#F1EADA);box-shadow:1px 2px 3px rgba(42,27,16,.22)}
+#shadow{position:absolute;left:-90px;top:-140px;width:700px;height:1200px;mix-blend-mode:multiply;opacity:.72;transform-origin:350px 600px}
+#light{position:absolute;inset:0;background:radial-gradient(120% 80% at 15% 5%,rgba(255,243,214,.45),rgba(255,243,214,0) 60%);mix-blend-mode:soft-light}
+#vig{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 48%,rgba(0,0,0,0) 60%,rgba(40,25,12,.28) 100%)}
+#dust{position:absolute;inset:0}
+#petals{position:absolute;inset:0;pointer-events:none}
+.flat{position:absolute;left:-240px;top:-920px;width:1020px;height:1820px;display:none}
+.glint{position:absolute;width:90px;height:90px;left:0;top:0;mix-blend-mode:screen;pointer-events:none;
+ background:radial-gradient(circle,rgba(255,250,232,1) 0,rgba(255,240,200,.65) 6%,rgba(255,236,190,0) 22%),
+ linear-gradient(90deg,rgba(255,246,220,0) 0,rgba(255,246,220,.95) 50%,rgba(255,246,220,0) 100%) center/100% 2px no-repeat,
+ linear-gradient(0deg,rgba(255,246,220,0) 0,rgba(255,246,220,.95) 50%,rgba(255,246,220,0) 100%) center/2px 100% no-repeat;opacity:0}
+#dust b{position:absolute;width:2px;height:2px;border-radius:50%;background:#FFF6DE;box-shadow:0 0 3px #FFF1CC}
+#env #cardSeal{position:absolute;left:190px;top:375px;width:160px;height:160px;transform-origin:80px 80px}
+</style></head>
+</head>
+<body>
+<div id="stage">
+  <div id="world">
+    <div id="linen"><i></i></div>
+    <img id="flatUnder" class="flat" src="a/flatUnder.png">
+    <div id="env">
+      <img id="envBack" src="a/envBack.png">
+      <img id="flapOpen" src="a/flapOpen.png">
+      <div id="card">
+        <img class="L" id="bg" src="a/bg.png" style="transform-origin:0 0">
+        <div id="content"></div>
+        <img class="L" id="L4" src="a/L4.png">
+        <img class="L" id="floraMid" src="a/floraMid.png">
+        <img class="L" id="L3" src="a/L3.png">
+        <img class="L" id="L2" src="a/L2.png">
+        <img class="L" id="L1" src="a/L1.png">
+        <img class="L" id="frame" src="a/frame.png" style="transform:none">
+        <img class="L" id="floraFront" src="a/floraFront.png">
+        <img id="cardSeal" src="a/seal.png">
+        <div id="glint2" class="glint"></div>
+        <div id="parts"></div>
+      </div>
+      <img id="pocket" src="a/pocket.png">
+      <img id="flapClosed" src="a/flapClosed.png">
+      <img id="corsage" src="a/corsage.png">
+      <img id="seal" src="a/seal.png">
+      <div id="glint1" class="glint"></div>
+    </div>
+    <img id="flatOver" class="flat" src="a/flatOver.png">
+  </div>
+  <img id="shadow" src="tex/shadow.png">
+  <div id="dust"></div>
+  <div id="petals"></div>
+  <div id="light"></div>
+  <div id="vig"></div>
+</div>
+<script src="el.js"></script>
+<script src="../bake.js"></script>
+<script>
+// ---------- the order's text (window.ORDER from the renderer, or #base64 JSON from the Studio Manager preview) ----------
+const DATA = window.ORDER || JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(location.hash.slice(1))), (ch) => ch.charCodeAt(0))));
+const O = DATA.card;
+const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const MONTHS = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+const dNum = String(+O.dd || O.dd), mNum = MONTHS.indexOf(O.month) + 1;
+const otherChild = /puteri/i.test(O.child) ? 'putera' : 'puteri';
+// Same keys as the catalogue build's info.js; text is escaped once here.
+window.INFO = {
+  bride: esc(O.first.name), groom: esc(O.second.name),
+  short: [esc(O.short[0]), esc(O.short[1])], initials: [esc(O.monogram[0]), esc(O.monogram[1])],
+  brideParents: esc(O.hosts.filter(Boolean).join(' & ')),
+  groomParents: esc((O.parents2 || ['', '']).filter(Boolean).join(' & ')),
+  firstChild: esc(O.child || 'puteri'), secondChild: otherChild,
+  day: esc(O.day), d: esc(dNum), m: esc(O.month), y: esc(O.yyyy), dateNum: esc(mNum ? `${dNum} · ${mNum} · ${O.yyyy}` : `${dNum} ${O.month} ${O.yyyy}`),
+  venue: esc(O.venue_short),
+  title: esc((O.heading || 'Walimatulurus').toUpperCase()),
+};
+// Pictures with the couple's names/initials, drawn as in the catalogue build (v2/assets-def.js) and baked to PNG at load.
+// Asset compositions rendered to transparent PNGs by build-assets.js
+const ENV = { x: 24, y: 30, w: 492, h: 900 };
+const TIP = { x: 270, y: ENV.y + 585 };
+const INFO = window.INFO;
+
+function latticeCengkih(x0, y0, x1, y1, step, s, fill) {
+  let o = '';
+  for (let y = y0, r = 0; y < y1; y += step, r++) for (let x = x0 + (r % 2) * step / 2; x < x1; x += step) o += cengkih(x, y, s, fill);
+  return o;
+}
+
+const ASSETS = {
+  flapClosed: () => {
+    const { x, y, w } = ENV;
+    const d = `M${x} ${y} L${x + w} ${y} L${x + w} ${y + 330} C${x + w} ${y + 470} 300 ${y + 500} 270 ${y + 585} C240 ${y + 500} ${x} ${y + 470} ${x} ${y + 330} Z`;
+    const deb = `<g filter="url(#deb)">${latticeCengkih(x + 18, y + 22, x + w, y + 600, 44, 6.5, '#E9E0CF')}</g>`;
+    const perf = `<path d="M${x + 14} ${y + 330} C${x + 14} ${y + 455} 292 ${y + 488} 270 ${y + 560} M${x + w - 14} ${y + 330} C${x + w - 14} ${y + 455} 248 ${y + 488} 270 ${y + 560}" fill="none" stroke="#6C765A" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0 10"/>`;
+    const foil = `<path d="${archOpen(270, y + 300, 150, 205)}" fill="none" stroke="url(#g5)" stroke-width="1.2"/>` + cengkih(270, y + 82, 5, 'url(#g5)');
+    const txt = `<text x="270" y="${y + 214}" font-family="Cormorant Garamond" font-style="italic" font-weight="400" font-size="27" fill="#4A3328" text-anchor="middle" filter="url(#lp)">${INFO.short[0]} &amp; ${INFO.short[1]}</text>
+      <text x="270" y="${y + 250}" font-family="Jost" font-size="8.5" letter-spacing="4.5" fill="#6B5547" text-anchor="middle" filter="url(#lp)">${INFO.title}</text>`;
+    const defsx = `<defs>${LIGHTDEF}${goldDefs('g5')}
+      <filter id="deb" x="0" y="0" width="100%" height="100%"><feOffset in="SourceAlpha" dy="1.1" result="o"/><feGaussianBlur in="o" stdDeviation=".7" result="ob"/><feComposite in="SourceAlpha" in2="ob" operator="out" result="in"/><feFlood flood-color="#5a4630" flood-opacity=".45"/><feComposite in2="in" operator="in" result="sh"/><feOffset in="SourceAlpha" dy="-.8" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="hi0"/><feFlood flood-color="#fff" flood-opacity=".8"/><feComposite in2="hi0" operator="in" result="hi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/><feMergeNode in="hi"/></feMerge></filter>
+      <filter id="lp"><feOffset in="SourceAlpha" dy=".7" result="o"/><feFlood flood-color="#fff" flood-opacity=".7"/><feComposite in2="o" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+    return svg(defsx + paperShape(d, '#F4EEE2', { shadow: [0, 7, 11, .36], inner: deb + perf, edge: `M${x} ${y + 330} C${x} ${y + 470} 240 ${y + 500} 270 ${y + 585} C300 ${y + 500} ${x + w} ${y + 470} ${x + w} ${y + 330}` }) + foil + txt);
+  },
+  seal: () => sealSVG({ mono: INFO.initials, seed: 4 }),
+  flatUnder: () => {
+    const VX = -240, VY = -920, VW = 1020, VH = 1820;
+    let s = `<defs>${LIGHTDEF}${goldDefs('gt')}</defs>` + ORGDEFS;
+    s += ribbonStrip(-300, 560, 840, -600, 34);
+    s += `<g transform="translate(40 520) rotate(-13) scale(.64) translate(-270 -480)"><image href="a/envBack.png" width="540" height="960"/><image href="a/pocket.png" width="540" height="960"/><image href="${BAKED.flapClosed}" width="540" height="960"/></g>`;
+    // Bismillah tag card
+    const tc = `M-95 -125 h190 v250 h-190Z`;
+    s += `<g transform="translate(590 -470) rotate(9)">` + paperShape(tc, '#F5EFE4', { shadow: [2, 8, 10, .35], tx: -300, ty: -300, tw: 600, th: 600 }) +
+      `<rect x="-85" y="-115" width="170" height="230" fill="none" stroke="url(#gt)" stroke-width=".8"/>` + cengkih(0, -70, 6, 'url(#gt)') +
+      `<text x="0" y="-12" text-anchor="middle" font-family="Amiri" font-size="19" fill="url(#gt)" direction="rtl">بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيْمِ</text>` +
+      `<text x="0" y="40" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-size="22" fill="#4A3328">${INFO.short[0]} &amp; ${INFO.short[1]}</text>` +
+      `<text x="0" y="66" text-anchor="middle" font-family="Jost" font-size="7.5" letter-spacing="3" fill="#6B5547">${INFO.dateNum}</text></g>`;
+    s += calla(10, -330, 110, -128, 300) + calla(40, -270, 96, -112, 300);
+    s += leafSprig(21, 770, 140, 280, 3.4, { scale: 1.5, leaves: 13 }) + leafSprig(22, -230, -40, 240, -.3, { scale: 1.4 });
+    s += gyps(71, 760, 330, 230, 3.5, { scale: 1.2 }) + gyps(73, -230, -120, 220, -.5, { scale: 1.2 });
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VX} ${VY} ${VW} ${VH}" width="${VW}" height="${VH}">${s}</svg>`;
+  },
+  flatOver: () => {
+    const VX = -240, VY = -920, VW = 1020, VH = 1820;
+    let s = ORGDEFS;
+    s += pearlStrand(330, 470, 520, 300, 740, 380, 5.2) + pearlStrand(380, 500, 560, 360, 760, 440, 4.2);
+    s += melati(560, 330, 30, 10) + melati(610, 380, 24, -20) + melati(520, 420, 22, 30) + melatiBud(640, 320, 8, 60) + melatiBud(590, 440, 7, 140);
+    s += melati(-130, 160, 26, 0) + melati(-90, 210, 20, 25) + melatiBud(-160, 200, 7, -100);
+    s += melati(160, -610, 24, 15) + melati(215, -590, 18, -15) + melatiBud(120, -590, 7, -60);
+    s += pearl(-40, 620, 6) + pearl(-20, 640, 4.5) + pearl(700, -200, 5.5) + pearl(-150, -500, 5);
+    s += `<g transform="translate(-120 460) rotate(14)"><image href="${BAKED.seal}" x="-62" y="-62" width="124" height="124"/></g>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VX} ${VY} ${VW} ${VH}" width="${VW}" height="${VH}">${s}</svg>`;
+  },
+};
+const ASSET_SIZE = { seal: [300, 300] };
+const BAKED = {};
+// Timeline engine. window.seek(t) renders the frame at time t (seconds).
+const I = window.INFO;
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+const DUR = window.DUR || 44;
+const S = { bis: [11.8, 15.6], names: [16.2, 22.4], parents: [23.0, 29.2], details: [29.8, 35.6], close: [36.2, 999] };
+const BUMPS = [15.9, 22.7, 29.5, 35.9];
+
+// ---------- content ----------
+const G = 'gold';
+const rule = w => `<svg width="${w}" height="10" viewBox="0 0 ${w} 10"><defs><linearGradient id="rg${w}" x1="0" x2="1"><stop offset="0" stop-color="#B89B62" stop-opacity="0"/><stop offset=".25" stop-color="#C7AE74"/><stop offset=".5" stop-color="#EBDDB2"/><stop offset=".75" stop-color="#B89B62"/><stop offset="1" stop-color="#B89B62" stop-opacity="0"/></linearGradient></defs><line x1="0" y1="5" x2="${w}" y2="5" stroke="url(#rg${w})" stroke-width="1"/><path d="M${w / 2} 1.5 L${w / 2 + 3.5} 5 L${w / 2} 8.5 L${w / 2 - 3.5} 5Z" fill="#B89B62"/></svg>`;
+const ceng = s => `<svg width="${s * 2.4}" height="${s * 2.4}" viewBox="-12 -12 24 24"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9C7D47"/><stop offset=".45" stop-color="#EBDBAE"/><stop offset="1" stop-color="#A3844C"/></linearGradient></defs><g transform="rotate(45)" fill="url(#cg)">${[0, 90, 180, 270].map(a => `<path transform="rotate(${a})" d="M0 0 C3.5 -3.5 2.5 -9 0 -10 C-2.5 -9 -3.5 -3.5 0 0Z"/>`).join('')}<circle r="1.4"/></g></svg>`;
+
+const LINES = [
+  // Bismillah
+  { s: 'bis', d: 0, top: 396, html: 'بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيْمِ', css: `font-family:Amiri;font-size:40px;direction:rtl`, cls: G },
+  { s: 'bis', d: .8, top: 470, html: rule(150) },
+  // Couple
+  { s: 'names', d: 0, top: 390, html: I.title, css: 'font-size:10.5px;letter-spacing:.5em;color:#6B5547;padding-left:.5em', cls: 'caps lp' },
+  { s: 'names', d: .35, top: 428, html: I.bride, css: 'font-size:52px;font-weight:300', cls: 'serif it lp', fit: 330 },
+  { s: 'names', d: .8, top: 500, html: '&amp;', css: 'font-size:50px;font-weight:400', cls: 'serif it ' + G },
+  { s: 'names', d: 1.1, top: 556, html: I.groom, css: 'font-size:52px;font-weight:300', cls: 'serif it lp', fit: 330 },
+  { s: 'names', d: 1.6, top: 650, html: rule(140) },
+  // Parents (on vellum)
+  { s: 'parents', d: .3, top: 462, html: I.bride, css: 'font-size:10.5px;letter-spacing:.38em;padding-left:.38em', cls: 'caps lp', fit: 300, par: 1 },
+  { s: 'parents', d: .5, top: 482, html: `${I.firstChild} kepada`, css: 'font-size:16px;color:#7A6352', cls: 'serif it', par: 1 },
+  { s: 'parents', d: .7, top: 508, html: I.brideParents, css: 'font-size:22.5px', cls: 'serif lp', fit: 300, wrap: 20, par: 1 },
+  { s: 'parents', d: 1.0, top: 556, html: ceng(9), par: 2, skip: !I.groomParents },
+  { s: 'parents', d: 1.2, top: 602, html: I.groom, css: 'font-size:10.5px;letter-spacing:.38em;padding-left:.38em', cls: 'caps lp', fit: 300, par: 2, skip: !I.groomParents },
+  { s: 'parents', d: 1.4, top: 622, html: `${I.secondChild} kepada`, css: 'font-size:16px;color:#7A6352', cls: 'serif it', par: 2, skip: !I.groomParents },
+  { s: 'parents', d: 1.6, top: 648, html: I.groomParents, css: 'font-size:22.5px', cls: 'serif lp', fit: 300, wrap: 20, par: 2, skip: !I.groomParents },
+  // Details
+  { s: 'details', d: 0, top: 392, html: I.day, css: 'font-size:13px;letter-spacing:.55em;padding-left:.55em', cls: 'caps lp' },
+  { s: 'details', d: .45, top: 418, html: `<div style="position:relative;height:130px">
+      <span class="caps lp" style="position:absolute;left:0;width:200px;top:58px;font-size:11px;letter-spacing:.32em;text-align:right">${I.m}</span>
+      <span style="position:absolute;left:222px;top:18px;width:1px;height:96px;background:linear-gradient(#B89B6200,#C7AE74,#B89B6200)"></span>
+      <span class="serif lp" style="position:absolute;left:0;width:540px;top:-6px;font-size:118px;font-weight:300;line-height:1">${I.d}</span>
+      <span style="position:absolute;left:318px;top:18px;width:1px;height:96px;background:linear-gradient(#B89B6200,#C7AE74,#B89B6200)"></span>
+      <span class="caps lp" style="position:absolute;left:340px;width:200px;top:58px;font-size:11px;letter-spacing:.32em;text-align:left">${I.y}</span></div>` },
+  { s: 'details', d: .95, top: 578, html: rule(160) },
+  { s: 'details', d: 1.15, top: 606, html: 'Lokasi', css: 'font-size:9.5px;letter-spacing:.45em;color:#7A6352;padding-left:.45em', cls: 'caps' },
+  { s: 'details', d: 1.35, top: 626, html: I.venue, css: 'font-size:32px', cls: 'serif lp', fit: 310, wrap: 26 },
+  // Closing
+  { s: 'close', d: 1.0, top: 566, html: `${I.short[0]} <span class="${G}">&amp;</span> ${I.short[1]}`, css: 'font-size:42px;font-weight:300', cls: 'serif it lp', fit: 330 },
+  { s: 'close', d: 1.45, top: 628, html: I.dateNum, css: 'font-size:11px;letter-spacing:.45em;padding-left:.45em', cls: 'caps lp' },
+];
+const content = $('content');
+for (let i = LINES.length - 1; i >= 0; i--) if (LINES[i].skip) LINES.splice(i, 1);
+LINES.forEach(L => {
+  const el = document.createElement('div');
+  el.className = 'ln ' + (L.cls || '');
+  el.style.cssText = `top:${L.top}px;line-height:1.1;${L.css || ''}`;
+  el.innerHTML = L.fit ? `<span class="fitbox" style="display:inline-block">${L.html}</span>` : L.html; L.el = el; content.appendChild(el);
+});
+// vellum sheet
+const vel = document.createElement('div'); vel.id = 'vellum';
+vel.innerHTML = `<div class="sheet"></div><svg width="350" height="560" viewBox="0 0 350 560"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A3844C"/><stop offset=".5" stop-color="#EBDDB2"/><stop offset="1" stop-color="#A3844C"/></linearGradient></defs>
+  <path d="M.5 560 L.5 238 C.5 112 154 56 175 .8 C196 56 349.5 112 349.5 238 L349.5 560" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1"/>
+  <path d="M12 560 L12 242 C12 124 160 70 175 22 C190 70 338 124 338 242 L338 560" fill="none" stroke="url(#vg)" stroke-width=".8" opacity=".9"/></svg>`;
+content.insertBefore(vel, content.firstChild);
+
+// particles: florets inside the card (couple scene) + petals over the whole stage (closing)
+const parts = $('parts'), petals = $('petals'), P = [];
+{ const R = rng(77);
+  for (let i = 0; i < 40; i++) { const e = document.createElement('div'); e.className = R() < .5 ? 'fl' : 'pt'; petals.appendChild(e);
+    P.push({ e, x: 20 + R() * 500, t0: 36.0 + R() * 7.5, v: 45 + R() * 45, a: 10 + R() * 26, f: .6 + R() * 1.2, ph: R() * 6, s: .55 + R() * .75, r: R() * 360, vr: (R() - .5) * 160 }); }
+  for (let i = 0; i < 9; i++) { const e = document.createElement('div'); e.className = 'fl'; parts.appendChild(e);
+    P.push({ e, x: 60 + R() * 420, t0: 16.0 + R() * 5, v: 30 + R() * 20, a: 14 + R() * 18, f: .5 + R() * .6, ph: R() * 6, s: .45 + R() * .4, r: 0, vr: 0 }); }
+}
+const dust = $('dust'), D = [];
+{ const R = rng(5); for (let i = 0; i < 40; i++) { const b = document.createElement('b'); dust.appendChild(b); D.push({ b, x: R() * 540, y: R() * 960, v: 5 + R() * 10, a: 6 + R() * 10, ph: R() * 6, s: .6 + R() * 1.4 }); } }
+
+// ---------- camera / envelope ----------
+const K = 0.837, CARD_Y0 = 110, CARD_Y1 = -420;
+const CAM_END = { cx: 44 + 270 * K, cy: CARD_Y1 + 480 * K, z: 1 / K };
+const FLAT = { cx: 292, cy: 40, z: .62, r: -5 };
+function camera(t) {
+  let c = { cx: 270, cy: 480, z: 1 + .04 * ease(t / 5.8), r: 0 };
+  if (t > 5.9) { const k = ease(prog(t, 5.9, 8.4)); c = { cx: 270, cy: lerp(480, 395, k), z: Math.exp(lerp(Math.log(1.04), Math.log(.74), k)), r: 0 }; }
+  if (t > 8.7) { const k = ease(prog(t, 8.7, 11.4)); c = { cx: lerp(270, CAM_END.cx, k), cy: lerp(395, CAM_END.cy, k), z: Math.exp(lerp(Math.log(.74), Math.log(CAM_END.z), k)), r: 0 }; }
+  if (t > 38.6) { const k = ease(prog(t, 38.6, 42.0)); c = { cx: lerp(CAM_END.cx, FLAT.cx, k), cy: lerp(CAM_END.cy, FLAT.cy, k), z: Math.exp(lerp(Math.log(CAM_END.z), Math.log(FLAT.z), k)), r: FLAT.r * k };
+    const k2 = prog(t, 42.0, 44); c.z *= 1 + .02 * k2; }
+  return c;
+}
+function glint(el, x, y, t, t0, size = 1) {
+  const k = prog(t, t0, t0 + .9), o = Math.sin(Math.PI * k);
+  set(el, { opacity: o, transform: `translate(${x - 45}px,${y - 45}px) rotate(${k * 90}deg) scale(${(.4 + .9 * o) * size})`, display: o <= .001 ? 'none' : 'block' });
+}
+const set = (el, css) => { for (const k in css) el.style[k] = css[k]; };
+
+window.seek = function (t) {
+  const c = camera(t);
+  $('world').style.transform = `translate(270px,480px) rotate(${c.r}deg) scale(${c.z}) translate(${-c.cx}px,${-c.cy}px)`;
+  // seal + corsage lift away
+  const lift = ease(prog(t, 5.6, 6.6));
+  set($('seal'), { transform: `translate(${270 - 75}px,${615 - 75 - 60 * lift}px) scale(${1 + .25 * lift})`, opacity: 1 - lift, display: lift >= 1 ? 'none' : 'block' });
+  set($('corsage'), { transform: `translateY(${-40 * lift}px) scale(${1 + .06 * lift})`, transformOrigin: '270px 615px', opacity: 1 - lift, display: lift >= 1 ? 'none' : 'block' });
+  // flap
+  const th = 180 * ease(prog(t, 6.2, 7.9));
+  set($('flapClosed'), { transform: `rotateX(${th}deg)`, display: th < 90 ? 'block' : 'none' });
+  set($('flapOpen'), { transform: `rotateX(${th - 180}deg)`, display: th >= 90 ? 'block' : 'none' });
+  // card rise
+  const r = ease(prog(t, 7.8, 10.2));
+  $('card').style.transform = `translateY(${lerp(0, CARD_Y1 - CARD_Y0, r)}px) scale(${K})`;
+  // envelope away
+  const ea = ease(prog(t, 10.2, 11.0));
+  for (const id of ['envBack', 'pocket', 'flapOpen']) { const e = $(id); e.style.opacity = 1 - ea; e.style.display = ea >= 1 ? 'none' : (id === 'flapOpen' ? (th >= 90 ? 'block' : 'none') : 'block'); }
+  if (ea >= 1) $('flapClosed').style.display = 'none';
+  // layered dolly + scene-change breaths
+  const td = Math.max(0, t - 11), bumps = BUMPS.reduce((s, b) => s + Math.exp(-Math.pow((t - b) / .9, 2)), 0);
+  const L = { L1: [.0024, .03], floraFront: [.0026, .034], L2: [.0018, .022], L3: [.0013, .015], floraMid: [.0011, .012], L4: [.0008, .009] };
+  for (const id in L) $(id).style.transform = `scale(${1 + L[id][0] * td + L[id][1] * bumps})`;
+  $('content').style.transform = `scale(${1 + .0004 * td})`;
+  // lines
+  const sheen = 100 - ((t * 16) % 200);
+  for (const Ln of LINES) {
+    const [a, b] = S[Ln.s], pi = easeOut(prog(t, a + Ln.d, a + Ln.d + 1.0)), po = ease(prog(t, b, b + .75));
+    const o = pi * (1 - po);
+    set(Ln.el, { opacity: o, transform: `translateY(${(1 - pi) * 14 - po * 10}px)`, filter: o > .995 ? 'none' : `blur(${(1 - pi) * 6 + po * 4}px)`, display: o < .002 ? 'none' : 'block' });
+    if (Ln.cls && Ln.cls.includes('gold')) Ln.el.style.backgroundPosition = `${sheen}% 0`;
+    Ln.el.querySelectorAll('.gold').forEach(g => g.style.backgroundPosition = `${sheen}% 0`);
+  }
+  // vellum
+  { const [a, b] = S.parents, pi = ease(prog(t, a - .2, a + 1.0)), po = ease(prog(t, b, b + .8));
+    set(vel, { opacity: pi * (1 - po), transform: `translateY(${(1 - pi) * 40 - po * 20}px)`, display: pi * (1 - po) < .002 ? 'none' : 'block' }); }
+  // card seal stamp
+  { const a = S.close[0], k = prog(t, a, a + .75), o = clamp(k * 3), sc = k < 1 ? 1.45 - .45 * easeOut(k) : 1;
+    set($('cardSeal'), { opacity: o, transform: `scale(${sc}) rotate(${(1 - easeOut(k)) * -8}deg)`, display: o <= 0 ? 'none' : 'block', filter: `drop-shadow(0 ${(sc - 1) * 40}px ${6 + (sc - 1) * 30}px rgba(40,25,10,${.15 + (sc - 1) * .2}))` }); }
+  // flat-lay props appear once the opening envelope is gone (off-camera)
+  for (const id of ['flatUnder', 'flatOver']) $(id).style.display = t > 11.2 ? 'block' : 'none';
+  glint($('glint1'), 270 + 20, 600, t, 2.0, 1.1);
+  glint($('glint2'), 300, 400, t, S.close[0] + .9, 1.2);
+  // particles
+  for (const p of P) {
+    const dt = t - p.t0;
+    if (dt < 0 || dt > 18) { p.e.style.display = 'none'; continue; }
+    const y = -30 + dt * p.v, x = p.x + Math.sin(dt * p.f + p.ph) * p.a;
+    if (y > 1000) { p.e.style.display = 'none'; continue; }
+    set(p.e, { display: 'block', transform: `translate(${x}px,${y}px) rotate(${p.r + p.vr * dt}deg) scale(${p.s})`, opacity: Math.min(1, dt * 2) });
+  }
+  for (const d of D) {
+    const y = ((d.y - t * d.v) % 960 + 960) % 960, x = d.x + Math.sin(t * .4 + d.ph) * d.a;
+    set(d.b, { transform: `translate(${x}px,${y}px) scale(${d.s})`, opacity: .15 + .45 * Math.pow(Math.sin(t * .8 + d.ph), 2) });
+  }
+  // leaf shadow drift
+  $('shadow').style.transform = `translate(${22 * Math.sin(t * .21)}px,${14 * Math.sin(t * .16 + 1)}px) rotate(${1.2 * Math.sin(t * .13)}deg)`;
+  // fade from / to soft white at very start and end
+  { const k = ease(prog(t, 0, 1.6)); $('stage').style.filter = k < 1 ? `blur(${(1 - k) * 7}px) brightness(${.35 + .65 * k})` : 'none'; }
+};
+window.DURATION = DUR;
+window.whenReady = async () => {
+  await document.fonts.load("italic 300 40px 'Cormorant Garamond'"); await document.fonts.load("400 40px Amiri"); await document.fonts.load("400 12px Jost");
+  await document.fonts.ready;
+  const F = [['Cormorant Garamond', 'italic', 400, 'CormorantGaramond-400i-latin.woff2'], ['Cormorant Garamond', 'italic', 500, 'CormorantGaramond-500i-latin.woff2'],
+    ['Jost', 'normal', 400, 'Jost-400-latin.woff2'], ['Amiri', 'normal', 400, 'Amiri-400-arabic.woff2']];
+  for (const n of ['flapClosed', 'seal', 'flatUnder', 'flatOver']) {
+    BAKED[n] = await bakeSVG(ASSETS[n](), { fonts: F });
+    $(n).src = BAKED[n];
+  }
+  $('cardSeal').src = BAKED.seal;
+  await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+  fitLines();
+  return true;
+};
+// Names, parents and venue longer than the sample: shrink to fit; parents/venue go to two lines first.
+function fitLines() {
+  const shown = (L) => { L.el.style.display = 'block'; L.el.style.opacity = 0; };
+  for (const L of LINES.filter(L => L.fit)) {
+    shown(L);
+    const box = L.el.querySelector('.fitbox');
+    let fs = parseFloat(L.el.style.fontSize);
+    const tooWide = () => box.offsetWidth > L.fit; // layout width: the card is scaled on screen
+    if (L.wrap && tooWide()) {
+      const parts = L.html.split(/ &amp; |, /);
+      if (parts.length > 1) {
+        const joiner = L.html.includes(' &amp; ') ? '<br>&amp; ' : ',<br>';
+        const cut = L.html.includes(' &amp; ') ? L.html.indexOf(' &amp; ') : L.html.indexOf(', ');
+        box.innerHTML = L.html.slice(0, cut) + joiner + L.html.slice(cut + (L.html.includes(' &amp; ') ? 7 : 2));
+        L.el.style.whiteSpace = 'normal'; L.el.style.lineHeight = '1.15'; fs = Math.min(fs, L.wrap); L.el.style.fontSize = fs + 'px';
+        L.lines = 2;
+      }
+    }
+    while (tooWide() && fs > 9) { fs -= .5; L.el.style.fontSize = fs + 'px'; }
+  }
+  // Parents: a two-line name pushes the lines below it down; the whole group stays centred on the vellum.
+  const par = LINES.filter(L => L.par);
+  let shift = 0;
+  for (const L of par) {
+    L.el.style.top = (L.top + shift) + 'px';
+    if (L.lines === 2) shift += Math.round(parseFloat(L.el.style.fontSize) * 1.15);
+  }
+  const lift = Math.round(shift / 2) + (par.some(L => L.par === 2) ? 0 : -70);
+  for (const L of par) L.el.style.top = (parseFloat(L.el.style.top) - lift) + 'px';
+}
+window.render = (t) => window.seek(t);
+window.READY = window.whenReady().then(() => { window.seek(0); return true; });
+</script>
+</body></html>

@@ -6,11 +6,43 @@
  */
 import { isCoupleEvent } from './shared';
 
-/** Designs that have a production template (production/templates/<CODE>). */
-export const TEMPLATES: Record<string, { name: string; products: ('card' | 'video')[]; videoSeconds: number }> = {
-  W04: { name: 'Wedding Wine Songket Hibiscus', products: ['card', 'video'], videoSeconds: 41.86 },
+/** Card fields a template can show. The editor shows only a design's own fields, and the checks only ask for them. */
+export type Field = 'names' | 'bin' | 'short' | 'monogram' | 'heading' | 'event_label' | 'child' | 'hosts' | 'parents2' | 'grandparents'
+  | 'date' | 'times' | 'venue' | 'venue_short' | 'contacts' | 'omit_couple';
+/** The page size of a template in CSS pixels and the scale it is rendered at (the file is w×scale by h×scale). */
+export interface Size { w: number; h: number; scale: number }
+export interface TemplateInfo {
+  name: string;
+  products: ('card' | 'video')[];
+  videoSeconds: number;
+  card: Size;
+  video: Size;
+  /** What each product shows: the fields a draft of that product needs. */
+  fields: { card: Field[]; video: Field[] };
+}
+
+/** Designs that have a production template (files in public/studio-tpl/<CODE>/: static.html, video.html). */
+export const TEMPLATES: Record<string, TemplateInfo> = {
+  W04: {
+    name: 'Wedding Wine Songket Hibiscus', products: ['card', 'video'], videoSeconds: 41.86,
+    card: { w: 1080, h: 1920, scale: 1 }, video: { w: 720, h: 1280, scale: 1.5 },
+    fields: {
+      card: ['monogram', 'heading', 'names', 'date', 'times', 'venue', 'contacts'],
+      video: ['names', 'bin', 'short', 'monogram', 'heading', 'event_label', 'child', 'hosts', 'grandparents', 'date', 'times', 'venue', 'venue_short', 'contacts', 'omit_couple'],
+    },
+  },
+  W05: {
+    name: 'Wedding Sage Calla Arch', products: ['card', 'video'], videoSeconds: 44,
+    card: { w: 540, h: 675, scale: 4 }, video: { w: 540, h: 960, scale: 2 },
+    fields: {
+      card: ['monogram', 'date', 'venue_short'],
+      video: ['heading', 'names', 'short', 'monogram', 'child', 'hosts', 'parents2', 'date', 'venue_short'],
+    },
+  },
 };
 export const hasTemplate = (code: string | null | undefined) => !!code && code.toUpperCase() in TEMPLATES;
+/** Every field the design shows, card and video together (what the editor offers). */
+export const templateFields = (code: string) => new Set<Field>([...(TEMPLATES[code]?.fields.card ?? []), ...(TEMPLATES[code]?.fields.video ?? [])]);
 
 export interface Person { name: string; bin: string }
 /** The text of one card, as the templates read it. Every field can be edited by hand in the studio. */
@@ -29,6 +61,8 @@ export interface CardData {
   monogram: [string, string];
   /** Hosts (usually the parents) and optional grandparents shown above them. */
   hosts: [string, string];
+  /** The other side's parents, for designs that name both families (W05: "putera kepada …"). */
+  parents2: [string, string];
   grandparents: [string, string];
   day: string; dd: string; month: string; yyyy: string;
   times: [string, string][];
@@ -229,7 +263,7 @@ export function fillCard(o: OrderForFill): { card: CardData; flags: Flag[] } {
 
   const card: CardData = {
     heading: engagement ? 'Majlis Pertunangan' : 'Walimatulurus', event_label: label, first, second, child, short, monogram,
-    hosts: [hosts[0] ?? '', hosts[1] ?? ''], grandparents: ['', ''],
+    hosts: [hosts[0] ?? '', hosts[1] ?? ''], parents2: brideSide ? [gp[0] ?? '', gp[1] ?? ''] : ['', ''], grandparents: ['', ''],
     day, dd, month, yyyy, times, venue, venue_short, contacts: contacts.slice(0, 6), omit: [],
   };
   return { card, flags };
@@ -245,7 +279,7 @@ export function cleanCard(raw: unknown): CardData {
   const list = (v: unknown, n: number, max = 120) => (Array.isArray(v) ? v.slice(0, n).map((x) => pair(x, max)).filter(([a, b]) => a || b) : []);
   return {
     heading: s(r.heading, 60), event_label: s(r.event_label, 60), first: person(r.first), second: person(r.second),
-    child: s(r.child, 60), short: pair(r.short, 40), monogram: pair(r.monogram, 2), hosts: pair(r.hosts), grandparents: pair(r.grandparents),
+    child: s(r.child, 60), short: pair(r.short, 40), monogram: pair(r.monogram, 2), hosts: pair(r.hosts), parents2: pair(r.parents2), grandparents: pair(r.grandparents),
     day: s(r.day, 20), dd: s(r.dd, 2), month: s(r.month, 20), yyyy: s(r.yyyy, 4),
     times: list(r.times, 3, 60), venue: Array.isArray(r.venue) ? r.venue.slice(0, 5).map((x: unknown) => s(x, 80)).filter(Boolean) : [],
     venue_short: s(r.venue_short, 80), contacts: list(r.contacts, 6, 40),
@@ -253,17 +287,23 @@ export function cleanCard(raw: unknown): CardData {
   };
 }
 
-/** Checks on the card as it is now (shown above the editor; empty = ready for a draft). */
-export function checkCard(c: CardData, pkg: string): Flag[] {
+/** Checks on the card as it is now (shown above the editor; empty = ready for a draft). Only the fields the design
+ *  shows for the products in the package are asked for (no template given = the W04 set). */
+export function checkCard(c: CardData, pkg: string, code = 'W04'): Flag[] {
   const f: Flag[] = [];
-  const need = (ok: unknown, field: string, text: string) => { if (!ok) f.push({ field, level: 'missing', text }); };
-  need(c.first.name && c.second.name, 'first', 'Both names are needed.');
-  need(c.monogram[0] && c.monogram[1], 'monogram', 'The monogram needs two letters.');
-  need(c.day && c.dd && c.month && c.yyyy, 'day', 'The date is incomplete.');
-  need(c.times.length, 'times', 'Add the time.');
-  need(c.venue.length, 'venue', 'Add the venue.');
-  need(c.hosts[0], 'hosts', 'Add the hosts’ names (invitation page of the video).');
-  if (pkg !== 'video') need(c.contacts.length, 'contacts', 'Add at least one contact (static card).');
+  const t = TEMPLATES[code] ?? TEMPLATES.W04;
+  const products = pkg === 'image' ? ['card'] : pkg === 'video' ? ['video'] : ['card', 'video'];
+  const uses = new Set(products.filter((p) => t.products.includes(p as 'card' | 'video')).flatMap((p) => t.fields[p as 'card' | 'video']));
+  const need = (field: Field, ok: unknown, flag: string, text: string) => { if (uses.has(field) && !ok) f.push({ field: flag, level: 'missing', text }); };
+  need('names', c.first.name && c.second.name, 'first', 'Both names are needed.');
+  need('monogram', c.monogram[0] && c.monogram[1], 'monogram', 'The monogram needs two letters.');
+  need('short', c.short[0] && c.short[1], 'monogram', 'Both short names are needed.');
+  need('date', c.day && c.dd && c.month && c.yyyy, 'day', 'The date is incomplete.');
+  need('times', c.times.length, 'times', 'Add the time.');
+  need('venue', c.venue.length, 'venue', 'Add the venue.');
+  need('venue_short', c.venue_short, 'venue', 'Add the short venue.');
+  need('hosts', c.hosts[0], 'hosts', 'Add the hosts’ names (invitation page of the video).');
+  if (products.includes('card')) need('contacts', c.contacts.length, 'contacts', 'Add at least one contact (static card).');
   if (/^\d{4}$/.test(c.yyyy) && c.dd && c.month) {
     const m = MALAY_MONTHS.indexOf(c.month);
     if (m >= 0) {

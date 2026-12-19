@@ -2,8 +2,8 @@
 // from the order form, its checks, a live preview of the design (card + video), every saved revision, the music,
 // and the draft/final renders with Approve & send draft / Approve final. See cloudflare/production.ts.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { CardData, Flag } from '../order/cardfill';
-import { MALAY_DAYS, MALAY_MONTHS } from '../order/cardfill';
+import type { CardData, Flag, Size, TemplateInfo } from '../order/cardfill';
+import { MALAY_DAYS, MALAY_MONTHS, templateFields } from '../order/cardfill';
 import { ApiError, get } from '../order/api';
 import { Card, CopyBtn, Input, Pill, Select, Tabs, TextArea, useApi, useSend, useToast, when } from './kit';
 import { cx } from '../lib/util';
@@ -13,7 +13,7 @@ interface Job {
   error: string | null; files: { product: string; id: string }[]; published_at: string | null; created_at: string; started_at: string | null; finished_at: string | null; link?: string;
 }
 interface Prod {
-  template: null | { code: string; name: string; products: ('card' | 'video')[]; videoSeconds: number };
+  template: null | (TemplateInfo & { code: string });
   reason?: string;
   rev: number; card: CardData; checks: Flag[]; fillFlags: Flag[];
   revisions: { rev: number; note: string | null; by: string; created_at: string }[];
@@ -71,6 +71,7 @@ export function ProductionCard({ ref_, onOrderChanged }: { ref_: string; onOrder
   const flagged = new Set(data.checks.map((f) => f.field));
   const latestDraft = data.jobs.find((j) => j.mode === 'draft');
   const hasVideo = tpl.products.includes('video');
+  const F = templateFields(tpl.code); // only the fields this design shows
 
   return (
     <Card title={<span>Card production <span className="font-sans text-[0.8rem] text-ink-soft">· {tpl.code} template · revision {data.rev}</span></span>} className="lg:col-span-1">
@@ -79,47 +80,53 @@ export function ProductionCard({ ref_, onOrderChanged }: { ref_: string; onOrder
 
         <Flags checks={data.checks} fill={data.fillFlags.filter((f) => f.level === 'check')} />
 
-        <Preview code={tpl.code} card={card} video={hasVideo} />
+        <Preview code={tpl.code} card={card} video={hasVideo} cardSize={tpl.card} videoSize={tpl.video} />
 
         <details className="mt-4 rounded-xl border border-line p-3" open={data.checks.length > 0}>
           <summary className="cursor-pointer text-[0.9rem]">Edit the card text{dirty && <span className="ml-2 text-[0.78rem] text-[#765512]">· not saved</span>}</summary>
           <div className="mt-3 grid gap-3" data-testid="card-editor">
             <Two label="Names (the hosts’ child first)" warn={flagged.has('first')}>
               <Input label="Name 1" value={card.first.name} onChange={(v) => set('first', { ...card.first, name: v })} />
-              <Input label="bin / binti" value={card.first.bin} onChange={(v) => set('first', { ...card.first, bin: v })} />
+              {F.has('bin') ? <Input label="bin / binti" value={card.first.bin} onChange={(v) => set('first', { ...card.first, bin: v })} /> : <span />}
               <Input label="Name 2" value={card.second.name} onChange={(v) => set('second', { ...card.second, name: v })} />
-              <Input label="bin / binti" value={card.second.bin} onChange={(v) => set('second', { ...card.second, bin: v })} />
+              {F.has('bin') && <Input label="bin / binti" value={card.second.bin} onChange={(v) => set('second', { ...card.second, bin: v })} />}
             </Two>
             <Two label="Short names and monogram" warn={flagged.has('monogram')}>
-              <Input label="Short name 1" value={card.short[0]} onChange={(v) => set('short', [v, card.short[1]])} />
-              <Input label="Short name 2" value={card.short[1]} onChange={(v) => set('short', [card.short[0], v])} />
-              <Input label="Monogram 1" value={card.monogram[0]} onChange={(v) => set('monogram', [v, card.monogram[1]])} />
-              <Input label="Monogram 2" value={card.monogram[1]} onChange={(v) => set('monogram', [card.monogram[0], v])} />
+              {F.has('short') && <Input label="Short name 1" value={card.short[0]} onChange={(v) => set('short', [v, card.short[1]])} />}
+              {F.has('short') && <Input label="Short name 2" value={card.short[1]} onChange={(v) => set('short', [card.short[0], v])} />}
+              {F.has('monogram') && <Input label="Monogram 1" value={card.monogram[0]} onChange={(v) => set('monogram', [v, card.monogram[1]])} />}
+              {F.has('monogram') && <Input label="Monogram 2" value={card.monogram[1]} onChange={(v) => set('monogram', [card.monogram[0], v])} />}
             </Two>
             <Two label="Event" warn={flagged.has('event_label')}>
-              <Input label="Card heading" value={card.heading} onChange={(v) => set('heading', v)} />
-              <Input label="Event (video)" value={card.event_label} onChange={(v) => set('event_label', v)} />
-              <Input label="“… ___ kami”" value={card.child} onChange={(v) => set('child', v)} />
+              {F.has('heading') && <Input label="Card heading" value={card.heading} onChange={(v) => set('heading', v)} />}
+              {F.has('event_label') && <Input label="Event (video)" value={card.event_label} onChange={(v) => set('event_label', v)} />}
+              {F.has('child') && <Input label={F.has('parents2') ? '“Name 1 ___ kepada”' : '“… ___ kami”'} value={card.child} onChange={(v) => set('child', v)} />}
             </Two>
-            <Two label="Hosts (video invitation page)" warn={flagged.has('hosts')}>
-              <Input label="Host 1" value={card.hosts[0]} onChange={(v) => set('hosts', [v, card.hosts[1]])} />
-              <Input label="Host 2" value={card.hosts[1]} onChange={(v) => set('hosts', [card.hosts[0], v])} />
-              <Input label="Grandparent 1 (optional)" value={card.grandparents[0]} onChange={(v) => set('grandparents', [v, card.grandparents[1]])} />
-              <Input label="Grandparent 2 (optional)" value={card.grandparents[1]} onChange={(v) => set('grandparents', [card.grandparents[0], v])} />
+            <Two label={F.has('parents2') ? 'Parents of Name 1 (video)' : 'Hosts (video invitation page)'} warn={flagged.has('hosts')}>
+              <Input label={F.has('parents2') ? 'Father' : 'Host 1'} value={card.hosts[0]} onChange={(v) => set('hosts', [v, card.hosts[1]])} />
+              <Input label={F.has('parents2') ? 'Mother' : 'Host 2'} value={card.hosts[1]} onChange={(v) => set('hosts', [card.hosts[0], v])} />
+              {F.has('grandparents') && <Input label="Grandparent 1 (optional)" value={card.grandparents[0]} onChange={(v) => set('grandparents', [v, card.grandparents[1]])} />}
+              {F.has('grandparents') && <Input label="Grandparent 2 (optional)" value={card.grandparents[1]} onChange={(v) => set('grandparents', [card.grandparents[0], v])} />}
             </Two>
+            {F.has('parents2') && (
+              <Two label="Parents of Name 2 (video, optional)">
+                <Input label="Father" value={card.parents2[0]} onChange={(v) => set('parents2', [v, card.parents2[1]])} />
+                <Input label="Mother" value={card.parents2[1]} onChange={(v) => set('parents2', [card.parents2[0], v])} />
+              </Two>
+            )}
             <Two label="Date" warn={flagged.has('day')}>
               <Select label="Day" value={card.day} onChange={(v) => set('day', v)} options={[['', '—'], ...MALAY_DAYS]} />
               <Input label="Date" inputMode="numeric" value={card.dd} onChange={(v) => set('dd', v)} />
               <Select label="Month" value={card.month} onChange={(v) => set('month', v)} options={[['', '—'], ...MALAY_MONTHS]} />
               <Input label="Year" inputMode="numeric" value={card.yyyy} onChange={(v) => set('yyyy', v)} />
             </Two>
-            <Pairs label="Times" warn={flagged.has('times')} max={2} rows={card.times} names={['Label', 'Time']} blank={['Waktu Majlis', '']} onChange={(v) => set('times', v)} />
+            {F.has('times') && <Pairs label="Times" warn={flagged.has('times')} max={2} rows={card.times} names={['Label', 'Time']} blank={['Waktu Majlis', '']} onChange={(v) => set('times', v)} />}
             <div className={cx('grid gap-2', flagged.has('venue') && 'rounded-lg ring-1 ring-[#e0c58a] p-2')}>
-              <TextArea label="Venue (one line each, up to 4)" rows={3} value={card.venue.join('\n')} onChange={(v) => set('venue', v.split('\n').slice(0, 5))} />
-              <Input label="Short venue (video cover)" value={card.venue_short} onChange={(v) => set('venue_short', v)} />
+              {F.has('venue') && <TextArea label="Venue (one line each, up to 4)" rows={3} value={card.venue.join('\n')} onChange={(v) => set('venue', v.split('\n').slice(0, 5))} />}
+              {F.has('venue_short') && <Input label={F.has('venue') ? 'Short venue (video cover)' : 'Venue (one short line, e.g. hall and town)'} value={card.venue_short} onChange={(v) => set('venue_short', v)} />}
             </div>
-            <Pairs label="Contacts (“Untuk sebarang pertanyaan”)" warn={flagged.has('contacts')} max={6} rows={card.contacts} names={['Name', 'Phone']} blank={['', '']} onChange={(v) => set('contacts', v)} />
-            {hasVideo && <label className="flex items-center gap-2 text-[0.86rem]"><input type="checkbox" checked={card.omit.includes('couple')} onChange={(e) => set('omit', e.target.checked ? ['couple'] : [])} /> Leave out the couple illustration scene (video)</label>}
+            {F.has('contacts') && <Pairs label="Contacts (“Untuk sebarang pertanyaan”)" warn={flagged.has('contacts')} max={6} rows={card.contacts} names={['Name', 'Phone']} blank={['', '']} onChange={(v) => set('contacts', v)} />}
+            {hasVideo && F.has('omit_couple') && <label className="flex items-center gap-2 text-[0.86rem]"><input type="checkbox" checked={card.omit.includes('couple')} onChange={(e) => set('omit', e.target.checked ? ['couple'] : [])} /> Leave out the couple illustration scene (video)</label>}
             <Input label="What changed (optional, kept with the revision)" value={note} onChange={(v) => setNote(v)} placeholder="e.g. Customer asked: Majlis Bertandang" />
             <div className="flex flex-wrap gap-2">
               <button type="button" className="sm-btn sm-btn-primary" disabled={!dirty || !!busy} onClick={save}>{busy === 'save' ? 'Saving…' : 'Save as new revision'}</button>
@@ -232,7 +239,7 @@ function Pairs({ label, warn, max, rows, names, blank, onChange }: { label: stri
 }
 
 /** Live preview: the real template in a frame, filled with the card text as typed (card and video). */
-function Preview({ code, card, video }: { code: string; card: CardData; video: boolean }) {
+function Preview({ code, card, video, cardSize, videoSize }: { code: string; card: CardData; video: boolean; cardSize: Size; videoSize: Size }) {
   const [tab, setTab] = useState<'card' | 'video'>('card');
   const [hash, setHash] = useState('');
   useEffect(() => { const t = setTimeout(() => setHash(encodeURIComponent(b64(JSON.stringify({ card })))), 500); return () => clearTimeout(t); }, [card]);
@@ -240,8 +247,8 @@ function Preview({ code, card, video }: { code: string; card: CardData; video: b
     <div>
       {video && <Tabs value={tab} onChange={setTab} items={[['card', 'Card'], ['video', 'Video']]} />}
       <div className="mt-2 flex justify-center">
-        {hash && (tab === 'card' ? <Frame key={'c' + hash} src={`/api/admin/studio-tpl/${code}/static#${hash}`} w={1080} h={1920} />
-          : <VideoFrame key={'v' + hash} src={`/api/admin/studio-tpl/${code}/video#${hash}`} />)}
+        {hash && (tab === 'card' ? <Frame key={'c' + hash} src={`/api/admin/studio-tpl/${code}/static#${hash}`} w={cardSize.w} h={cardSize.h} />
+          : <VideoFrame key={'v' + hash} src={`/api/admin/studio-tpl/${code}/video#${hash}`} size={videoSize} />)}
       </div>
       <p className="mt-1 text-center text-[0.74rem] text-ink-soft">Preview of the real template. The draft gets a small DRAFT • paperlessstudio.co mark; the final has none.</p>
     </div>
@@ -259,7 +266,7 @@ function Frame({ src, w, h, onLoad }: { src: string; w: number; h: number; onLoa
   );
 }
 
-function VideoFrame({ src }: { src: string }) {
+function VideoFrame({ src, size }: { src: string; size: Size }) {
   const frame = useRef<HTMLIFrameElement | null>(null);
   const [state, setState] = useState<{ ready: boolean; playing: boolean; t: number; dur: number }>({ ready: false, playing: false, t: 0, dur: 0 });
   const raf = useRef(0);
@@ -288,7 +295,7 @@ function VideoFrame({ src }: { src: string }) {
   const mmss = useMemo(() => (x: number) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`, []);
   return (
     <div className="grid justify-items-center gap-2">
-      <Frame src={src} w={720} h={1280} onLoad={onLoad} />
+      <Frame src={src} w={size.w} h={size.h} onLoad={onLoad} />
       {state.ready && (
         <div className="flex w-[270px] items-center gap-2 text-[0.78rem]">
           <button type="button" className="sm-btn sm-btn-line sm-btn-sm" onClick={state.playing ? pause : play}>{state.playing ? 'Pause' : 'Play'}</button>

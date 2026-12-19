@@ -68,8 +68,18 @@ ok('checkCard catches a wrong weekday', () => {
   const { card } = C.fillCard(order({ bride: 'A binti B', groom: 'C bin D', bp: 'E & F', date: '2027-01-02', time: '11am-4pm', venue: 'Dewan X, Kuala Lumpur', wording: 'Ali 0123456789' }));
   assert.deepEqual(C.checkCard({ ...card, day: 'Ahad' }, 'image').map((x) => x.field), ['day']);
 });
+ok('W05: both families, and only the fields W05 shows are asked for', () => {
+  const { card } = C.fillCard(order({ bride: 'Nur Aisyah binti Rahman', groom: 'Haziq bin Zul', bp: 'Rahman & Hajar', gp: 'Zul & Rosmah', date: '2027-02-14', time: '', venue: 'Dewan Seri Melati, Shah Alam' }));
+  assert.deepEqual(card.hosts, ['Rahman', 'Hajar']); assert.deepEqual(card.parents2, ['Zul', 'Rosmah']);
+  // W05 has no time or contacts on it: a draft is not held back for them (W04 would be).
+  assert.deepEqual(C.checkCard(card, 'video-image', 'W05'), []);
+  assert.deepEqual(C.checkCard(card, 'video-image', 'W04').map((x) => x.field).sort(), ['contacts', 'times']);
+  assert.deepEqual(C.checkCard({ ...card, venue_short: '' }, 'image', 'W05').map((x) => x.field), ['venue']);
+  assert.ok(C.templateFields('W05').has('parents2') && !C.templateFields('W05').has('contacts'));
+  for (const [code, t] of Object.entries(C.TEMPLATES)) assert.ok(t.card.w && t.video.w && t.fields.card.length && t.fields.video.length, code);
+});
 ok('cleanCard strips HTML and unknown keys', () => {
-  const c = C.cleanCard({ first: { name: '<b>Ali</b>', x: 1 }, contacts: [['A', '1'], ['', '']], venue: ['x'], omit: ['couple', 'bad'], evil: 1 });
-  assert.equal(c.first.name, 'bAli/b'); assert.deepEqual(c.contacts, [['A', '1']]); assert.deepEqual(c.omit, ['couple']); assert.equal(c.evil, undefined);
+  const c = C.cleanCard({ first: { name: '<b>Ali</b>', x: 1 }, parents2: ['<i>Zul</i>'], contacts: [['A', '1'], ['', '']], venue: ['x'], omit: ['couple', 'bad'], evil: 1 });
+  assert.equal(c.first.name, 'bAli/b'); assert.deepEqual(c.contacts, [['A', '1']]); assert.deepEqual(c.omit, ['couple']); assert.equal(c.evil, undefined); assert.deepEqual(c.parents2, ['iZul/i', '']);
 });
 console.log(`All card-filling checks passed (${n}).`);

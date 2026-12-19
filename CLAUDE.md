@@ -83,8 +83,8 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 
 * Plan, costs and decisions: **docs/AI-STUDIO-PLAN.md**. Owner (2026-12-19): **no paid services, no AI** — the order's
   details go straight into the design's template by rules and the studio checks them. Never claim AI generation.
-* **Production from templates (Stage 2):** `src/order/cardfill.ts` (`TEMPLATES` = designs with a template, now only
-  W04; `fillCard` rules + flags; `cleanCard`; `checkCard`), `cloudflare/production.ts` (schema v6 tables
+* **Production from templates (Stage 2):** `src/order/cardfill.ts` (`TEMPLATES` = designs with a template: W04,
+  W05; `fillCard` rules + flags; `cleanCard`; `checkCard`), `cloudflare/production.ts` (schema v6 tables
   `card_revisions` (never overwritten) and `render_jobs` (unique running job per order); routes
   `GET/POST /api/admin/orders/:ref/production {action: save|refill|render|publish|cancel}`, `POST …/music`,
   `GET/POST /api/admin/renderer`, templates for the live preview at `/api/admin/studio-tpl/…` (signed in; the public
@@ -96,7 +96,17 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   D1 `settings.renderer`). Generated files are kind `gen_draft` / `gen_final` (only the studio sees them) until
   **Approve & send draft** (copies to `draft` + `markDraftSent`) / **Approve final** (copies to `final`). The final
   renders the revision of the last sent draft. Stage "Generating Draft" (was "AI Generating Invitation") while a draft
-  job is queued/running. To add a design: build its template like W04, add it to `TEMPLATES`, check stills by eye.
+  job is queued/running. Private renderer repo: `paperlessstudio-co/studio-renderer` (workflow pushed and dry-run OK
+  2026-12-19; token + Connect **on hold** by the owner, so drafts stay "Waiting for the renderer").
+* **Adding a design's template** (owner 2026-12-19: "buat dulu untuk every design"): rebuild it from the design's own
+  source where one exists (W05 = branch `claude/youthful-darwin-4740l9` v2/, W06 = `claude/champagne-royale-stationery-dxjwa4`,
+  E06 = `claude/gracious-franklin-uv24wf`), keep layout/art/timeline exactly, only swap the sample text for `O.*`.
+  Pictures that carry names (W05 seal, envelope, tag card) are drawn at load and baked to PNG by
+  `public/studio-tpl/bake.js`. Add a `TEMPLATES` entry in cardfill.ts with page `card`/`video` sizes (CSS px + render
+  scale) and `fields` per product (the editor shows only those; `checkCard(card, pkg, code)` asks only for them).
+  The renderer serves templates at `http://template.local/` via Playwright routing (not file://). Fit long names by
+  shrinking (and wrapping parents/venue) using layout widths (`offsetWidth`), never `getBoundingClientRect` (scaled).
+  Check stills by eye against the catalogue `preview.mp4` and render one full draft before publishing.
 * Workflow stages: `STANDARD_STAGES` / `CUSTOM_STAGES` / `deriveStage()` / `currentStage()` in `src/order/shared.ts`;
   server `cloudflare/workflow.ts` (`syncStage` after every order change: `orderDetail` covers all admin routes, plus
   submit, Track Order receipt and draft reply; `setStage` = hand-set stage, kept until the derived stage moves on).

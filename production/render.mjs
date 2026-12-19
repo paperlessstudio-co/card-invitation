@@ -11,8 +11,8 @@ import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync, statSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { join, dirname, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -53,31 +53,47 @@ async function addWatermark(page, text, { fontPx, bottomPx }) {
   }, [text, fontPx, bottomPx]);
 }
 
-async function renderCard(browser, job, tplDir, out) {
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+// Templates are served to the page from disk at http://template.local/ (not file://), so they can read their own
+// fonts and pictures (bake.js draws the pictures that carry names, e.g. W05's wax seal).
+const TPL_ROOT = join(ROOT, 'public', 'studio-tpl');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json' };
+async function openTemplate(browser, job, file, size) {
+  const page = await browser.newPage({ viewport: { width: size.w, height: size.h }, deviceScaleFactor: size.scale });
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('http://template.local/**', (route) => {
+    const f = join(TPL_ROOT, decodeURIComponent(new URL(route.request().url()).pathname));
+    if (!f.startsWith(TPL_ROOT) || !existsSync(f)) return route.fulfill({ status: 404, body: '' });
+    return route.fulfill({ body: readFileSync(f), contentType: TYPES[extname(f)] || 'application/octet-stream' });
+  });
   await page.addInitScript((o) => { window.ORDER = o; }, { card: job.card });
-  await page.goto(pathToFileURL(join(tplDir, 'static.html')).href);
+  await page.goto(`http://template.local/${job.design}/${file}`);
+  return { page, errors };
+}
+const SIZE = { card: { w: 1080, h: 1920, scale: 1 }, video: { w: 720, h: 1280, scale: 1.5 } }; // W04, before sizes were sent
+
+async function renderCard(browser, job, tplDir, out) {
+  const size = job.size?.card ?? SIZE.card;
+  const { page, errors } = await openTemplate(browser, job, 'static.html', size);
   await page.evaluate(() => window.READY);
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
   if (errors.length) throw new Error(`Card template error: ${errors[0]}`);
-  await addWatermark(page, job.watermark, { fontPx: 19, bottomPx: 30 });
+  const k = size.w / 1080; // the mark is the same share of the picture on every design
+  await addWatermark(page, job.watermark, { fontPx: 19 * k, bottomPx: 30 * k });
   await page.waitForTimeout(200);
   await page.screenshot({ path: out });
   await page.close();
 }
 
 async function renderVideo(browser, job, tplDir, work, out) {
-  const page = await browser.newPage({ viewport: { width: 720, height: 1280 }, deviceScaleFactor: 1.5 });
-  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-  await page.addInitScript((o) => { window.ORDER = o; }, { card: job.card });
-  await page.goto(pathToFileURL(join(tplDir, 'video.html')).href);
+  const size = job.size?.video ?? SIZE.video;
+  const { page, errors } = await openTemplate(browser, job, 'video.html', size);
   await page.evaluate(() => window.READY);
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
   if (errors.length) throw new Error(`Video template error: ${errors[0]}`);
   // PS_RENDER_SECONDS: render only the first seconds (quick checks in scripts/e2e-orders.mjs).
   const duration = Math.min(await page.evaluate(() => window.DURATION), Number(process.env.PS_RENDER_SECONDS) || Infinity);
-  await addWatermark(page, job.watermark, { fontPx: 12.5, bottomPx: 20 });
+  const kv = size.w / 720;
+  await addWatermark(page, job.watermark, { fontPx: 12.5 * kv, bottomPx: 20 * kv });
 
   // Music: the customer's song uploaded by the studio, else the design's own music from its catalogue preview.
   const audio = join(work, 'music.m4a');

@@ -91,12 +91,12 @@ export async function production(env: Env, ref: string, origin: string) {
     env.DB.prepare(`SELECT id, name, size, created_at FROM files WHERE ref = ? AND kind = 'music' ORDER BY created_at DESC LIMIT 1`).bind(ref).first<Row>(),
     rendererSettings(env),
   ]);
-  const card = parse<CardData>(last!.card, {} as CardData);
+  const card = cleanCard(parse<CardData>(last!.card, {} as CardData)); // older revisions get the newer fields, empty
   const firstFill = (await env.DB.prepare('SELECT flags FROM card_revisions WHERE ref = ? AND rev = 1').bind(ref).first<Row>())?.flags;
   const runningJob = jobs.results.find((j) => j.status === 'queued' || j.status === 'generating');
   return json({
     template: { ...tpl, products: productsFor(o.package, tpl.code) },
-    rev: last!.rev, card, checks: checkCard(card, o.package), fillFlags: parse(firstFill, []),
+    rev: last!.rev, card, checks: checkCard(card, o.package, tpl.code), fillFlags: parse(firstFill, []),
     revisions: revs.results,
     jobs: await Promise.all(jobs.results.map(async (j) => ({
       ...j, products: String(j.products).split(','), files: parse(j.files, []),
@@ -138,8 +138,8 @@ export async function productionAction(req: Request, env: Env, ref: string, url:
       if (o.payment_status !== PAYMENT.confirmed) throw new HttpError(409, 'Approve the payment first: drafts are only made for paid orders.');
       if (mode === 'final' && !o.final_approved_at) throw new HttpError(409, 'The customer hasn’t approved the draft yet. Record their approval first (Revisions → Customer approved).');
       const last = await latestRevision(env, ref);
-      const card = parse<CardData>(last?.card, {} as CardData);
-      const missing = checkCard(card, o.package).filter((f) => f.level === 'missing');
+      const card = cleanCard(parse<CardData>(last?.card, {} as CardData));
+      const missing = checkCard(card, o.package, o.design_code).filter((f) => f.level === 'missing');
       if (mode === 'draft' && missing.length) throw new HttpError(400, `Fill in first: ${missing.map((f) => f.text).join(' ')}`);
       // The final uses exactly the card the customer approved: the latest draft that was sent.
       const sent = await env.DB.prepare(`SELECT rev FROM render_jobs WHERE ref = ? AND mode = 'draft' AND published_at IS NOT NULL ORDER BY published_at DESC LIMIT 1`).bind(ref).first<Row>();
@@ -289,7 +289,8 @@ export async function renderApi(req: Request, env: Env, url: URL, id: string, ex
     }
     const products = String(job.products).split(',') as Product[];
     return json({
-      id, ref: job.ref, design: o.design_code, mode: job.mode, rev: job.rev, products, card: parse(rev?.card, {}),
+      id, ref: job.ref, design: o.design_code, mode: job.mode, rev: job.rev, products, card: cleanCard(parse(rev?.card, {})),
+      size: TEMPLATES[o.design_code] ? { card: TEMPLATES[o.design_code].card, video: TEMPLATES[o.design_code].video } : null,
       names: Object.fromEntries(products.map((p) => [p, outputName(job.ref, p, job.mode)])),
       music: music ? `${base}/music` : null, upload: `${base}/file`, done: `${base}/done`,
       watermark: job.mode === 'draft' ? 'DRAFT • paperlessstudio.co' : null,
