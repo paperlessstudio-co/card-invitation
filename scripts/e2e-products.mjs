@@ -213,7 +213,13 @@ try {
   page.on('dialog', (d) => d.accept());
   const toast = (t) => page.getByRole('status').filter({ hasText: t }).first().waitFor({ timeout: 10000 });
   const alert = (t) => page.getByRole('alert').filter({ hasText: t }).first().waitFor({ timeout: 10000 });
-  const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: true }); };
+  const shot = async (p, name) => {
+    if (!SHOTS) return;
+    // Scroll through first: cards fade in as they come on screen.
+    await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } window.scrollTo(0, 0); });
+    await p.waitForTimeout(1200);
+    await p.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: true });
+  };
 
   console.log('Products page');
   await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
@@ -265,6 +271,119 @@ try {
   console.log('Backups card');
   await page.goto(BASE + '/admin?view=finance', { waitUntil: 'networkidle' });
   ok(await page.getByTestId('full-backup').isVisible(), 'Download full backup is in Finance → Backups');
+
+
+  /* ---------- Phase 3: the customer pages ---------- */
+  console.log('Customer pages: the switch');
+  const pic3 = await uploadPic();
+  r = await api('/api/admin/library', { design: { product: 'rsvp-card', code: 'RSVP02', name: 'Blush Ribbon RSVP', cover: { image: pic3, thumb: pic3 }, price: { base: 20 } }, status: 'published' });
+  ok(r.status === 200, 'a second RSVP design with its own price (RM20)');
+  const rsNow = await product('rsvp-card');
+  r = await api('/api/admin/products/rsvp-card', { product: { ...rsNow, recommends: ['thank-you-card', 'wedding-menu'] }, confirmPrices: true });
+  ok(r.status === 200, 'RSVP card suggests the Thank You Card and the (Coming Soon) Wedding Menu');
+  await api('/api/admin/products/highlight-video/status', { status: 'custom' });
+
+  await page.goto(BASE + '/admin?view=products', { waitUntil: 'networkidle' });
+  const sw = page.getByTestId('expansion-card').getByRole('switch');
+  ok((await sw.getAttribute('aria-checked')) === 'true', 'the switch shows ON');
+  await sw.click();
+  await toast('hidden from the website');
+  ok(await until(async () => !(await publicCat()).expansion, 'off'), 'switched OFF from the page');
+  ok((await fetch(BASE + '/products')).status === 404 && (await fetch(BASE + '/products/stationery/rsvp-card')).status === 404, 'while OFF the product pages are 404');
+  ok(!(await (await fetch(BASE + '/sitemap.xml')).text()).includes('/products'), 'and not in the sitemap');
+  const pv = await ctx.newPage();
+  await pv.goto(BASE + '/products?preview=1', { waitUntil: 'networkidle' });
+  ok(await pv.getByRole('heading', { name: 'Digital Stationery' }).isVisible(), 'Preview on website shows the products to the signed-in studio while OFF');
+  await pv.close();
+  await sw.click();
+  await toast('are on the website');
+  ok(await until(async () => !!(await publicCat()).expansion, 'on'), 'switched ON again from the page');
+
+  console.log('Customer pages: what customers see');
+  const cust = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  await cust.route(/threads\.(com|net)/, (rt) => rt.fulfill({ status: 200, body: 'threads' }));
+  const cp = await cust.newPage();
+  cp.on('pageerror', (e) => errors.push('customer: ' + e.message));
+  let res = await cp.goto(BASE + '/products', { waitUntil: 'networkidle' });
+  ok(res.status() === 200 && (await cp.title()).startsWith('Products'), '/products is a live page with its own title');
+  ok((await cp.locator('[data-division]').count()) === 5, 'all 5 divisions listed');
+  ok(await cp.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Products' }).isVisible(), 'Products is in the menu');
+  await shot(cp, 'shop-desktop');
+  await cp.goto(BASE + '/', { waitUntil: 'networkidle' });
+  ok(await cp.getByTestId('home-divisions').isVisible(), 'the home page shows the divisions');
+  ok(await cp.locator('[data-testid="home-divisions"] a[href="/products/stationery"]').isVisible(), 'with a link to each division');
+
+  res = await cp.goto(BASE + '/products/stationery', { waitUntil: 'networkidle' });
+  ok(res.status() === 200 && await cp.getByRole('heading', { name: 'Digital Stationery', level: 1 }).isVisible(), 'division page');
+  ok(!(await cp.locator('[data-product="save-the-date"]').count()), 'a Hidden product is not shown');
+  const menuCard = cp.locator('[data-product="wedding-menu"]');
+  ok(await menuCard.locator('[data-placeholder]').isVisible() && /Coming soon/i.test(await menuCard.innerText()), 'a Coming Soon product shows the branded placeholder, no fake preview');
+  ok(!/RM15/.test(await menuCard.innerText()), 'and no price on its card');
+  const tyCard = cp.locator('[data-product="thank-you-card"]');
+  ok(await tyCard.locator('img[src*="media/"]').count() === 1 && await tyCard.locator('[data-watermark]').count() === 1, 'an Available product shows its real design picture, watermarked');
+  ok(/from RM16\.20/.test(await cp.locator('[data-product="rsvp-card"]').innerText()), 'RSVP card: from RM16.20 (10% promotion on RM18)');
+
+  res = await cp.goto(BASE + '/products/stationery/wedding-menu', { waitUntil: 'networkidle' });
+  ok(res.status() === 200 && await cp.getByTestId('coming-soon').isVisible(), 'Coming Soon product page says so');
+  ok(!(await cp.getByTestId('product-actions').getByRole('link', { name: /Order|Request/ }).count()), 'and has no order button');
+
+  await cp.goto(BASE + '/products/stationery/rsvp-card', { waitUntil: 'networkidle' });
+  ok((await cp.getByTestId('design-picker').locator('button').count()) === 2, 'design picker with both published designs');
+  ok(/RM16\.20/.test(await cp.getByTestId('product-price').innerText()) && /RM18/.test(await cp.getByTestId('product-price').innerText()), 'price with the promotion and the normal price');
+  await cp.getByTestId('design-picker').locator('[data-code="RSVP02"]').click();
+  await cp.waitForURL(/design=rsvp02/);
+  const priced = await cp.waitForFunction(() => /RM20/.test(document.querySelector('[data-testid="product-price"]')?.textContent ?? ''), null, { timeout: 8000 }).then(() => true, () => false);
+  if (!priced) console.log('    price shown:', JSON.stringify(await cp.getByTestId('product-price').innerText()));
+  ok(priced && /RM18(?!\.)/.test(await cp.getByTestId('product-price').innerText()), 'choosing RSVP02 shows its own price (RM20 → RM18)');
+  if (SHOTS) await cp.screenshot({ path: path.join(SHOTS, 'rsvp02.png') });
+  const [pop] = await Promise.all([cp.waitForEvent('popup'), cp.getByTestId('product-actions').getByRole('link', { name: /^Order .* via Threads/ }).click()]);
+  await pop.close();
+  const msg = await cp.locator('[data-order-dialog] textarea').inputValue();
+  ok(/Product: Digital RSVP Card/.test(msg) && /Design Code: RSVP02/.test(msg) && /Price: RM18 \(Promo\)/.test(msg), 'Order via Threads copies a message with the product, design and price');
+  await cp.keyboard.press('Escape');
+  const sug = cp.getByTestId('suggestions');
+  ok(await sug.locator('[data-product="thank-you-card"]').isVisible() && !(await sug.locator('[data-product="wedding-menu"]').count()), 'suggestions show only Available products');
+  await shot(cp, 'product-desktop');
+
+  await cp.goto(BASE + '/products/templates/wedding-templates', { waitUntil: 'networkidle' });
+  ok(await cp.getByTestId('canva-tag').isVisible(), 'a Canva product with a configured template says “Editable in Canva”');
+  ok(!(await cp.content()).includes('SECRETtoken'), 'its Canva link is not on the page');
+  await cp.goto(BASE + '/products/video/highlight-video', { waitUntil: 'networkidle' });
+  const [pop2] = await Promise.all([cp.waitForEvent('popup'), cp.getByTestId('product-actions').getByRole('link', { name: /Request a custom order/ }).click()]);
+  await pop2.close();
+  ok(/request a custom order/.test(await cp.locator('[data-order-dialog] textarea').inputValue()), 'a Custom Order product asks for a quotation');
+  await cp.keyboard.press('Escape');
+
+  ok((await fetch(BASE + '/products/stationery/save-the-date')).status === 404, 'a Hidden product’s page is 404');
+  ok((await fetch(BASE + '/products/stationery/nope')).status === 404 && (await fetch(BASE + '/products/nope')).status === 404, 'unknown products and divisions are 404');
+  ok((await fetch(BASE + '/products/invitations/wedding-invitation')).status === 404, 'invitation products have no page of their own (they open their category)');
+  await cp.goto(BASE + '/products/invitations', { waitUntil: 'networkidle' });
+  ok((await cp.locator('[data-product="wedding-invitation"]').getAttribute('href')) === '/collections/wedding', 'the Wedding Invitation card opens the Wedding collection');
+  const sm = await (await fetch(BASE + '/sitemap.xml')).text();
+  ok(sm.includes('/products/stationery/rsvp-card') && !sm.includes('save-the-date'), 'the sitemap lists product pages (not hidden ones)');
+
+  console.log('Customer pages on a phone');
+  const cph = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const ph = await cph.newPage();
+  ph.on('pageerror', (e) => errors.push('customer phone: ' + e.message));
+  for (const u of ['/products', '/products/stationery', '/products/stationery/rsvp-card', '/']) {
+    await ph.goto(BASE + u, { waitUntil: 'networkidle' });
+    const over = await ph.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    ok(over <= 1, `${u}: no sideways scrolling on a phone (${over}px)`);
+    await shot(ph, 'shop-phone' + u.replace(/\//g, '-'));
+  }
+  await ph.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await ph.getByRole('button', { name: 'Open menu' }).click();
+  ok(await ph.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'Digital Stationery' }).waitFor({ timeout: 5000 }).then(() => true, () => false), 'the phone menu lists the divisions');
+  for (const w of [768, 1024]) {
+    const t = await browser.newContext({ viewport: { width: w, height: 900 } });
+    const tp = await t.newPage();
+    await tp.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const over = await tp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const wrap = await tp.evaluate(() => { const ul = document.querySelector('nav[aria-label="Main"] ul'); return ul ? ul.getBoundingClientRect().height : 0; });
+    ok(over <= 1 && wrap < 40, `${w}px: the menu with Products fits on one line (${over}px, ${Math.round(wrap)}px tall)`);
+    await t.close();
+  }
 
   console.log('Phone');
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });

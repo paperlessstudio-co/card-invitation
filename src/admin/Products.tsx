@@ -53,6 +53,12 @@ export default function Products() {
     [all[a], all[b]] = [all[b], all[a]];
     if (await send('/api/admin/products/order', { slugs: all })) reload();
   };
+  const switchLive = async (live: boolean) => {
+    if (!window.confirm(live
+      ? 'Show the new products on the website now? Customers will see Products in the menu and the divisions on the home page. Coming Soon products can’t be bought.'
+      : 'Hide all the new products from the website? The invitations stay exactly as they are.')) return;
+    if (await send('/api/admin/expansion', { live }, live ? 'The new products are on the website.' : 'The new products are hidden from the website.')) reload();
+  };
   const current = editing && editing !== 'new' ? data.products.find((p) => p.slug === editing) : null;
 
   return (
@@ -60,13 +66,17 @@ export default function Products() {
       <PageHead title="Products & Divisions" sub="Everything you sell, in divisions. New products stay Coming Soon until you make them Available: only you change a status."
         actions={<button type="button" className="sm-btn sm-btn-primary" onClick={() => setEditing('new')} data-testid="add-product">+ Add product</button>} />
 
-      <Card className="mb-5">
-        <p className="text-[0.92rem]"><b>{data.live ? 'On the website.' : 'Not on the website yet.'}</b> {data.live
-          ? 'Customers see the divisions and every product that isn’t Hidden.'
-          : 'Customers still see the website exactly as before. The new divisions and products appear once the customer pages are finished and you switch them on. Get everything ready here first.'}</p>
-        <p className="mt-2 text-[0.84rem] text-ink-soft">Coming Soon = shown with a placeholder, can’t be bought · Available = designs, prices and ordering · Custom Order = enquiry only · Hidden = not on the website.
+      <div className="mb-5" data-testid="expansion-card"><Card>
+        <Toggle big on={data.live} onChange={switchLive} label="Show the new products on the website"
+          sub={data.live
+            ? 'ON: customers see Products in the menu, the divisions on the home page and every product that isn’t Hidden.'
+            : 'OFF: customers see the website exactly as before. Check it first with Preview, then switch it on.'} />
+        <div className="mt-3 flex flex-wrap gap-2">
+          <a href="/products?preview=1" target="_blank" rel="noopener" className="sm-btn sm-btn-line sm-btn-sm" data-testid="preview-products">Preview on website ↗</a>
+        </div>
+        <p className="mt-3 text-[0.84rem] text-ink-soft">Coming Soon = shown with a placeholder, can’t be bought · Available = designs, prices and ordering · Custom Order = enquiry only · Hidden = not on the website.
           Designs for the products are added in <button type="button" className="underline underline-offset-4" onClick={() => setParams({ view: 'library' })}>Design Library</button>.</p>
-      </Card>
+      </Card></div>
 
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Show">
         {(['', ...PRODUCT_STATUSES] as ('' | ProductStatus)[]).map((s) => (

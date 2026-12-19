@@ -49,8 +49,16 @@ received, unreadable receipt) and lets the customer upload a new receipt on Trac
 ## Products, divisions and the Design Library (new, 19 Dec 2026)
 
 Everything you sell is in **Products & Divisions**, in 5 divisions: Digital Invitations, Digital Stationery,
-Wedding & Event Essentials, Editable Digital Templates, Video & Animation. **Customers don't see any of this yet**:
-the website stays exactly as before until the new customer pages are ready and the products are switched on.
+Wedding & Event Essentials, Editable Digital Templates, Video & Animation. **Customers don't see any of this until
+you switch it on** (the switch at the top of Products & Divisions):
+
+* **Preview on website ↗** opens the new pages for you only (signed in), even while the switch is OFF. Check them
+  first.
+* **Show the new products on the website** ON: customers get **Products** in the menu, the divisions on the home
+  page, a page per division and per product. Coming Soon products show a placeholder and can't be ordered;
+  Available ones show their designs, price and an **Order via Threads** button (it copies a message with the
+  product, design and price); Custom Order ones ask for a quotation. Hidden products never show. OFF hides it all
+  again; the invitations are not affected either way.
 
 * **Status** (only you change it, with the box next to each product):
   **Coming Soon** (placeholder picture, can't be bought) · **Available** (designs, price, ordering) ·

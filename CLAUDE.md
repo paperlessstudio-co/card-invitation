@@ -113,7 +113,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 ## Expansion: products, divisions, Design Library (owner's brief, 2026-12-19; plan docs/EXPANSION-PLAN.md)
 
 * Owner approved the plan ("Approve and start"). Phases: 2 product infrastructure (done, admin only) → 3 customer
-  catalogue → 4 All-in-One packages → 5 cart/ordering/production/analytics → 6 testing. Never mark a phase done
+  catalogue (done, behind the switch) → 4 All-in-One packages → 5 cart/ordering/production/analytics → 6 testing. Never mark a phase done
   without its tests. Packages (owner, 2026-12-19: "kekalkan RM49 tambah barang"): A Engagement Essentials RM49 =
   Combo + Save the Date + Thank You + Digital RSVP Card + Direction Card; E Birthday Celebration Kit RM49 = Combo +
   Animated Poster + Thank You + Save the Date; one package price for every design (own-price ones too). Plan section 4.
@@ -128,8 +128,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 * New-product designs live in `library_designs` (codes = product letters + digits, e.g. RSVP01; product letters
   2–5, never a category code, and categories can't take a product's letters). Invitation designs stay in `designs`
   and Catalogue & Designs, untouched; codes are unique across both tables.
-* Public: `CatalogueData.expansion` only when settings `expansion.live` is true (POST `/api/admin/expansion`, no UI
-  yet: Phase 3) or in the admin preview. Hidden products/divisions are left out; designs only for available/custom.
+* Public: `CatalogueData.expansion` only when settings `expansion.live` is true (POST `/api/admin/expansion`, switch in Products & Divisions) or in the admin preview. Hidden products/divisions are left out; designs only for available/custom.
 * Admin: `Products.tsx` (view `products`), `Library.tsx` (view `library`), shared uploader `designkit.tsx` (moved
   out of Catalogue.tsx). Routes `/api/admin/products|divisions|library…` in `worker.ts` → `productsApi`.
 * Full backup: `GET /api/admin/backup/full` (`cloudflare/backup.ts`, every table as JSON except sessions/rate
@@ -137,7 +136,16 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 * Decisions taken while waiting for the owner: the RSVP add-on (+RM15) is unchanged and separate from the Digital RSVP
   Card product; QR Guestbook = QR design only; the work is based on production (`claude/stoic-knuth-26awbu`), not on
   `claude/friendly-darwin-0ih1ik`; old customer branches untouched.
-* Tests: `npm run test:products`.
+* **Phase 3 customer pages (built 2026-12-19, behind the switch):** `src/pages/Shop.tsx` (`ShopPage` /products,
+  `DivisionPage` /products/:division, `ProductPage` /products/:division/:product, `ShopCard`, `DivisionsTeaser` on
+  Home), helpers `src/data/shop.ts` (`shopOn`, `productPath`, `productPicture`, `productPriceText`,
+  `suggestionsFor` = Available only, `productMessage` / `productCustomMessage` for Threads). `expansion` is kept in
+  `catalogue.ts` by `applyCatalogue`. Menu "Products" (Layout `navItems()`; tablets hide "Home" then) and phone-menu
+  divisions only while `shopOn()`. Worker `routeStatus`: /products* = 404 unless live; titles for app-shell pages;
+  sitemap lists them. Invitation products have no page (cards open their collection). Coming Soon = branded
+  placeholder (ribbon bow), no price on cards, no order button; never fake previews. Ordering = Threads until Phase 5.
+  Admin: switch + "Preview on website ↗" (`/products?preview=1`) at the top of Products.tsx.
+* Tests: `npm run test:products` (127 checks).
 
 ## My Checklist (owner, 2026-12-12)
 

@@ -8,16 +8,20 @@ import { OrderButton, OrderProvider } from './Order';
 import { DesignModalHost } from './DesignModal';
 import { countPage } from '../lib/stats';
 import { Icon, Wordmark } from './ui';
+import { divisionPath, shopDivisions, shopOn } from '../data/shop';
 
-const nav = [
+const baseNav = [
   { to: '/', label: 'Home', end: true },
   { to: '/collections', label: 'Collections' },
   { to: '/about', label: 'About' },
   { to: '/how-to-order', label: 'How to Order' },
   { to: '/contact', label: 'Contact' },
 ];
+/** The menu; "Products" only once the studio has switched the new products on. */
+const navItems = () => (shopOn() ? [...baseNav.slice(0, 2), { to: '/products', label: 'Products' }, ...baseNav.slice(2)] : baseNav);
 
 function Header() {
+  const nav = navItems();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const loc = useLocation();
@@ -37,7 +41,8 @@ function Header() {
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-5 lg:gap-9">
             {nav.map((n) => (
-              <li key={n.to}><NavLink to={n.to} end={n.end} className="link-u whitespace-nowrap text-[0.74rem] uppercase tracking-[0.16em] lg:tracking-[0.22em] py-1">{n.label}</NavLink></li>
+              // With Products in the menu, tablets (768–1023px) drop "Home" from the top bar (the logo goes home).
+              <li key={n.to} className={cx(n.to === '/' && nav.length > baseNav.length && 'hidden lg:block')}><NavLink to={n.to} end={n.end} className="link-u whitespace-nowrap text-[0.74rem] uppercase tracking-[0.16em] lg:tracking-[0.22em] py-1">{n.label}</NavLink></li>
             ))}
           </ul>
         </nav>
@@ -61,6 +66,14 @@ function Header() {
           <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             {collections.map((c) => <li key={c.slug}><Link to={`/collections/${c.slug}`} className="tap-area text-ink-soft">{c.name}</Link></li>)}
           </ul>
+          {shopOn() && shopDivisions().length > 0 && (
+            <>
+              <p className="eyebrow mb-4 mt-8">Products</p>
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                {shopDivisions().map((d) => <li key={d.slug}><Link to={divisionPath(d)} className="tap-area text-ink-soft">{d.name}</Link></li>)}
+              </ul>
+            </>
+          )}
           <Link to="/order" className="btn btn-solid mt-10 w-full">Order now</Link>
           <Link to="/order/track" className="btn btn-outline mt-3 w-full">Track my order</Link>
           <a href={site.ordering.url} target="_blank" rel="noopener" className="btn btn-ghost mt-3 w-full"><Icon.threads />Message us on {site.ordering.channelName}</a>
@@ -71,6 +84,7 @@ function Header() {
 }
 
 function Footer() {
+  const nav = navItems();
   const { contact, social } = site;
   return (
     <footer className="bg-ink text-paper/85 mt-28">
@@ -103,7 +117,7 @@ function Footer() {
           <div className="md:col-span-2">
             <p className="eyebrow !text-paper/50 mb-5">Contact</p>
             <ul className="space-y-2 text-[0.92rem]">
-              <li><a href={site.ordering.url} target="_blank" rel="noopener" className="link-u">{site.ordering.channelName}<br /><span className="text-paper/60">{site.ordering.handle}</span></a></li>
+              <li><a href={site.ordering.url} target="_blank" rel="noopener" className="link-u">{site.ordering.channelName}<br /><span className="text-paper/60 [overflow-wrap:anywhere]">{site.ordering.handle}</span></a></li>
               {contact.email && <li><a href={`mailto:${contact.email}`} className="link-u break-all">{contact.email}</a></li>}
               {social.instagram && <li><a href={social.instagram} target="_blank" rel="noopener" className="link-u">Instagram</a></li>}
             </ul>

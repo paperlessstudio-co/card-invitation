@@ -8,6 +8,7 @@ import { ArtFan, CollectionCard, ProductCard } from '../components/Cards';
 import { AmbientVideo, Watermark } from '../components/Media';
 import { CustomBand, PricingTeaser, Steps } from '../components/Sections';
 import { Icon, Reveal, SectionHeading } from '../components/ui';
+import { DivisionsTeaser } from './Shop';
 
 function Hero() {
   // Your own designs lead the homepage; falls back to whatever portfolio pieces exist.
@@ -136,6 +137,7 @@ export default function Home() {
     <>
       <Hero />
       <Featured />
+      <DivisionsTeaser />
       <Portfolio />
       <Studio />
       <Reviews />

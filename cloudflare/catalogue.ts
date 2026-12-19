@@ -265,8 +265,20 @@ const safeJson = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c'
 const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** 200 if the address is a live design or category page, 404 if it is one that is not on the website (any more). */
-function routeStatus(path: string, data: CatalogueData): { status: 200 | 404 | null; design?: Design; category?: Collection; sub?: SubCategory } {
-  let m = /^\/designs\/([^/]+)\/?$/.exec(path);
+function routeStatus(path: string, data: CatalogueData): { status: 200 | 404 | null; design?: Design; category?: Collection; sub?: SubCategory; title?: string; description?: string } {
+  // The new products (only while the studio has them switched on; hidden ones are never in the data).
+  let m = /^\/products(?:\/([^/]+))?(?:\/([^/]+))?\/?$/.exec(path);
+  if (m) {
+    const x = data.expansion;
+    if (!x) return { status: 404 };
+    if (!m[1]) return { status: 200, title: 'Products — paperless.co', description: 'Digital invitations, stationery, event essentials, editable templates and videos by paperless.co.' };
+    const division = x.divisions.find((d) => d.slug === m![1] && x.products.some((p) => p.division === d.slug));
+    if (!division) return { status: 404 };
+    if (!m[2]) return { status: 200, title: `${division.name} — paperless.co`, description: division.intro || division.short };
+    const product = x.products.find((p) => p.slug === m![2] && p.division === division.slug && p.kind === 'product');
+    return product ? { status: 200, title: `${product.name} — paperless.co`, description: product.short } : { status: 404 };
+  }
+  m = /^\/designs\/([^/]+)\/?$/.exec(path);
   if (m) {
     const p = decodeURIComponent(m[1]).toUpperCase();
     const design = data.designs.find((d) => p === d.code || p.startsWith(d.code + '-'));
@@ -313,6 +325,11 @@ export async function servePage(req: Request, env: Env, url: URL): Promise<Respo
     rw = rw.on('title', { element(el) { el.setInnerContent(title); } })
       .on('meta[name="description"]', { element(el) { el.setAttribute('content', desc); } })
       .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', title); } });
+  } else if (base !== res && route.title) {
+    const title = route.title, desc = route.description ?? '';
+    rw = rw.on('title', { element(el) { el.setInnerContent(title); } })
+      .on('meta[name="description"]', { element(el) { el.setAttribute('content', desc); } })
+      .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', title); } });
   } else if (base !== res && route.category) {
     const c = route.category, sub = route.sub;
     const title = sub ? `${sub.name} ${c.name} Invitations — paperless.co` : `${c.name} Invitations — paperless.co`, desc = (sub ? sub.intro : '') || c.intro || c.short;
@@ -329,7 +346,10 @@ export async function sitemap(env: Env, url: URL) {
   const pages = ['/', '/collections', '/about', '/how-to-order', '/custom-design', '/contact', '/terms', '/order', '/order/track',
     ...data.categories.map((c) => `/collections/${c.slug}`),
     ...data.categories.flatMap((c) => (c.subs ?? []).filter((x) => (x.status ?? 'published') === 'published' && data.designs.some((d) => d.collection === c.slug && d.sub === x.slug)).map((x) => `/collections/${c.slug}/${x.slug}`)),
-    ...data.designs.map((d) => `/designs/${d.code.toLowerCase()}-${d.slug}`)];
+    ...data.designs.map((d) => `/designs/${d.code.toLowerCase()}-${d.slug}`),
+    ...(data.expansion ? ['/products',
+      ...data.expansion.divisions.filter((d) => data.expansion!.products.some((p) => p.division === d.slug)).map((d) => `/products/${d.slug}`),
+      ...data.expansion.products.filter((p) => p.kind === 'product').map((p) => `/products/${p.division}/${p.slug}`)] : [])];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${escHtml(url.origin + p)}</loc></url>`).join('\n')}\n</urlset>\n`;
   return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=600' } });
 }

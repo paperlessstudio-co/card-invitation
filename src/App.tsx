@@ -3,6 +3,7 @@ import Layout from './components/Layout';
 import Home from './pages/Home';
 import { AllCollections, CollectionPage, SubCategoryPage } from './pages/Collections';
 import DesignPage from './pages/Design';
+import { DivisionPage, ProductPage, ShopPage } from './pages/Shop';
 import { About, Contact, CustomDesign, HowToOrder, Terms } from './pages/Info';
 import NotFound from './pages/NotFound';
 import OrderPage from './order/OrderPage';
@@ -19,6 +20,9 @@ export default function App() {
         <Route path="collections/:slug" element={<CollectionPage />} />
         <Route path="collections/:slug/:sub" element={<SubCategoryPage />} />
         <Route path="designs/:param" element={<DesignPage />} />
+        <Route path="products" element={<ShopPage />} />
+        <Route path="products/:division" element={<DivisionPage />} />
+        <Route path="products/:division/:product" element={<ProductPage />} />
         <Route path="about" element={<About />} />
         <Route path="how-to-order" element={<HowToOrder />} />
         <Route path="custom-design" element={<CustomDesign />} />

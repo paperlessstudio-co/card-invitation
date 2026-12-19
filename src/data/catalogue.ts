@@ -205,6 +205,8 @@ export let featured: Design[] = [];
 export let allStyles: string[] = [];
 export let allPalettes: string[] = [];
 export let rsvpAddon: AddonDef;
+/** The new divisions and products (only when the studio switched them on, or in the admin preview). */
+export let expansion: ExpansionData | null = null;
 let clockOffset = 0;
 
 const sortDesigns = (list: Design[], cats: Collection[]) => {
@@ -234,6 +236,7 @@ export function applyCatalogue(data: CatalogueData) {
   customPricing = data.pricing.custom;
   promotions = data.promotions;
   reviews = data.reviews ?? [];
+  expansion = data.expansion ?? null;
   clockOffset = data.now ? Date.parse(data.now) - Date.now() : 0;
   portfolio = designs.filter(isPortfolio);
   featured = designs.filter((d) => d.featured);

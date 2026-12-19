@@ -1,7 +1,7 @@
 # Paperless Studio expansion: audit, plan and risks
 
 Phase 1 of the owner's brief "Complete business expansion & e-commerce upgrade" (2026-12-19).
-**Status: plan approved by the owner (2026-12-19). Phase 2 built and tested on branch `claude/magical-goldberg-e0u674`; not deployed yet.**
+**Status: plan approved by the owner (2026-12-19). Phases 2 and 3 built and tested on branch `claude/magical-goldberg-e0u674`; not deployed yet.**
 
 ---
 
@@ -220,6 +220,21 @@ invitations linked to the existing categories, prices untouched), admin **Produc
 Library**, server-side readiness rules, private Canva links, the `expansion` switch (OFF; customers see no change),
 and **Download full backup** (Finance → Backups). Tests: new `npm run test:products` (86 checks) plus all existing
 suites (`test:studio`, `test:orders`, `test:e2e`, `test:cardfill`) pass.
+
+## Phase 3 result (2026-12-19)
+
+Built (behind the same switch, still OFF): pages `/products`, `/products/<division>` and
+`/products/<division>/<product>` (real Design Library pictures with the PREVIEW watermark, or a branded placeholder,
+never a made-up preview; design picker; prices with promotions and options; "What you receive"; Order via Threads
+with a ready message for Available products, a quotation request for Custom Order, no order button for Coming Soon;
+"Editable in Canva" only when the product is Available with a published template; suggestions only from Available
+products). Invitation products open their existing collection pages. Menu item **Products**, divisions on the home
+page and in the phone menu, sitemap entries and 404s for hidden/unknown products, all only while the switch is ON.
+Admin: the ON/OFF switch and **Preview on website** in Products & Divisions. Ordering online (cart, order form
+fields, Track Order delivery of Canva links) is Phase 5; until then products are ordered through Threads.
+Also fixed: the footer's Threads handle overflowed by 22 px on tablets (768–820 px), already on the live site.
+Tests: `npm run test:products` now 127 checks (switch, preview, customer pages, privacy, phone/tablet layout); all
+existing suites pass.
 
 ## 6. Backup and rollback plan
 
