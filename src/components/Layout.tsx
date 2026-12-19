@@ -8,7 +8,7 @@ import { OrderButton, OrderProvider } from './Order';
 import { DesignModalHost } from './DesignModal';
 import { countPage } from '../lib/stats';
 import { Icon, Wordmark } from './ui';
-import { divisionPath, shopDivisions, shopOn } from '../data/shop';
+import { divisionPath, shopBundles, shopDivisions, shopOn } from '../data/shop';
 
 const baseNav = [
   { to: '/', label: 'Home', end: true },
@@ -71,6 +71,7 @@ function Header() {
               <p className="eyebrow mb-4 mt-8">Products</p>
               <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                 {shopDivisions().map((d) => <li key={d.slug}><Link to={divisionPath(d)} className="tap-area text-ink-soft">{d.name}</Link></li>)}
+                {shopBundles().length > 0 && <li><Link to="/packages" className="tap-area text-ink-soft">All-in-One Packages</Link></li>}
               </ul>
             </>
           )}

@@ -113,7 +113,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 ## Expansion: products, divisions, Design Library (owner's brief, 2026-12-19; plan docs/EXPANSION-PLAN.md)
 
 * Owner approved the plan ("Approve and start"). Phases: 2 product infrastructure (done, admin only) → 3 customer
-  catalogue (done, behind the switch) → 4 All-in-One packages → 5 cart/ordering/production/analytics → 6 testing. Never mark a phase done
+  catalogue (done, behind the switch) → 4 All-in-One packages (done, behind the switch) → 5 cart/ordering/production/analytics → 6 testing. Never mark a phase done
   without its tests. Packages (owner, 2026-12-19: "kekalkan RM49 tambah barang"): A Engagement Essentials RM49 =
   Combo + Save the Date + Thank You + Digital RSVP Card + Direction Card; E Birthday Celebration Kit RM49 = Combo +
   Animated Poster + Thank You + Save the Date; one package price for every design (own-price ones too). Plan section 4.
@@ -145,7 +145,19 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   sitemap lists them. Invitation products have no page (cards open their collection). Coming Soon = branded
   placeholder (ribbon bow), no price on cards, no order button; never fake previews. Ordering = Threads until Phase 5.
   Admin: switch + "Preview on website ↗" (`/products?preview=1`) at the top of Products.tsx.
-* Tests: `npm run test:products` (127 checks).
+* **Phase 4 All-in-One packages (built 2026-12-19, behind the switch):** shared `src/data/packages.ts` (`bundleLabel`,
+  `bundlePrice`, `itemName`, `itemPrice` = cheapest design/option today, `bundleValue` → worth + saving (null unless
+  every item is priced and the package costs less), `bundleProblems`, `bundleSuggestions`, `seedBundles` A–E).
+  Types `Bundle`/`BundleItem`/`BundleStatus` (hidden | coming_soon | available) in products.ts. Server
+  `cloudflare/bundles.ts`, schema v8 table `bundles` (seeded once Hidden, meta `bundles_seeded`); routes
+  `GET/POST /api/admin/bundles`, `/api/admin/bundles/:slug[/status|/delete]`, `/order` (worker calls
+  `useLiveCatalogue` before `adminBundles` so invitation prices are live). Available only when every item is
+  Available (shown status); price change on Available → 409 confirm; no delete while Available. Public
+  `expansion.bundles` (no hidden; unready Available → coming_soon) added in `loadCatalogue`. Pages
+  `src/pages/Packages.tsx` (/packages, /packages/:slug, `PackagesSection` on /products, home tile in
+  `DivisionsTeaser`, phone menu), helpers `shopBundles`, `bundleSaving` (Available only), `bundleMessage` in shop.ts.
+  Admin `src/admin/Packages.tsx` (view `packages`). Owner told: B saves only RM1 while the Combo promo is RM10.
+* Tests: `npm run test:products` (198 checks).
 
 ## My Checklist (owner, 2026-12-12)
 

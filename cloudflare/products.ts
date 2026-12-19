@@ -50,7 +50,7 @@ const toDesign = (r: Row): LibraryDesign => ({ ...parse(r.data, {} as LibraryDes
 
 /* ================= reading ================= */
 
-interface Invitations { categories: Pick<Collection, 'slug' | 'code' | 'name' | 'status' | 'subs'>[]; designs: Pick<Design, 'code' | 'collection' | 'sub' | 'status'>[] }
+export interface Invitations { categories: Pick<Collection, 'slug' | 'code' | 'name' | 'status' | 'subs'>[]; designs: Pick<Design, 'code' | 'collection' | 'sub' | 'status'>[] }
 
 /** Published invitation designs a linked product stands for (its category, or its sub-category). */
 const invitationCount = (p: Product, inv: Invitations) => {
@@ -61,7 +61,7 @@ const invitationCount = (p: Product, inv: Invitations) => {
   return inv.designs.filter((d) => d.collection === cat.slug && (d.status ?? 'published') === 'published' && (!p.link!.sub || d.sub === p.link!.sub)).length;
 };
 
-async function readInvitations(env: Env): Promise<Invitations> {
+export async function readInvitations(env: Env): Promise<Invitations> {
   const [c, d] = await env.DB.batch([env.DB.prepare('SELECT slug, code, name, status, data FROM categories'), env.DB.prepare('SELECT code, category, status, data FROM designs')]);
   return {
     categories: (c.results as Row[]).map((r) => ({ slug: r.slug, code: r.code, name: r.name, status: r.status, subs: parse<Row>(r.data, {}).subs })),
@@ -69,7 +69,7 @@ async function readInvitations(env: Env): Promise<Invitations> {
   };
 }
 
-async function readProducts(env: Env) {
+export async function readProducts(env: Env) {
   await ensureProductsSeeded(env);
   const [d, p, l, s] = await env.DB.batch([
     env.DB.prepare('SELECT * FROM divisions ORDER BY sort, name'),
@@ -84,10 +84,10 @@ async function readProducts(env: Env) {
     designs: (l.results as Row[]).map((r) => ({ ...toDesign(r), _private: parse<LibraryPrivate>(r.private, {}), _created: r.created_at as string, _updated: r.updated_at as string, _published: r.published_at as string | null })),
   };
 }
-type All = Awaited<ReturnType<typeof readProducts>>;
+export type All = Awaited<ReturnType<typeof readProducts>>;
 
 const publishedOf = (a: All, slug: string) => a.designs.filter((d) => d.product === slug && d.status === 'published').length;
-const problemsOf = (a: All, p: Product, inv: Invitations) => productProblems(p, publishedOf(a, p.slug), invitationCount(p, inv));
+export const problemsOf = (a: All, p: Product, inv: Invitations) => productProblems(p, publishedOf(a, p.slug), invitationCount(p, inv));
 
 /**
  * The products part of the website's catalogue. Only sent when the studio has switched the expansion on, or in the
@@ -136,11 +136,25 @@ const iso = (v: unknown, field: string, errors: Record<string, string>) => {
   if (!Number.isFinite(t)) { errors[field] = 'This date isn’t valid.'; return null; }
   return new Date(t).toISOString();
 };
-const labelsOf = (v: unknown) => list(v, 2).filter((l): l is 'new' | 'bestseller' => l === 'new' || l === 'bestseller');
-const picture = (v: Row | null | undefined, field: string, errors: Record<string, string>) => {
+export const labelsOf = (v: unknown) => list(v, 2).filter((l): l is 'new' | 'bestseller' => l === 'new' || l === 'bestseller');
+export const picture = (v: Row | null | undefined, field: string, errors: Record<string, string>) => {
   const image = mediaPath(v?.image, field, errors);
   return image ? { image, thumb: mediaPath(v?.thumb || v?.image, field, errors) || image } : null;
 };
+/** A product's or package's own promotion (fixed price / % off / RM off, optional dates), or null. */
+export function cleanPromo(v: Row | null | undefined, base: number | null, errors: Record<string, string>): ProductPromo | null {
+  if (!v || typeof v !== 'object' || v.value === '' || v.value == null) return null;
+  const type: ProductPromo['type'] = ['price', 'percent', 'amount'].includes(v.type) ? v.type : 'price';
+  const value = Number(v.value);
+  if (!Number.isFinite(value) || value <= 0 || Math.round(value * 100) !== value * 100) errors.promo = 'Enter the promotion, e.g. 8 (price), 10 (% off) or 2 (RM off).';
+  else if (type === 'percent' && value > 100) errors.promo = 'A percentage can be at most 100.';
+  const startAt = iso(v.startAt, 'promo', errors), endAt = iso(v.endAt, 'promo', errors);
+  if (startAt && endAt && endAt <= startAt) errors.promo = 'The promotion must end after it starts.';
+  if (type === 'price' && base != null && value >= base && !errors.promo) errors.promo = `The promotional price must be lower than the normal price (RM${base}).`;
+  return { type, value: Number.isFinite(value) ? value : 0, startAt, endAt, label: str(v.label, 30) || 'Promo' };
+}
+export const promoText = (p: ProductPromo | null) => (p ? `${p.type === 'price' ? `RM${p.value}` : p.type === 'percent' ? `${p.value}% off` : `RM${p.value} off`}${p.endAt ? ` until ${p.endAt.slice(0, 10)}` : ''}` : 'none');
+
 const CANVA_LINK = /^https:\/\/(?:www\.)?(?:canva\.com|canva\.link)\/\S+$/i;
 
 function cleanProduct(r: Row, prev: (Product & { _private?: ProductPrivate }) | null, a: All, categoryCodes: string[], errors: Record<string, string>): { p: Product; priv: ProductPrivate } {
@@ -177,17 +191,7 @@ function cleanProduct(r: Row, prev: (Product & { _private?: ProductPrivate }) | 
       seen.add(id);
       return { id, label, price: vp ?? 0 };
     });
-    if (r.promo && typeof r.promo === 'object' && r.promo.value !== '' && r.promo.value != null) {
-      const type: ProductPromo['type'] = ['price', 'percent', 'amount'].includes(r.promo.type) ? r.promo.type : 'price';
-      const value = Number(r.promo.value);
-      if (!Number.isFinite(value) || value <= 0 || Math.round(value * 100) !== value * 100) errors.promo = 'Enter the promotion, e.g. 8 (price), 10 (% off) or 2 (RM off).';
-      else if (type === 'percent' && value > 100) errors.promo = 'A percentage can be at most 100.';
-      const startAt = iso(r.promo.startAt, 'promo', errors), endAt = iso(r.promo.endAt, 'promo', errors);
-      if (startAt && endAt && endAt <= startAt) errors.promo = 'The promotion must end after it starts.';
-      promo = { type, value: Number.isFinite(value) ? value : 0, startAt, endAt, label: str(r.promo.label, 30) || 'Promo' };
-      const base = variations.length ? Math.min(...variations.map((v) => v.price)) : regular;
-      if (type === 'price' && base != null && value >= base && !errors.promo) errors.promo = `The promotional price must be lower than the normal price (RM${base}).`;
-    }
+    promo = cleanPromo(r.promo, variations.length ? Math.min(...variations.map((v) => v.price)) : regular, errors);
   }
 
   const slugs = new Set(a.products.map((x) => x.slug));
@@ -215,7 +219,7 @@ function priceChanges(a: Product, b: Product) {
   const out: string[] = [];
   const fmt = (p: Product) => productPrices(p, null, 0).map((l) => `${l.id === 'base' ? '' : l.label + ' '}RM${l.regular}`).join(', ') || 'none';
   if (fmt(a) !== fmt(b)) out.push(`Price: ${fmt(a)} → ${fmt(b)}`);
-  const pr = (p: Product) => (p.promo ? `${p.promo.type === 'price' ? `RM${p.promo.value}` : p.promo.type === 'percent' ? `${p.promo.value}% off` : `RM${p.promo.value} off`}${p.promo.endAt ? ` until ${p.promo.endAt.slice(0, 10)}` : ''}` : 'none');
+  const pr = (p: Product) => promoText(p.promo);
   if (pr(a) !== pr(b)) out.push(`Promotion: ${pr(a)} → ${pr(b)}`);
   return out;
 }

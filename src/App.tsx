@@ -4,6 +4,7 @@ import Home from './pages/Home';
 import { AllCollections, CollectionPage, SubCategoryPage } from './pages/Collections';
 import DesignPage from './pages/Design';
 import { DivisionPage, ProductPage, ShopPage } from './pages/Shop';
+import { BundlePage, PackagesPage } from './pages/Packages';
 import { About, Contact, CustomDesign, HowToOrder, Terms } from './pages/Info';
 import NotFound from './pages/NotFound';
 import OrderPage from './order/OrderPage';
@@ -23,6 +24,8 @@ export default function App() {
         <Route path="products" element={<ShopPage />} />
         <Route path="products/:division" element={<DivisionPage />} />
         <Route path="products/:division/:product" element={<ProductPage />} />
+        <Route path="packages" element={<PackagesPage />} />
+        <Route path="packages/:slug" element={<BundlePage />} />
         <Route path="about" element={<About />} />
         <Route path="how-to-order" element={<HowToOrder />} />
         <Route path="custom-design" element={<CustomDesign />} />

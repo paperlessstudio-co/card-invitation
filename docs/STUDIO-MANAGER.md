@@ -23,7 +23,7 @@ nothing to update. Links to the website (like "Preview on website") open in a sm
   orders in production; **+ Record custom order** for customers who ordered by DM), **Delivery Management** (final
   files → paste Google Drive link → Mark delivered)
 - **Payments:** Payment Management, Finance
-- **Design Management:** **Products & Divisions**, **Design Library**, Catalogue & Designs, Prices, Promotions & Discounts, Reviews
+- **Design Management:** **Products & Divisions**, **All-in-One Packages**, **Design Library**, Catalogue & Designs, Prices, Promotions & Discounts, Reviews
 - **Settings:** Message Templates, Notifications & Activity, Website Stats
 
 ### Workflow on each order
@@ -78,6 +78,26 @@ you switch it on** (the switch at the top of Products & Divisions):
 * **Canva templates:** each design needs its **Canva template link** before it can be published. Customers only see
   the link after you approve their payment; it is never shown on the website.
 * **QR Guestbook Design** is the QR code design only (it links to the customer's own guestbook form).
+
+### All-in-One Packages
+
+**All-in-One Packages** (Design Management) holds your matching sets: A Engagement Essentials RM49, B Wedding
+Essentials RM69, C Complete Wedding Kit RM99, D Premium Wedding Experience RM149, E Birthday Celebration Kit RM49.
+They start **Hidden**. They appear on the website with the other products (same switch).
+
+* **Status:** Hidden (not on the website) · Coming Soon (shown with a placeholder, no price, can't be ordered) ·
+  Available (price, what's inside, Order via Threads). A package can only be **Available when every product inside it
+  is Available**; the orange line says what's missing. If a product inside stops being Available, the website shows
+  the package as Coming Soon (marked **Shown as Coming Soon** here).
+* **Edit:** letter (Package A…), name, short line, description, price (the same for every design), a promotion with
+  start and end dates, picture, what's inside (+ Add a product; for invitations choose Static, Video or Static +
+  Video; ✕ removes), extras suggested with it, labels. The box under the price shows what the items are worth
+  bought separately and the saving as you type.
+* **Saving:** worked out from today's prices (each item's cheapest design or option, promotions included). Customers
+  only see "you save RMx" when every item has a price and the package really costs less; otherwise nothing is said.
+* **Preview on website ↗** opens `/packages` for you only. Delete works only when the package isn't Available
+  (to take it off the website but keep it, set it to Hidden).
+
 
 ### Full backup
 **Finance → Backups → Download full backup** saves everything in the Studio Manager (orders, customers, money,

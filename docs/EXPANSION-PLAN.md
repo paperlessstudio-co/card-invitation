@@ -236,6 +236,30 @@ Also fixed: the footer's Threads handle overflowed by 22 px on tablets (768–82
 Tests: `npm run test:products` now 127 checks (switch, preview, customer pages, privacy, phone/tablet layout); all
 existing suites pass.
 
+## Phase 4 result (2026-12-19)
+
+Built (behind the same switch, still OFF): **All-in-One packages**.
+* Database: schema v8 adds the table `bundles` (additive). Packages A–E are added once, **Hidden**, with the items
+  of section 4 (A and E at RM49 with the extra products the owner chose). Nothing else changes; invitation prices are
+  untouched.
+* Admin → **All-in-One Packages** (Design Management): create/edit/delete (not while Available), letter, name,
+  short line, description, price (one price for every design), promotion (price / % off / RM off, start and end
+  dates), picture, items (product + invitation part Static / Video / Static + Video, or one of a product's options),
+  suggested extras, labels, order. Statuses Hidden / Coming Soon / Available: Available only when every product
+  inside is Available (server check); if one stops being Available the website shows the package as Coming Soon.
+  Price changes on an Available package ask first; every change is in the activity log.
+* Worth and saving: each item's cheapest design or option bought on its own at today's prices (promotions
+  included). The saving is shown only for an Available package when every item has a price and the package costs
+  less. The admin always sees the worth, or why no saving is shown.
+* Website: `/packages` and `/packages/<slug>` (placeholder or real picture, no price on Coming Soon cards, what's
+  inside with links, "Worth RMx bought separately · you save RMy", Order via Threads with a ready message, Coming
+  Soon box, optional extras = only Available products not inside), a packages section on /products, a home tile,
+  phone-menu link, titles, sitemap, 404 for hidden/unknown packages.
+* Tests: `npm run test:products` now 198 checks; all suites pass (studio 166, orders 212, e2e 44, cardfill 8).
+* Note for the owner: at today's prices (Combo promo RM10 ON) the items of **Package B** are worth RM70 bought
+  separately, so B saves only RM1 (A RM6, C RM21, D RM26, E RM6). With the Combo at its normal RM15 every package
+  saves RM5 more. Prices are the owner's call; nothing was changed.
+
 ## 6. Backup and rollback plan
 
 * **Before the first deploy**: a full D1 export (`npx wrangler d1 export paperless-orders --remote --output

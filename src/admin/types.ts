@@ -1,6 +1,7 @@
 import type { Design, PackageDef, AddonDef, CustomPricing, Promotion } from '../data/catalogue';
 import type { Collection } from '../data/collections';
-import type { Division, LibraryDesign, LibraryPrivate, Product, ProductField, ProductPrivate, ProductStatus } from '../data/products';
+import type { BundleValue } from '../data/packages';
+import type { Bundle, BundleStatus, Division, LibraryDesign, LibraryPrivate, Product, ProductField, ProductPrivate, ProductStatus } from '../data/products';
 
 export interface Pricing { packages: PackageDef[]; addons: AddonDef[]; custom: CustomPricing }
 export type AdminDesign = Design & { _created: string; _updated: string; _published: string | null };
@@ -45,3 +46,12 @@ export interface AdminProducts {
   live: boolean; now: string; divisions: Division[]; products: AdminProduct[]; designs: AdminLibraryDesign[];
   categories: { slug: string; code: string; name: string; status?: string }[]; codes: string[]; fields: ProductField[];
 }
+
+/* ---------------- All-in-One packages (expansion Phase 4) ---------------- */
+export interface AdminBundle extends Bundle {
+  /** What it still needs before it can be Available ([] = ready), and the status customers see. */
+  problems: string[]; shown: BundleStatus;
+  /** Worth of the items bought separately at today's prices, and the saving (null when it can't be shown). */
+  worth: BundleValue;
+}
+export interface AdminBundles { bundles: AdminBundle[]; invitationParts: { id: string; label: string }[]; now: string }

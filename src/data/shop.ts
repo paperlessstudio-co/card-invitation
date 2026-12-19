@@ -5,7 +5,8 @@
  */
 import { collectionBySlug } from './collections';
 import { designsIn, designsInSub, expansion, money, priceFrom, subPath, type Design } from './catalogue';
-import { productFrom, productPrices, type Division, type LibraryDesign, type Picture, type Product } from './products';
+import { bundleLabel, bundlePrice, bundleSuggestions, bundleValue, itemName } from './packages';
+import { productFrom, productPrices, type Bundle, type Division, type LibraryDesign, type Picture, type Product } from './products';
 
 /** True when the website shows the new divisions and products. */
 export const shopOn = () => !!expansion;
@@ -96,3 +97,33 @@ export function productCustomMessage(p: Product, d?: LibraryDesign | null) {
   ].join('\n');
 }
 
+
+/* ================= All-in-One packages (Phase 4) ================= */
+
+/** Packages customers can see (never Hidden ones), in the studio's order. */
+export const shopBundles = (): Bundle[] => (expansion?.bundles ?? []).slice().sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
+export const bundleBySlug = (slug: string) => shopBundles().find((b) => b.slug === slug);
+export const bundlePath = (b: Bundle | string) => `/packages/${typeof b === 'string' ? b : b.slug}`;
+
+/** Worth bought separately and the saving, at today's prices (saving null = not shown). */
+export const bundleWorth = (b: Bundle) => bundleValue(b, expansion?.products ?? [], expansion?.designs ?? []);
+/** The saving shown to customers: only for an Available package whose saving is exact and above zero. */
+export const bundleSaving = (b: Bundle) => (b.status === 'available' ? bundleWorth(b).saving : null);
+export const bundleItemNames = (b: Bundle) => b.items.map((i) => itemName(i, expansion?.products ?? []));
+/** Extras for a package: Available products that aren't inside it. */
+export const bundleExtras = (b: Bundle) => bundleSuggestions(b, expansion?.products ?? []);
+
+/** Enquiry message for a package (copied for Threads). */
+export function bundleMessage(b: Bundle) {
+  const price = bundlePrice(b);
+  return [
+    "Hi Paperless Studio! I'm interested in this package.",
+    '',
+    `Package: ${bundleLabel(b)}`,
+    ...(price ? [`Price: ${money(price.price)}${price.price < price.regular ? ' (Promo)' : ''}`] : []),
+    `Includes: ${bundleItemNames(b).join(', ')}`,
+    'Event date: ',
+    '',
+    "I'd like to choose the designs and know the next steps. Thank you!",
+  ].join('\n');
+}

@@ -96,6 +96,37 @@ export interface LibraryDesign {
 /** Design details only the studio sees: the Canva template link of an editable template. */
 export interface LibraryPrivate { canvaLink?: string }
 
+/* ================= All-in-One packages (Phase 4) ================= */
+
+/** Package statuses: set only by the studio; Available only when every product inside is Available. */
+export type BundleStatus = 'coming_soon' | 'available' | 'hidden';
+export const BUNDLE_STATUSES: BundleStatus[] = ['coming_soon', 'available', 'hidden'];
+
+/**
+ * One thing inside a package: a product (any of its designs), with the invitation package for invitation products
+ * (image / video / video-image = Static + Video) or one of the product's options.
+ */
+export interface BundleItem { product: string; pkg?: string; variation?: string }
+
+export interface Bundle {
+  slug: string;
+  /** Short label, e.g. "A" → "Package A". Optional. */
+  code: string;
+  name: string;
+  short: string;
+  description: string;
+  status: BundleStatus;
+  sort: number;
+  price: number | null;
+  promo: ProductPromo | null;
+  items: BundleItem[];
+  /** Products suggested with the package (only Available ones that aren't inside it are ever shown). */
+  recommends: string[];
+  labels: Label[];
+  featured: boolean;
+  cover?: Picture | null;
+}
+
 /** What the website gets (only when the expansion is switched on, or in the admin's preview). */
 export interface ExpansionData {
   live: boolean;
@@ -103,6 +134,8 @@ export interface ExpansionData {
   /** Products customers can see, with their status as shown on the website (never "hidden"). */
   products: Product[];
   designs: LibraryDesign[];
+  /** Packages customers can see, with their status as shown (never "hidden"). */
+  bundles?: Bundle[];
 }
 
 /* ================= order details a product can ask for ================= */
@@ -144,7 +177,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 export const promoRunning = (p: ProductPromo | null | undefined, at = Date.now()) =>
   !!p && p.value > 0 && (!p.startAt || Date.parse(p.startAt) <= at) && (!p.endAt || Date.parse(p.endAt) > at);
 
-const afterPromo = (p: ProductPromo, before: number) =>
+export const afterPromo = (p: ProductPromo, before: number) =>
   Math.max(0, round2(p.type === 'price' ? Math.min(before, p.value) : p.type === 'percent' ? before * (1 - p.value / 100) : before - p.value));
 
 export interface ProductPrice { id: string; label: string; regular: number; price: number }

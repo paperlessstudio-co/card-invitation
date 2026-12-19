@@ -131,6 +131,7 @@ export async function ensureSchema(env: Env) {
   if (v < 5) await migrateV5(env);
   if (v < 6) await migrateV6(env);
   if (v < 7) await migrateV7(env);
+  if (v < 8) await migrateV8(env);
   schemaReady = true;
 }
 
@@ -233,6 +234,16 @@ async function migrateV7(env: Env) {
       data TEXT NOT NULL, private TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL, updated_at TEXT NOT NULL, published_at TEXT)`),
     env.DB.prepare(`CREATE INDEX IF NOT EXISTS library_designs_product ON library_designs (product, status)`),
     env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '7')`),
+  ]);
+}
+
+/** v8 (expansion Phase 4): All-in-One packages. Only adds a table. */
+async function migrateV8(env: Env) {
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS bundles (
+      slug TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'hidden', sort INTEGER NOT NULL DEFAULT 0,
+      data TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`),
+    env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '8')`),
   ]);
 }
 

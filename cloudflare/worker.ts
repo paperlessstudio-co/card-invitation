@@ -21,10 +21,11 @@ import {
 import { fullBackup } from './backup';
 import {
   adminProducts, deleteLibraryDesign, deleteProduct, orderDivisions, orderLibrary, orderProducts, saveDivision, saveLibraryDesign, saveProduct, setExpansion,
-  setLibraryStatus, setProductStatus,
+  readInvitations, readProducts, setLibraryStatus, setProductStatus,
 } from './products';
+import { adminBundles, deleteBundle, orderBundles, saveBundle, setBundleStatus } from './bundles';
 import {
-  adminCatalogue, catalogueApi, catalogueChanged, ensureCatalogueSeeded, expirePromotions, orderCategories, orderDesigns, previewCatalogue, promotionAction, saveCategory, saveDesign,
+  adminCatalogue, catalogueApi, catalogueChanged, useLiveCatalogue, ensureCatalogueSeeded, expirePromotions, orderCategories, orderDesigns, previewCatalogue, promotionAction, saveCategory, saveDesign,
   savePricing, savePromotion, saveSubs, setDesignSub, serveMedia, servePage, setCategoryStatus, setDesignStatus, sitemap, uploadMedia,
 } from './catalogue';
 
@@ -90,9 +91,10 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
     if (m === 'POST' && p === '/api/admin/backups') return backupNow(env);
     if (m === 'GET' && p === '/api/admin/backup/full') return fullBackup(env);
     // Products, divisions and the Design Library (expansion). Every change refreshes the website's catalogue.
-    if (p.startsWith('/api/admin/products') || p.startsWith('/api/admin/divisions') || p.startsWith('/api/admin/library') || p === '/api/admin/expansion') {
+    if (p.startsWith('/api/admin/products') || p.startsWith('/api/admin/divisions') || p.startsWith('/api/admin/library') || p.startsWith('/api/admin/bundles') || p === '/api/admin/expansion') {
       await ensureCatalogueSeeded(env);
       if (m === 'GET' && p === '/api/admin/products') return adminProducts(env);
+      if (m === 'GET' && p === '/api/admin/bundles') return adminBundlesApi(env);
       if (m !== 'POST') throw new HttpError(404, 'Not found.');
       const res = await productsApi(req, env, p);
       if (res.ok) await catalogueChanged(env);
@@ -145,6 +147,13 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
   throw new HttpError(404, 'Not found.');
 }
 
+/** GET /api/admin/bundles — the All-in-One packages with what each still needs and its worth at today's prices. */
+async function adminBundlesApi(env: Env): Promise<Response> {
+  await useLiveCatalogue(env);
+  const [a, inv] = await Promise.all([readProducts(env), readInvitations(env)]);
+  return json({ ...await adminBundles(env, a, inv), now: new Date().toISOString() });
+}
+
 /** The admin's changes to products, divisions and the Design Library (POST only). */
 async function productsApi(req: Request, env: Env, p: string): Promise<Response> {
   let r: RegExpExecArray | null;
@@ -155,6 +164,9 @@ async function productsApi(req: Request, env: Env, p: string): Promise<Response>
   if (p === '/api/admin/library') return saveLibraryDesign(req, env, null);
   if (p === '/api/admin/library/order') return orderLibrary(req, env);
   if (p === '/api/admin/expansion') return setExpansion(req, env);
+  if (p === '/api/admin/bundles') return saveBundle(req, env, null);
+  if (p === '/api/admin/bundles/order') return orderBundles(req, env);
+  if ((r = /^\/api\/admin\/bundles\/([a-z0-9-]{1,80})(?:\/(status|delete))?$/.exec(p))) return r[2] === 'status' ? setBundleStatus(req, env, r[1]) : r[2] === 'delete' ? deleteBundle(env, r[1]) : saveBundle(req, env, r[1]);
   if ((r = /^\/api\/admin\/products\/([a-z0-9-]{1,80})(?:\/(status|delete))?$/.exec(p))) return r[2] === 'status' ? setProductStatus(req, env, r[1]) : r[2] === 'delete' ? deleteProduct(env, r[1]) : saveProduct(req, env, r[1]);
   if ((r = /^\/api\/admin\/divisions\/([a-z0-9-]{1,80})$/.exec(p))) return saveDivision(req, env, r[1]);
   if ((r = /^\/api\/admin\/library\/([A-Z]{2,5}\d{2,3})(?:\/(status|delete))?$/.exec(p))) return r[2] === 'status' ? setLibraryStatus(req, env, r[1]) : r[2] === 'delete' ? deleteLibraryDesign(env, r[1]) : saveLibraryDesign(req, env, r[1]);

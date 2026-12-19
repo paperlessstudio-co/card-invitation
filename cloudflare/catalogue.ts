@@ -15,6 +15,7 @@ import { bufferResponse } from './video';
 import { bool, fail, list, mediaPath, price, slugify, str } from './clean';
 import { publishedReviews } from './reviews';
 import { expansionData } from './products';
+import { publicBundles, readBundles } from './bundles';
 
 type Row = Record<string, any>;
 export type PromoState = 'active' | 'scheduled' | 'inactive' | 'expired' | 'archived';
@@ -222,7 +223,12 @@ export async function loadCatalogue(env: Env, preview = false): Promise<Catalogu
     ...(preview ? { preview: true } : {}),
     // The new divisions and products: only once the studio switches them on (or in the preview). If they can't
     // be read, the invitations still work exactly as before.
-    ...await expansionData(env, preview, a).then((expansion) => (expansion ? { expansion } : {}), (e) => { console.error('products unavailable', e); return {}; }),
+    ...await expansionData(env, preview, a).then(async (expansion) => {
+      if (!expansion) return {};
+      // The All-in-One packages: if they can't be read, the products still show.
+      const bundles = await readBundles(env).then((list) => publicBundles(list, expansion.products), (e) => { console.error('packages unavailable', e); return []; });
+      return { expansion: { ...expansion, bundles } };
+    }, (e) => { console.error('products unavailable', e); return {}; }),
   };
 }
 
@@ -277,6 +283,15 @@ function routeStatus(path: string, data: CatalogueData): { status: 200 | 404 | n
     if (!m[2]) return { status: 200, title: `${division.name} — paperless.co`, description: division.intro || division.short };
     const product = x.products.find((p) => p.slug === m![2] && p.division === division.slug && p.kind === 'product');
     return product ? { status: 200, title: `${product.name} — paperless.co`, description: product.short } : { status: 404 };
+  }
+  // The All-in-One packages (same switch; hidden packages are never in the data).
+  m = /^\/packages(?:\/([^/]+))?\/?$/.exec(path);
+  if (m) {
+    const list = data.expansion?.bundles ?? [];
+    if (!list.length) return { status: 404 };
+    if (!m[1]) return { status: 200, title: 'All-in-One Packages — paperless.co', description: 'Matching invitation and event sets by paperless.co, in one style and one price.' };
+    const b = list.find((x) => x.slug === m![1]);
+    return b ? { status: 200, title: `${b.code ? `Package ${b.code} · ` : ''}${b.name} — paperless.co`, description: b.short } : { status: 404 };
   }
   m = /^\/designs\/([^/]+)\/?$/.exec(path);
   if (m) {
@@ -349,7 +364,8 @@ export async function sitemap(env: Env, url: URL) {
     ...data.designs.map((d) => `/designs/${d.code.toLowerCase()}-${d.slug}`),
     ...(data.expansion ? ['/products',
       ...data.expansion.divisions.filter((d) => data.expansion!.products.some((p) => p.division === d.slug)).map((d) => `/products/${d.slug}`),
-      ...data.expansion.products.filter((p) => p.kind === 'product').map((p) => `/products/${p.division}/${p.slug}`)] : [])];
+      ...data.expansion.products.filter((p) => p.kind === 'product').map((p) => `/products/${p.division}/${p.slug}`),
+      ...(data.expansion.bundles?.length ? ['/packages', ...data.expansion.bundles.map((b) => `/packages/${b.slug}`)] : [])] : [])];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${escHtml(url.origin + p)}</loc></url>`).join('\n')}\n</urlset>\n`;
   return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=600' } });
 }

@@ -53,7 +53,8 @@ try {
 
   console.log('Security');
   for (const [m, p] of [['GET', '/api/admin/products'], ['POST', '/api/admin/products'], ['POST', '/api/admin/products/rsvp-card/status'], ['POST', '/api/admin/library'],
-    ['POST', '/api/admin/divisions/stationery'], ['POST', '/api/admin/expansion'], ['GET', '/api/admin/backup/full']]) {
+    ['POST', '/api/admin/divisions/stationery'], ['POST', '/api/admin/expansion'], ['GET', '/api/admin/backup/full'], ['GET', '/api/admin/bundles'], ['POST', '/api/admin/bundles'],
+    ['POST', '/api/admin/bundles/engagement-essentials/status']]) {
     const r = await fetch(BASE + p, { method: m, headers: { 'content-type': 'application/json' }, body: m === 'POST' ? '{}' : undefined });
     ok(r.status === 401, `${m} ${p} needs the admin login (${r.status})`);
   }
@@ -197,8 +198,8 @@ try {
   r = await api('/api/admin/backup/full');
   ok(r.status === 200 && /attachment; filename="paperless-full-backup-\d{4}-\d{2}-\d{2}\.json"/.test(r.headers.get('content-disposition')), 'downloads as a dated file');
   const b = r.data;
-  ok(b.kind === 'paperless-full-backup' && b.schema === '7', 'backup of schema 7');
-  ok(['orders', 'designs', 'categories', 'settings', 'products', 'library_designs', 'divisions', 'payments', 'events', 'activity'].every((t) => Array.isArray(b.tables[t])), 'has every business table');
+  ok(b.kind === 'paperless-full-backup' && b.schema === '8', 'backup of schema 8');
+  ok(['orders', 'designs', 'categories', 'settings', 'products', 'library_designs', 'divisions', 'bundles', 'payments', 'events', 'activity'].every((t) => Array.isArray(b.tables[t])), 'has every business table');
   ok(!('sessions' in b.tables) && !('rate_limits' in b.tables), 'sign-in sessions are left out');
   ok(b.tables.products.length === 28 && b.counts.designs === cat.designs.length, 'row counts match');
   ok((await api('/api/admin/activity')).text.includes('Full backup downloaded'), 'the download is in the activity log');
@@ -362,11 +363,157 @@ try {
   const sm = await (await fetch(BASE + '/sitemap.xml')).text();
   ok(sm.includes('/products/stationery/rsvp-card') && !sm.includes('save-the-date'), 'the sitemap lists product pages (not hidden ones)');
 
+  /* ---------- Phase 4: All-in-One packages ---------- */
+  console.log('Packages: starting data');
+  const bundles = async () => (await api('/api/admin/bundles')).data;
+  const bundle = async (slug) => (await bundles()).bundles.find((x) => x.slug === slug);
+  let bd = await bundles();
+  ok(bd.bundles.map((x) => `${x.code}:${x.name}:${x.price}`).join(' | ') === 'A:Engagement Essentials:49 | B:Wedding Essentials:69 | C:Complete Wedding Kit:99 | D:Premium Wedding Experience:149 | E:Birthday Celebration Kit:49', 'packages A–E with the brief’s prices (A and E kept at RM49)');
+  ok(bd.bundles.every((x) => x.status === 'hidden'), 'they all start Hidden (the studio publishes them)');
+  const itemsOf = (x) => x.items.map((i) => i.product + (i.pkg ? `(${i.pkg})` : '')).join(',');
+  ok(itemsOf(bd.bundles[0]) === 'engagement-invitation(video-image),save-the-date,thank-you-card,rsvp-card,direction-card', 'A = Static + Video engagement invitation, Save the Date, Thank You, RSVP Card, Direction Card');
+  ok(itemsOf(bd.bundles[4]) === 'birthday-invitation(video-image),animated-poster,thank-you-card,save-the-date', 'E = Static + Video birthday invitation, Animated Poster, Thank You, Save the Date');
+  ok(itemsOf(bd.bundles[1]) === 'wedding-invitation(video-image),save-the-date,rsvp-card,thank-you-card,welcome-screen', 'B = Static + Video wedding invitation, Save the Date, RSVP Card, Thank You, Welcome Screen');
+  ok(itemsOf(bd.bundles[2]) === itemsOf(bd.bundles[1]) + ',wedding-menu,programme-card,qr-guestbook' && itemsOf(bd.bundles[3]) === itemsOf(bd.bundles[2]) + ',seating-chart,direction-card,countdown-video', 'C = B + Menu, Programme, QR Guestbook; D = C + Seating Chart, Direction Card, Countdown Video');
+  ok(/Not Available yet: .*Save the Date.*Direction Card/.test(bd.bundles[0].problems.join(' ')), 'A lists the products that aren’t Available yet');
+  ok(bd.bundles.every((x) => x.recommends.every((s) => !x.items.some((i) => i.product === s))), 'no package suggests what it already includes');
+  ok(!((await publicCat()).expansion.bundles ?? []).length && (await fetch(BASE + '/packages')).status === 404, 'Hidden packages are not on the website (/packages is 404)');
+  const catNow = (await api('/api/admin/catalogue')).data;
+  ok(catNow.pricing.packages.find((x) => x.id === 'video-image').price === 15, 'invitation prices are unchanged');
+
+  console.log('Packages: status rules');
+  r = await api('/api/admin/bundles/engagement-essentials/status', { status: 'available' });
+  ok(r.status === 422 && /Not Available yet/.test(r.data.error), 'a package with products that aren’t Available can’t be made Available');
+  r = await api('/api/admin/bundles/engagement-essentials/status', { status: 'coming_soon' });
+  ok(r.status === 200, 'it can be shown as Coming Soon');
+  ok(await until(async () => (await publicCat()).expansion.bundles?.some((x) => x.slug === 'engagement-essentials' && x.status === 'coming_soon'), 'A public'), 'the website shows it as Coming Soon');
+  ok((await fetch(BASE + '/packages/engagement-essentials')).status === 200 && (await fetch(BASE + '/packages/wedding-essentials')).status === 404, 'its page is live; Hidden ones stay 404');
+
+  console.log('Packages: checks on what the studio sends');
+  const duo = { name: 'Test Trio', code: 'T', short: 'Three things', price: 30, items: [{ product: 'wedding-invitation', pkg: 'video-image' }, { product: 'thank-you-card' }, { product: 'rsvp-card' }], recommends: ['wedding-templates', 'wedding-menu', 'rsvp-card'] };
+  r = await api('/api/admin/bundles', { bundle: { ...duo, name: 'Wedding Essentials' } });
+  ok(r.status === 422 && r.data.fields?.name, 'two packages can’t share a name');
+  r = await api('/api/admin/bundles', { bundle: { ...duo, code: 'A' } });
+  ok(r.status === 422 && r.data.fields?.code, 'two packages can’t share a letter');
+  r = await api('/api/admin/bundles', { bundle: { ...duo, items: [...duo.items, { product: 'nope' }] } });
+  ok(r.status === 422, 'an unknown product is refused');
+  r = await api('/api/admin/bundles', { bundle: { ...duo, items: [...duo.items, { product: 'thank-you-card' }] } });
+  ok(r.status === 422 && /twice/.test(r.data.error), 'the same product twice is refused');
+  r = await api('/api/admin/bundles', { bundle: { ...duo, items: [{ product: 'wedding-invitation', pkg: 'bogus' }, { product: 'thank-you-card' }] } });
+  ok(r.status === 422, 'an unknown invitation part is refused');
+  r = await api('/api/admin/bundles', { bundle: { ...duo, items: [{ product: 'photo-slideshow', variation: 'nope' }, { product: 'thank-you-card' }] } });
+  ok(r.status === 422, 'an option the product doesn’t have is refused');
+  r = await api('/api/admin/bundles', { bundle: { ...duo, promo: { type: 'price', value: 40 } } });
+  ok(r.status === 422 && /lower/.test(r.data.error), 'a promotional price above the package price is refused');
+  r = await api('/api/admin/bundles', { bundle: duo, status: 'available' });
+  ok(r.status === 200 && r.data.slug === 'test-trio', 'a new package can be added');
+  let tt = await bundle('test-trio');
+  ok(tt.status === 'hidden', 'it starts Hidden, even when sent as Available');
+  ok(tt.recommends.join() === 'wedding-templates,wedding-menu', 'a product inside the package is dropped from its suggestions');
+
+  console.log('Packages: worth and saving');
+  const invLine = tt.worth.lines[0].price;
+  ok(typeof invLine === 'number' && invLine > 0, `the invitation is worth its cheapest design (${invLine})`);
+  ok(tt.worth.lines[1].price === 10 && tt.worth.lines[2].price === 16.2, 'Thank You RM10, RSVP RM16.20 (cheapest design, promotion included)');
+  const value = Math.round((invLine + 10 + 16.2) * 100) / 100;
+  ok(tt.worth.value === value && tt.worth.saving === Math.round((value - 30) * 100) / 100, `worth RM${value}, saves RM${tt.worth.saving}`);
+  r = await api('/api/admin/bundles/test-trio/status', { status: 'available' });
+  ok(r.status === 200, 'every product inside is Available, so it can be made Available');
+  ok(await until(async () => (await publicCat()).expansion.bundles?.some((x) => x.slug === 'test-trio' && x.status === 'available'), 'trio public'), 'and it is on the website as Available');
+  r = await api('/api/admin/bundles/test-trio', { bundle: { ...duo, price: 60 } });
+  ok(r.status === 409 && r.data.confirm && /RM30.*→ RM60/.test(r.data.changes.join()), 'changing the price of an Available package asks first');
+  r = await api('/api/admin/bundles/test-trio', { bundle: { ...duo, price: 60 }, confirmPrices: true });
+  tt = await bundle('test-trio');
+  ok(r.status === 200 && tt.price === 60 && tt.worth.saving === null && tt.worth.value === value, 'a package that costs more than its items shows no saving');
+  r = await api('/api/admin/bundles/test-trio', { bundle: { ...duo, items: [...duo.items, { product: 'wedding-menu' }] }, confirmPrices: true });
+  ok(r.status === 422 && /Coming Soon first/.test(r.data.error), 'an Available package can’t take a product that isn’t Available');
+  const soon = new Date(Date.now() + 3 * 86400000).toISOString(), past = new Date(Date.now() - 86400000).toISOString();
+  r = await api('/api/admin/bundles/test-trio', { bundle: { ...duo, promo: { type: 'price', value: 25, startAt: soon } }, confirmPrices: true });
+  tt = await bundle('test-trio');
+  ok(r.status === 200 && tt.worth.price.price === 30, 'a promotion that starts later doesn’t lower the price yet');
+  r = await api('/api/admin/bundles/test-trio', { bundle: { ...duo, promo: { type: 'price', value: 25, endAt: past } }, confirmPrices: true });
+  ok((await bundle('test-trio')).worth.price.price === 30, 'an ended promotion doesn’t either');
+  r = await api('/api/admin/bundles/test-trio', { bundle: { ...duo, promo: { type: 'amount', value: 5, endAt: soon, label: 'Launch' } }, confirmPrices: true });
+  tt = await bundle('test-trio');
+  ok(tt.worth.price.price === 25 && tt.worth.price.regular === 30 && tt.worth.saving === Math.round((value - 25) * 100) / 100, 'a running promotion (RM5 off) lowers the price and the saving follows');
+  ok((await api('/api/admin/activity')).text.includes('Package T · Test Trio'), 'package changes are in the activity log');
+
+  console.log('Packages: a product inside stops being Available');
+  await api('/api/admin/products/thank-you-card/status', { status: 'coming_soon' });
+  tt = await bundle('test-trio');
+  ok(tt.status === 'available' && tt.shown === 'coming_soon' && /Thank You Card/.test(tt.problems.join()), 'the admin sees “Available, shown as Coming Soon” and why');
+  ok(await until(async () => (await publicCat()).expansion.bundles?.find((x) => x.slug === 'test-trio')?.status === 'coming_soon', 'trio soon'), 'the website shows it as Coming Soon (can’t be bought)');
+  await api('/api/admin/products/thank-you-card/status', { status: 'available' });
+  ok(await until(async () => (await publicCat()).expansion.bundles?.find((x) => x.slug === 'test-trio')?.status === 'available', 'trio back'), 'and Available again once the product is');
+
+  console.log('Packages: order and delete');
+  r = await api('/api/admin/bundles/test-trio/delete', {});
+  ok(r.status === 409, 'an Available package can’t be deleted');
+  await api('/api/admin/bundles', { bundle: { name: 'Throwaway', price: 5, items: [{ product: 'rsvp-card' }] } });
+  r = await api('/api/admin/bundles/throwaway/delete', {});
+  ok(r.status === 200 && !(await bundle('throwaway')), 'a Hidden package can be deleted');
+  const order = (await bundles()).bundles.map((x) => x.slug);
+  r = await api('/api/admin/bundles/order', { slugs: ['test-trio', ...order.filter((s) => s !== 'test-trio')] });
+  ok(r.status === 200 && (await bundles()).bundles[0].slug === 'test-trio', 'packages can be reordered');
+  ok((await (await fetch(BASE + '/sitemap.xml')).text()).includes('/packages/test-trio'), 'the sitemap lists package pages');
+
+  console.log('Packages: what customers see');
+  res = await cp.goto(BASE + '/packages', { waitUntil: 'networkidle' });
+  ok(res.status() === 200 && (await cp.title()).startsWith('All-in-One Packages'), '/packages is a live page with its own title');
+  ok((await cp.locator('[data-bundle]').count()) === 2, 'only the packages that aren’t Hidden');
+  const aCard = cp.locator('[data-bundle="engagement-essentials"]');
+  ok(await aCard.locator('[data-placeholder]').isVisible() && /Coming soon/i.test(await aCard.innerText()) && !/RM49/.test(await aCard.innerText()), 'a Coming Soon package: branded placeholder, no price');
+  const tCard = cp.locator('[data-bundle="test-trio"]');
+  ok(/RM25/.test(await tCard.innerText()) && /save rm\d/i.test(await tCard.getByTestId('bundle-saving').innerText()), 'an Available package: its price and the exact saving');
+  await shot(cp, 'packages-desktop');
+  await cp.goto(BASE + '/packages/test-trio', { waitUntil: 'networkidle' });
+  ok((await cp.getByTestId('bundle-items').locator('li').count()) === 3, 'its page lists what’s inside');
+  ok(/Wedding Invitation \(Static \+ Video\)/.test(await cp.getByTestId('bundle-items').innerText()), 'with the invitation part');
+  ok(new RegExp(`Worth RM${String(value).replace('.', '\\.')}`).test(await cp.getByTestId('bundle-worth').innerText()), 'and what it’s worth bought separately');
+  ok(/until/.test(await cp.getByTestId('bundle-price').innerText()), 'the promotion’s end date is shown');
+  const [pop3] = await Promise.all([cp.waitForEvent('popup'), cp.getByTestId('bundle-actions').getByRole('link', { name: /^Order .* via Threads/ }).click()]);
+  await pop3.close();
+  const bmsg = await cp.locator('[data-order-dialog] textarea').inputValue();
+  ok(/Package: Package T · Test Trio/.test(bmsg) && /Price: RM25 \(Promo\)/.test(bmsg) && /Includes: Wedding Invitation \(Static \+ Video\), Digital Thank You Card, Digital RSVP Card/.test(bmsg), 'Order via Threads copies the package, price and what it includes');
+  await cp.keyboard.press('Escape');
+  const ex = cp.getByTestId('suggestions');
+  ok(await ex.locator('[data-product="wedding-templates"]').isVisible() && !(await ex.locator('[data-product="wedding-menu"]').count()) && !(await ex.locator('[data-product="rsvp-card"]').count()), 'extras: only Available products that aren’t inside (skippable, no pop-up)');
+  await shot(cp, 'package-desktop');
+  await cp.goto(BASE + '/packages/engagement-essentials', { waitUntil: 'networkidle' });
+  ok(await cp.getByTestId('coming-soon').isVisible() && !(await cp.getByTestId('bundle-actions').getByRole('link', { name: /Order/ }).count()), 'a Coming Soon package has no order button');
+  ok(!(await cp.getByTestId('bundle-worth').count()), 'and no saving claim');
+  await cp.goto(BASE + '/products', { waitUntil: 'networkidle' });
+  ok(await cp.getByTestId('packages-section').isVisible(), '/products shows the packages');
+  await cp.goto(BASE + '/', { waitUntil: 'networkidle' });
+  ok(await cp.getByTestId('home-packages').isVisible(), 'the home page has a packages tile');
+
+  console.log('Packages page (Studio Manager)');
+  await page.goto(BASE + '/admin?view=packages', { waitUntil: 'networkidle' });
+  await page.locator('[data-bundle="test-trio"]').waitFor();
+  ok((await page.locator('[data-bundle]').count()) === 6, 'all packages listed');
+  ok(/saves RM/.test(await page.locator('[data-bundle="test-trio"]').getByTestId('worth').innerText()), 'with worth and saving');
+  await page.locator('[data-bundle="wedding-essentials"]').getByTestId('status').selectOption('available');
+  await alert('can’t be sold yet');
+  ok(true, 'making an unready package Available is refused with a reason');
+  await shot(page, 'packages-admin-desktop');
+  await page.locator('[data-bundle="engagement-essentials"]').getByRole('button', { name: 'Edit' }).click();
+  ok((await dlg.getByTestId('bundle-items').locator('li').count()) === 5, 'the editor shows what’s inside');
+  await dlg.getByLabel('Package price').fill('55');
+  ok(/RM55/.test(await dlg.getByTestId('bundle-check').innerText()), 'the price check updates as you type');
+  await dlg.getByRole('button', { name: 'Remove Digital Direction Card' }).click();
+  await dlg.getByTestId('add-item').selectOption('welcome-screen');
+  ok((await dlg.getByTestId('bundle-items').locator('[data-item="welcome-screen"]').count()) === 1, 'products can be added and removed');
+  await page.getByTestId('save-bundle').click();
+  await toast('Changes saved');
+  const aNow = await bundle('engagement-essentials');
+  ok(aNow.price === 55 && aNow.items.some((i) => i.product === 'welcome-screen') && !aNow.items.some((i) => i.product === 'direction-card'), 'saved from the page');
+  await dlg.getByRole('button', { name: 'Close' }).click();
+
   console.log('Customer pages on a phone');
   const cph = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   const ph = await cph.newPage();
   ph.on('pageerror', (e) => errors.push('customer phone: ' + e.message));
-  for (const u of ['/products', '/products/stationery', '/products/stationery/rsvp-card', '/']) {
+  for (const u of ['/products', '/products/stationery', '/products/stationery/rsvp-card', '/packages', '/packages/test-trio', '/']) {
     await ph.goto(BASE + u, { waitUntil: 'networkidle' });
     const over = await ph.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(over <= 1, `${u}: no sideways scrolling on a phone (${over}px)`);
@@ -375,6 +522,7 @@ try {
   await ph.goto(BASE + '/', { waitUntil: 'networkidle' });
   await ph.getByRole('button', { name: 'Open menu' }).click();
   ok(await ph.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'Digital Stationery' }).waitFor({ timeout: 5000 }).then(() => true, () => false), 'the phone menu lists the divisions');
+  ok(await ph.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'All-in-One Packages' }).isVisible(), 'and the packages');
   for (const w of [768, 1024]) {
     const t = await browser.newContext({ viewport: { width: w, height: 900 } });
     const tp = await t.newPage();
@@ -390,7 +538,7 @@ try {
   await phone.addCookies([{ name: cookie.split('=')[0], value: cookie.split('=').slice(1).join('='), url: BASE }]);
   const pp = await phone.newPage();
   pp.on('pageerror', (e) => errors.push('phone: ' + e.message));
-  for (const v of ['products', 'library']) {
+  for (const v of ['products', 'packages', 'library']) {
     await pp.goto(BASE + `/admin?view=${v}`, { waitUntil: 'networkidle' });
     await pp.getByRole('heading', { level: 1 }).waitFor();
     const over = await pp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

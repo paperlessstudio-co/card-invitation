@@ -5,8 +5,9 @@ import { labelText, money } from '../data/catalogue';
 import { productPrices, productStatusText, type LibraryDesign, type Picture, type Product } from '../data/products';
 import {
   designsOf, divisionBySlug, divisionPath, invitationDesigns, productBySlug, productCustomMessage, productMessage, productPath, productPicture,
-  productPriceText, productsIn, shopDivisions, suggestionsFor,
+  productPriceText, productsIn, shopBundles, shopDivisions, suggestionsFor,
 } from '../data/shop';
+import { PackagesSection } from './Packages';
 import { asset, cx } from '../lib/util';
 import { useSeo } from '../lib/seo';
 import { OrderButton } from '../components/Order';
@@ -16,11 +17,12 @@ import { Icon, Reveal, SectionHeading } from '../components/ui';
 import NotFound from './NotFound';
 
 /** Branded placeholder for a product with no real design picture yet (never a made-up preview). */
-function Placeholder({ p, big = false }: { p: Product; big?: boolean }) {
+export function Placeholder({ p, big = false, kicker }: { p: { name: string; status: string }; big?: boolean; kicker?: string }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center bg-[linear-gradient(165deg,var(--color-ivory),var(--color-cream))] p-5 text-center" data-placeholder>
       <img src={asset('brand/logo-round-transparent.webp')} alt="" aria-hidden width={120} height={120} className={cx('opacity-70', big ? 'w-24' : 'w-14')} />
-      <p className={cx('mt-3 font-serif leading-tight text-mocha', big ? 'text-[1.6rem]' : 'text-[1.05rem]')}>{p.name}</p>
+      {kicker && <p className={cx('mt-3 uppercase tracking-[0.24em] text-ink-soft', big ? 'text-[0.7rem]' : 'text-[0.56rem]')}>{kicker}</p>}
+      <p className={cx('font-serif leading-tight text-mocha', kicker ? 'mt-1' : 'mt-3', big ? 'text-[1.6rem]' : 'text-[1.05rem]')}>{p.name}</p>
       {p.status === 'coming_soon' && <p className="mt-2 text-[0.6rem] uppercase tracking-[0.24em] text-ink-soft">Coming soon</p>}
     </div>
   );
@@ -79,8 +81,10 @@ export function ShopPage() {
         <p className="mt-6 max-w-xl text-[1.05rem] text-ink-soft">Invitations, stationery, event essentials and videos, all in the {site.name} style. Products marked <strong className="font-medium text-ink">Coming Soon</strong> are on their way.</p>
         <nav aria-label="Divisions" className="mt-8 flex flex-wrap gap-2">
           {divisions.map((d) => <a key={d.slug} href={`#${d.slug}`} className="btn btn-outline !min-h-9 !px-4 !py-2 text-[0.7rem]">{d.name}</a>)}
+          {shopBundles().length > 0 && <a href="#packages" className="btn btn-outline !min-h-9 !px-4 !py-2 text-[0.7rem]">Packages</a>}
         </nav>
       </section>
+      <PackagesSection />
       {divisions.map((d) => {
         const list = productsIn(d.slug);
         return (
@@ -302,6 +306,7 @@ export function ProductPage() {
 /** Home page: the divisions, when the studio has switched the new products on. */
 export function DivisionsTeaser() {
   const divisions = shopDivisions();
+  const bundles = shopBundles(), ready = bundles.filter((b) => b.status === 'available').length;
   if (!divisions.length) return null;
   return (
     <section className="container-x pb-24" data-testid="home-divisions">
@@ -326,6 +331,19 @@ export function DivisionsTeaser() {
             </Reveal>
           );
         })}
+        {bundles.length > 0 && (
+          <Reveal delay={(divisions.length % 3) * 80} className="bg-paper">
+            <Link to="/packages" className="group flex h-full flex-col p-7 lg:p-8" data-testid="home-packages">
+              <span className="font-serif text-[2.2rem] leading-none text-rose/80">{String(divisions.length + 1).padStart(2, '0')}</span>
+              <span className="mt-5 font-serif text-[1.6rem] leading-tight">All-in-One Packages</span>
+              <span className="mt-2 flex-1 text-[0.92rem] text-ink-soft">Matching sets in one style, at one price.</span>
+              <span className="mt-5 flex items-center justify-between text-[0.64rem] uppercase tracking-[0.2em] text-ink-soft">
+                <span>{ready ? `${ready} to order` : 'Coming soon'}{ready && ready < bundles.length ? ` · ${bundles.length - ready} soon` : ''}</span>
+                <Icon.arrow className="size-4 transition group-hover:translate-x-1" />
+              </span>
+            </Link>
+          </Reveal>
+        )}
       </div>
     </section>
   );

@@ -27,9 +27,10 @@ const Stats = lazy(() => import('./Stats'));
 const Studio = lazy(() => import('./Studio'));
 const Delivery = lazy(() => import('./Delivery'));
 const Products = lazy(() => import('./Products'));
+const Packages = lazy(() => import('./Packages'));
 const Library = lazy(() => import('./Library'));
 
-type View = 'overview' | 'checklist' | 'orders' | 'studio' | 'delivery' | 'payments' | 'requests' | 'customers' | 'calendar' | 'catalogue' | 'pricing' | 'promotions' | 'finance' | 'activity' | 'messages' | 'reviews' | 'stats' | 'products' | 'library';
+type View = 'overview' | 'checklist' | 'orders' | 'studio' | 'delivery' | 'payments' | 'requests' | 'customers' | 'calendar' | 'catalogue' | 'pricing' | 'promotions' | 'finance' | 'activity' | 'messages' | 'reviews' | 'stats' | 'products' | 'library' | 'packages';
 // The Studio Manager's sections (owner, 2026-12-19): overview, orders, production (AI Studio for standard catalogue
 // orders, Custom Orders made by hand, delivery), payments, designs and settings. View ids never change (old links work).
 const NAV: { group: string; items: [View, string, string][] }[] = [
@@ -37,7 +38,7 @@ const NAV: { group: string; items: [View, string, string][] }[] = [
   { group: 'Orders', items: [['orders', 'Order Management', '▤'], ['customers', 'Customers', '☺'], ['calendar', 'Calendar', '▦']] },
   { group: 'Production', items: [['studio', 'AI Studio', '✧'], ['requests', 'Custom Orders', '✎'], ['delivery', 'Delivery Management', '⇪']] },
   { group: 'Payments', items: [['payments', 'Payment Management', '◈'], ['finance', 'Finance', '∑']] },
-  { group: 'Design Management', items: [['products', 'Products & Divisions', '◇'], ['library', 'Design Library', '▣'], ['catalogue', 'Catalogue & Designs', '❀'], ['pricing', 'Prices', '¤'], ['promotions', 'Promotions & Discounts', '✦'], ['reviews', 'Reviews', '★']] },
+  { group: 'Design Management', items: [['products', 'Products & Divisions', '◇'], ['packages', 'All-in-One Packages', '▦'], ['library', 'Design Library', '▣'], ['catalogue', 'Catalogue & Designs', '❀'], ['pricing', 'Prices', '¤'], ['promotions', 'Promotions & Discounts', '✦'], ['reviews', 'Reviews', '★']] },
   { group: 'Settings', items: [['messages', 'Message Templates', '✉'], ['activity', 'Notifications & Activity', '◉'], ['stats', 'Website Stats', '↗']] },
 ];
 const MOBILE: [View, string, string][] = [['overview', 'Home', '⌂'], ['orders', 'Orders', '▤'], ['payments', 'Payments', '◈'], ['studio', 'Studio', '✧']];
@@ -164,7 +165,7 @@ function Shell({ onOut }: { onOut: () => void }) {
   const pages: Record<View, ReactNode> = {
     overview: <Overview go={go} />, checklist: <Checklist go={go} />, orders: <Orders />, studio: <Studio />, delivery: <Delivery />, catalogue: <Catalogue />, pricing: <Pricing />, promotions: <Promotions />,
     customers: <Customers />, payments: <Payments />, requests: <Requests />, calendar: <Calendar />, finance: <Finance />, activity: <Activity />, messages: <Messages />, reviews: <Reviews go={go} />, stats: <Stats />,
-    products: <Products />, library: <Library />,
+    products: <Products />, packages: <Packages />, library: <Library />,
   };
 
   return (
