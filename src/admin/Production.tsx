@@ -126,6 +126,13 @@ export function ProductionCard({ ref_, onOrderChanged }: { ref_: string; onOrder
               {F.has('venue_short') && <Input label={F.has('venue') ? 'Short venue (video cover)' : 'Venue (one short line, e.g. hall and town)'} value={card.venue_short} onChange={(v) => set('venue_short', v)} />}
             </div>
             {F.has('contacts') && <Pairs label="Contacts (“Untuk sebarang pertanyaan”)" warn={flagged.has('contacts')} max={6} rows={card.contacts} names={['Name', 'Phone']} blank={['', '']} onChange={(v) => set('contacts', v)} />}
+            {(F.has('map') || F.has('dress') || F.has('rsvp_by')) && (
+              <Two label="More details (optional, left off the card when empty)">
+                {F.has('map') && <Input label="Map link (Google Maps / Waze): QR code" value={card.map} onChange={(v) => set('map', v.trim())} placeholder="https://maps.app.goo.gl/…" />}
+                {F.has('dress') && <Input label="Dress code (Kod pakaian)" value={card.dress} onChange={(v) => set('dress', v)} />}
+                {F.has('rsvp_by') && <Input label="RSVP before (e.g. 31 Januari 2027)" value={card.rsvp_by} onChange={(v) => set('rsvp_by', v)} />}
+              </Two>
+            )}
             {hasVideo && F.has('omit_couple') && <label className="flex items-center gap-2 text-[0.86rem]"><input type="checkbox" checked={card.omit.includes('couple')} onChange={(e) => set('omit', e.target.checked ? ['couple'] : [])} /> Leave out the couple illustration scene (video)</label>}
             <Input label="What changed (optional, kept with the revision)" value={note} onChange={(v) => setNote(v)} placeholder="e.g. Customer asked: Majlis Bertandang" />
             <div className="flex flex-wrap gap-2">

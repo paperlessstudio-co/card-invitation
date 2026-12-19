@@ -84,7 +84,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 * Plan, costs and decisions: **docs/AI-STUDIO-PLAN.md**. Owner (2026-12-19): **no paid services, no AI** — the order's
   details go straight into the design's template by rules and the studio checks them. Never claim AI generation.
 * **Production from templates (Stage 2):** `src/order/cardfill.ts` (`TEMPLATES` = designs with a template: W04,
-  W05; `fillCard` rules + flags; `cleanCard`; `checkCard`), `cloudflare/production.ts` (schema v6 tables
+  W05, W06; `fillCard` rules + flags; `cleanCard`; `checkCard`), `cloudflare/production.ts` (schema v6 tables
   `card_revisions` (never overwritten) and `render_jobs` (unique running job per order); routes
   `GET/POST /api/admin/orders/:ref/production {action: save|refill|render|publish|cancel}`, `POST …/music`,
   `GET/POST /api/admin/renderer`, templates for the live preview at `/api/admin/studio-tpl/…` (signed in; the public
@@ -107,6 +107,9 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   The renderer serves templates at `http://template.local/` via Playwright routing (not file://). Fit long names by
   shrinking (and wrapping parents/venue) using layout widths (`offsetWidth`), never `getBoundingClientRect` (scaled).
   Check stills by eye against the catalogue `preview.mp4` and render one full draft before publishing.
+  W06: layers baked from `W06/cards.js` (lib.js with `window.MONO`), florals from its `build_florals.py` (rembg),
+  details card rows re-flow when map/dress/second time/contacts are missing; QR from `studio-tpl/qrcode.js` (MIT).
+  Fields `map` (https only), `dress`, `rsvp_by` are optional (left off when empty).
 * Workflow stages: `STANDARD_STAGES` / `CUSTOM_STAGES` / `deriveStage()` / `currentStage()` in `src/order/shared.ts`;
   server `cloudflare/workflow.ts` (`syncStage` after every order change: `orderDetail` covers all admin routes, plus
   submit, Track Order receipt and draft reply; `setStage` = hand-set stage, kept until the derived stage moves on).

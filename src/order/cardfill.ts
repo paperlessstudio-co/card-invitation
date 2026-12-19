@@ -8,7 +8,7 @@ import { isCoupleEvent } from './shared';
 
 /** Card fields a template can show. The editor shows only a design's own fields, and the checks only ask for them. */
 export type Field = 'names' | 'bin' | 'short' | 'monogram' | 'heading' | 'event_label' | 'child' | 'hosts' | 'parents2' | 'grandparents'
-  | 'date' | 'times' | 'venue' | 'venue_short' | 'contacts' | 'omit_couple';
+  | 'date' | 'times' | 'venue' | 'venue_short' | 'contacts' | 'omit_couple' | 'map' | 'dress' | 'rsvp_by';
 /** The page size of a template in CSS pixels and the scale it is rendered at (the file is w×scale by h×scale). */
 export interface Size { w: number; h: number; scale: number }
 export interface TemplateInfo {
@@ -37,6 +37,14 @@ export const TEMPLATES: Record<string, TemplateInfo> = {
     fields: {
       card: ['monogram', 'date', 'venue_short'],
       video: ['heading', 'names', 'short', 'monogram', 'child', 'hosts', 'parents2', 'date', 'venue_short'],
+    },
+  },
+  W06: {
+    name: 'Wedding Champagne Royale', products: ['card', 'video'], videoSeconds: 41.6,
+    card: { w: 1080, h: 1920, scale: 1 }, video: { w: 1080, h: 1920, scale: 1 },
+    fields: {
+      card: ['heading', 'names', 'monogram', 'date', 'venue_short'],
+      video: ['heading', 'names', 'short', 'monogram', 'event_label', 'child', 'hosts', 'parents2', 'date', 'times', 'venue_short', 'map', 'dress', 'rsvp_by', 'contacts'],
     },
   },
 };
@@ -71,6 +79,11 @@ export interface CardData {
   contacts: [string, string][];
   /** Scenes to leave out of the video (W04: "couple" = the couple illustration). */
   omit: string[];
+  /** Map link (Google Maps / Waze), shown as a QR code (W06). Empty = no QR. */
+  map: string;
+  /** Dress code ("Kod pakaian", W06) and the RSVP reply date (W06), both optional. */
+  dress: string;
+  rsvp_by: string;
 }
 
 export interface Flag { field: string; level: 'missing' | 'check'; text: string }
@@ -118,6 +131,7 @@ export function formatPhone(p: string) {
   return p.trim();
 }
 
+const MAP_RE = /https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|(?:www\.)?waze\.com|ul\.waze\.com)\S*/i;
 const PHONE_RE = /(\+?6?0\s?1[0-9][\s-]?\d{3,4}[\s-]?\d{3,4})/g;
 
 /** Contact names and numbers found anywhere in the customer's text ("Ali 012-3456789", "012 3456789 (Aminah)"). */
@@ -238,10 +252,11 @@ export function fillCard(o: OrderForFill): { card: CardData; flags: Flag[] } {
   if (/\d.*\d.*\d.*\d/.test(ev.time ?? '') && (ev.time ?? '').split(/\n|;|\//).length > 1) check('times', `The time text has more than one part: “${ev.time}”. Add a second line if needed.`);
 
   // Venue
-  const venue = venueLines(ev.venue ?? '');
+  const venueText = (ev.venue ?? '').replace(/https?:\/\/\S+/g, ' ').replace(/\s+,/g, ',').trim(); // a map link is not part of the address
+  const venue = venueLines(venueText);
   if (!venue.length) miss('venue', 'The venue is missing.');
   if (venue.length > 4) check('venue', 'The venue is long: it needs more than 4 lines. Shorten it.');
-  const vbits = (ev.venue ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  const vbits = venueText.split(',').map((x) => x.trim()).filter(Boolean);
   const venue_short = titleCase(vbits.filter((b) => !/^\d/.test(b) && !/^(no|lot|jalan|jln|lorong|taman)\b/i.test(b)).slice(0, 2).join(', ') || vbits[0] || '');
 
   // Contacts: from the wording and other notes.
@@ -253,6 +268,8 @@ export function fillCard(o: OrderForFill): { card: CardData; flags: Flag[] } {
   const notes = (ev.wording ?? '').replace(PHONE_RE, ' ').replace(new RegExp(contacts.map(([n]) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).filter(Boolean).join('|') || '(?!)', 'gi'), ' ').replace(/[\s,;:()\-–]+/g, ' ').trim();
   if (notes.length > 20) check('wording', 'The customer wrote their own wording or notes. Read them and change the card where needed.');
   if (ev.colours) check('colours', `Colour note from the customer: “${ev.colours}”.`);
+  // A map link anywhere in the customer's text (Google Maps / Waze) becomes the location QR on designs that have one.
+  const map = [ev.venue, ev.wording, ev.need].filter(Boolean).join(' ').match(MAP_RE)?.[0] ?? '';
 
   // Music (video)
   const pkg = o.pkg ?? '';
@@ -264,7 +281,7 @@ export function fillCard(o: OrderForFill): { card: CardData; flags: Flag[] } {
   const card: CardData = {
     heading: engagement ? 'Majlis Pertunangan' : 'Walimatulurus', event_label: label, first, second, child, short, monogram,
     hosts: [hosts[0] ?? '', hosts[1] ?? ''], parents2: brideSide ? [gp[0] ?? '', gp[1] ?? ''] : ['', ''], grandparents: ['', ''],
-    day, dd, month, yyyy, times, venue, venue_short, contacts: contacts.slice(0, 6), omit: [],
+    day, dd, month, yyyy, times, venue, venue_short, contacts: contacts.slice(0, 6), omit: [], map, dress: '', rsvp_by: '',
   };
   return { card, flags };
 }
@@ -284,6 +301,8 @@ export function cleanCard(raw: unknown): CardData {
     times: list(r.times, 3, 60), venue: Array.isArray(r.venue) ? r.venue.slice(0, 5).map((x: unknown) => s(x, 80)).filter(Boolean) : [],
     venue_short: s(r.venue_short, 80), contacts: list(r.contacts, 6, 40),
     omit: Array.isArray(r.omit) ? r.omit.filter((x: unknown) => x === 'couple') : [],
+    map: typeof r.map === 'string' && /^https:\/\/[^\s<>"]{4,300}$/.test(r.map.trim()) ? r.map.trim() : '',
+    dress: s(r.dress, 60), rsvp_by: s(r.rsvp_by, 40),
   };
 }
 

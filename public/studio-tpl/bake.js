@@ -9,10 +9,10 @@
       .then((b) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); })));
     return cache.get(url);
   };
-  /** fonts: [[family, style, weight, file in ../fonts/], …] */
+  /** fonts: [[family, style, weight, file], …]: a bare file name is in studio-tpl/fonts/, a path is relative to the page. */
   window.bakeSVG = async (svg, { fonts = [], scale = 2, base = '' } = {}) => {
     const faces = await Promise.all(fonts.map(async ([family, style, weight, file]) =>
-      `@font-face{font-family:'${family}';font-style:${style};font-weight:${weight};src:url(${await dataUrl(new URL('../fonts/' + file, location.href).href)}) format('woff2')}`));
+      `@font-face{font-family:'${family}';font-style:${style};font-weight:${weight};src:url(${await dataUrl(new URL(file.includes('/') ? file : '../fonts/' + file, location.href).href)}) format('woff2')}`));
     let s = svg.replace(/(<svg\b[^>]*>)/, `$1<style>${faces.join('')}</style>`);
     for (const ref of new Set([...s.matchAll(/href="((?!data:|#)[^"]+)"/g)].map((m) => m[1]))) {
       const d = await dataUrl(new URL(base + ref, location.href).href);
