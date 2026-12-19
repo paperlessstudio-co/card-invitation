@@ -269,6 +269,8 @@ export function CopyBtn({ text, label = 'Copy', className, onCopied }: { text: s
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** "12 Dec 2026" from YYYY-MM-DD. */
 export const day = (s?: string | null) => { if (!s || !/^\d{4}-\d{2}-\d{2}/.test(s)) return s || '—'; const [y, m, d] = s.slice(0, 10).split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
+/** "Sat, 2 Jan 2027": an event date with its day of the week. */
+export const dayLong = (s?: string | null) => { if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return day(s); const wd = new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }); return `${wd}, ${day(s)}`; };
 /** "12 Dec 2026, 9:42 pm" in Malaysia time from an ISO timestamp. */
 export const when = (iso?: string | null) => {
   if (!iso) return '—';

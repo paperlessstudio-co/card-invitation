@@ -16,7 +16,7 @@ try {
   if (el?.textContent) { applyCatalogue(JSON.parse(el.textContent) as CatalogueData); live = true; }
 } catch (e) { console.error('Could not read the live catalogue; showing the built-in one.', e); }
 
-// No right-click "Save image / Save video" on watermarked design pictures (they carry the SAMPLE watermark on screen
+// No right-click "Save image / Save video" on watermarked design pictures (they carry the PREVIEW watermark on screen
 // only; the files themselves are the clean web copies).
 document.addEventListener('contextmenu', (e) => {
   const t = e.target as Element | null;

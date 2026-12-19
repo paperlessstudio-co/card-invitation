@@ -3,10 +3,10 @@ import { asset, cx } from '../lib/util';
 import { Icon } from './ui';
 
 /** Text of the watermark on every design picture and video of the public website (owner, 2026-12-12). */
-export const WATERMARK = 'SAMPLE • paperlessstudio.co';
+export const WATERMARK = 'PREVIEW • paperlessstudio.co';
 
 /**
- * Small "SAMPLE • paperlessstudio.co" label laid over the centre of a design picture or video. Put it inside the
+ * Small "PREVIEW • paperlessstudio.co" label laid over the centre of a design picture or video. Put it inside the
  * positioned box that holds the picture (the picture is centred in that box, so the label sits on the artwork).
  * Taps go through it. `size`: sm on cards, md for the big previews.
  */

@@ -250,3 +250,53 @@ export const todayInMalaysia = (now = new Date()) => new Date(now.getTime() + 8 
 
 /** Order numbers: PS- + 6 characters without look-alikes (no 0/O, 1/I/L). */
 export const REF_PATTERN = /^PS-[2-9A-HJKMNP-Z]{6}$/;
+
+/* ---------------- studio workflow (owner, 2026-12-19) ---------------- */
+
+/**
+ * The studio's own production track for each order, separate for catalogue ("standard") orders and custom orders.
+ * It is worked out from what has really happened on the order (payment, draft files, revisions, approval, final
+ * files, Drive link, delivery), so it can never claim a step that didn't happen. The studio can also set it by hand;
+ * a hand-set stage holds until the next real change on the order. Customers never see it: Track Order keeps showing
+ * the customer-facing `progress` (CUSTOMER_STAGE).
+ */
+export const STANDARD_STAGES = ['Order Submitted', 'Payment Pending Verification', 'Payment Approved', 'AI Generating Invitation', 'Draft Ready',
+  'Draft Sent to Customer', 'Revision Requested', 'Revised Draft Sent', 'Customer Approved Draft', 'Final Files Generated', 'Google Drive Link Added',
+  'Delivered / Completed'] as const;
+export const CUSTOM_STAGES = ['Order Submitted', 'Payment Pending Verification', 'Payment Approved', 'Awaiting Customer Information', 'In Manual Production',
+  'Draft Ready', 'Draft Sent to Customer', 'Revision Requested', 'Customer Approved Draft', 'Final Files Ready', 'Google Drive Link Added',
+  'Delivered / Completed'] as const;
+export const CANCELLED_STAGE = 'Cancelled';
+export const stagesFor = (type: string): readonly string[] => (type === 'custom' ? CUSTOM_STAGES : STANDARD_STAGES);
+
+export interface StageFacts {
+  type: string; progress: string; payment_status: string; approval_status?: string | null; final_approved_at?: string | null;
+  revisions_used?: number | null; delivery?: { status?: string; links?: Record<string, string> } | null;
+  /** Draft / final files uploaded (or generated) for the order. */
+  drafts: number; finals: number;
+}
+
+/** The workflow stage that follows from the order's facts. */
+export function deriveStage(o: StageFacts): string {
+  const custom = o.type === 'custom';
+  const dl = o.delivery ?? {};
+  if (o.progress === 'Cancelled') return CANCELLED_STAGE;
+  if (o.progress === 'Delivered' || dl.status === 'Delivered' || dl.status === 'Files removed') return 'Delivered / Completed';
+  if (o.final_approved_at || o.progress === 'Completed') {
+    if (dl.links?.drive) return 'Google Drive Link Added';
+    if (o.finals > 0) return custom ? 'Final Files Ready' : 'Final Files Generated';
+    return 'Customer Approved Draft';
+  }
+  if (o.progress === 'Revision' || o.approval_status === 'Revision requested') return 'Revision Requested';
+  if (o.progress === 'Awaiting Customer Approval' || o.progress === 'Draft Sent') return !custom && (o.revisions_used ?? 0) > 0 ? 'Revised Draft Sent' : 'Draft Sent to Customer';
+  if (o.payment_status === PAYMENT.confirmed || o.progress === 'Payment Confirmed' || o.progress === 'In Design') {
+    if (o.drafts > 0) return 'Draft Ready';
+    if (custom && o.progress === 'In Design') return 'In Manual Production';
+    return 'Payment Approved';
+  }
+  if (o.payment_status === PAYMENT.pending) return 'Payment Pending Verification';
+  return 'Order Submitted';
+}
+
+/** Stage shown: the hand-set one while nothing has changed since it was set (its base), else the derived one. */
+export const currentStage = (derived: string, manual?: string | null, manualBase?: string | null) => (manual && manualBase === derived ? manual : derived);

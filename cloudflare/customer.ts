@@ -12,6 +12,7 @@ import { HttpError, addEvent, logActivity, nowIso, readJson, type Env } from './
 import { findForCustomer, publicView } from './orders';
 import { notifyStudio } from './push';
 import { reviewsChanged } from './reviews';
+import { syncStage } from './workflow';
 
 type Row = Record<string, any>;
 
@@ -91,6 +92,7 @@ export async function draftReply(req: Request, env: Env, ctx: ExecutionContext) 
     ctx.waitUntil(notifyStudio(env, { title: `✎ Changes requested · ${o.ref}`, body: `${o.name}: ${text.slice(0, 120)}`, url: `/admin?order=${o.ref}`, tag: o.ref }));
     next = { ...o, revisions: JSON.stringify(list), revisions_used: list.length, approval_status: 'Revision requested', progress: 'Revision' };
   } else throw new HttpError(400, 'Unknown action.');
+  await syncStage(env, o.ref, 'customer');
   return new Response(JSON.stringify(await publicView(env, next)), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 }
 

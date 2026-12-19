@@ -24,15 +24,21 @@ const Messages = lazy(() => import('./Messages'));
 const Checklist = lazy(() => import('./Checklist'));
 const Reviews = lazy(() => import('./Reviews'));
 const Stats = lazy(() => import('./Stats'));
+const Studio = lazy(() => import('./Studio'));
+const Delivery = lazy(() => import('./Delivery'));
 
-type View = 'overview' | 'checklist' | 'orders' | 'payments' | 'requests' | 'customers' | 'calendar' | 'catalogue' | 'pricing' | 'promotions' | 'finance' | 'activity' | 'messages' | 'reviews' | 'stats';
+type View = 'overview' | 'checklist' | 'orders' | 'studio' | 'delivery' | 'payments' | 'requests' | 'customers' | 'calendar' | 'catalogue' | 'pricing' | 'promotions' | 'finance' | 'activity' | 'messages' | 'reviews' | 'stats';
+// The Studio Manager's sections (owner, 2026-12-19): overview, orders, production (AI Studio for standard catalogue
+// orders, Custom Orders made by hand, delivery), payments, designs and settings. View ids never change (old links work).
 const NAV: { group: string; items: [View, string, string][] }[] = [
-  { group: '', items: [['overview', 'Overview', '⌂'], ['checklist', 'My Checklist', '☑']] },
-  { group: 'Website', items: [['catalogue', 'Catalogue Management', '❀'], ['pricing', 'Prices', '¤'], ['promotions', 'Promotions & Discounts', '✦'], ['reviews', 'Reviews', '★']] },
-  { group: 'Business', items: [['orders', 'Orders', '▤'], ['payments', 'Payments', '◈'], ['requests', 'Custom Requests', '✎'], ['customers', 'Customers', '☺'], ['calendar', 'Calendar', '▦']] },
-  { group: 'Insights', items: [['stats', 'Website Stats', '↗'], ['finance', 'Finance', '∑'], ['activity', 'Notifications & Activity', '◉'], ['messages', 'Message Templates', '✉']] },
+  { group: '', items: [['overview', 'Dashboard Overview', '⌂'], ['checklist', 'My Checklist', '☑']] },
+  { group: 'Orders', items: [['orders', 'Order Management', '▤'], ['customers', 'Customers', '☺'], ['calendar', 'Calendar', '▦']] },
+  { group: 'Production', items: [['studio', 'AI Studio', '✧'], ['requests', 'Custom Orders', '✎'], ['delivery', 'Delivery Management', '⇪']] },
+  { group: 'Payments', items: [['payments', 'Payment Management', '◈'], ['finance', 'Finance', '∑']] },
+  { group: 'Design Management', items: [['catalogue', 'Catalogue & Designs', '❀'], ['pricing', 'Prices', '¤'], ['promotions', 'Promotions & Discounts', '✦'], ['reviews', 'Reviews', '★']] },
+  { group: 'Settings', items: [['messages', 'Message Templates', '✉'], ['activity', 'Notifications & Activity', '◉'], ['stats', 'Website Stats', '↗']] },
 ];
-const MOBILE: [View, string, string][] = [['overview', 'Home', '⌂'], ['orders', 'Orders', '▤'], ['catalogue', 'Designs', '❀'], ['promotions', 'Promos', '✦']];
+const MOBILE: [View, string, string][] = [['overview', 'Home', '⌂'], ['orders', 'Orders', '▤'], ['payments', 'Payments', '◈'], ['studio', 'Studio', '✧']];
 
 export default function AdminPage() {
   const [state, setState] = useState<'checking' | 'out' | 'in'>('checking');
@@ -116,6 +122,7 @@ function Shell({ onOut }: { onOut: () => void }) {
   const counts: Partial<Record<View, number>> = badge ? {
     checklist: badge.counts.checklist, orders: badge.counts.newOrders, payments: badge.counts.pendingVerification, requests: badge.counts.customRequests,
     activity: badge.notifications.filter((n) => n.tone !== 'info').length, reviews: badge.counts.reviews,
+    studio: badge.counts.studio, delivery: badge.counts.delivery,
   } : {};
 
   const signOut = async (everywhere: boolean) => {
@@ -153,7 +160,7 @@ function Shell({ onOut }: { onOut: () => void }) {
   );
 
   const pages: Record<View, ReactNode> = {
-    overview: <Overview go={go} />, checklist: <Checklist go={go} />, orders: <Orders />, catalogue: <Catalogue />, pricing: <Pricing />, promotions: <Promotions />,
+    overview: <Overview go={go} />, checklist: <Checklist go={go} />, orders: <Orders />, studio: <Studio />, delivery: <Delivery />, catalogue: <Catalogue />, pricing: <Pricing />, promotions: <Promotions />,
     customers: <Customers />, payments: <Payments />, requests: <Requests />, calendar: <Calendar />, finance: <Finance />, activity: <Activity />, messages: <Messages />, reviews: <Reviews go={go} />, stats: <Stats />,
   };
 

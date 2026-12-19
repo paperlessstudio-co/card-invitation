@@ -5,9 +5,9 @@ import { useSearchParams } from 'react-router-dom';
 import { collections } from '../data/collections';
 import { cx } from '../lib/util';
 import { ApiError, fileSize } from '../order/api';
-import { CUSTOMER_STAGE, EVENT_TYPES, PAYMENT, PROGRESS, REQUEST_STATUSES, isCoupleEvent, type Progress } from '../order/shared';
+import { CANCELLED_STAGE, CUSTOMER_STAGE, EVENT_TYPES, PAYMENT, PROGRESS, REQUEST_STATUSES, isCoupleEvent, stagesFor, type Progress } from '../order/shared';
 import { GUEST_TEMPLATES, fillTemplate, guestValues, type Template } from '../order/templates';
-import { Card, CopyBtn, Empty, Input, Loading, PageHead, Pill, Select, Sheet, StatusPill, Tabs, TextArea, day, rm, todayMyt, useApi, useSend, useToast, when } from './kit';
+import { Card, CopyBtn, Empty, Input, Loading, PageHead, Pill, Select, Sheet, StatusPill, Tabs, TextArea, day, dayLong, rm, todayMyt, useApi, useSend, useToast, when } from './kit';
 import type { OrderDetail, OrderRow } from './types';
 
 const IN_WORK = ['Payment Confirmed', 'In Design', 'Draft Sent', 'Awaiting Customer Approval', 'Revision'];
@@ -106,14 +106,14 @@ function OrderList() {
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate">{o.name} <span className="text-ink-soft">· {o.phone}</span></span>
-                    <span className="block truncate text-[0.86rem] text-ink-soft">{o.type === 'custom' ? <><Pill tone="dark" className="mr-1">Custom</Pill>{o.package}</> : `${o.design_code} ${o.design_name} · ${o.package}`}{o.addons.length ? ` + ${o.addons.join(', ')}` : ''}</span>
+                    <span className="block truncate text-[0.86rem] text-ink-soft">{o.type === 'custom' ? <><Pill tone="dark" className="mr-1">CUSTOM</Pill>{o.package}</> : `${o.design_code} ${o.design_name} · ${o.package}`}{o.addons.length ? ` + ${o.addons.join(', ')}` : ''}</span>
                     {due(o) && <span className={cx('block text-[0.78rem]', late ? 'text-[#8a3a1e]' : 'text-ink-soft')}>{late ? 'Overdue · ' : 'Due '}{day(due(o))}{o.event_date ? ` · event ${day(o.event_date)}` : ''}</span>}
                   </span>
                   <span className="flex flex-wrap items-center gap-1.5 sm:justify-end">
                     <span className="mr-1 font-serif text-[1.25rem]">{priceOf(o)}</span>
                     {o.discount > 0 && <Pill tone="info">Promo</Pill>}
                     <StatusPill s={o.payment_status} />
-                    <StatusPill s={o.progress} />
+                    <Pill tone={o.stage === CANCELLED_STAGE ? 'bad' : 'plain'} className="!bg-white">{o.stage}</Pill>
                   </span>
                 </button>
               </li>
@@ -146,7 +146,8 @@ function OrderPage({ ref_, onBack }: { ref_: string; onBack: () => void }) {
       {back}
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="font-serif text-[2.3rem] leading-none" data-testid="detail-ref">{o.ref}</h1>
-        {custom && <Pill tone="dark">Custom request</Pill>}
+        {custom ? <Pill tone="dark" className="!text-[0.8rem] tracking-[0.12em]">CUSTOM ORDER · manual production</Pill> : <Pill tone="info" className="!text-[0.8rem]">Standard catalogue order</Pill>}
+        {o.source === 'studio' && <Pill tone="plain">Recorded by you</Pill>}
         {o.express && <Pill tone="bad" className="!text-[0.8rem]">⚡ Express · draft in 24 hours</Pill>}
         <StatusPill s={o.payment_status} /><StatusPill s={o.progress} />
       </div>
@@ -173,7 +174,7 @@ function OrderPage({ ref_, onBack }: { ref_: string; onBack: () => void }) {
           </Card>
           <Card title="Invitation details" action={<button type="button" className="sm-btn sm-btn-line sm-btn-sm" onClick={() => setEdit(true)}>Edit</button>}>
             <Rows rows={[['Event', ev.type], ...(isCoupleEvent(ev.type) ? [['Bride', ev.bride], ['Groom', ev.groom], ['Bride’s parents', ev.bp], ['Groom’s parents', ev.gp]] : [['Name', ev.main]]) as [string, string][],
-              ['Date', day(ev.date)], ['Time', ev.time], ['Venue', ev.venue], ['Wording', ev.wording], ['Colour notes', ev.colours], ['Music', ev.music],
+              ['Date', dayLong(ev.date)], ['Time', ev.time], ['Venue', ev.venue], ['Wording', ev.wording], ['Colour notes', ev.colours], ['Music', ev.music],
               ['Needed by', <b key="n" className="font-medium">{day(o.need_by)}</b>], ['Delivery deadline', o.deadline ? day(o.deadline) : ''], ['Draft due', o.draft_due ? day(o.draft_due) : '']]} />
             <CopyBtn className="mt-4" label="Copy all details" text={[`${o.ref}${custom ? ' (custom)' : ` · ${o.design_code} ${o.design_name}`}${o.colour ? ` · ${o.colour}` : ''}`, `Package: ${o.package}${o.addons.length ? ' + ' + o.addons.join(', ') : ''}`,
               `Event: ${ev.type}`, isCoupleEvent(ev.type) ? `Bride: ${ev.bride}${ev.bp ? ` (${ev.bp})` : ''}\nGroom: ${ev.groom}${ev.gp ? ` (${ev.gp})` : ''}` : `Name: ${ev.main}`,
@@ -184,6 +185,7 @@ function OrderPage({ ref_, onBack }: { ref_: string; onBack: () => void }) {
           <HistoryCard d={d} act={act} />
         </div>
         <div className="order-first grid content-start gap-4 lg:order-none">
+          <WorkflowCard d={d} act={act} />
           {custom && <QuoteCard d={d} act={act} hello={hello} />}
           <PaymentCard d={d} act={act} />
           <ProgressCard d={d} act={act} />
@@ -239,9 +241,12 @@ function PaymentCard({ d, act }: { d: OrderDetail; act: Act }) {
           </div>
           {amt && amount != null && Number(amt) !== balance && Number(amt) > 0 && <p className="mt-2 text-[0.82rem] text-[#8a3a1e]">This is {Number(amt) < (balance ?? 0) ? 'less' : 'more'} than the balance ({rm(balance)}). Use “Partially paid” if only part arrived.</p>}
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <button type="button" disabled={o.payment_status === PAYMENT.confirmed} className="sm-btn sm-btn-primary !px-2" onClick={() => window.confirm(`Confirm you received ${amt ? 'RM' + amt : amount != null ? rm(amount) : 'the payment'} for ${o.ref}?`) && act('payment', body('confirmed'), 'Payment confirmed.').then(reset)}>Confirm payment</button>
+            <button type="button" disabled={o.payment_status === PAYMENT.confirmed} className="sm-btn sm-btn-primary !px-2" onClick={() => window.confirm(`Approve this payment? Only if ${amt ? 'RM' + amt : amount != null ? rm(amount) : 'the payment'} for ${o.ref} really arrived in your account.`) && act('payment', body('confirmed'), 'Payment approved.').then(reset)}>Approve payment</button>
+            <button type="button" disabled={o.payment_status === PAYMENT.confirmed} className="sm-btn sm-btn-danger !px-2" onClick={() => {
+              const why = note.trim() || window.prompt('Why is the payment rejected? (e.g. amount not received, wrong amount, unreadable receipt)')?.trim();
+              if (why) act('payment', { ...body('issue'), note: why }, 'Payment rejected (Payment Issue). Tell the customer what’s wrong; they can upload a new receipt on Track Order.').then(reset);
+            }}>Reject payment</button>
             <button type="button" className="sm-btn sm-btn-line !px-2" onClick={() => act('payment', body('partial'), 'Recorded as partially paid.').then(reset)}>Partially paid</button>
-            <button type="button" className="sm-btn sm-btn-line !px-2" onClick={() => act('payment', body('issue'), 'Marked as Payment Issue. Tell the customer what’s wrong; they can upload a new receipt on Track Order.').then(reset)}>Payment issue</button>
             <button type="button" disabled={paid <= 0} className="sm-btn sm-btn-danger !px-2" onClick={() => window.confirm(`Record a refund of ${amt ? 'RM' + amt : rm(paid)} for ${o.ref}?`) && act('payment', body('refunded'), 'Refund recorded.').then(reset)}>Refund</button>
           </div>
         </>
@@ -275,11 +280,55 @@ function ProgressCard({ d, act }: { d: OrderDetail; act: Act }) {
   useEffect(() => setP(o.progress), [o.progress]);
   const options = o.type === 'custom' ? PROGRESS : PROGRESS.filter((x) => !x.startsWith('Quotation'));
   return (
-    <Card title="Progress">
+    <Card title="Customer-facing status (Track Order)">
+      <p className="mb-2 text-[0.8rem] text-ink-soft">What the customer sees on Track Order. Most changes happen by themselves; use this for Cancelled or a correction.</p>
       <Select label="Status" value={p} onChange={setP} options={options.map((x) => x as string)} />
       <Input className="mt-3" label="Note for the history (optional, private)" value={note} onChange={setNote} />
       {p !== o.progress && ['In Design', 'Draft Sent', 'Completed', 'Delivered'].includes(p) && o.payment_status !== PAYMENT.confirmed && <p className="mt-2 text-[0.84rem] text-[#8a3a1e]">Payment isn’t confirmed on this order yet.</p>}
       <button type="button" disabled={p === o.progress} className="sm-btn sm-btn-primary mt-3 w-full" onClick={() => (p !== 'Cancelled' || window.confirm('Cancel this order?')) && act('progress', { progress: p, note }, `Progress updated to ${p}.`).then((ok) => ok && setNote(''))}>Update progress</button>
+    </Card>
+  );
+}
+
+/** The studio's workflow track (standard and custom orders have separate tracks), with when each stage was reached. */
+function WorkflowCard({ d, act }: { d: OrderDetail; act: Act }) {
+  const o = d.order;
+  const stages = stagesFor(o.type);
+  const current = o.stage ?? '';
+  const reached = new Map<string, string>();
+  for (const e of d.events) if (e.kind === 'stage' && e.value && !reached.has(e.value)) reached.set(e.value, e.at);
+  const idx = stages.indexOf(current);
+  const [pick, setPick] = useState('');
+  const [note, setNote] = useState('');
+  const manualOptions = stages.filter((s) => s !== 'AI Generating Invitation');
+  return (
+    <Card title="Workflow" className="!border-taupe" action={<Pill tone={current === CANCELLED_STAGE ? 'bad' : 'dark'} className="!text-[0.78rem]">{current || '—'}</Pill>}>
+      <ol className="grid gap-1 text-[0.88rem]" data-testid="workflow">
+        {stages.map((s, i) => {
+          const done = idx >= 0 && i < idx, now = i === idx;
+          const skipped = done && !reached.has(s);
+          return (
+            <li key={s} className={cx('flex items-baseline gap-2', now ? 'font-medium text-ink' : done ? 'text-ink' : 'text-taupe')} data-stage={s} aria-current={now ? 'step' : undefined}>
+              <span aria-hidden className={cx('w-4 shrink-0 text-center', now && 'text-[#b0532f]')}>{now ? '●' : done ? '✓' : '○'}</span>
+              <span className="flex-1">{i + 1}. {s}</span>
+              {reached.has(s) && <span className="shrink-0 text-[0.74rem] text-ink-soft">{when(reached.get(s))}</span>}
+              {skipped && <span className="shrink-0 text-[0.74rem] text-taupe">—</span>}
+            </li>
+          );
+        })}
+        {current === CANCELLED_STAGE && <li className="font-medium text-[#8a3a1e]">✕ Cancelled</li>}
+      </ol>
+      {o.type === 'custom' && <p className="mt-3 rounded-xl bg-ivory px-3 py-2 text-[0.8rem] text-ink-soft"><b className="font-medium text-ink">Custom order:</b> made by you by hand. AI generation never runs for custom orders. Upload your drafts and final files under Files.</p>}
+      <details className="mt-3 rounded-xl border border-line p-3">
+        <summary className="cursor-pointer text-[0.86rem]">Set the stage by hand{o.stage_manual ? ' · set by hand now' : ''}</summary>
+        <p className="mt-2 text-[0.78rem] text-ink-soft">The stage normally moves by itself when you approve a payment, upload files, record a draft, a revision, the approval or the Drive link. A stage you set by hand stays until the next of those changes. It is not shown to the customer.</p>
+        <Select className="mt-2" label="Stage" value={pick} onChange={setPick} options={[['', 'Choose…'], ...manualOptions.map((x) => x as string)]} />
+        <Input className="mt-2" label="Note (optional, private)" value={note} onChange={setNote} />
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <button type="button" disabled={!pick || pick === current} className="sm-btn sm-btn-primary !px-2" onClick={() => act('stage', { stage: pick, note }, `Workflow: ${pick}.`).then((ok) => ok && (setPick(''), setNote('')))}>Set stage</button>
+          <button type="button" disabled={!o.stage_manual} className="sm-btn sm-btn-line !px-2" onClick={() => act('stage', { stage: '', note }, 'Workflow back to automatic.')}>Automatic</button>
+        </div>
+      </details>
     </Card>
   );
 }

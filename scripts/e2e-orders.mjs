@@ -185,8 +185,8 @@ try {
   ok(await img.evaluate((el) => el.complete && el.naturalWidth > 0), 'receipt picture loads for the admin');
   const fileUrl = await img.getAttribute('src');
   ok((await fetch(BASE + fileUrl)).status === 401, 'the same receipt link is private without the login');
-  await page.getByRole('button', { name: 'Confirm payment' }).click();
-  await page.getByText('Payment confirmed.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Approve payment' }).click();
+  await page.getByText('Payment approved.', { exact: true }).waitFor();
   ok(true, 'payment confirmed by the admin');
 
   // Receipt (PDF): numbered when the payment is confirmed, for the admin and on Track Order for the customer.
@@ -377,7 +377,7 @@ try {
   await page.getByRole('button', { name: 'Set quotation' }).click();
   await page.getByText(/Quotation RM55 saved/).waitFor();
   ok(await page.getByRole('button', { name: 'Copy quotation message' }).isVisible(), 'quotation message ready to copy');
-  ok(await page.getByRole('button', { name: 'Confirm payment' }).count() === 0, 'no payment to confirm before a receipt');
+  ok(await page.getByRole('button', { name: 'Approve payment' }).count() === 0, 'no payment to approve before a receipt');
   const qPdf = await adminGet(`/api/admin/orders/${cref}/quotation`);
   ok(qPdf.status === 200 && qPdf.text.includes('QUOTATION'), 'admin opens the quotation PDF');
   ok((await adminGet(`/api/admin/orders/${cref}/receipt`)).status === 409, 'no receipt before the payment is confirmed');
@@ -439,8 +439,8 @@ try {
   ok(await page.getByTestId('order-list').locator('li', { hasText: xref }).getByText('⚡ Express').isVisible(), 'order list marks it ⚡ Express');
   await page.getByTestId('order-list').getByText(xref).click();
   await page.getByTestId('detail-ref').waitFor();
-  await page.getByRole('button', { name: 'Confirm payment' }).click();
-  await page.getByText('Payment confirmed.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Approve payment' }).click();
+  await page.getByText('Payment approved.', { exact: true }).waitFor();
   let xd = await page.evaluate(async (r) => (await fetch(`/api/admin/orders/${r}`)).json(), xref);
   const in24 = new Date(Date.now() + 8 * 3600_000 + 86400_000).toISOString().slice(0, 10);
   ok(xd.order.express === true && xd.order.draft_due === in24, `express: draft due within 24 hours (${xd.order.draft_due})`);
@@ -569,6 +569,108 @@ try {
   await page.goto(BASE + '/admin?view=stats', { waitUntil: 'networkidle' });
   ok(await seen(page.getByTestId('stats-totals')) && await page.getByTestId('stats-designs').getByText('W01').first().isVisible(), 'Website Stats page shows the numbers and designs');
   if (process.env.SHOTS) { await page.setViewportSize({ width: 390, height: 900 }); await page.waitForTimeout(500); await page.screenshot({ path: process.env.SHOTS + '/stats.png', fullPage: true }); await page.goto(BASE + '/admin?view=reviews', { waitUntil: 'networkidle' }); await page.screenshot({ path: process.env.SHOTS + '/reviews-admin.png', fullPage: true }); await page.setViewportSize({ width: 1280, height: 900 }); }
+
+  /* ---------- studio workflow: standard and custom tracks (owner, 2026-12-19) ---------- */
+  console.log('Workflow stages');
+  {
+    const api = (u, b) => page.evaluate(async ([u, b]) => { const r = await fetch(u, b === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); return { status: r.status, body: await r.json().catch(() => null) }; }, [u, b]);
+    const file = (r, kind) => page.evaluate(async ([u, bytes]) => (await fetch(u, { method: 'POST', body: new Uint8Array(bytes), headers: { 'x-file-name': 'file.png' } })).status, [`/api/admin/orders/${r}/files?kind=${kind}`, [...PNG]]);
+    const stageOf = async (r) => (await api(`/api/admin/orders/${r}`)).body.order.stage;
+    // A standard catalogue order, placed with a receipt (as the order form does).
+    const ev = { type: 'Kahwin / Wedding', bride: 'Siti Workflow', groom: 'Adam Workflow', main: '', bp: '', gp: '', date: inDays(40), time: '11:00 am', venue: 'Dewan Workflow, Shah Alam', wording: '', colours: '', music: '', need: inDays(20) };
+    const draft = await (await fetch(BASE + '/api/orders/draft', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ order: { type: 'catalogue', you: { name: 'Wan Flow', phone: '0127778888', email: '', threads: '@wanflow' }, design: { code: 'W01', colour: '' }, pkg: 'video-image', addons: [], custom: {}, ev, refs: [] } }) })).json();
+    const up = await (await fetch(BASE + '/api/uploads?kind=receipt', { method: 'POST', body: PNG, headers: { 'x-file-name': 'r.png' } })).json();
+    await fetch(BASE + '/api/orders/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: draft.ref, token: draft.token, receipt: up.id, terms: true }) });
+    const w = draft.ref;
+    ok(await stageOf(w) === 'Payment Pending Verification', `${w}: receipt uploaded → Payment Pending Verification (never approved by itself)`);
+    const steps = [
+      ['payment', { status: 'confirmed' }, 'Payment Approved'],
+      ['file:draft', null, 'Draft Ready'],
+      ['revision', { action: 'draft-sent' }, 'Draft Sent to Customer'],
+      ['revision', { action: 'request', text: 'Bigger names please' }, 'Revision Requested'],
+      ['revision', { action: 'draft-sent' }, 'Revised Draft Sent'],
+      ['revision', { action: 'approved' }, 'Customer Approved Draft'],
+      ['file:final', null, 'Final Files Generated'],
+      ['delivery', { links: { drive: 'https://drive.google.com/drive/folders/test' }, status: 'Ready to deliver' }, 'Google Drive Link Added'],
+      ['delivery', { links: { drive: 'https://drive.google.com/drive/folders/test' }, status: 'Delivered' }, 'Delivered / Completed'],
+    ];
+    let all = true;
+    for (const [action, body, want] of steps) {
+      if (action.startsWith('file:')) await file(w, action.slice(5)); else await api(`/api/admin/orders/${w}/${action}`, body);
+      const got = await stageOf(w);
+      if (got !== want) { all = false; console.log(`    after ${action}: expected ${want}, got ${got}`); }
+    }
+    ok(all, 'standard order moves through every stage by itself (payment → draft → revision → approval → final → Drive link → delivered)');
+    const wd = (await api(`/api/admin/orders/${w}`)).body;
+    const times = wd.events.filter((e) => e.kind === 'stage');
+    ok(times.length >= 10 && times.every((e) => e.at), `each stage change is in the history with its time (${times.length})`);
+    ok(!wd.events.some((e) => e.value === 'AI Generating Invitation'), 'no AI generation is claimed');
+
+    // Hand-set stage holds until the next real change, and refuses stages of the other track.
+    const xs = await stageOf(xref);
+    ok((await api(`/api/admin/orders/${xref}/stage`, { stage: 'In Manual Production' })).status === 400, 'a custom-only stage is refused on a standard order');
+    ok((await api(`/api/admin/orders/${xref}/stage`, { stage: 'AI Generating Invitation' })).status === 400, '“AI Generating Invitation” can’t be set by hand');
+    await api(`/api/admin/orders/${xref}/stage`, { stage: 'Draft Ready', note: 'checking' });
+    const xd2 = (await api(`/api/admin/orders/${xref}`)).body.order;
+    ok(xd2.stage === 'Draft Ready' && xd2.stage_manual === true, `stage set by hand (${xs} → Draft Ready)`);
+    await api(`/api/admin/orders/${xref}/stage`, { stage: '' });
+    ok(await stageOf(xref) === xs, 'Automatic brings the worked-out stage back');
+
+    // Custom order recorded by the studio (arranged by DM): separate track, CUSTOM label, never on the AI Studio board.
+    ok((await api('/api/admin/orders', { you: { name: 'X', phone: '12' }, pkg: 'video' })).status === 422, 'recording a custom order needs a name and a Malaysian phone');
+    const cr = await api('/api/admin/orders', { you: { name: 'Nurul Custom', phone: '011-2223 3344', threads: 'nurulc' }, pkg: 'video-image', price: '60', custom: { desc: 'Floral arch with our photo' }, ev: { type: 'Aqiqah', main: 'Baby Aisyah' }, needBy: inDays(30) });
+    const c = cr.body?.order;
+    ok(cr.status === 200 && c.type === 'custom' && c.source === 'studio' && c.quote_amount === 60 && c.payment_status === 'Awaiting Payment', `custom order ${c?.ref} recorded with agreed price RM60, waiting for payment`);
+    ok(c.stage === 'Order Submitted', 'custom order starts at Order Submitted');
+    await api(`/api/admin/orders/${c.ref}/payment`, { status: 'confirmed' });
+    ok(await stageOf(c.ref) === 'Payment Approved', 'custom: Payment Approved after the studio approves it');
+    await api(`/api/admin/orders/${c.ref}/stage`, { stage: 'Awaiting Customer Information' });
+    ok(await stageOf(c.ref) === 'Awaiting Customer Information', 'custom: Awaiting Customer Information set by hand');
+    await api(`/api/admin/orders/${c.ref}/progress`, { progress: 'In Design' });
+    ok(await stageOf(c.ref) === 'In Manual Production', 'custom: In Manual Production');
+    await file(c.ref, 'draft');
+    ok(await stageOf(c.ref) === 'Draft Ready', 'custom: my own draft uploaded → Draft Ready');
+    await api(`/api/admin/orders/${c.ref}/revision`, { action: 'approved' });
+    await file(c.ref, 'final');
+    ok(await stageOf(c.ref) === 'Final Files Ready', 'custom: final files uploaded → Final Files Ready (custom wording)');
+    {
+      const tp = await ctx.newPage();
+      await tp.goto(BASE + `/order/track?ref=${c.ref}`, { waitUntil: 'networkidle' });
+      await tp.fill('#t-phone', '011-2223 3344');
+      await tp.getByRole('button', { name: 'Track order' }).click();
+      ok(await seen(tp.getByTestId('track-stage')), 'the customer can follow the recorded custom order on Track Order');
+      await tp.close();
+    }
+
+    // The pages.
+    await page.goto(BASE + `/admin?view=orders&order=${c.ref}`, { waitUntil: 'networkidle' });
+    await page.getByTestId('workflow').waitFor();
+    ok(await page.getByText('CUSTOM ORDER · manual production').isVisible(), 'custom order page has the CUSTOM label');
+    ok(await page.getByTestId('workflow').locator('[aria-current=step]').textContent().then((t) => t.includes('Final Files Ready')), 'Workflow card shows the custom track and the current stage');
+    await page.goto(BASE + `/admin?view=orders&order=${w}`, { waitUntil: 'networkidle' });
+    await page.getByTestId('workflow').waitFor();
+    ok(await page.getByTestId('workflow').locator('li[data-stage="AI Generating Invitation"]').count() === 1 && await page.getByText('Standard catalogue order').isVisible(), 'standard order page shows the standard track');
+    await page.goto(BASE + '/admin?view=studio', { waitUntil: 'networkidle' });
+    await page.getByTestId('studio-board').waitFor();
+    const board = await page.getByTestId('studio-board').innerText();
+    ok(!board.includes(c.ref) && await page.getByTestId('engine-status').isVisible(), 'AI Studio: standard orders only, and says honestly that generation is not connected');
+    await page.goto(BASE + '/admin?view=requests', { waitUntil: 'networkidle' });
+    await page.getByTestId('custom-production').waitFor();
+    ok((await page.getByTestId('custom-production').innerText()).includes(c.ref), 'Custom Orders → In production lists it under its stage');
+    await page.goto(BASE + '/admin?view=delivery', { waitUntil: 'networkidle' });
+    const row = page.getByTestId('delivery-board').locator(`li[data-ref="${c.ref}"]`);
+    await row.waitFor();
+    await row.getByLabel('Google Drive link').fill('https://drive.google.com/drive/folders/custom1');
+    await row.getByRole('button', { name: 'Save link' }).click();
+    await page.getByText('Google Drive link saved.', { exact: true }).waitFor();
+    ok(await stageOf(c.ref) === 'Google Drive Link Added', 'Delivery Management: Drive link saved → Google Drive Link Added');
+    await page.getByTestId('delivery-board').locator(`li[data-ref="${c.ref}"]`).getByRole('button', { name: 'Mark delivered' }).click();
+    await page.getByText(`${c.ref} marked Delivered.`, { exact: true }).waitFor();
+    ok(await stageOf(c.ref) === 'Delivered / Completed', 'Mark delivered → Delivered / Completed');
+    const nav = await page.locator('aside nav').textContent();
+    ok(['Dashboard Overview', 'Order Management', 'AI Studio', 'Custom Orders', 'Payment Management', 'Delivery Management', 'Design Management', 'Settings'].every((x) => nav.includes(x)), 'menu has the eight sections');
+    if (process.env.SHOTS) for (const v of ['studio', 'delivery', 'requests']) { await page.goto(BASE + '/admin?view=' + v, { waitUntil: 'networkidle' }); await page.screenshot({ path: `${process.env.SHOTS}/${v}.png`, fullPage: true }); }
+  }
 
   ok(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await browser.close();

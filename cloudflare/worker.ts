@@ -10,9 +10,10 @@ import { addReview, listReviews, reviewAction } from './reviews';
 import { recordStats, statsReport, trimStats } from './stats';
 import { approveQuote, saveDraft, submit, track, trackDocument, trackDocumentFile, trackReceipt, upload } from './orders';
 import { addFileDeletionTasks, addTask, listTasks, openFileDeletionTasks, taskAction } from './checklist';
+import { setStage } from './workflow';
 import { notifyStudio, pushInfo, pushSubscribe, pushTest, pushUnsubscribe } from './push';
 import {
-  activity, addExpense, autoCancelUnpaid, backupNow, downloadBackup, listBackups, monthlyBackup, morningSummary, setAutoCancel, approveQuoteAsAdmin, deleteExpense, orderDocument, unfinishedAction, exportCsv, file, finance, getTemplates, listCustomers, listOrders, logMessage, login, logout,
+  activity, addExpense, createCustomOrder, autoCancelUnpaid, backupNow, downloadBackup, listBackups, monthlyBackup, morningSummary, setAutoCancel, approveQuoteAsAdmin, deleteExpense, orderDocument, unfinishedAction, exportCsv, file, finance, getTemplates, listCustomers, listOrders, logMessage, login, logout,
   orderDetail, overview, requireAdmin, saveCustomer, saveTemplates, setDelivery, setDetails, setNotes, setPayment, setProgress, setQuote, setRequestStatus,
   setRevision, uploadOrderFile,
 } from './admin';
@@ -53,6 +54,7 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
     if (m === 'POST' && p === '/api/admin/logout-everywhere') return logout(req, env, true);
     if (m === 'GET' && p === '/api/admin/overview') return overview(env);
     if (m === 'GET' && p === '/api/admin/orders') return listOrders(env);
+    if (m === 'POST' && p === '/api/admin/orders') return createCustomOrder(req, env);
     if (m === 'GET' && p === '/api/admin/export.csv') return exportCsv(env);
     if (m === 'GET' && p === '/api/admin/customers') return listCustomers(env);
     if (m === 'GET' && p === '/api/admin/finance') return finance(env);
@@ -102,6 +104,7 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
       if (m === 'GET' && !action) return orderDetail(env, ref);
       if (m === 'POST' && action === 'payment') return setPayment(req, env, ref);
       if (m === 'POST' && action === 'progress') return setProgress(req, env, ref);
+      if (m === 'POST' && action === 'stage') { await setStage(req, env, ref); return orderDetail(env, ref); }
       if (m === 'POST' && action === 'notes') return setNotes(req, env, ref);
       if (m === 'POST' && action === 'details') return setDetails(req, env, ref);
       if (m === 'POST' && action === 'revision') return setRevision(req, env, ref);

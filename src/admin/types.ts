@@ -14,16 +14,18 @@ export interface OrderRow {
   quote_amount: number | null; quote_status: string | null; payment_status: string; progress: string; is_new: boolean; need_by: string; deadline: string | null; draft_due: string | null;
   request_status: string | null; draft_sent_at: string | null; approval_status: string | null; revisions_used: number; final_approved_at: string | null;
   delivery: Delivery; event_type: string; event_date: string; event_names: string; paid: number; express?: boolean;
+  /** Studio workflow stage (STANDARD_STAGES / CUSTOM_STAGES), draft and final file counts, and who recorded the order. */
+  stage: string; drafts: number; finals: number; source?: string;
 }
 export interface Delivery { links?: Record<string, string>; status?: string; deliveredOn?: string; downloadBy?: string; reminderOn?: string }
 export interface OrderDetail {
   order: Omit<OrderRow, 'event_type' | 'event_date' | 'event_names'> & {
     package_id: string; price_lines: { label: string; amount: number }[]; notes: string; quote_note: string | null; quote_valid_until: string | null;
-    receipt_no: string | null; receipt_at: string | null;
+    receipt_no: string | null; receipt_at: string | null; stage_manual: boolean;
     event: Record<string, string>; custom: { desc: string; theme: string; palette: string } | null; revisions: { at: string; text: string; by?: string }[]; included_revisions: number;
   };
   files: { id: string; kind: string; name: string; mime: string; size: number; created_at: string }[];
-  events: { at: string; actor: string; kind: string; message: string }[];
+  events: { at: string; actor: string; kind: string; value?: string | null; message: string }[];
   payments: { id: number; kind: 'payment' | 'refund'; amount: number; received_on: string; method: string; note: string; created_at: string }[];
   customer: { name: string; email: string; threads: string; notes: string } | null;
 }

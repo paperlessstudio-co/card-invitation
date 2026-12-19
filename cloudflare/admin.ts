@@ -7,7 +7,8 @@ import { addOrderTask, openTaskCount, syncFileDeletionTask } from './checklist';
 import { ensureReceiptNo, quotationPdf, receiptPdf } from './documents';
 import { pendingReviewCount } from './reviews';
 import { customPricing } from '../src/data/catalogue';
-import { HttpError, addEvent, cleanFileName, extFor, json, logActivity, nowIso, randomId, rateLimit, readJson, safeEqual, sha256, sniffType, visitorKey, type Env } from './lib';
+import { fileCounts, stageOf, syncStage } from './workflow';
+import { HttpError, addEvent, cleanFileName, extFor, json, logActivity, newRef, nowIso, randomId, rateLimit, readJson, safeEqual, sha256, sniffType, visitorKey, type Env } from './lib';
 
 type Row = Record<string, any>;
 const COOKIE = 'ps_admin';
@@ -57,12 +58,13 @@ const DONE = ['Completed', 'Delivered', 'Cancelled'];
 
 const LIST_COLS = `ref, type, submitted_at, updated_at, name, phone, phone_norm, email, threads, design_code, design_name, colour, package, addons, total, estimate,
   original_total, discount, promotions, quote_amount, quote_status, payment_status, progress, is_new, need_by, deadline, draft_due, event,
-  request_status, draft_sent_at, approval_status, revisions_used, final_approved_at, delivery`;
+  request_status, draft_sent_at, approval_status, revisions_used, final_approved_at, delivery, stage_manual, stage_manual_base, source`;
 
-const listRow = (r: Row, paid: number) => {
+const listRow = (r: Row, paid: number, files?: { drafts: number; finals: number }) => {
   const ev = JSON.parse(r.event || '{}');
   return {
-    ...r, phone_norm: undefined, event: undefined,
+    ...r, phone_norm: undefined, event: undefined, stage_manual: undefined, stage_manual_base: undefined, stage: stageOf(r, files).stage,
+    drafts: files?.drafts ?? 0, finals: files?.finals ?? 0,
     package: packageLabel(r.package), addons: JSON.parse(r.addons), promotions: JSON.parse(r.promotions || '[]'), delivery: JSON.parse(r.delivery || '{}'), is_new: !!r.is_new,
     event_type: ev.type ?? '', event_date: ev.date ?? '', event_names: ev.bride || ev.groom ? `${ev.bride} & ${ev.groom}` : ev.main ?? '', paid,
     express: isExpress(r.addons),
@@ -76,11 +78,11 @@ async function paidByRef(env: Env) {
 
 /** GET /api/admin/orders — every submitted order (newest first), with what has been paid. */
 export async function listOrders(env: Env) {
-  const [rows, paid] = await Promise.all([
+  const [rows, paid, files] = await Promise.all([
     env.DB.prepare(`SELECT ${LIST_COLS} FROM orders WHERE state = 'submitted' ORDER BY submitted_at DESC LIMIT 3000`).all<Row>(),
-    paidByRef(env),
+    paidByRef(env), fileCounts(env),
   ]);
-  return json({ orders: rows.results.map((r) => listRow(r, paid.get(r.ref) ?? 0)) });
+  return json({ orders: rows.results.map((r) => listRow(r, paid.get(r.ref) ?? 0, files.get(r.ref))) });
 }
 
 async function getOrder(env: Env, ref: string) {
@@ -92,24 +94,79 @@ async function getOrder(env: Env, ref: string) {
 
 /** GET /api/admin/orders/:ref — everything about one order. Opening it clears the "New" mark. */
 export async function orderDetail(env: Env, ref: string) {
+  // Every admin change ends here, so this also keeps the workflow stage (and its history) up to date.
+  if (REF_PATTERN.test(ref)) await syncStage(env, ref, 'admin');
   const o = await getOrder(env, ref);
   const [files, events, payments, customer] = await Promise.all([
     env.DB.prepare('SELECT id, kind, name, mime, size, created_at FROM files WHERE ref = ? ORDER BY created_at').bind(ref).all<Row>(),
-    env.DB.prepare('SELECT at, actor, kind, message FROM events WHERE ref = ? ORDER BY id').bind(ref).all<Row>(),
+    env.DB.prepare('SELECT at, actor, kind, value, message FROM events WHERE ref = ? ORDER BY id').bind(ref).all<Row>(),
     env.DB.prepare('SELECT id, kind, amount, received_on, method, note, created_at FROM payments WHERE ref = ? ORDER BY id').bind(ref).all<Row>(),
     env.DB.prepare('SELECT * FROM customers WHERE phone_norm = ?').bind(o.phone_norm).first<Row>(),
   ]);
   if (o.is_new) await env.DB.prepare('UPDATE orders SET is_new = 0 WHERE ref = ?').bind(ref).run();
-  const { token_hash: _t, ...rest } = o;
+  const { token_hash: _t, stage_manual: manual, ...rest } = o;
   const paid = r2(payments.results.reduce((s, p) => s + (p.kind === 'refund' ? -p.amount : p.amount), 0));
   return json({
     order: {
       ...rest, package: packageLabel(o.package), package_id: o.package, addons: JSON.parse(o.addons), price_lines: JSON.parse(o.price_lines), event: JSON.parse(o.event),
       custom: o.custom ? JSON.parse(o.custom) : null, is_new: !!o.is_new, promotions: JSON.parse(o.promotions || '[]'), revisions: JSON.parse(o.revisions || '[]'),
       delivery: JSON.parse(o.delivery || '{}'), paid, included_revisions: INCLUDED_REVISIONS, express: isExpress(o.addons),
+      stage_manual: !!manual,
     },
     files: files.results, events: events.results, payments: payments.results, customer: customer ?? null,
   });
+}
+
+/**
+ * POST /api/admin/orders { you, pkg, price?, custom, ev, needBy?, notes? } — the studio records a CUSTOM order for a
+ * customer who arranged it by direct message (owner, 2026-12-19). Details may be incomplete: only the name and phone
+ * are required, everything else can be filled in later with Edit details. With an agreed price the order waits for
+ * payment (the customer can pay and upload the receipt on Track Order with the order number and phone); without one
+ * it starts as a request needing a quotation. Custom orders never go to AI generation.
+ */
+export async function createCustomOrder(req: Request, env: Env) {
+  const body = await readJson(req);
+  const s = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  const errors: Record<string, string> = {};
+  const you = { name: s(body.you?.name, 120), phone: s(body.you?.phone, 24), email: s(body.you?.email, 160), threads: s(body.you?.threads, 60) };
+  if (you.name.length < 2) errors['you.name'] = 'Please enter the customer’s name.';
+  if (!normalisePhone(you.phone)) errors['you.phone'] = 'Please enter a Malaysian mobile number (the customer needs it for Track Order).';
+  if (you.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(you.email)) errors['you.email'] = 'This email address doesn’t look right.';
+  if (you.threads) you.threads = '@' + you.threads.replace(/^@+/, '').toLowerCase();
+  const pkg = ['image', 'video', 'video-image'].includes(body.pkg) ? body.pkg : '';
+  if (!pkg) errors.pkg = 'Choose what they ordered.';
+  let price: number | null = body.price === undefined || body.price === '' || body.price === null ? null : Number(body.price);
+  if (price !== null && (!Number.isFinite(price) || price <= 0 || price > 100000)) errors.price = 'Enter the agreed price in RM, e.g. 45.';
+  if (price !== null) price = r2(price);
+  const ev: Record<string, string> = {};
+  for (const k of ['type', 'bride', 'groom', 'main', 'bp', 'gp', 'date', 'time', 'venue', 'wording', 'colours', 'music'] as const) ev[k] = s(body.ev?.[k], k === 'wording' ? 3000 : k === 'venue' ? 600 : 300);
+  if (ev.type && !(EVENT_TYPES as readonly string[]).includes(ev.type)) errors['ev.type'] = 'Choose an event type.';
+  if (ev.date && !isDay(ev.date)) errors['ev.date'] = 'This date isn’t valid.';
+  const needBy = s(body.needBy, 10);
+  if (needBy && !isDay(needBy)) errors.needBy = 'This date isn’t valid.';
+  ev.need = needBy;
+  const custom = { desc: s(body.custom?.desc, 3000), theme: s(body.custom?.theme, 200), palette: s(body.custom?.palette, 200) };
+  if (Object.keys(errors).length) throw new HttpError(422, Object.values(errors)[0], errors);
+
+  let ref = '';
+  for (let i = 0; i < 5 && !ref; i++) { const c = newRef(); if (!(await env.DB.prepare('SELECT 1 FROM orders WHERE ref = ?').bind(c).first())) ref = c; }
+  if (!ref) throw new HttpError(503, 'Please try again.');
+  const now = nowIso();
+  const start = customPricing.packages[pkg] ?? 0;
+  const label = packageLabel(pkg);
+  const lines = [{ label: `Custom ${label} (${price !== null ? 'agreed price' : 'starting price'})`, amount: price ?? start }];
+  const payment = price !== null ? PAYMENT.awaiting : PAYMENT.notRequired;
+  const progress = price !== null ? 'Quotation Approved' : 'Quotation Pending';
+  await env.DB.prepare(`INSERT INTO orders (ref, token_hash, state, type, created_at, updated_at, submitted_at, name, phone, phone_norm, email, threads,
+      package, addons, price_lines, total, estimate, quote_amount, quote_note, quote_status, custom, event, need_by, deadline, payment_status, progress,
+      notes, is_new, original_total, request_status, source)
+    VALUES (?, ?, 'submitted', 'custom', ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'studio')`)
+    .bind(ref, await sha256(randomId(24)), now, now, now, you.name, you.phone, normalisePhone(you.phone), you.email, you.threads,
+      pkg, JSON.stringify(lines), price, start, price, price !== null ? 'Agreed with the studio by direct message' : null, price !== null ? 'approved' : null,
+      JSON.stringify(custom), JSON.stringify(ev), needBy || null, needBy || null, payment, progress, s(body.notes, 5000), price, price !== null ? 'Approved' : 'Under Review').run();
+  await addEvent(env, ref, 'admin', 'progress', `Custom order recorded by the studio (arranged by direct message)${price !== null ? ` · agreed price ${money(price)}` : ' · price not set yet'}`, progress);
+  await logActivity(env, 'orders', `${ref}: custom order recorded for ${you.name}`, ref);
+  return orderDetail(env, ref);
 }
 
 /** GET /api/admin/files/:id — a receipt or reference picture, only for a signed-in admin. ?download=1 saves it. */
@@ -783,13 +840,15 @@ export async function unfinishedAction(req: Request, env: Env, ref: string) {
 }
 
 export async function overview(env: Env) {
-  const [orders, paid, act, events] = await Promise.all([
+  const [orders, paid, act, events, files] = await Promise.all([
     env.DB.prepare(`SELECT ${LIST_COLS} FROM orders WHERE state = 'submitted' ORDER BY submitted_at DESC LIMIT 3000`).all<Row>(),
     env.DB.prepare(`SELECT substr(received_on, 1, 7) AS month, SUM(CASE WHEN kind = 'refund' THEN -amount ELSE amount END) AS amount, COUNT(*) AS n FROM payments GROUP BY month ORDER BY month`).all<Row>(),
     env.DB.prepare('SELECT at, area, ref, message FROM activity ORDER BY id DESC LIMIT 25').all<Row>(),
     env.DB.prepare(`SELECT e.at, e.ref, e.actor, e.message FROM events e WHERE e.actor = 'customer' ORDER BY e.id DESC LIMIT 15`).all<Row>(),
+    fileCounts(env),
   ]);
   const os = orders.results;
+  const stageCount = (type: string | null, stages: string[]) => os.filter((o) => (!type || o.type === type) && stages.includes(stageOf(o, files.get(o.ref)).stage)).length;
   const today = todayInMalaysia(), month = today.slice(0, 7);
   const count = (f: (o: Row) => boolean) => os.filter(f).length;
   const pendingAmount = r2(os.filter((o) => (o.payment_status === PAYMENT.pending || o.payment_status === PAYMENT.partial) && o.progress !== 'Cancelled').reduce((s, o) => s + (amountOf(o) ?? 0), 0));
@@ -823,6 +882,10 @@ export async function overview(env: Env) {
       checklist: await openTaskCount(env),
       reviews: await pendingReviewCount(env),
       unfinished: (await unfinishedOrders(env)).length,
+      // AI Studio: standard orders needing the studio (a draft to make or review, a revision, final files).
+      studio: stageCount('catalogue', ['Payment Approved', 'Draft Ready', 'Revision Requested', 'Customer Approved Draft']),
+      // Delivery: approved orders with final files but not delivered yet.
+      delivery: stageCount(null, ['Final Files Generated', 'Final Files Ready', 'Google Drive Link Added']),
     },
     money: { revenue, pendingAmount, thisMonth: r2(paid.results.find((r) => r.month === month)?.amount ?? 0) },
     statusCounts, monthly, upcoming, recent,

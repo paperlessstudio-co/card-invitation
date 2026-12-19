@@ -79,6 +79,22 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 * Tests: `npm run test:studio` (catalogue, uploads, publish, promotions ON/OFF, expiry, security, phone layout),
   `npm run test:orders`, `npm run test:e2e` (static preview, uses the seed data), `npm run test:push` (encryption).
 
+## Studio workflow, Custom Orders, AI Studio, Delivery (owner's upgrade brief, 2026-12-19)
+
+* Plan, costs and open decisions for AI generation / editing studio / Drive upload: **docs/AI-STUDIO-PLAN.md**. Only
+  Stage 1 is built; generation is NOT connected, and nothing may claim it is (no fake "AI Generating" states).
+* Workflow stages: `STANDARD_STAGES` / `CUSTOM_STAGES` / `deriveStage()` / `currentStage()` in `src/order/shared.ts`;
+  server `cloudflare/workflow.ts` (`syncStage` after every order change: `orderDetail` covers all admin routes, plus
+  submit, Track Order receipt and draft reply; `setStage` = hand-set stage, kept until the derived stage moves on).
+  Schema v5 (`lib.ts`): orders `stage`, `stage_manual`, `stage_manual_base`, `source` ('website' | 'studio'). Stage
+  changes are events kind `stage` (value = stage) → times on the Workflow card. `progress` stays the customer-facing
+  status. "AI Generating Invitation" can't be set by hand.
+* `POST /api/admin/orders` = custom order recorded by the studio (`createCustomOrder` in admin.ts; name + Malaysian
+  phone required; agreed price → Awaiting Payment / Quotation Approved, else Quotation Pending).
+* Pages: `Studio.tsx` (AI Studio board, standard orders only), `Requests.tsx` (now **Custom Orders**), `Delivery.tsx`.
+  Menu sections in `AdminPage.tsx`; view ids unchanged. Payment buttons: **Approve payment** / **Reject payment**.
+* The repository is public and old per-order branches hold customer data: see the privacy section of the plan.
+
 ## My Checklist (owner, 2026-12-12)
 
 * Owner: "after confirm payment put draft then orders numbers. if not finish by that day, it will bring to tomorrow
@@ -231,6 +247,8 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 ## Watermark on the website (owner, 2026-12-12)
 
 * Owner: "all design in my website can u put small watermark at every video n image — SAMPLE • paperlessstudio.co".
+  **Changed to `PREVIEW • paperlessstudio.co` on 2026-12-19** (owner's upgrade brief, same style). Drafts of orders use
+  `DRAFT • paperlessstudio.co` (order files only, never the website); final files have no watermark.
   `<Watermark />` (`src/components/Media.tsx`, text `WATERMARK`, styles `.wm` / `.wm-md` in `index.css`) is a small
   pill laid over the centre of every design picture and video on the public site: cards, collection covers, home
   hero, modal (static + video), design page (gallery + zoom), similar designs, order-form design picker. Very small

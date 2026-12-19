@@ -16,6 +16,27 @@ It opens full screen, straight on the dashboard.
 Sign in once inside the app (it stays signed in for 30 days). The app always shows the live data; there is
 nothing to update. Links to the website (like "Preview on website") open in a small browser window on top.
 
+## The menu (since 19 Dec 2026)
+- **Dashboard Overview**, **My Checklist**
+- **Orders:** Order Management, Customers, Calendar
+- **Production:** **AI Studio** (standard catalogue orders by stage), **Custom Orders** (made by you; requests and
+  orders in production; **+ Record custom order** for customers who ordered by DM), **Delivery Management** (final
+  files → paste Google Drive link → Mark delivered)
+- **Payments:** Payment Management, Finance
+- **Design Management:** Catalogue & Designs, Prices, Promotions & Discounts, Reviews
+- **Settings:** Message Templates, Notifications & Activity, Website Stats
+
+### Workflow on each order
+Each order has a **Workflow** card with its 12 steps (standard and custom orders have different steps) and the time
+each step was reached. It moves by itself when you approve the payment, upload a draft, mark the draft sent, record a
+revision or the approval, upload final files, save the Drive link and deliver. **Set the stage by hand** if you need
+to (e.g. *Awaiting Customer Information* on a custom order); it stays until the next of those changes. Customers
+don't see it. Automatic AI drafts are not switched on yet: see docs/AI-STUDIO-PLAN.md.
+
+### Approve or reject a payment
+**Approve payment** only after the money is in your account. **Reject payment** asks why (wrong amount, not
+received, unreadable receipt) and lets the customer upload a new receipt on Track Order.
+
 ## Quick guide
 
 ### My Checklist (your daily to-do list)

@@ -128,6 +128,7 @@ export async function ensureSchema(env: Env) {
   if (v < 2) await migrateV2(env);
   if (v < 3) await migrateV3(env);
   if (v < 4) await migrateV4(env);
+  if (v < 5) await migrateV5(env);
   schemaReady = true;
 }
 
@@ -181,6 +182,16 @@ async function migrateV4(env: Env) {
   await addOrderColumns(env, [['draft_round_at', 'TEXT'], ['followup', 'TEXT']]);
   await env.DB.prepare(`UPDATE orders SET draft_round_at = draft_sent_at WHERE draft_round_at IS NULL AND draft_sent_at IS NOT NULL`).run();
   await env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '4')`).run();
+}
+
+/**
+ * Schema version 5 (2026-12-19): the studio's workflow stage (see deriveStage in src/order/shared.ts) with an
+ * optional hand-set stage and the derived stage it was set on, and where the order came from ('website' or
+ * 'studio' = recorded by the studio for a customer who ordered by direct message). Only adds columns.
+ */
+async function migrateV5(env: Env) {
+  await addOrderColumns(env, [['stage', 'TEXT'], ['stage_manual', 'TEXT'], ['stage_manual_base', 'TEXT'], ['source', "TEXT NOT NULL DEFAULT 'website'"]]);
+  await env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '5')`).run();
 }
 
 /** Records a studio action in the activity log. */

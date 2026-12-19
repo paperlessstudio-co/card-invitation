@@ -10,6 +10,7 @@ import { HttpError, addEvent, cleanFileName, emailAdmin, extFor, json, newRef, n
 import { notifyStudio } from './push';
 import { customerExtras } from './customer';
 import { countStat } from './stats';
+import { syncStage } from './workflow';
 import { checkDocumentLink, documentLink, quotationPdf, quotationReady, receiptPdf, receiptReady } from './documents';
 
 type Row = Record<string, any>;
@@ -143,6 +144,7 @@ export async function submit(req: Request, env: Env, url: URL, ctx: ExecutionCon
   await env.DB.batch(stmts);
   await addEvent(env, o.ref, 'customer', 'progress', o.type === 'custom' ? 'Custom request submitted' : hasReceipt ? 'Order submitted with payment receipt' : 'Order submitted without receipt · Awaiting Payment', progress);
   if (hasReceipt) await addEvent(env, o.ref, 'customer', 'payment', 'Payment receipt uploaded · Pending Verification', payment);
+  await syncStage(env, o.ref, 'customer');
 
   const what = o.type === 'custom' ? `Custom request · ${packageLabel(o.package)} · from RM${o.estimate}` : `${o.design_code} ${o.design_name} · ${packageLabel(o.package)} · RM${o.total}`;
   ctx.waitUntil(alert(env, o.ref, `${o.type === 'custom' ? 'New custom request' : 'New order'} ${o.ref} · ${o.type === 'custom' ? 'quotation needed' : 'RM' + o.total + (hasReceipt ? '' : ' · not paid yet')}`,
@@ -265,6 +267,7 @@ export async function trackReceipt(req: Request, env: Env, url: URL, ctx: Execut
   ]);
   await addEvent(env, o.ref, 'customer', 'payment', 'Payment receipt uploaded · Pending Verification', PAYMENT.pending);
   await addEvent(env, o.ref, 'customer', 'progress', 'Waiting for payment verification', 'Awaiting Payment Verification');
+  await syncStage(env, o.ref, 'customer');
   ctx.waitUntil(alert(env, o.ref, `Receipt to verify ${o.ref} · RM${view.amountDue}`,
     [`A payment receipt was uploaded on Track Order.`, '', `Order: ${o.ref} · RM${view.amountDue}`, `Customer: ${o.name} · ${o.phone}`, '', `Open it: ${url.origin}/admin?order=${o.ref}`].join('\n')));
   ctx.waitUntil(notifyStudio(env, { title: `Receipt to verify · ${o.ref}`, body: `${o.name} uploaded a payment receipt · RM${view.amountDue}`, url: `/admin?order=${o.ref}`, tag: o.ref }));
