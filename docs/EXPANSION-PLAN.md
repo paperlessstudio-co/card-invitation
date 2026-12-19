@@ -172,14 +172,15 @@ A package includes the Static **and** Video invitation, so its invitation part i
 
 | Package | Suggested | Bought separately (standard design / own-price design) | Customer saves |
 |---|---:|---:|---|
-| A Engagement Essentials | RM49 | Combo 15/20 + Save the Date 10 + Thank You 10 = **RM35 / RM40** | **Nothing: the package costs RM14 / RM9 more** |
+| A Engagement Essentials | RM49 | Combo 15/20 + Save the Date 10 + Thank You 10 + RSVP Card 15 + Direction Card 10 = **RM60 / RM65** | RM11 / RM16 |
 | B Wedding Essentials | RM69 | 15/20 + 10 + 15 + 10 + 25 = **RM75 / RM80** | RM6 / RM11 |
 | C Complete Wedding Kit | RM99 | 15/20 + 110 = **RM125 / RM130** | RM26 / RM31 |
 | D Premium Wedding Experience | RM149 | 15/20 + 165 = **RM180 / RM185** | RM31 / RM36 |
-| E Birthday Celebration Kit | RM49 | 15 + Animated Poster 25 + Thank You 10 = **RM50** | **RM1 only** |
+| E Birthday Celebration Kit | RM49 | 15 + Animated Poster 25 + Thank You 10 + Save the Date 10 = **RM60** | RM11 |
 
-* A must not show a saving at RM49. Suggestion: **RM29** (saves RM6–11) or add products to it.
-* E saves almost nothing. Suggestion: **RM42** (saves RM8).
+* **Decided by the owner (2026-12-19): "kekalkan RM49 tambah barang"**: A and E stay RM49 and get more products.
+  A adds the Digital RSVP Card and Direction Card; E adds Save the Date. (At the first suggestion A cost RM14 / RM9
+  more than buying separately and E saved RM1.) Own-price designs: one package price for every design.
 * If a Combo promotion is switched on again (e.g. RM10), every package saves RM5–10 less, and B would save only RM1.
   The website recalculates this live and hides the saving whenever it is zero or less.
 * The package card shows the smallest real saving ("Save RM6"); checkout shows the exact saving for the chosen design.
@@ -195,13 +196,13 @@ Taken for now (owner said "Approve and start" without answering; each can still 
   on `claude/friendly-darwin-0ih1ik`.
 * Old customer branches: untouched.
 
-Still open (needed in Phase 4): package A and E prices, own-price designs in packages.
+Answered (2026-12-19): packages A and E stay RM49 with more products (section 4); one package price for every
+design, own-price designs included (the card shows the smallest saving).
 
-1. **Package A and E prices**: keep RM49 (no saving badge shown), or change (e.g. A RM29, E RM42)?
+1. ~~**Package A and E prices**~~: answered, RM49 with more products.
 2. **RSVP**: is the existing RSVP add-on (+RM15) the same thing as the new Digital RSVP Card? Options: (a) keep both,
    different things; (b) the add-on becomes the RSVP Card product; (c) keep the add-on only.
-3. **Own-price designs in packages**: one package price for every design (recommended, simple), or package price
-   + the difference for designs with their own prices (+RM5)?
+3. ~~**Own-price designs in packages**~~: answered, one package price for every design.
 4. **QR Guestbook**: QR code design only for now (recommended), or also build a working guestbook (form + message
    collection + moderation) as a separate, later product?
 5. **Starting branch**: branch `claude/friendly-darwin-0ih1ik` has 4 finished but unpublished commits (production

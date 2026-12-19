@@ -114,7 +114,9 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 
 * Owner approved the plan ("Approve and start"). Phases: 2 product infrastructure (done, admin only) → 3 customer
   catalogue → 4 All-in-One packages → 5 cart/ordering/production/analytics → 6 testing. Never mark a phase done
-  without its tests. Open decisions (package A/E prices, own-price designs in packages) are in the plan, section 5.
+  without its tests. Packages (owner, 2026-12-19: "kekalkan RM49 tambah barang"): A Engagement Essentials RM49 =
+  Combo + Save the Date + Thank You + Digital RSVP Card + Direction Card; E Birthday Celebration Kit RM49 = Combo +
+  Animated Poster + Thank You + Save the Date; one package price for every design (own-price ones too). Plan section 4.
 * Data: `src/data/products.ts` (types, `PRODUCT_FIELDS`, prices `productPrices`/`productFrom`, readiness
   `productProblems`/`shownStatus`, starting data `seedDivisions`/`seedProducts`: 5 divisions, 28 products).
   Server `cloudflare/products.ts`; schema v7 tables `divisions`, `products`, `library_designs` (column `private` =
