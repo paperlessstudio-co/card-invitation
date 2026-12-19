@@ -7,7 +7,8 @@
   .d1 .cinzel{font-family:'Cinzel',serif}
   .d1 .gv{font-family:'Great Vibes',cursive;font-weight:400}
   .d1 .corm{font-family:'Cormorant Garamond',serif}
-  .d1 .gold{${GOLD_TXT}}
+  .d1 .gold{${GOLD_TXT}padding-top:.4em;padding-bottom:.4em;margin-top:-.4em;margin-bottom:-.4em;}
+  .d1 .gv{word-spacing:.14em}
   .d1 .ivory{color:#f7ecd6;text-shadow:0 3px 10px rgba(30,0,5,.55)}
   .d1 .velvet{position:absolute;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,#7d1a2c 0%,#5e1020 45%,#3a0711 100%);box-shadow:inset 0 0 70px rgba(0,0,0,.65), inset 0 0 12px rgba(0,0,0,.5);overflow:hidden}
   .d1 .velvet::after{content:'';position:absolute;inset:0;background:url(${A}noise.png);background-size:400px;mix-blend-mode:soft-light;opacity:.55}

@@ -6,8 +6,8 @@ window.V = (function () {
   function init() {
     F = document.getElementById('F'); B = document.getElementById('B'); fx = document.getElementById('fx'); blk = document.getElementById('blk');
     blk.style.background = '#f7f0e4'; // opens and closes on soft ivory light
-    ['f-bg', 'f-arch', 'f-colL', 'f-colR', 'f-bed', 'f-bf1', 'f-bf2', 'f-salam', 'f-or1', 'f-n1', 'f-amp', 'f-n2', 'f-or2', 'f-day', 'f-date'].forEach((n) => (els[n] = $(F, n)));
-    ['b-bg', 'b-colL', 'b-colR', 'b-arch', 'b-bed', 'b-bf1', 'b-bf2', 'b-h', 'b-or1', 'b-w', 'b-bride', 'b-with', 'b-groom', 'b-or2', 'b-card1', 'b-card2', 'b-card3', 'b-card4', 'b-ct'].forEach((n) => (els[n] = $(B, n)));
+    ['f-tl', 'f-tr', 'f-crest', 'f-bg', 'f-arch', 'f-colL', 'f-colR', 'f-bed', 'f-bf1', 'f-bf2', 'f-salam', 'f-or1', 'f-n1', 'f-amp', 'f-n2', 'f-or2', 'f-day', 'f-date'].forEach((n) => (els[n] = $(F, n)));
+    ['b-crest', 'b-bg', 'b-colL', 'b-colR', 'b-arch', 'b-bed', 'b-bf1', 'b-bf2', 'b-h', 'b-or1', 'b-w', 'b-bride', 'b-with', 'b-groom', 'b-or2', 'b-card1', 'b-card2', 'b-card3', 'b-card4', 'b-ct'].forEach((n) => (els[n] = $(B, n)));
     salamL = E.letters(els['f-salam']); n1L = E.letters(els['f-n1']); n2L = E.letters(els['f-n2']); dateL = E.letters(els['f-date']);
     // keep gradient-less script colour on letter spans (inherits), nothing else needed
     els.fa = { fill: els['f-arch'].querySelector('.arch-fill'), l1: els['f-arch'].querySelector('.arch-l1'), l2: els['f-arch'].querySelector('.arch-l2'), tex: els['f-arch'].querySelector('div') };
@@ -57,6 +57,12 @@ window.V = (function () {
     growMask(els['f-colL'], gL, 'top'); growMask(els['f-colR'], gR, 'top');
     SET(els['f-colL'], { o: tw(t, 2.0, 2.3), r: Math.sin(t * 0.7) * 1.1, sy: lerp(0.9, 1, gL) });
     SET(els['f-colR'], { o: tw(t, 2.3, 2.6), r: -Math.sin(t * 0.7 + 0.8) * 1.1, sy: lerp(0.9, 1, gR) });
+    // top corner sprays and the arch crest bloom in
+    const kt = tw(t, 2.6, 4.2, 'back'), kt2 = tw(t, 2.8, 4.4, 'back');
+    SET(els['f-tl'], { o: tw(t, 2.6, 3.2), s: lerp(0.6, 1, kt), r: Math.sin(t * 0.6) * 1.0 });
+    SET(els['f-tr'], { o: tw(t, 2.8, 3.4), s: lerp(0.6, 1, kt2), r: -Math.sin(t * 0.6 + 0.5) * 1.0 });
+    const kc = tw(t, 3.3, 4.6, 'back');
+    SET(els['f-crest'], { o: tw(t, 3.3, 3.8), s: lerp(0.5, 1, kc), r: Math.sin(t * 0.8) * 0.8 });
     // butterflies
     fly(bfs[0], t, 3.4, 29.6, -520, 260, -700, -520, 0);
     fly(bfs[1], t, 4.0, 29.9, 520, 340, 640, -640, 1.7);
@@ -90,6 +96,7 @@ window.V = (function () {
     SET(els['b-bed'], { ty: lerp(240, 0, tw(t, 12.0, 13.4, 'back')) });
     fly(bfs[2], t, 13.0, 27.4, -300, -200, -400, -300, 0.6);
     fly(bfs[3], t, 13.3, 27.6, 300, -200, 400, -300, 2.2);
+    SET(els['b-crest'], { o: tw(t, 12.8, 13.4), s: lerp(0.5, 1, tw(t, 12.8, 14.0, 'back')), r: Math.sin(t * 0.8) * 0.8 });
     fadeUp(els['b-h'], t, 13.0, 14.0, 30);
     SET(els['b-or1'], { o: tw(t, 13.8, 14.2), sx: tw(t, 13.8, 14.6, 'io') });
     fadeUp(els['b-w'], t, 14.3, 15.4, 30);
@@ -102,7 +109,7 @@ window.V = (function () {
     fadeUp(els['b-ct'], t, 20.4, 21.3);
     // before returning to the front, the details fade away so texts never overlap
     const bo = 1 - tw(t, 27.6, 28.3, 'io');
-    if (bo < 1) ['b-h', 'b-or1', 'b-w', 'b-bride', 'b-with', 'b-groom', 'b-or2', 'b-card1', 'b-card2', 'b-card3', 'b-card4', 'b-ct'].forEach((n) => { els[n].style.opacity = (+els[n].style.opacity || 0) * bo; });
+    if (bo < 1) ['b-crest', 'b-h', 'b-or1', 'b-w', 'b-bride', 'b-with', 'b-groom', 'b-or2', 'b-card1', 'b-card2', 'b-card3', 'b-card4', 'b-ct'].forEach((n) => { els[n].style.opacity = (+els[n].style.opacity || 0) * bo; });
     // ---------- FX ----------
     spark(t, 0.7 * tw(t, 3, 4.5) * (1 - tw(t, 30.6, 31.6)));
   }

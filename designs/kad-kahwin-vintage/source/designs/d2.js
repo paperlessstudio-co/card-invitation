@@ -6,7 +6,8 @@
   const css = `
   .d2 .pin{font-family:'Pinyon Script',cursive}
   .d2 .corm{font-family:'Cormorant Garamond',serif}
-  .d2 .gold{${GOLD}}
+  .d2 .gold{${GOLD}padding-top:.4em;padding-bottom:.4em;margin-top:-.4em;margin-bottom:-.4em;}
+  .d2 .pin{word-spacing:.1em}
   .d2 .ivory{color:#f5ecd8}
   .d2 .shadow{filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}
   .d2 .lbl{font-family:'Cormorant Garamond',serif;font-size:25px;letter-spacing:.34em;font-weight:700;${GOLD}}
