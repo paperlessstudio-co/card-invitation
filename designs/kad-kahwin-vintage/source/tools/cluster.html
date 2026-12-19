@@ -1,0 +1,14 @@
+<!doctype html><html><head><style>html,body{margin:0;background:transparent}</style></head><body>
+<script src="../lib/flora.js"></script><script src="../lib/clusters.js"></script>
+<div id="h"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const name = q.get('name'), seed = +q.get('seed') || 1;
+const C = Clusters[name](seed);
+const r = Flora.render(C.items, { seed });
+const g = Flora.render(C.gold || [], { seed: seed + 50 });
+const gold = `<g>${g.body}</g>`;
+const fl = `<g filter="url(#wc)">${r.body}</g>`;
+document.getElementById('h').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${C.w}" height="${C.h}" viewBox="0 0 ${C.w} ${C.h}" overflow="visible"><defs>${Flora.watercolorFilter('wc', 0.8, seed)}${r.defs}${g.defs}</defs>${C.goldBehind ? gold + fl : fl + gold}</svg>`;
+document.title = C.w + 'x' + C.h;
+</script></body></html>

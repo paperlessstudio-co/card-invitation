@@ -1,0 +1,4 @@
+<!doctype html><html><head><style>html,body{margin:0;background:transparent}</style></head><body>
+<script src="../lib/orn.js"></script><script src="../lib/assets.js"></script><div id="h"></div>
+<script>const n=new URLSearchParams(location.search).get('name'); const a=ASSETS[n]();
+document.getElementById('h').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${a.w}" height="${a.h}" viewBox="0 0 ${a.w} ${a.h}" style="display:block">${a.svg}</svg>`; document.title=a.w+'x'+a.h;</script></body></html>

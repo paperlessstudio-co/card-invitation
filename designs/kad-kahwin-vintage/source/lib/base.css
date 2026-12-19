@@ -1,0 +1,8 @@
+@import url('../fonts/fonts.css');
+html,body{margin:0;padding:0;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000}
+.abs{position:absolute}
+.layer{position:absolute;left:0;top:0;width:1080px;height:1920px}
+img{display:block}
+.center{left:0;width:1080px;text-align:center}
+.tex{position:absolute;inset:0;background:url(../assets/noise.png);background-size:512px;mix-blend-mode:overlay;opacity:.18;pointer-events:none}

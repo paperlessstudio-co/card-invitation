@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css">
+<style>.scene{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 990px;will-change:transform,opacity}
+#fx{position:absolute;inset:0;pointer-events:none}#blk{position:absolute;inset:0;background:#000;pointer-events:none}</style></head><body>
+<div id="stage"><div id="B" class="scene"></div><div id="F" class="scene"></div><div id="fx"></div><div id="blk"></div></div>
+<script src="../lib/orn.js"></script><script src="../lib/flora.js"></script><script src="../lib/engine.js"></script><script src="../lib/info.js"></script>
+<script>
+const q=new URLSearchParams(location.search); const dn=q.get('d');
+document.write(`<script src="d${dn}.js"><\/script><script src="v${dn}.js"><\/script>`);
+</script>
+<script>
+const D=window['D'+dn]; const st=document.createElement('style'); st.textContent=D.css; document.head.appendChild(st);
+const F=document.getElementById('F'), B=document.getElementById('B');
+D.front(F); D.back(B);
+// helpers
+window.$=(root,c)=>root.querySelector('.'+c);
+window.SET=(el,o)=>{ if(!el) return; if(el.dataset.base===undefined) el.dataset.base=el.style.transform||'';
+  const tr=[]; if(o.tx||o.ty) tr.push(`translate(${o.tx||0}px,${o.ty||0}px)`); if(o.r) tr.push(`rotate(${o.r}deg)`); if(o.s!=null&&o.s!==1) tr.push(`scale(${o.s})`); if(o.sx!=null) tr.push(`scaleX(${o.sx})`); if(o.sy!=null) tr.push(`scaleY(${o.sy})`);
+  el.style.transform=(tr.join(' ')+' '+el.dataset.base).trim()||'none'; if(o.o!=null) el.style.opacity=o.o;
+  if(o.blur!=null) el.style.filter=o.blur>0.05?`blur(${o.blur}px)`:''; if(o.clip!=null) el.style.clipPath=o.clip; if(o.ls!=null) el.style.letterSpacing=o.ls; };
+window.READY=false;
+Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>document.fonts.ready).then(()=>{ V.init(); seek(0); window.READY=true; });
+window.seek=t=>V.seek(t);
+</script></body></html>

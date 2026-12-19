@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"></head><body>
+<div id="stage"></div>
+<script src="../lib/orn.js"></script><script src="../lib/flora.js"></script><script src="../lib/engine.js"></script><script src="../lib/info.js"></script>
+<script src="d1.js"></script><script src="d2.js"></script><script src="d3.js"></script>
+<script>
+const q=new URLSearchParams(location.search); const D=window['D'+q.get('d')];
+const st=document.createElement('style'); st.textContent=D.css; document.head.appendChild(st);
+D[q.get('v')](document.getElementById('stage'));
+window.READY=false; Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>document.fonts.ready).then(()=>{window.READY=true});
+</script></body></html>
