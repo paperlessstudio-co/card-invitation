@@ -132,6 +132,7 @@ export async function ensureSchema(env: Env) {
   if (v < 6) await migrateV6(env);
   if (v < 7) await migrateV7(env);
   if (v < 8) await migrateV8(env);
+  if (v < 9) await migrateV9(env);
   schemaReady = true;
 }
 
@@ -244,6 +245,26 @@ async function migrateV8(env: Env) {
       slug TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'hidden', sort INTEGER NOT NULL DEFAULT 0,
       data TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`),
     env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '8')`),
+  ]);
+}
+
+/**
+ * v9 (expansion Phase 5): orders with products. `orders.cart` = the package and products of the order as ordered
+ * (JSON, see CartRecord in src/order/shared.ts), `orders.details` = the answers to the products' questions.
+ * `order_items` = one row per product of the order, with its own production stage, note and delivery link (an
+ * invitation keeps the order's own draft / approval / delivery flow). Old orders have neither and work as before.
+ */
+async function migrateV9(env: Env) {
+  await addOrderColumns(env, [['cart', 'TEXT'], ['details', 'TEXT']]);
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS order_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, ref TEXT NOT NULL, pos INTEGER NOT NULL, in_bundle INTEGER NOT NULL DEFAULT 0,
+      product TEXT NOT NULL, name TEXT NOT NULL, design_code TEXT, design_name TEXT, option_label TEXT NOT NULL DEFAULT '',
+      bundle TEXT, price REAL NOT NULL DEFAULT 0, regular REAL NOT NULL DEFAULT 0, fulfilment TEXT NOT NULL DEFAULT 'made',
+      stage TEXT NOT NULL DEFAULT 'To do', note TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`),
+    env.DB.prepare(`CREATE INDEX IF NOT EXISTS order_items_ref ON order_items (ref)`),
+    env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '9')`),
   ]);
 }
 

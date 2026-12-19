@@ -11,7 +11,13 @@ import { addonFits, addonPrice, addons, byCode, customPricing, designPackages, o
 import { useSeo } from '../lib/seo';
 import { asset, cx } from '../lib/util';
 import { ApiError, post, prepareFile, uploadFile, type UploadKind } from './api';
-import { EVENT_TYPES, LIMITS, emptyOrder, isCoupleEvent, normaliseThreads, packageLabel, priceOrder, validateOrder, type OrderInput, type PriceLine } from './shared';
+import {
+  EVENT_TYPES, LIMITS, bundleInvite, cartProduct, emptyOrder, hasInvite, isCoupleEvent, needsWork, normaliseThreads, orderBundle, packageLabel, priceOrder, validateOrder,
+  type OrderInput, type OrderPart, type PriceLine,
+} from './shared';
+import { shopOn, invitationDesigns } from '../data/shop';
+import { bundleLabel, bundlePrice } from '../data/packages';
+import { ProductQuestions, StepBundle, StepExtras, asksPhotos, buyableProducts, cartRows, detailRows, linkedProduct, startPicks } from './CartSteps';
 import { Alert, Choice, Field, Note, PaymentBox, Uploader, focusFirstError, localToday, niceDate, workdaysFromToday, type UploadItem } from './parts';
 
 const STORE = 'ps-order-v1';
@@ -21,10 +27,33 @@ interface Draft { ref: string; token: string; total: number; lines: PriceLine[];
 interface State { step: number; order: OrderInput; refs: UploadItem[]; receipt: UploadItem | null; terms: boolean; draft: Draft | null; reviewed: boolean; picking: boolean; from: string }
 const fresh = (): State => ({ step: 1, order: emptyOrder(), refs: [], receipt: null, terms: false, draft: null, reviewed: false, picking: false, from: '' });
 
-const TITLES = ['Tell us about you', 'What would you like to order?', 'Choose your package', 'Your invitation details', 'Review & payment', 'Payment receipt'];
-const stepsFor = (custom: boolean) => custom ? ['Your details', 'Design', 'Package', 'Invitation details', 'Review & submit'] : ['Your details', 'Design', 'Package', 'Invitation details', 'Review & pay', 'Payment receipt'];
+type StepId = OrderPart | 'review' | 'receipt';
+/**
+ * The steps an order goes through. Invitation-only orders: the same 6 steps as always (5 for custom requests).
+ * While the new products are on the website, an optional "Extras" step comes before the details; an order of
+ * products only skips the invitation package, and its details step only when nothing needs to be filled in.
+ */
+function stepIdsFor(o: OrderInput, shop: boolean): StepId[] {
+  if (o.type === 'custom') return ['you', 'design', 'package', 'details', 'review'];
+  const invite = hasInvite(o);
+  const ids: StepId[] = ['you', 'design'];
+  if (invite || o.bundle) ids.push('package');
+  if (shop) ids.push('extras');
+  if (invite || needsWork(o)) ids.push('details');
+  ids.push('review', 'receipt');
+  return ids;
+}
+const stepTitle = (id: StepId, o: OrderInput) => ({
+  you: 'Tell us about you', design: 'What would you like to order?', package: o.bundle ? 'Your package' : 'Choose your package', extras: 'Add more to your order',
+  details: hasInvite(o) ? 'Your invitation details' : 'Your details', review: o.type === 'custom' ? 'Review your request' : 'Review & payment', receipt: 'Payment receipt',
+})[id];
+const stepLabel = (id: StepId, o: OrderInput) => ({
+  you: 'Your details', design: 'Design', package: 'Package', extras: 'Extras', details: hasInvite(o) ? 'Invitation details' : 'Details',
+  review: o.type === 'custom' ? 'Review & submit' : 'Review & pay', receipt: 'Payment receipt',
+})[id];
 /** Which step a field belongs to, to send the customer back to the right place if the server finds a problem. */
-const stepOf = (key: string) => (key.startsWith('you.') ? 1 : key.startsWith('design.') || key.startsWith('custom.') || key === 'refs' ? 2 : key === 'pkg' ? 3 : key.startsWith('ev.') ? 4 : 5);
+const partOf = (key: string): StepId => (key.startsWith('you.') ? 'you' : key.startsWith('design.') || key.startsWith('custom.') || key === 'refs' || key === 'bundle' ? 'design'
+  : key === 'pkg' || key.startsWith('picks.') ? 'package' : key === 'items' || key.startsWith('items.') ? 'extras' : key.startsWith('ev.') || key.startsWith('details.') ? 'details' : 'review');
 const shortName = (d: Design) => d.name.replace(/^(Wedding|Engagement|Birthday|Aqiqah|Gender Reveal|Baby Shower) /, '');
 const thumbOf = (d: Design, colour?: string) => { const o = colourOptions(d).find((c) => c.name === colour); return asset(o?.thumb ?? d.colourways[0].thumb); };
 
@@ -39,6 +68,19 @@ function fromLink(q: URLSearchParams): State | null {
     const colour = colourOptions(d).find((c) => c.name === q.get('colour'))?.name ?? colourOptions(d)[0].name;
     s.order = { ...s.order, type: 'catalogue', design: { code: d.code, colour }, pkg, addons: (q.get('addons') || '').split(',').filter((id) => addons.some((a) => a.id === id) && addonFits(id, pkg, d)) };
     s.from = d.code;
+    return s;
+  }
+  // From a product page (new products) or a package page.
+  const p = linkedProduct(q.get('product'));
+  if (p) {
+    const design = (q.get('design') || '').toUpperCase();
+    s.order = { ...s.order, invite: false, pkg: '', items: [{ product: p.slug, design, option: q.get('option') || p.variations[0]?.id || '' }] };
+    return s;
+  }
+  const b = q.get('bundle') ? orderBundle({ bundle: q.get('bundle')! }) : undefined;
+  if (b && b.status === 'available') {
+    const inv = bundleInvite(b);
+    s.order = startPicks({ ...s.order, bundle: b.slug, invite: true, pkg: inv?.pkg ?? '' });
     return s;
   }
   if (q.get('type') === 'custom') {
@@ -76,8 +118,13 @@ export default function OrderPage() {
   }, [s, ready]);
 
   const o = s.order, custom = o.type === 'custom';
-  const steps = stepsFor(custom);
-  const d = custom ? undefined : byCode(o.design.code);
+  const ids = stepIdsFor(o, shopOn());
+  const steps = ids.map((id) => stepLabel(id, o));
+  const stepN = Math.min(s.step, ids.length);
+  const cur = ids[stepN - 1];
+  const at = (id: StepId) => Math.max(1, ids.indexOf(id) + 1 || ids.indexOf('review') + 1);
+  const stepOf = (key: string) => at(partOf(key));
+  const d = custom || !hasInvite(o) ? undefined : byCode(o.design.code);
   const priced = priceOrder(o);
   const set = (fn: (st: State) => State) => setS((st) => fn(st));
   const edit = (fn: (ord: OrderInput) => OrderInput) => set((st) => ({ ...st, order: fn(st.order), draft: st.draft }));
@@ -113,7 +160,7 @@ export default function OrderPage() {
   const saveDraft = async () => {
     const res = await post<{ ref: string; token: string | null; total: number; lines: PriceLine[]; estimate: boolean }>('/api/orders/draft',
       { ref: s.draft?.ref, token: s.draft?.token, order: { ...o, refs: s.refs.filter((u) => u.id).map((u) => u.id) } });
-    set((st) => ({ ...st, step: 5, reviewed: true, draft: { ref: res.ref, token: res.token ?? st.draft!.token, total: res.total, lines: res.lines, estimate: res.estimate } }));
+    set((st) => ({ ...st, step: at('review'), reviewed: true, draft: { ref: res.ref, token: res.token ?? st.draft!.token, total: res.total, lines: res.lines, estimate: res.estimate } }));
   };
   const toReview = async () => {
     const e = validateOrder(o, localToday());
@@ -129,22 +176,22 @@ export default function OrderPage() {
   };
   const next = async () => {
     setFormError('');
-    if (s.step <= 4) {
-      const e = validateOrder(o, localToday(), s.step);
-      if ((s.step === 2 || s.step === 4) && s.refs.some((u) => !u.id && !u.error)) e.refs = 'Please wait for your pictures to finish uploading.';
+    if (cur !== 'review' && cur !== 'receipt') {
+      const e = validateOrder(o, localToday(), cur);
+      if ((cur === 'design' || cur === 'details') && s.refs.some((u) => !u.id && !u.error)) e.refs = 'Please wait for your pictures to finish uploading.';
       if (Object.keys(e).length) return showErrors(e);
       setErrors({});
-      if (s.step === 4) return toReview();
-      return goto(s.step + 1);
+      if (ids[stepN] === 'review') return toReview();
+      return goto(stepN + 1);
     }
-    if (s.step === 5 && !custom) {
+    if (cur === 'review' && !custom) {
       if (!s.terms) return showErrors({ terms: 'Please agree to the Terms & Conditions to continue.' });
-      return goto(6);
+      return goto(at('receipt'));
     }
   };
   const submit = async () => {
     setFormError('');
-    if (!s.terms) { if (custom) return showErrors({ terms: 'Please agree to the Terms & Conditions to continue.' }); return goto(5); }
+    if (!s.terms) { if (custom) return showErrors({ terms: 'Please agree to the Terms & Conditions to continue.' }); return goto(at('review')); }
     if (!custom) {
       // The receipt is optional: without one the order is saved as Awaiting Payment and the receipt can be
       // uploaded later on Track Order.
@@ -161,33 +208,37 @@ export default function OrderPage() {
       nav('/order/success');
     } catch (err) {
       const ae = err as ApiError;
-      if (ae.fields.receipt) { set((st) => ({ ...st, step: 6 })); showErrors(ae.fields); }
+      if (ae.fields.receipt) { set((st) => ({ ...st, step: at('receipt') })); showErrors(ae.fields); }
       setFormError(ae.message);
       setBusy(false);
     }
   };
 
   /* ---------- render ---------- */
-  const last = s.step === steps.length;
-  const total = s.step >= 5 && s.draft ? s.draft.total : priced?.total ?? null;
+  const last = stepN === steps.length;
+  const reviewN = at('review');
+  // Before every design is chosen a package still shows its price.
+  const bundleOnly = o.bundle && orderBundle(o)?.status === 'available' ? bundlePrice(orderBundle(o)!)?.price ?? null : null;
+  const total = stepN >= reviewN && s.draft ? s.draft.total : priced?.total ?? bundleOnly;
   return (
     <div className="pb-32">
       <div ref={top} className="mx-auto max-w-[640px] scroll-mt-24 px-4 pt-8 sm:pt-12">
         <p className="eyebrow">Order · paperlessstudio.co</p>
-        <h1 className="mt-3 font-serif text-[2.4rem] leading-[1.05] sm:text-[3rem]">{s.step === 5 && custom ? 'Review your request' : TITLES[s.step - 1]}</h1>
-        <div className="mt-5 flex gap-1" aria-hidden>{steps.map((_, i) => <span key={i} className={cx('h-[3px] flex-1', i < s.step ? 'bg-ink' : 'bg-line')} />)}</div>
+        <h1 className="mt-3 font-serif text-[2.4rem] leading-[1.05] sm:text-[3rem]">{stepTitle(cur, o)}</h1>
+        <div className="mt-5 flex gap-1" aria-hidden>{steps.map((_, i) => <span key={i} className={cx('h-[3px] flex-1', i < stepN ? 'bg-ink' : 'bg-line')} />)}</div>
         <div className="mt-2 flex items-center justify-between text-[0.88rem] text-ink-soft">
-          <span>Step {s.step} of {steps.length} · {steps[s.step - 1]}</span>
-          {s.step > 1 && <button type="button" onClick={() => goto(s.step - 1)} className="btn btn-ghost !min-h-10 !text-[0.7rem]">Back</button>}
+          <span>Step {stepN} of {steps.length} · {steps[stepN - 1]}</span>
+          {stepN > 1 && <button type="button" onClick={() => goto(stepN - 1)} className="btn btn-ghost !min-h-10 !text-[0.7rem]">Back</button>}
         </div>
         {!ready ? <p className="mt-10 text-ink-soft">Loading the order form…</p> : (
-          <div key={s.step} className="fade-in">
-            {s.step === 1 && <StepYou s={s} field={field} />}
-            {s.step === 2 && <StepDesign s={s} set={set} errors={errors} field={field} addFiles={addFiles} removeFile={removeFile} upErr={upErr} />}
-            {s.step === 3 && <StepPackage s={s} d={d} edit={edit} />}
-            {s.step === 4 && <StepDetails s={s} field={field} addFiles={addFiles} removeFile={removeFile} upErr={upErr} errors={errors} />}
-            {s.step === 5 && s.draft && <StepReview s={s} d={d} goto={(n) => { set((st) => ({ ...st, reviewed: true })); goto(n); }} setTerms={(v) => { set((st) => ({ ...st, terms: v })); if (v) setErrors(({ terms: _, ...r }) => r); }} error={errors.terms} />}
-            {s.step === 6 && s.draft && (
+          <div key={cur} className="fade-in" data-step={cur}>
+            {cur === 'you' && <StepYou s={s} field={field} />}
+            {cur === 'design' && <StepDesign s={s} set={set} errors={errors} field={field} addFiles={addFiles} removeFile={removeFile} upErr={upErr} />}
+            {cur === 'package' && (o.bundle ? <StepBundle o={o} d={d} edit={edit} errors={errors} /> : <StepPackage s={s} d={d} edit={edit} />)}
+            {cur === 'extras' && <StepExtras o={o} d={d} edit={edit} errors={errors} />}
+            {cur === 'details' && <StepDetails s={s} field={field} addFiles={addFiles} removeFile={removeFile} upErr={upErr} errors={errors} edit={edit} setErrors={setErrors} />}
+            {cur === 'review' && s.draft && <StepReview s={s} d={d} goto={(id) => { set((st) => ({ ...st, reviewed: true })); goto(at(id)); }} setTerms={(v) => { set((st) => ({ ...st, terms: v })); if (v) setErrors(({ terms: _, ...r }) => r); }} error={errors.terms} />}
+            {cur === 'receipt' && s.draft && (
               <>
                 <p className="mt-6 text-ink-soft">Upload the receipt or screenshot of your <strong className="font-medium text-ink">RM{s.draft.total}</strong> payment for order <strong className="font-medium text-ink">{s.draft.ref}</strong>.</p>
                 <p className="mt-2 text-[0.92rem] text-ink-soft">Can’t upload your receipt? You can still submit your order, then send the receipt to us on Threads <strong className="font-medium text-ink">{site.ordering.handle}</strong> with your order number.</p>
@@ -199,7 +250,7 @@ export default function OrderPage() {
                   : <>Without a receipt here, please send it to us on Threads with your order number. We start your invitation after your payment is verified.</>}</Note>
               </>
             )}
-            {s.reviewed && s.step < 5 && (
+            {s.reviewed && stepN < reviewN && (
               <button type="button" onClick={toReview} disabled={busy} className="btn btn-outline mt-8 w-full">Save and return to review</button>
             )}
             {formError && <Alert>{formError}</Alert>}
@@ -210,12 +261,12 @@ export default function OrderPage() {
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-4 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur">
         <div className="mx-auto flex max-w-[640px] items-center gap-3">
           <div className="mr-auto leading-tight" aria-live="polite">
-            <span className="block text-[0.68rem] uppercase tracking-[0.16em] text-ink-soft">{custom ? (s.step >= 5 ? 'Quotation pending · from' : 'Starting from') : 'Total'}</span>
+            <span className="block text-[0.68rem] uppercase tracking-[0.16em] text-ink-soft">{custom ? (stepN >= reviewN ? 'Quotation pending · from' : 'Starting from') : 'Total'}</span>
             <span className="font-serif text-[1.9rem] leading-none" data-testid="order-total">{total != null ? money(total) : '—'}</span>
           </div>
           {last
             ? <button type="button" onClick={submit} disabled={busy || !ready} className="btn btn-solid !min-h-12">{busy ? 'Submitting…' : custom ? 'Submit request' : s.receipt?.id ? 'Submit order' : 'Submit without receipt'}</button>
-            : <button type="button" onClick={next} disabled={busy || !ready} className="btn btn-solid !min-h-12">{busy ? 'Saving…' : s.step === 5 ? 'Continue' : s.step === 4 ? 'Review order' : 'Continue'}</button>}
+            : <button type="button" onClick={next} disabled={busy || !ready} className="btn btn-solid !min-h-12">{busy ? 'Saving…' : cur === 'review' ? 'Continue' : ids[stepN] === 'review' ? 'Review order' : 'Continue'}</button>}
         </div>
       </div>
     </div>
@@ -231,7 +282,13 @@ function StepYou({ s, field }: { s: State; field: FieldFn }) {
   const d = s.from ? byCode(s.from) : undefined;
   return (
     <>
-      {d && s.order.design.code === d.code && (
+      {s.order.bundle && orderBundle(s.order) && (
+        <div className="mt-6 border border-line bg-white p-3 text-[0.92rem]" data-testid="ordering-bundle"><span className="eyebrow block !text-[0.6rem]">You’re ordering</span><strong className="font-medium">{bundleLabel(orderBundle(s.order)!)}</strong></div>
+      )}
+      {!s.order.bundle && !s.order.invite && s.order.items.length > 0 && (
+        <div className="mt-6 border border-line bg-white p-3 text-[0.92rem]"><span className="eyebrow block !text-[0.6rem]">You’re ordering</span><strong className="font-medium">{s.order.items.map((i) => cartProduct(i.product)?.name ?? i.product).join(', ')}</strong></div>
+      )}
+      {d && s.order.design.code === d.code && !s.order.bundle && (
         <div className="mt-6 flex items-center gap-4 border border-line bg-white p-3">
           <img src={thumbOf(d, s.order.design.colour)} alt="" className="h-20 w-auto" />
           <p className="text-[0.92rem]"><span className="eyebrow block !text-[0.6rem]">You’re ordering</span><strong className="font-medium">{d.code} · {d.name}</strong><br /><span className="text-ink-soft">{packageLabel(s.order.pkg)}</span></p>
@@ -252,22 +309,42 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
 }) {
   const o = s.order;
   const d = byCode(o.design.code);
+  const b = orderBundle(o);
+  const inv = bundleInvite(b);
+  const invProduct = inv ? cartProduct(inv.product) : undefined;
+  // With a package: only the designs of its invitation, offering its part.
+  const allowed = invProduct ? invitationDesigns(invProduct).filter((x) => designPackages(x).some((p) => p.id === inv!.pkg)) : null;
   const [coll, setColl] = useState(() => d?.collection ?? collections[0].slug);
   const [sub, setSub] = useState('');
   const subs = subsOf(coll).filter((x) => designs.some((y) => y.collection === coll && y.sub === x.slug));
-  const setType = (type: OrderInput['type']) => set((st) => ({ ...st, order: { ...st.order, type }, draft: null, receipt: null }));
+  const shop = shopOn() && buyableProducts().length > 0;
+  const setType = (type: OrderInput['type'], invite = true) => set((st) => ({ ...st, order: { ...st.order, type, invite, bundle: type === 'custom' ? '' : st.order.bundle, pkg: invite && st.order.pkg === 'products' ? 'video-image' : st.order.pkg }, draft: null, receipt: null }));
+  const dropBundle = () => set((st) => ({ ...st, order: { ...st.order, bundle: '', picks: [], pkg: st.order.pkg || 'video-image' }, draft: null }));
   const pick = (x: Design) => set((st) => ({ ...st, picking: false, order: { ...st.order, design: { code: x.code, colour: colourOptions(x)[0].name } } }));
   return (
     <>
-      <fieldset className="mt-6">
-        <legend className="sr-only">Order type</legend>
-        <div className="grid gap-2.5">
-          <Choice name="type" checked={o.type === 'catalogue'} onSelect={() => setType('catalogue')} title="Existing catalogue design" text="Choose one of our designs and personalise it." />
-          <Choice name="type" checked={o.type === 'custom'} onSelect={() => setType('custom')} title="Custom invitation design" text={`Designed from your idea. From ${money(customPricing.from)}, price confirmed by quotation.`} />
+      {b ? (
+        <div className="mt-6 border border-line bg-white p-4" data-testid="design-bundle">
+          <p className="eyebrow !text-[0.62rem]">All-in-One package</p>
+          <p className="mt-1 font-medium">{bundleLabel(b)}</p>
+          <p className="mt-1 text-[0.88rem] text-ink-soft">{inv ? `Choose the design of your ${invProduct?.name ?? 'invitation'} below. You choose the other designs in the next step.` : 'You choose the designs in the next step.'}</p>
+          <button type="button" onClick={dropBundle} className="btn btn-ghost mt-2 !min-h-10 !px-0 !text-[0.68rem]">Remove package</button>
         </div>
-      </fieldset>
+      ) : (
+        <fieldset className="mt-6">
+          <legend className="sr-only">Order type</legend>
+          <div className="grid gap-2.5">
+            <Choice name="type" checked={o.type === 'catalogue' && o.invite} onSelect={() => setType('catalogue')} title="Existing catalogue design" text="Choose one of our designs and personalise it." />
+            <Choice name="type" checked={o.type === 'custom'} onSelect={() => setType('custom')} title="Custom invitation design" text={`Designed from your idea. From ${money(customPricing.from)}, price confirmed by quotation.`} />
+            {shop && <Choice name="type" checked={o.type === 'catalogue' && !o.invite} onSelect={() => setType('catalogue', false)} title="Other products only" text="Stationery, event essentials, templates or videos, without an invitation." />}
+          </div>
+        </fieldset>
+      )}
 
-      {o.type === 'catalogue' && (
+      {o.type === 'catalogue' && !o.invite && !b && <Note>Choose your products in the next step.</Note>}
+      {o.type === 'catalogue' && b && !inv && <Note>This package has no invitation: choose its designs in the next step.</Note>}
+
+      {o.type === 'catalogue' && (o.invite || b) && (!b || inv) && (
         <>
           {d && !s.picking && (
             <div className="mt-6 border border-line bg-white p-4">
@@ -276,7 +353,7 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
                 <img src={thumbOf(d, o.design.colour)} alt={d.name} className="w-full border border-line" />
                 <div>
                   <p className="font-medium">{d.code} · {d.name}</p>
-                  <p className="text-[0.88rem] text-ink-soft">{d.occasion}{priceFrom(d) !== null && ` · from ${money(priceFrom(d)!)}`}</p>
+                  <p className="text-[0.88rem] text-ink-soft">{d.occasion}{!b && priceFrom(d) !== null && ` · from ${money(priceFrom(d)!)}`}</p>
                   {colourOptions(d).length > 1 ? (
                     <fieldset className="mt-3">
                       <legend className="text-[0.88rem]">Colour theme</legend>
@@ -295,7 +372,20 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
               </div>
             </div>
           )}
-          {(!d || s.picking) && (
+          {(!d || s.picking) && allowed && (
+            <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="bundle-designs">
+              {allowed.map((x) => (
+                <li key={x.code}>
+                  <button type="button" onClick={() => pick(x)} aria-pressed={x.code === o.design.code}
+                    className={cx('block w-full overflow-hidden border bg-white text-left', x.code === o.design.code ? 'border-ink outline outline-1 outline-ink' : 'border-line hover:border-taupe')}>
+                    <span className="relative block aspect-[9/14] overflow-hidden bg-cream"><img src={asset(x.colourways[0].thumb)} alt="" loading="lazy" className="size-full object-cover object-top" /><Watermark /></span>
+                    <span className="block px-2.5 py-2 text-[0.86rem] leading-snug"><strong className="block font-medium">{x.code}</strong>{shortName(x)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {(!d || s.picking) && !allowed && (
             <>
               <p className="mt-6">Browse by collection</p>
               <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Collections">
@@ -321,7 +411,7 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
             </>
           )}
           {errors['design.code'] && <p data-error="true" tabIndex={-1} role="alert" className="mt-3 text-[0.86rem] text-[#a5552f]">{errors['design.code']}</p>}
-          <p className="mt-5 text-[0.86rem] text-ink-soft">Want different colours or your own idea? Choose <strong className="font-medium text-ink">Custom invitation design</strong> above.</p>
+          {!b && <p className="mt-5 text-[0.86rem] text-ink-soft">Want different colours or your own idea? Choose <strong className="font-medium text-ink">Custom invitation design</strong> above.</p>}
         </>
       )}
 
@@ -374,11 +464,26 @@ function StepPackage({ s, d, edit }: { s: State; d?: Design; edit: (fn: (o: Orde
   );
 }
 
-function StepDetails({ s, field, addFiles, removeFile, upErr, errors }: {
+function StepDetails({ s, field, addFiles, removeFile, upErr, errors, edit, setErrors }: {
   s: State; field: FieldFn; addFiles: (k: UploadKind, f: File[]) => void; removeFile: (k: UploadKind, key: string) => void; upErr: Record<string, string>; errors: Record<string, string>;
+  edit: (fn: (o: OrderInput) => OrderInput) => void; setErrors: (fn: (e: Record<string, string>) => Record<string, string>) => void;
 }) {
   const ev = s.order.ev, today = localToday();
   const soon = ev.need && ev.need >= today && ev.need < workdaysFromToday(4);
+  const invite = hasInvite(s.order);
+  const uploader = (title: string) => (
+    <div className="mt-5" data-error={errors.refs ? 'true' : undefined} tabIndex={-1}>
+      <p className="text-[0.92rem]">{title} <span className="text-taupe">(optional)</span></p>
+      <div className="mt-1.5"><Uploader kind="reference" multiple label="Tap to add pictures" items={s.refs} onAdd={(f) => addFiles('reference', f)} onRemove={(k) => removeFile('reference', k)} error={errors.refs || upErr.reference} /></div>
+    </div>
+  );
+  if (!invite) return (
+    <>
+      <ProductQuestions o={s.order} edit={edit} errors={errors} setErrors={setErrors} today={today} />
+      {asksPhotos(s.order) && uploader('Photos for your products')}
+      {needsWork(s.order) && <Field label="When do you need your order?" required type="date" min={today} help="We’ll confirm the date with you." {...field('ev', 'need')} />}
+    </>
+  );
   return (
     <>
       <Field label="Event type" required options={EVENT_TYPES} {...field('ev', 'type')} />
@@ -396,15 +501,11 @@ function StepDetails({ s, field, addFiles, removeFile, upErr, errors }: {
       <Field label="Additional wording / information" area rows={5} placeholder="Special message, doa, atur cara, RSVP contact…" {...field('ev', 'wording')} />
       <Field label="Colour theme notes" placeholder={s.order.type === 'custom' ? 'Anything to add about colours' : 'Your colour theme from step 2 is already noted'} {...field('ev', 'colours')} />
       <Field label="Music preference" help="For video invitations. Song requests are subject to suitability and availability." {...field('ev', 'music')} />
-      {s.order.type === 'catalogue' && (
-        <div className="mt-5" data-error={errors.refs ? 'true' : undefined} tabIndex={-1}>
-          <p className="text-[0.92rem]">Design references <span className="text-taupe">(optional)</span></p>
-          <div className="mt-1.5"><Uploader kind="reference" multiple label="Tap to add pictures" items={s.refs} onAdd={(f) => addFiles('reference', f)} onRemove={(k) => removeFile('reference', k)} error={errors.refs || upErr.reference} /></div>
-        </div>
-      )}
+      {s.order.type === 'catalogue' && uploader(asksPhotos(s.order) ? 'Design references and photos' : 'Design references')}
       <Field label="When do you need your invitation?" required type="date" min={today}
         help={`Usually ready ${site.processingTime} after your details are complete and payment is confirmed. Urgent dates can’t be guaranteed; we’ll confirm with you.`} {...field('ev', 'need')} />
       {soon && <Note>That’s sooner than our usual {site.processingTime}. We’ll check if it’s possible and let you know.</Note>}
+      {s.order.type === 'catalogue' && <ProductQuestions o={s.order} edit={edit} errors={errors} setErrors={setErrors} today={today} />}
     </>
   );
 }
@@ -421,21 +522,34 @@ function Section({ title, onEdit, children }: { title: string; onEdit: () => voi
   );
 }
 
-function StepReview({ s, d, goto, setTerms, error }: { s: State; d?: Design; goto: (n: number) => void; setTerms: (v: boolean) => void; error?: string }) {
+function StepReview({ s, d, goto, setTerms, error }: { s: State; d?: Design; goto: (id: StepId) => void; setTerms: (v: boolean) => void; error?: string }) {
   const o = s.order, custom = o.type === 'custom', ev = o.ev, draft = s.draft!;
   const extras = addons.filter((a) => o.addons.includes(a.id) && addonFits(a.id, o.pkg, custom ? undefined : d));
+  const invite = hasInvite(o);
+  const cart = cartRows(o), answers = detailRows(o);
   return (
     <>
-      <Section title="You" onEdit={() => goto(1)}><Rows rows={[['Name', o.you.name], ['Contact number', o.you.phone], ['Email', o.you.email], ['Threads', normaliseThreads(o.you.threads)]]} /></Section>
-      <Section title="Order" onEdit={() => goto(2)}>
-        <Rows rows={[['Order type', custom ? 'Custom invitation design' : 'Catalogue design'],
-          ...(custom ? [['Your idea', o.custom.desc], ['Theme', o.custom.theme], ['Colours', o.custom.palette]] as [string, string][] : [['Design', d ? `${d.code} · ${d.name}` : ''], ['Colour theme', o.design.colour]] as [string, string][]),
-          ['Package', packageLabel(o.pkg)], ['Add-ons', extras.map((a) => a.label).join(', ') || 'None'], ['Pictures', s.refs.filter((u) => u.id).length ? `${s.refs.filter((u) => u.id).length} reference picture(s)` : '']]} />
+      <Section title="You" onEdit={() => goto('you')}><Rows rows={[['Name', o.you.name], ['Contact number', o.you.phone], ['Email', o.you.email], ['Threads', normaliseThreads(o.you.threads)]]} /></Section>
+      <Section title="Order" onEdit={() => goto(o.bundle ? 'package' : 'design')}>
+        <Rows rows={[
+          ...(invite ? [['Order type', custom ? 'Custom invitation design' : 'Catalogue design'] as [string, string]] : []),
+          ...(custom ? [['Your idea', o.custom.desc], ['Theme', o.custom.theme], ['Colours', o.custom.palette]] as [string, string][] : invite ? [['Design', d ? `${d.code} · ${d.name}` : ''], ['Colour theme', o.design.colour]] as [string, string][] : []),
+          ...(invite && !o.bundle ? [['Package', packageLabel(o.pkg)] as [string, string]] : []),
+          ...(invite ? [['Add-ons', extras.map((a) => a.label).join(', ') || 'None'] as [string, string]] : []),
+          ...cart,
+          ['Pictures', s.refs.filter((u) => u.id).length ? `${s.refs.filter((u) => u.id).length} picture(s)` : '']]} />
       </Section>
-      <Section title="Event" onEdit={() => goto(4)}>
-        <Rows rows={[['Event type', ev.type], ...(isCoupleEvent(ev.type) ? [['Bride', ev.bride], ['Groom', ev.groom], ['Bride’s parents', ev.bp], ['Groom’s parents', ev.gp]] : [['Name', ev.main]]) as [string, string][],
-          ['Date', niceDate(ev.date)], ['Time', ev.time], ['Venue', ev.venue], ['Wording', ev.wording], ['Colour notes', ev.colours], ['Music', ev.music], ['Needed by', niceDate(ev.need)]]} />
-      </Section>
+      {invite && (
+        <Section title="Event" onEdit={() => goto('details')}>
+          <Rows rows={[['Event type', ev.type], ...(isCoupleEvent(ev.type) ? [['Bride', ev.bride], ['Groom', ev.groom], ['Bride’s parents', ev.bp], ['Groom’s parents', ev.gp]] : [['Name', ev.main]]) as [string, string][],
+            ['Date', niceDate(ev.date)], ['Time', ev.time], ['Venue', ev.venue], ['Wording', ev.wording], ['Colour notes', ev.colours], ['Music', ev.music], ['Needed by', niceDate(ev.need)]]} />
+        </Section>
+      )}
+      {(answers.length > 0 || (!invite && ev.need)) && (
+        <Section title="Product details" onEdit={() => goto('details')}>
+          <Rows rows={[...answers, ...(!invite ? [['Needed by', niceDate(ev.need)] as [string, string]] : [])]} />
+        </Section>
+      )}
 
       <div className="mt-7 border border-line bg-white p-5">
         {draft.lines.map((l) => <p key={l.label} className="flex justify-between gap-4 text-[0.92rem] text-ink-soft"><span>{l.label}</span><span>{money(l.amount)}</span></p>)}

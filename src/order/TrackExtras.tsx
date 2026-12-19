@@ -11,6 +11,7 @@ export interface DraftView {
   sentAt: string; replyBy: string; revisionsUsed: number; revisionsIncluded: number;
 }
 export interface DeliveryView { removed: boolean; deliveredOn: string | null; downloadBy: string | null; past: boolean; links: { label: string; url: string }[] }
+export interface ItemView { name: string; design: string; option: string; inBundle: boolean; canva: boolean; stage: string; link: string | null; canvaLink: string | null; steps: string }
 export interface ReviewView { canWrite: boolean; mine: { rating: number; text: string; status: 'published' | 'received' } | null }
 
 /** The draft, shown with a DRAFT mark on screen, and the two answers. */
@@ -94,6 +95,34 @@ export function DeliverySection({ d }: { d: DeliveryView }) {
             : <>Please download and save your files by <strong className="font-medium text-ink">{niceDate(d.downloadBy)}</strong>. They may be removed from Google Drive after that.</>}
         </p>
       )}
+    </section>
+  );
+}
+
+/** The products of the order (packages and carts), each with its own stage; Canva template links after payment. */
+export function ItemsSection({ items }: { items: ItemView[] }) {
+  return (
+    <section className="mt-6 border border-line bg-white p-5" data-testid="items-section">
+      <h2 className="font-serif text-[1.7rem] leading-tight">Your products</h2>
+      <ul className="mt-3 divide-y divide-line">
+        {items.map((it, i) => (
+          <li key={i} className="py-3" data-testid="track-item">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="font-medium">{it.name}</p>
+              <span className="whitespace-nowrap text-[0.78rem] uppercase tracking-[0.12em] text-ink-soft">{it.stage}</span>
+            </div>
+            {(it.design || it.option) && <p className="text-[0.88rem] text-ink-soft">{[it.design, it.option].filter(Boolean).join(' · ')}</p>}
+            {it.canva && !it.canvaLink && <p className="mt-1 text-[0.86rem] text-ink-soft">Your Canva template link appears here once we confirm your payment.</p>}
+            {it.canvaLink && (
+              <div className="mt-2" data-testid="canva-link">
+                <a href={it.canvaLink} target="_blank" rel="noopener noreferrer" className="btn btn-solid w-full sm:w-auto">Open your Canva template</a>
+                {it.steps && <p className="mt-2 whitespace-pre-line text-[0.88rem] text-ink-soft">{it.steps}</p>}
+              </div>
+            )}
+            {it.link && <a href={it.link} target="_blank" rel="noopener noreferrer" className="btn btn-outline mt-2 w-full sm:w-auto">Download {it.name}</a>}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

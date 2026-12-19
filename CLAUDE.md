@@ -113,7 +113,7 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
 ## Expansion: products, divisions, Design Library (owner's brief, 2026-12-19; plan docs/EXPANSION-PLAN.md)
 
 * Owner approved the plan ("Approve and start"). Phases: 2 product infrastructure (done, admin only) → 3 customer
-  catalogue (done, behind the switch) → 4 All-in-One packages (done, behind the switch) → 5 cart/ordering/production/analytics → 6 testing. Never mark a phase done
+  catalogue (done, behind the switch) → 4 All-in-One packages (done, behind the switch) → 5 cart/ordering/production/analytics (done, behind the switch) → 6 testing (done). Never mark a phase done
   without its tests. Packages (owner, 2026-12-19: "kekalkan RM49 tambah barang"): A Engagement Essentials RM49 =
   Combo + Save the Date + Thank You + Digital RSVP Card + Direction Card; E Birthday Celebration Kit RM49 = Combo +
   Animated Poster + Thank You + Save the Date; one package price for every design (own-price ones too). Plan section 4.
@@ -157,7 +157,17 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   `src/pages/Packages.tsx` (/packages, /packages/:slug, `PackagesSection` on /products, home tile in
   `DivisionsTeaser`, phone menu), helpers `shopBundles`, `bundleSaving` (Available only), `bundleMessage` in shop.ts.
   Admin `src/admin/Packages.tsx` (view `packages`). Owner told: B saves only RM1 while the Combo promo is RM10.
-* Tests: `npm run test:products` (198 checks).
+* **Phase 5 ordering + Phase 6 tests (built 2026-12-19, behind the switch):** `OrderInput` has `invite`, `bundle`,
+  `picks` (per bundle item), `items` (extras), `details` (product questions); helpers in `src/order/shared.ts`
+  (`hasInvite`, `orderBundle`, `bundleLines`, `itemLines`, `neededFields`, `needsWork`, `cartRecord`, `ITEM_STAGES`,
+  package id `products` = products only). Form steps by `stepIdsFor` in `OrderPage.tsx` (+ `src/order/CartSteps.tsx`:
+  `StepBundle`, `StepExtras`, `ProductQuestions`). Schema v9: `orders.cart/details`, table `order_items` (stage, note,
+  link). Server `cloudflare/items.ts` (`orderItems`, `setItem` route `POST /api/admin/orders/:ref/items/:id`,
+  `trackItems`: Canva link + after-purchase steps only when Payment Confirmed and not Cancelled). Admin `ItemsCard` in
+  Orders.tsx; Track Order `ItemsSection`; Finance best sellers by division/product/category/package. Links
+  `productOrderLink` / `bundleOrderLink` in `src/data/shop.ts` ("Order online" buttons). Product orders only work
+  while the switch is ON (server prices with the public catalogue).
+* Tests: `npm run test:products` (198 checks), `npm run test:cart` (cart, packages, Canva privacy, item stages, phone form).
 
 ## My Checklist (owner, 2026-12-12)
 

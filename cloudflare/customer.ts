@@ -13,6 +13,7 @@ import { findForCustomer, publicView } from './orders';
 import { notifyStudio } from './push';
 import { reviewsChanged } from './reviews';
 import { syncStage } from './workflow';
+import { trackItems } from './items';
 
 type Row = Record<string, any>;
 
@@ -58,7 +59,8 @@ export async function customerExtras(env: Env, o: Row) {
   const mine = await env.DB.prepare('SELECT rating, text, status FROM reviews WHERE ref = ?').bind(o.ref).first<Row>();
   const review = { canWrite: delivered(o) && !mine, mine: mine ? { rating: mine.rating, text: mine.text, status: mine.status === 'published' ? 'published' : 'received' } : null };
 
-  return { draft, delivery, review, approved: !!o.final_approved_at };
+  const items = await trackItems(env, o);
+  return { draft, delivery, review, items, approved: !!o.final_approved_at };
 }
 
 /* ---------------- draft reply ---------------- */

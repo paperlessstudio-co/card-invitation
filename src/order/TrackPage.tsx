@@ -7,7 +7,7 @@ import { useSeo } from '../lib/seo';
 import { cx } from '../lib/util';
 import { ApiError, openDocument, post, prepareFile, uploadFile } from './api';
 import { Alert, Field, Note, PaymentBox, Uploader, niceDate, niceTime, type UploadItem } from './parts';
-import { DeliverySection, DraftSection, ReviewSection, type DeliveryView, type DraftView, type ReviewView } from './TrackExtras';
+import { DeliverySection, DraftSection, ItemsSection, ReviewSection, type DeliveryView, type DraftView, type ItemView, type ReviewView } from './TrackExtras';
 
 interface View {
   ref: string; type: 'catalogue' | 'custom'; submittedAt: string;
@@ -18,7 +18,7 @@ interface View {
   canApprove: boolean; canUpload: boolean; amountDue: number | null;
   documents?: { receipt: boolean; receiptNo: string | null; quotation: boolean };
   firstName?: string;
-  draft?: DraftView | null; delivery?: DeliveryView | null; review?: ReviewView; approved?: boolean;
+  draft?: DraftView | null; delivery?: DeliveryView | null; review?: ReviewView; approved?: boolean; items?: ItemView[];
 }
 
 export default function TrackPage() {
@@ -152,6 +152,7 @@ function Result({ view: v, phone, onChange, onBack }: { view: View; phone: strin
 
       {v.draft && <DraftSection<View> d={v.draft} orderRef={v.ref} phone={phone} onChange={(x) => { onChange(x); setDone(x.approved ? 'Thank you for approving your draft! We’re preparing your final files.' : 'Thank you! We’ve received your changes and will send you an updated draft.'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
       {!v.draft && v.approved && !v.delivery && !cancelled && <p className="mt-6 border border-line bg-white px-4 py-3 text-[0.94rem]" data-testid="approved-note">You approved your design. We’re preparing your final files.</p>}
+      {v.items && v.items.length > 0 && <ItemsSection items={v.items} />}
       {v.delivery && <DeliverySection d={v.delivery} />}
       {v.review && <ReviewSection<View> r={v.review} orderRef={v.ref} phone={phone} firstName={v.firstName ?? ''} onChange={onChange} />}
 

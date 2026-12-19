@@ -1,8 +1,8 @@
 /// <reference types="@cloudflare/workers-types" />
 // Customer side of the order system: uploads, drafts, submission, Track Order and custom quotation approval.
 import {
-  CUSTOMER_STAGE, LIMITS, isExpress, PAYMENT, REF_PATTERN, addonLabels, cleanOrder, customerSteps, emptyOrder, normalisePhone, orderDesign, packageLabel,
-  priceOrder, todayInMalaysia, validateOrder, type Progress,
+  CUSTOMER_STAGE, LIMITS, isExpress, PAYMENT, REF_PATTERN, addonLabels, cartRecord, cleanOrder, customerSteps, emptyOrder, hasInvite, normalisePhone, orderDesign, packageLabel,
+  priceOrder, todayInMalaysia, validateOrder, type CartRecord, type Progress,
 } from '../src/order/shared';
 import { addons, colourOptions } from '../src/data/catalogue';
 import { useLiveCatalogue } from './catalogue';
@@ -59,8 +59,13 @@ export async function saveDraft(req: Request, env: Env) {
   if (Object.keys(errors).length) throw new HttpError(422, 'Some details need another look.', errors);
   const priced = priceOrder(o);
   if (!priced) throw new HttpError(422, 'This package isn’t available for the chosen design.');
-  const d = orderDesign(o);
+  const d = hasInvite(o) ? orderDesign(o) : undefined;
   const colour = d ? (o.design.colour || colourOptions(d)[0].name) : null;
+  // Products and packages (Phase 5): stored with the names and prices of today, one row per product.
+  const cart = cartRecord(o);
+  // An order of products only: the list shows its first product as its "design".
+  const first = !d && cart?.items[0];
+  const designName = d ? d.name : first ? `${first.name} · ${first.designName}${cart!.items.length > 1 ? ` (+${cart!.items.length - 1} more)` : ''}` : null;
 
   let ref: string | null = null, token: string | null = null;
   if (typeof body.ref === 'string' && typeof body.token === 'string' && REF_PATTERN.test(body.ref)) {
@@ -80,10 +85,11 @@ export async function saveDraft(req: Request, env: Env) {
   const now = nowIso();
   const fields = {
     type: o.type, name: o.you.name, phone: o.you.phone, phone_norm: normalisePhone(o.you.phone), email: o.you.email, threads: o.you.threads,
-    design_code: d?.code ?? null, design_name: d?.name ?? null, colour, package: o.pkg, addons: JSON.stringify(addonLabels(o.pkg, o.addons, d)),
+    design_code: d?.code ?? (first ? first.design : null), design_name: designName, colour, package: o.pkg, addons: JSON.stringify(d ? addonLabels(o.pkg, o.addons, d) : []),
     price_lines: JSON.stringify(priced.lines), total: priced.estimate ? null : priced.total, estimate: priced.estimate ? priced.total : 0,
     original_total: priced.estimate ? null : priced.original, discount: priced.discount, promotions: JSON.stringify(priced.promotions),
-    custom: o.type === 'custom' ? JSON.stringify(o.custom) : null, event: JSON.stringify(o.ev), need_by: o.ev.need,
+    custom: o.type === 'custom' ? JSON.stringify(o.custom) : null, event: JSON.stringify(o.ev), need_by: o.ev.need || null,
+    cart: cart ? JSON.stringify(cart) : null, details: Object.keys(o.details).length ? JSON.stringify(o.details) : null,
   };
   const cols = Object.keys(fields) as (keyof typeof fields)[];
   const stmts: D1PreparedStatement[] = [];
@@ -100,6 +106,10 @@ export async function saveDraft(req: Request, env: Env) {
       VALUES (?, ?, 'draft', ?, ?, ?, ?, ${cols.map(() => '?').join(', ')})`)
       .bind(ref, await sha256(token), now, now, o.type === 'custom' ? PAYMENT.notRequired : PAYMENT.awaiting, o.type === 'custom' ? 'Quotation Pending' : 'Awaiting Payment Verification', ...cols.map((c) => fields[c])));
   }
+  // The order's products, one row each (written again whenever the draft is saved).
+  stmts.push(env.DB.prepare('DELETE FROM order_items WHERE ref = ?').bind(ref));
+  for (const it of cart?.items ?? []) stmts.push(env.DB.prepare(`INSERT INTO order_items (ref, pos, in_bundle, product, name, design_code, design_name, option_label, bundle, price, regular, fulfilment, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(ref, it.pos + (it.inBundle ? 0 : 100), it.inBundle ? 1 : 0, it.product, it.name, it.design, it.designName, it.optionLabel, it.inBundle ? cart!.bundle?.slug ?? null : null, it.price, it.regular, it.fulfilment, now, now));
   // Pictures removed while editing become unattached (and are cleaned up); the current ones are attached.
   stmts.push(env.DB.prepare(`UPDATE files SET ref = NULL WHERE ref = ? AND kind = 'reference'`).bind(ref));
   if (o.refs.length) stmts.push(env.DB.prepare(`UPDATE files SET ref = ? WHERE kind = 'reference' AND id IN (${o.refs.map(() => '?').join(',')})`).bind(ref, ...o.refs));
@@ -122,7 +132,9 @@ export async function submit(req: Request, env: Env, url: URL, ctx: ExecutionCon
   if (o.type === 'catalogue' && Date.now() - Date.parse(o.updated_at) > 2 * 3600_000) {
     await useLiveCatalogue(env);
     const labels: string[] = JSON.parse(o.addons);
-    const again = priceOrder({ ...emptyOrder(), type: 'catalogue', design: { code: o.design_code, colour: '' }, pkg: o.package, addons: addons.filter((a) => labels.includes(a.label)).map((a) => a.id) });
+    const cart: CartRecord | null = o.cart ? JSON.parse(o.cart) : null;
+    const again = priceOrder(cleanOrder({ ...emptyOrder(), type: 'catalogue', design: { code: cart && !cart.input.invite && !cart.input.bundle ? '' : o.design_code, colour: '' }, pkg: o.package,
+      addons: addons.filter((a) => labels.includes(a.label)).map((a) => a.id), ...(cart?.input ?? {}) }));
     if (!again || again.total !== o.total) throw new HttpError(409, 'The price of this order has changed since you reviewed it (a promotion may have ended). Please go back one step to see the current total. If you have already paid, message us on Threads.');
   }
 

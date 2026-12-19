@@ -99,6 +99,20 @@ They start **Hidden**. They appear on the website with the other products (same 
   (to take it off the website but keep it, set it to Hidden).
 
 
+### Product orders (online)
+
+While the website switch is ON, customers can order Available products and packages on `/order` ("Order online"
+on the product or package page): a package with a design for each product inside, extras ("You may also like"),
+or products only. Prices are always worked out by the server.
+
+* On the order page, the **Products** card lists each product with its design. For each one choose the stage (To do,
+  In progress, Draft sent, Revision, Approved, Delivered), add a private note and the link for the customer, and tap
+  **Save**. The customer sees the stage on Track Order and the link once it is **Delivered**. Nothing is messaged.
+* **Canva templates** need no work: once you **Approve payment**, Track Order shows the customer the template link
+  and the after-purchase steps (not before, and not for cancelled orders).
+* **Finance → Best sellers** now also shows invitation categories, divisions, products, product designs and
+  packages, with a Division filter.
+
 ### Full backup
 **Finance → Backups → Download full backup** saves everything in the Studio Manager (orders, customers, money,
 designs, prices, promotions, products, settings, history) as one file. Download one before any big change and keep

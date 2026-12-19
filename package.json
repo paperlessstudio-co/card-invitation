@@ -16,7 +16,8 @@
     "test:studio": "node scripts/e2e-studio.mjs",
     "test:push": "node scripts/test-push.mjs",
     "test:cardfill": "node scripts/test-cardfill.mjs",
-    "test:products": "node scripts/e2e-products.mjs"
+    "test:products": "node scripts/e2e-products.mjs",
+    "test:cart": "node scripts/e2e-cart.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jost": "^5.3.0",

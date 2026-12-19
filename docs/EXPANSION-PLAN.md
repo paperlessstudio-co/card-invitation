@@ -260,6 +260,39 @@ Built (behind the same switch, still OFF): **All-in-One packages**.
   separately, so B saves only RM1 (A RM6, C RM21, D RM26, E RM6). With the Combo at its normal RM15 every package
   saves RM5 more. Prices are the owner's call; nothing was changed.
 
+## Phase 5 and 6 result (2026-12-19)
+
+Built (behind the same switch, still OFF): **online ordering of the new products and packages**, per-product
+production, Canva delivery and sales by product. Invitation-only orders work exactly as before.
+* Database: schema v9 (additive) adds `orders.cart` and `orders.details` (JSON) and the table `order_items` (one row
+  per product of an order: product, design, option, package or not, price, delivery type, stage, note, link).
+* Order form `/order`: the first step offers a third choice, **Other products only**, while Available products
+  exist. A new optional **Extras** step ("You may also like" from the invitation, package and cart, Available only,
+  plus "All products you can order"; Continue skips it). The **Package** step of an All-in-One package asks a design
+  (and option) for every product inside; the invitation design must be one of the package's invitation designs.
+  The **Details** step asks each product's own questions (names, date etc. are not asked twice when there is an
+  invitation) and "When do you need your order?" when something is made by the studio. Canva templates need no
+  details. Review shows every product, the package and the answers. Max 10 extra products.
+* Prices: always worked out again on the server (`priceOrder` in `src/order/shared.ts`): package line at the
+  package price (+ invitation add-ons on top), one line per extra product (promotion of the product included).
+  Coming Soon, Hidden, a design of another product, the same product twice, or a package with a product that is no
+  longer Available are refused. The 2-hour price hold at submit covers carts too.
+* "Order online" button (main) on every Available product and package page; "Ask on Threads" stays next to it.
+* Studio Manager → order page: **Products** card (package name, each product with design/option, stage To do / In
+  progress / Draft sent / Revision / Approved / Delivered, a private note and a link for the customer; changes in
+  the order history). Products-only orders show "Products only" and skip the invitation details and the template
+  production card. Route `POST /api/admin/orders/:ref/items/:id`.
+* Track Order: **Your products** with each product's stage; a product's link once it is Delivered; Canva
+  templates show the template link and the after-purchase steps **only after the studio approves the payment** (not
+  for cancelled orders). The links stay out of the public catalogue and the studio's notes are never shown.
+* Finance → Best sellers: also invitation categories, divisions, products, product designs and All-in-One packages,
+  with a Division filter (paid orders only).
+* Tests: new `npm run test:cart` (cart pricing on the server, Coming Soon / Hidden not buyable, package and extras
+  orders, products-only orders, item stages, Canva link only after payment, best sellers, the whole form on a phone
+  from a package page and from a product page); `test:products` checks the schema-9 backup.
+* To try it live: switch the website ON in Products & Divisions after making at least one product Available; only
+  then can the order form take product orders (it uses the same live catalogue as customers).
+
 ## 6. Backup and rollback plan
 
 * **Before the first deploy**: a full D1 export (`npx wrangler d1 export paperless-orders --remote --output

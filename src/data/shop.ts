@@ -127,3 +127,9 @@ export function bundleMessage(b: Bundle) {
     "I'd like to choose the designs and know the next steps. Thank you!",
   ].join('\n');
 }
+
+/** A product link into the order form: /order?product=…&design=…&option=… */
+export const productOrderLink = (p: Product, design?: string, option?: string) =>
+  `/order?product=${p.slug}${design ? `&design=${design}` : ''}${option && option !== 'base' ? `&option=${option}` : ''}`;
+/** A package link into the order form. */
+export const bundleOrderLink = (slug: string) => `/order?bundle=${slug}`;

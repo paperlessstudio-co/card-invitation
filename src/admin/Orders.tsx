@@ -6,10 +6,11 @@ import { collections } from '../data/collections';
 import { cx } from '../lib/util';
 import { ApiError, fileSize, get } from '../order/api';
 import { ProductionCard } from './Production';
-import { CANCELLED_STAGE, CUSTOMER_STAGE, EVENT_TYPES, PAYMENT, PROGRESS, REQUEST_STATUSES, isCoupleEvent, stagesFor, type Progress } from '../order/shared';
+import { CANCELLED_STAGE, CUSTOMER_STAGE, EVENT_TYPES, ITEM_STAGES, PAYMENT, PROGRESS, REQUEST_STATUSES, isCoupleEvent, stagesFor, type Progress } from '../order/shared';
 import { GUEST_TEMPLATES, fillTemplate, guestValues, type Template } from '../order/templates';
 import { Card, CopyBtn, Empty, Input, Loading, PageHead, Pill, Select, Sheet, StatusPill, Tabs, TextArea, day, dayLong, rm, todayMyt, useApi, useSend, useToast, when } from './kit';
-import type { OrderDetail, OrderRow } from './types';
+import type { OrderDetail, OrderItem, OrderRow } from './types';
+import { PRODUCT_FIELDS } from '../data/products';
 
 const IN_WORK = ['Payment Confirmed', 'In Design', 'Draft Sent', 'Awaiting Customer Approval', 'Revision'];
 export const FILTERS: { id: string; label: string; test: (o: OrderRow) => boolean }[] = [
@@ -174,15 +175,17 @@ function OrderPage({ ref_, onBack }: { ref_: string; onBack: () => void }) {
             ]} />
             <p className="mt-2 text-[0.78rem] text-ink-soft">This price was saved when the order was placed. Later price or promotion changes never change it.</p>
           </Card>
-          <Card title="Invitation details" action={<button type="button" className="sm-btn sm-btn-line sm-btn-sm" onClick={() => setEdit(true)}>Edit</button>}>
+          {d.items.length > 0 && <ItemsCard d={d} act={act} />}
+          {(o.package_id !== 'products' || custom) && <Card title="Invitation details" action={<button type="button" className="sm-btn sm-btn-line sm-btn-sm" onClick={() => setEdit(true)}>Edit</button>}>
             <Rows rows={[['Event', ev.type], ...(isCoupleEvent(ev.type) ? [['Bride', ev.bride], ['Groom', ev.groom], ['Bride’s parents', ev.bp], ['Groom’s parents', ev.gp]] : [['Name', ev.main]]) as [string, string][],
               ['Date', dayLong(ev.date)], ['Time', ev.time], ['Venue', ev.venue], ['Wording', ev.wording], ['Colour notes', ev.colours], ['Music', ev.music],
               ['Needed by', <b key="n" className="font-medium">{day(o.need_by)}</b>], ['Delivery deadline', o.deadline ? day(o.deadline) : ''], ['Draft due', o.draft_due ? day(o.draft_due) : '']]} />
             <CopyBtn className="mt-4" label="Copy all details" text={[`${o.ref}${custom ? ' (custom)' : ` · ${o.design_code} ${o.design_name}`}${o.colour ? ` · ${o.colour}` : ''}`, `Package: ${o.package}${o.addons.length ? ' + ' + o.addons.join(', ') : ''}`,
               `Event: ${ev.type}`, isCoupleEvent(ev.type) ? `Bride: ${ev.bride}${ev.bp ? ` (${ev.bp})` : ''}\nGroom: ${ev.groom}${ev.gp ? ` (${ev.gp})` : ''}` : `Name: ${ev.main}`,
               `Date: ${day(ev.date)}`, `Time: ${ev.time}`, `Venue: ${ev.venue}`, ev.wording && `Wording:\n${ev.wording}`, ev.colours && `Colours: ${ev.colours}`, ev.music && `Music: ${ev.music}`, `Needed by: ${day(o.need_by)}`].filter(Boolean).join('\n')} />
-          </Card>
-          {!custom && <ProductionCard ref_={o.ref} onOrderChanged={reload} />}
+          </Card>}
+          {o.package_id === 'products' && o.need_by && <Card title="Needed by"><p className="font-medium">{day(o.need_by)}</p></Card>}
+          {!custom && o.package_id !== 'products' && <ProductionCard ref_={o.ref} onOrderChanged={reload} />}
           <FilesCard d={d} setD={setD} />
           <DeliveryCard d={d} act={act} />
           <HistoryCard d={d} act={act} />
@@ -451,6 +454,48 @@ function FilesCard({ d, setD }: { d: OrderDetail; setD: (x: OrderDetail) => void
 }
 
 const DELIVERY = ['Not started', 'Draft shared', 'Ready to deliver', 'Delivered', 'Files removed'];
+/* ---------------- products of the order (expansion Phase 5) ---------------- */
+
+function ItemsCard({ d, act }: { d: OrderDetail; act: Act }) {
+  const answers = Object.entries(d.order.details ?? {}).filter(([, v]) => v);
+  const bundle = d.order.cart?.bundle;
+  return (
+    <Card title={`Products (${d.items.length})`}>
+      {bundle && <p className="mb-3 text-[0.9rem]">All-in-One package: <b className="font-medium">{bundle.name}</b> · {rm(bundle.price)}</p>}
+      <ul className="grid gap-3" data-testid="order-items">
+        {d.items.map((it) => <ItemRow key={it.id} it={it} act={act} />)}
+      </ul>
+      {answers.length > 0 && <>
+        <p className="mt-4 text-[0.78rem] uppercase tracking-[0.14em] text-ink-soft">Details for the products</p>
+        <Rows rows={answers.map(([k, v]) => [PRODUCT_FIELDS.find((f) => f.id === k)?.label ?? k, v] as [string, ReactNode])} />
+      </>}
+      <p className="mt-3 text-[0.78rem] text-ink-soft">Canva templates: the customer sees the template link and the steps on Track Order once you approve the payment. Other products: their link shows on Track Order when you set them to Delivered.</p>
+    </Card>
+  );
+}
+
+function ItemRow({ it, act }: { it: OrderItem; act: Act }) {
+  const [stage, setStage] = useState(it.stage);
+  const [note, setNote] = useState(it.note ?? '');
+  const [link, setLink] = useState(it.link ?? '');
+  const canva = it.fulfilment === 'canva';
+  return (
+    <li className="border border-line p-3" data-item-id={it.id}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="font-medium">{it.name}{it.in_bundle && <span className="ml-2 text-[0.72rem] uppercase tracking-[0.12em] text-ink-soft">in package</span>}</p>
+        <span className="text-[0.9rem]">{it.in_bundle ? '' : rm(it.price)}</span>
+      </div>
+      <p className="text-[0.86rem] text-ink-soft">{[it.design_code && `${it.design_code}${it.design_name ? ` · ${it.design_name}` : ''}`, it.option_label, canva ? 'Canva template (link sent automatically on Track Order after payment)' : ''].filter(Boolean).join(' · ')}</p>
+      {!canva && <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        <Select label="Stage" value={stage} onChange={setStage} options={[...ITEM_STAGES]} />
+        <Input label="Link for the customer" value={link} onChange={setLink} placeholder="https://" inputMode="text" help="Shown on Track Order when Delivered." />
+        <div className="sm:col-span-2"><Input label="Note (only you)" value={note} onChange={setNote} /></div>
+      </div>}
+      {!canva && <button type="button" className="sm-btn sm-btn-line sm-btn-sm mt-2" onClick={() => act(`items/${it.id}`, { stage, note, link }, `${it.name} saved.`)}>Save</button>}
+    </li>
+  );
+}
+
 function DeliveryCard({ d, act }: { d: OrderDetail; act: Act }) {
   const dl = d.order.delivery ?? {};
   const [links, setLinks] = useState<Record<string, string>>({ drive: '', draft: '', image: '', video: '', pdf: '', site: '', ...(dl.links ?? {}) });

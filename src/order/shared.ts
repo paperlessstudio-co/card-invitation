@@ -3,7 +3,10 @@
  * Prices come from src/data/catalogue.ts, the same functions the catalogue uses, so checkout can never
  * show a different price than the design cards. The server recalculates every total with these functions.
  */
-import { addons, byCode, colourOptions, customPricing, deal, designPackages, fittingAddons, addonPrice, packages, type Design } from '../data/catalogue';
+import { addons, byCode, colourOptions, customPricing, deal, designPackages, expansion, fittingAddons, addonPrice, packages, type Design } from '../data/catalogue';
+import { bundleLabel, bundlePrice } from '../data/packages';
+import { PRODUCT_FIELDS, productPrices, type Bundle, type BundleItem, type LibraryDesign, type Product, type ProductPrice } from '../data/products';
+import { invitationDesigns } from '../data/shop';
 
 export const EVENT_TYPES = ['Tunang / Engagement', 'Kahwin / Wedding', 'Aqiqah', 'Cukur Jambul', 'Birthday', 'Baby Shower', 'Gender Reveal', 'Other Events'] as const;
 /** Events that ask for the bride's and groom's names. */
@@ -19,6 +22,9 @@ export const PAYMENT = {
   refunded: 'Refunded',
 } as const;
 export const PAYMENT_STATUSES = Object.values(PAYMENT);
+
+/** Production stage of each product in an order (order_items.stage), set by the studio. */
+export const ITEM_STAGES = ['To do', 'In progress', 'Draft sent', 'Revision', 'Approved', 'Delivered'] as const;
 
 /**
  * Order progress, set by the admin by hand (the first three are for custom requests only). 'Awaiting Payment' is a
@@ -76,7 +82,20 @@ export interface OrderInput {
   ev: { type: string; bride: string; groom: string; main: string; bp: string; gp: string; date: string; time: string; venue: string; wording: string; colours: string; music: string; need: string };
   /** Upload ids of reference pictures. */
   refs: string[];
+  /* ---- the cart (expansion Phase 5; only while the new products are on the website) ---- */
+  /** false = products only, no invitation (ignored with a package: the package decides). */
+  invite: boolean;
+  /** All-in-One package slug, or ''. With a package its invitation (if any) is `design` and its part is fixed. */
+  bundle: string;
+  /** The design (and option) chosen for each item of the package, by position (the invitation item's entry is unused). */
+  picks: ItemPick[];
+  /** Extra products, one line each. */
+  items: CartItem[];
+  /** Answers to the products' questions (PRODUCT_FIELDS ids). */
+  details: Record<string, string>;
 }
+export interface ItemPick { design: string; option: string }
+export interface CartItem { product: string; design: string; option: string }
 
 export const emptyOrder = (): OrderInput => ({
   type: 'catalogue',
@@ -87,6 +106,11 @@ export const emptyOrder = (): OrderInput => ({
   custom: { desc: '', theme: '', palette: '' },
   ev: { type: '', bride: '', groom: '', main: '', bp: '', gp: '', date: '', time: '', venue: '', wording: '', colours: '', music: '', need: '' },
   refs: [],
+  invite: true,
+  bundle: '',
+  picks: [],
+  items: [],
+  details: {},
 });
 
 /** Longest text accepted per field (the server cuts anything longer). */
@@ -106,9 +130,74 @@ export function cleanOrder(raw: unknown): OrderInput {
   for (const k of Object.keys(o.custom) as (keyof OrderInput['custom'])[]) o.custom[k] = str(r.custom?.[k], MAX[k]);
   for (const k of Object.keys(o.ev) as (keyof OrderInput['ev'])[]) o.ev[k] = str(r.ev?.[k], MAX[k] ?? 200);
   o.refs = Array.isArray(r.refs) ? r.refs.filter((x: unknown) => typeof x === 'string' && /^[A-Za-z0-9_-]{16,40}$/.test(x)).slice(0, LIMITS.references) : [];
-  if (o.type === 'custom') o.design = { code: '', colour: '' };
+  // The cart.
+  o.invite = r.invite !== false;
+  o.bundle = typeof r.bundle === 'string' && /^[a-z0-9-]{1,80}$/.test(r.bundle) ? r.bundle : '';
+  const pickOf = (x: any): ItemPick => ({ design: str(x?.design, 10).toUpperCase(), option: str(x?.option, 60) });
+  o.picks = Array.isArray(r.picks) ? r.picks.slice(0, 20).map(pickOf) : [];
+  o.items = Array.isArray(r.items) ? r.items.slice(0, MAX_ITEMS).map((x: any) => ({ product: /^[a-z0-9-]{1,80}$/.test(x?.product) ? x.product : '', ...pickOf(x) })).filter((x: CartItem) => x.product) : [];
+  for (const f of PRODUCT_FIELDS) { const v = str(r.details?.[f.id], 2000); if (v) o.details[f.id] = v; }
+  if (o.type === 'custom') { o.design = { code: '', colour: '' }; o.invite = true; o.bundle = ''; o.picks = []; o.items = []; o.details = {}; }
+  if (!o.bundle) o.picks = [];
+  if (!hasInvite(o)) { o.design = { code: '', colour: '' }; o.addons = []; o.pkg = PRODUCTS_ONLY; }
+  else if (o.bundle) o.pkg = bundleInvite(orderBundle(o))?.pkg ?? o.pkg;
   return o;
 }
+
+/* ---------------- the cart (expansion Phase 5) ---------------- */
+
+/** Most extra products in one order. */
+export const MAX_ITEMS = 10;
+/** `package` value of an order with products only (no invitation). */
+export const PRODUCTS_ONLY = 'products';
+/** Product questions that an invitation's own details already answer (not asked twice). */
+const ANSWERED_BY_INVITATION = new Set(['names', 'date', 'time', 'venue', 'music']);
+/** Product questions customers may leave empty. */
+const OPTIONAL_FIELDS = new Set(['notes', 'music', 'photos', 'duration']);
+
+const shopProducts = (): Product[] => expansion?.products ?? [];
+export const cartProduct = (slug: string) => shopProducts().find((p) => p.slug === slug);
+/** A published Design Library design of a product that can be ordered. */
+export const cartDesign = (product: string, code: string): LibraryDesign | undefined => expansion?.designs.find((d) => d.product === product && d.code === code);
+export const cartDesigns = (product: string) => (expansion?.designs ?? []).filter((d) => d.product === product);
+export const orderBundle = (o: Pick<OrderInput, 'bundle'>): Bundle | undefined => (o.bundle ? expansion?.bundles?.find((b) => b.slug === o.bundle) : undefined);
+/** The invitation inside a package (none for a package of products only). */
+export const bundleInvite = (b?: Bundle): BundleItem | undefined => b?.items.find((i) => cartProduct(i.product)?.kind === 'invitation');
+/** True when the order includes an invitation (custom requests always do). */
+export const hasInvite = (o: Pick<OrderInput, 'type' | 'bundle' | 'invite'>) => o.type === 'custom' || (o.bundle ? !!bundleInvite(orderBundle(o)) : o.invite);
+/** True when the order has anything from the new products (a package or extra products). */
+export const isCart = (o: Pick<OrderInput, 'bundle' | 'items'>) => !!o.bundle || o.items.length > 0;
+
+/** One product line of the order, with what it costs now (null price when it can't be ordered as chosen). */
+export interface CartLine { pos: number; inBundle: boolean; product: Product | undefined; design: LibraryDesign | undefined; price: ProductPrice | undefined; ok: boolean }
+const lineOf = (pos: number, inBundle: boolean, productSlug: string, pick: ItemPick, fixedOption?: string): CartLine => {
+  const product = cartProduct(productSlug);
+  const design = product ? cartDesign(product.slug, pick.design) : undefined;
+  const prices = product ? productPrices(product, design) : [];
+  const option = fixedOption || pick.option;
+  const price = product?.variations.length ? prices.find((l) => l.id === option) : prices[0];
+  const ok = !!product && product.kind === 'product' && product.status === 'available' && !!design && !!price;
+  return { pos, inBundle, product, design, price, ok };
+};
+/** The products of the package (not its invitation), each with the design the customer picked. */
+export function bundleLines(o: OrderInput): CartLine[] {
+  const b = orderBundle(o);
+  if (!b) return [];
+  return b.items.map((it, i) => ({ it, i })).filter(({ it }) => cartProduct(it.product)?.kind !== 'invitation')
+    .map(({ it, i }) => lineOf(i, true, it.product, o.picks[i] ?? { design: '', option: '' }, it.variation));
+}
+export const itemLines = (o: OrderInput): CartLine[] => o.items.map((it, i) => lineOf(i, false, it.product, it));
+
+/** The questions the chosen products ask (made by the studio; Canva templates ask none). */
+export function neededFields(o: OrderInput): string[] {
+  const ids = new Set<string>();
+  for (const l of [...bundleLines(o), ...itemLines(o)]) if (l.product?.fulfilment === 'made') for (const f of l.product.fields) ids.add(f);
+  if (hasInvite(o)) for (const f of ANSWERED_BY_INVITATION) ids.delete(f);
+  return PRODUCT_FIELDS.map((f) => f.id).filter((id) => ids.has(id));
+}
+/** True when the studio makes something for this order (so it needs a "needed by" date). */
+export const needsWork = (o: OrderInput) => hasInvite(o) || [...bundleLines(o), ...itemLines(o)].some((l) => l.product?.fulfilment !== 'canva');
+export const isOptionalField = (id: string) => OPTIONAL_FIELDS.has(id);
 
 /**
  * Threads username → "@name". Also accepts a pasted profile link (threads.net/@name or threads.com/@name).
@@ -135,44 +224,79 @@ const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Dat
 /** The design for a catalogue order (only real catalogue designs). */
 export const orderDesign = (o: OrderInput): Design | undefined => (o.type === 'catalogue' ? byCode(o.design.code) : undefined);
 
+/** Parts of the order form, in order (the form shows only the ones an order needs). */
+export type OrderPart = 'you' | 'design' | 'package' | 'extras' | 'details';
+
 /**
- * Field errors for one step of the form (1 = you, 2 = design, 3 = package, 4 = event details), or for every step
- * when step is omitted. `today` is YYYY-MM-DD. Messages are written for customers.
+ * Field errors for one part of the form, or for every part when `part` is omitted. `today` is YYYY-MM-DD.
+ * Messages are written for customers.
  */
-export function validateOrder(o: OrderInput, today: string, step?: number): Record<string, string> {
+export function validateOrder(o: OrderInput, today: string, part?: OrderPart): Record<string, string> {
   const e: Record<string, string> = {};
-  const all = step === undefined;
-  if (all || step === 1) {
+  const all = part === undefined;
+  const invite = hasInvite(o);
+  if (all || part === 'you') {
     if (o.you.name.length < 2) e['you.name'] = 'Please enter your full name.';
     if (!normalisePhone(o.you.phone)) e['you.phone'] = 'Please enter a Malaysian mobile number, e.g. 012-345 6789.';
     if (o.you.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.you.email)) e['you.email'] = 'This email address doesn’t look right.';
     if (!o.you.threads) e['you.threads'] = 'Please enter your Threads username, so we can message you about your order.';
     else if (!isThreadsName(normaliseThreads(o.you.threads))) e['you.threads'] = 'Please enter your Threads username, e.g. @yourname (letters, numbers, . and _ only).';
   }
-  if (all || step === 2) {
+  if (all || part === 'design') {
     if (o.type === 'catalogue') {
-      const d = orderDesign(o);
-      if (!d) e['design.code'] = 'Please choose a design.';
-      else if (o.design.colour && !colourOptions(d).some((c) => c.name === o.design.colour)) e['design.colour'] = 'Please choose one of the colour themes shown.';
+      const b = orderBundle(o);
+      if (o.bundle && (!b || b.status !== 'available')) e.bundle = 'This package can’t be ordered right now. Please choose another or remove it.';
+      else if (invite) {
+        const d = orderDesign(o);
+        const inv = bundleInvite(b);
+        const invProduct = inv ? cartProduct(inv.product) : undefined;
+        if (!d) e['design.code'] = 'Please choose a design.';
+        else if (invProduct && (!invitationDesigns(invProduct).some((x) => x.code === d.code) || !designPackages(d).some((p) => p.id === inv!.pkg))) e['design.code'] = `Please choose one of the ${invProduct.name} designs for this package.`;
+        else if (o.design.colour && !colourOptions(d).some((c) => c.name === o.design.colour)) e['design.colour'] = 'Please choose one of the colour themes shown.';
+      }
     } else if (o.custom.desc.length < 10) e['custom.desc'] = 'Please describe your idea in a sentence or two.';
   }
-  if (all || step === 3) {
-    if (!o.pkg) e.pkg = 'Please choose a package.';
+  if (all || part === 'package') {
+    if (invite && !o.bundle && !o.pkg) e.pkg = 'Please choose a package.';
+    for (const l of bundleLines(o)) if (!l.ok) e[`picks.${l.pos}`] = l.product && l.product.status !== 'available' ? `${l.product.name} can’t be ordered right now.` : `Please choose a design for ${l.product?.name ?? 'this item'}.`;
   }
-  if (all || step === 4) {
+  if (o.type === 'catalogue' && (all || part === 'extras')) {
+    const seen = new Set<string>();
+    for (const l of itemLines(o)) {
+      const it = o.items[l.pos];
+      const key = `${it.product}|${it.design}|${it.option}`;
+      if (!l.product || l.product.kind !== 'product' || l.product.status !== 'available') e[`items.${l.pos}`] = `${l.product?.name ?? 'This product'} can’t be ordered right now. Please remove it.`;
+      else if (!l.design) e[`items.${l.pos}`] = `Please choose a design for ${l.product.name}.`;
+      else if (!l.price) e[`items.${l.pos}`] = `Please choose an option for ${l.product.name}.`;
+      else if (seen.has(key)) e[`items.${l.pos}`] = `${l.product.name} is in your order twice.`;
+      seen.add(key);
+    }
+    if (!invite && !o.bundle && !o.items.length) e.items = 'Please add at least one product, or choose an invitation.';
+  }
+  if (all || part === 'details') {
     const v = o.ev;
-    if (!(EVENT_TYPES as readonly string[]).includes(v.type)) e['ev.type'] = 'Please choose the event type.';
-    else if (isCoupleEvent(v.type)) {
-      if (v.bride.length < 2) e['ev.bride'] = 'Please enter the bride’s full name.';
-      if (v.groom.length < 2) e['ev.groom'] = 'Please enter the groom’s full name.';
-    } else if (v.main.length < 2) e['ev.main'] = v.type === 'Other Events' ? 'Please enter the event name.' : 'Please enter the full name.';
-    if (!isDate(v.date)) e['ev.date'] = 'Please pick the event date.';
-    else if (v.date < today) e['ev.date'] = 'The event date can’t be in the past.';
-    if (!v.time) e['ev.time'] = 'Please enter the event time.';
-    if (v.venue.length < 6) e['ev.venue'] = 'Please enter the venue and full address.';
-    if (!isDate(v.need)) e['ev.need'] = 'Please tell us when you need your invitation.';
-    else if (v.need < today) e['ev.need'] = 'This date has already passed.';
-    else if (isDate(v.date) && v.need > v.date) e['ev.need'] = 'This should be on or before your event date.';
+    if (invite) {
+      if (!(EVENT_TYPES as readonly string[]).includes(v.type)) e['ev.type'] = 'Please choose the event type.';
+      else if (isCoupleEvent(v.type)) {
+        if (v.bride.length < 2) e['ev.bride'] = 'Please enter the bride’s full name.';
+        if (v.groom.length < 2) e['ev.groom'] = 'Please enter the groom’s full name.';
+      } else if (v.main.length < 2) e['ev.main'] = v.type === 'Other Events' ? 'Please enter the event name.' : 'Please enter the full name.';
+      if (!isDate(v.date)) e['ev.date'] = 'Please pick the event date.';
+      else if (v.date < today) e['ev.date'] = 'The event date can’t be in the past.';
+      if (!v.time) e['ev.time'] = 'Please enter the event time.';
+      if (v.venue.length < 6) e['ev.venue'] = 'Please enter the venue and full address.';
+    }
+    if (o.type === 'catalogue') for (const id of neededFields(o)) {
+      const val = (o.details[id] ?? '').trim();
+      if (id === 'date') { if (!isDate(val)) e['details.date'] = 'Please pick the event date.'; else if (val < today) e['details.date'] = 'The event date can’t be in the past.'; }
+      else if (!OPTIONAL_FIELDS.has(id) && val.length < 2) e[`details.${id}`] = 'Please fill this in.';
+    }
+    if (needsWork(o)) {
+      const eventDate = invite ? v.date : o.details.date ?? '';
+      if (!isDate(v.need)) e['ev.need'] = invite ? 'Please tell us when you need your invitation.' : 'Please tell us when you need your order.';
+      else if (v.need < today) e['ev.need'] = 'This date has already passed.';
+      else if (isDate(eventDate) && v.need > eventDate) e['ev.need'] = 'This should be on or before your event date.';
+    }
   }
   return e;
 }
@@ -199,9 +323,9 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
  * that has ended or a price the studio did not set.
  */
 export function priceOrder(o: OrderInput): Priced | null {
-  const pkg = packages.find((p) => p.id === o.pkg);
-  if (!pkg) return null;
   if (o.type === 'custom') {
+    const pkg = packages.find((p) => p.id === o.pkg);
+    if (!pkg) return null;
     const base = customPricing.packages[pkg.id];
     if (base == null) return null;
     const chosen = fittingAddons(pkg.id, o.addons);
@@ -210,29 +334,93 @@ export function priceOrder(o: OrderInput): Priced | null {
     const total = r2(lines.reduce((s, l) => s + l.amount, 0));
     return { lines, total, estimate: true, original: total, discount: 0, promotions: [] };
   }
-  const d = orderDesign(o);
-  if (!d || !designPackages(d).some((p) => p.id === pkg.id)) return null;
-  const x = deal(d, pkg.id);
-  if (!x) return null;
-  const promo = x.applied.map((p) => p.badge || p.name).join(' + ');
-  const lines: PriceLine[] = [{ label: `${d.code} · ${pkg.label}${x.price < x.regular ? ` (${promo})` : ''}`, amount: x.price }];
-  let extras = 0;
-  for (const id of fittingAddons(pkg.id, o.addons, d)) {
-    const p = addonPrice(d, id);
-    if (p === null) return null;
-    extras += p;
-    lines.push({ label: `${addons.find((a) => a.id === id)!.label} add-on`, amount: p });
+  const lines: PriceLine[] = [];
+  const promotions: Priced['promotions'] = [];
+  let original = 0;
+  const addAddons = (d: Design, pkgId: string) => {
+    for (const id of fittingAddons(pkgId, o.addons, d)) {
+      const p = addonPrice(d, id);
+      if (p === null) return false;
+      original += p;
+      lines.push({ label: `${addons.find((a) => a.id === id)!.label} add-on`, amount: p });
+    }
+    return true;
+  };
+
+  if (o.bundle) {
+    // An All-in-One package: one price for everything inside it (the same for every design).
+    const b = orderBundle(o);
+    const bp = b && b.status === 'available' ? bundlePrice(b) : null;
+    if (!b || !bp) return null;
+    const inv = bundleInvite(b);
+    let d: Design | undefined;
+    if (inv) {
+      d = orderDesign(o);
+      const invProduct = cartProduct(inv.product);
+      if (!d || !invProduct || !invitationDesigns(invProduct).some((x) => x.code === d!.code) || !designPackages(d).some((p) => p.id === inv.pkg)) return null;
+    }
+    if (bundleLines(o).some((l) => !l.ok)) return null;
+    const promo = bp.price < bp.regular;
+    lines.push({ label: `${bundleLabel(b)}${d ? ` · ${d.code}` : ''}${promo ? ` (${b.promo?.label || 'Promo'})` : ''}`, amount: bp.price });
+    original += bp.regular;
+    if (promo) promotions.push({ id: `bundle:${b.slug}`, name: b.promo?.label || 'Package promotion', saved: r2(bp.regular - bp.price) });
+    if (d && inv && !addAddons(d, inv.pkg!)) return null;
+  } else if (o.invite) {
+    // The invitation, exactly as before the cart.
+    const pkg = packages.find((p) => p.id === o.pkg);
+    const d = orderDesign(o);
+    if (!pkg || !d || !designPackages(d).some((p) => p.id === pkg.id)) return null;
+    const x = deal(d, pkg.id);
+    if (!x) return null;
+    const promo = x.applied.map((p) => p.badge || p.name).join(' + ');
+    lines.push({ label: `${d.code} · ${pkg.label}${x.price < x.regular ? ` (${promo})` : ''}`, amount: x.price });
+    original += x.regular;
+    if (!addAddons(d, pkg.id)) return null;
+    // How much each promotion saved, in the order they were applied.
+    let before = x.regular;
+    for (const p of x.applied) {
+      const after = Math.max(x.price, p.type === 'price' ? Math.min(before, p.value) : p.type === 'percent' ? before * (1 - p.value / 100) : before - p.value);
+      promotions.push({ id: p.id, name: p.name, saved: r2(before - after) }); before = after;
+    }
   }
+
+  // Extra products: each at its own price today (its promotion included), from the published designs only.
+  for (const l of itemLines(o)) {
+    if (!l.ok) return null;
+    const p = l.product!, pr = l.price!, promo = pr.price < pr.regular;
+    lines.push({ label: `${p.name} · ${l.design!.code}${p.variations.length ? ` · ${pr.label}` : ''}${promo ? ` (${p.promo?.label || 'Promo'})` : ''}`, amount: pr.price });
+    original += pr.regular;
+    if (promo) {
+      const id = `product:${p.slug}`, saved = r2(pr.regular - pr.price), had = promotions.find((x) => x.id === id);
+      if (had) had.saved = r2(had.saved + saved); else promotions.push({ id, name: `${p.name} ${p.promo?.label || 'promotion'}`, saved });
+    }
+  }
+  if (!lines.length) return null;
   const total = r2(lines.reduce((s, l) => s + l.amount, 0));
-  const original = r2(x.regular + extras);
-  // How much each promotion saved, in the order they were applied.
-  let before = x.regular;
-  const promotions = x.applied.map((p) => {
-    const after = Math.max(x.price, p.type === 'price' ? Math.min(before, p.value) : p.type === 'percent' ? before * (1 - p.value / 100) : before - p.value);
-    const saved = r2(before - after); before = after;
-    return { id: p.id, name: p.name, saved };
-  });
+  original = r2(original);
   return { lines, total, estimate: false, original, discount: r2(original - total), promotions };
+}
+
+/** What the order holds besides the invitation, as stored with it (names and prices at the time of ordering). */
+export interface CartRecord {
+  bundle: { slug: string; code: string; name: string; price: number; regular: number; items: string[] } | null;
+  items: { pos: number; inBundle: boolean; product: string; name: string; design: string; designName: string; option: string; optionLabel: string; price: number; regular: number; fulfilment: 'made' | 'canva' }[];
+  /** What the customer chose, to check the price again before submitting. */
+  input: Pick<OrderInput, 'invite' | 'bundle' | 'picks' | 'items' | 'details'>;
+}
+export function cartRecord(o: OrderInput): CartRecord | null {
+  if (o.type !== 'catalogue' || !isCart(o)) return null;
+  const b = orderBundle(o), bp = b ? bundlePrice(b) : null;
+  const rec = (l: CartLine): CartRecord['items'][number] => ({
+    pos: l.pos, inBundle: l.inBundle, product: l.product!.slug, name: l.product!.name, design: l.design!.code, designName: l.design!.name,
+    option: l.product!.variations.length ? l.price!.id : '', optionLabel: l.product!.variations.length ? l.price!.label : '',
+    price: l.inBundle ? 0 : l.price!.price, regular: l.inBundle ? 0 : l.price!.regular, fulfilment: l.product!.fulfilment,
+  });
+  return {
+    bundle: b && bp ? { slug: b.slug, code: b.code, name: b.name, price: bp.price, regular: bp.regular, items: b.items.map((i) => cartProduct(i.product)?.name ?? i.product) } : null,
+    items: [...bundleLines(o).filter((l) => l.ok).map(rec), ...itemLines(o).filter((l) => l.ok).map(rec)],
+    input: { invite: o.invite, bundle: o.bundle, picks: o.picks, items: o.items, details: o.details },
+  };
 }
 
 /** Express add-on (owner, 2026-12-17): first draft within 24 hours of the payment being confirmed. Orders keep add-on labels. */
@@ -242,7 +430,7 @@ export const isExpress = (addonLabels: string[] | string | null | undefined) => 
   return Array.isArray(list) && list.some((l) => typeof l === 'string' && /^Express\b/.test(l));
 };
 
-export const packageLabel = (id: string) => packages.find((p) => p.id === id)?.label ?? id;
+export const packageLabel = (id: string) => (id === PRODUCTS_ONLY ? 'Products only' : packages.find((p) => p.id === id)?.label ?? id);
 export const addonLabels = (pkg: string, ids: string[], d?: Design) => fittingAddons(pkg, ids, d).map((id) => addons.find((a) => a.id === id)!.label);
 
 /** Today's date (YYYY-MM-DD) in Malaysia, used by the server. The browser uses the customer's own date. */

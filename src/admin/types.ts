@@ -24,12 +24,19 @@ export interface OrderDetail {
   order: Omit<OrderRow, 'event_type' | 'event_date' | 'event_names'> & {
     package_id: string; price_lines: { label: string; amount: number }[]; notes: string; quote_note: string | null; quote_valid_until: string | null;
     receipt_no: string | null; receipt_at: string | null; stage_manual: boolean;
+    cart: { bundle: { slug: string; name: string; price: number } | null } | null; details: Record<string, string>;
     event: Record<string, string>; custom: { desc: string; theme: string; palette: string } | null; revisions: { at: string; text: string; by?: string }[]; included_revisions: number;
   };
+  items: OrderItem[];
   files: { id: string; kind: string; name: string; mime: string; size: number; created_at: string }[];
   events: { at: string; actor: string; kind: string; value?: string | null; message: string }[];
   payments: { id: number; kind: 'payment' | 'refund'; amount: number; received_on: string; method: string; note: string; created_at: string }[];
   customer: { name: string; email: string; threads: string; notes: string } | null;
+}
+/** One product of an order (order_items), with its own production stage. */
+export interface OrderItem {
+  id: number; pos: number; in_bundle: boolean; product: string; name: string; design_code: string | null; design_name: string | null; option_label: string | null;
+  bundle: string | null; price: number; regular: number; fulfilment: string; stage: string; note: string | null; link: string | null;
 }
 export interface Notice { kind: string; tone: 'urgent' | 'warn' | 'info'; text: string; ref?: string; at: string }
 

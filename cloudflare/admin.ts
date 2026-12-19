@@ -1,6 +1,7 @@
 /// <reference types="@cloudflare/workers-types" />
 // Admin side of the order system (Studio Manager). Every route here checks the admin session first (see requireAdmin
 // in worker.ts). Catalogue, prices and promotions are in catalogue.ts.
+import { orderItems } from './items';
 import { EVENT_TYPES, INCLUDED_REVISIONS, PAYMENT, isExpress, PROGRESS, REF_PATTERN, REQUEST_STATUSES, isCoupleEvent, normalisePhone, packageLabel, todayInMalaysia } from '../src/order/shared';
 import { DEFAULT_TEMPLATES, PREVIOUS_DEFAULTS, type Template } from '../src/order/templates';
 import { addOrderTask, openTaskCount, syncFileDeletionTask } from './checklist';
@@ -103,6 +104,7 @@ export async function orderDetail(env: Env, ref: string) {
     env.DB.prepare('SELECT id, kind, amount, received_on, method, note, created_at FROM payments WHERE ref = ? ORDER BY id').bind(ref).all<Row>(),
     env.DB.prepare('SELECT * FROM customers WHERE phone_norm = ?').bind(o.phone_norm).first<Row>(),
   ]);
+  const items = await orderItems(env, ref);
   if (o.is_new) await env.DB.prepare('UPDATE orders SET is_new = 0 WHERE ref = ?').bind(ref).run();
   const { token_hash: _t, stage_manual: manual, ...rest } = o;
   const paid = r2(payments.results.reduce((s, p) => s + (p.kind === 'refund' ? -p.amount : p.amount), 0));
@@ -111,9 +113,9 @@ export async function orderDetail(env: Env, ref: string) {
       ...rest, package: packageLabel(o.package), package_id: o.package, addons: JSON.parse(o.addons), price_lines: JSON.parse(o.price_lines), event: JSON.parse(o.event),
       custom: o.custom ? JSON.parse(o.custom) : null, is_new: !!o.is_new, promotions: JSON.parse(o.promotions || '[]'), revisions: JSON.parse(o.revisions || '[]'),
       delivery: JSON.parse(o.delivery || '{}'), paid, included_revisions: INCLUDED_REVISIONS, express: isExpress(o.addons),
-      stage_manual: !!manual,
+      stage_manual: !!manual, cart: o.cart ? JSON.parse(o.cart) : null, details: o.details ? JSON.parse(o.details) : {},
     },
-    files: files.results, events: events.results, payments: payments.results, customer: customer ?? null,
+    items, files: files.results, events: events.results, payments: payments.results, customer: customer ?? null,
   });
 }
 
@@ -645,12 +647,39 @@ export async function finance(env: Env) {
   const [pays, exps, orders] = await env.DB.batch([
     env.DB.prepare(`SELECT p.*, o.name, o.design_code, o.type FROM payments p LEFT JOIN orders o ON o.ref = p.ref ORDER BY p.received_on DESC, p.id DESC`),
     env.DB.prepare('SELECT * FROM expenses ORDER BY spent_on DESC, id DESC'),
-    env.DB.prepare(`SELECT ref, type, total, quote_amount, original_total, discount, promotions, payment_status, progress, submitted_at, design_code, design_name, package, addons FROM orders WHERE state = 'submitted'`),
+    env.DB.prepare(`SELECT ref, type, total, quote_amount, original_total, discount, promotions, payment_status, progress, submitted_at, design_code, design_name, package, addons, cart FROM orders WHERE state = 'submitted'`),
   ]);
   const paid = await paidByRef(env);
   // Best sellers: paid orders only (confirmed or part-paid), what was bought and the money received for it.
+  // Since the new products (expansion Phase 5) also: invitation category, package, products and their divisions.
+  const [cats, invDesigns, items, prods, divs] = await env.DB.batch([
+    env.DB.prepare('SELECT slug, name FROM categories'), env.DB.prepare('SELECT code, category FROM designs'),
+    env.DB.prepare(`SELECT i.ref, i.name, i.product, i.design_code, i.design_name, i.price, i.in_bundle FROM order_items i JOIN orders o ON o.ref = i.ref WHERE o.state = 'submitted' ORDER BY i.pos`),
+    env.DB.prepare('SELECT slug, division FROM products'), env.DB.prepare('SELECT slug, name FROM divisions'),
+  ]);
+  const catName = new Map((cats.results as Row[]).map((c) => [c.slug, c.name as string]));
+  const designCat = new Map((invDesigns.results as Row[]).map((d) => [d.code, catName.get(d.category) ?? d.category]));
+  const divName = new Map((divs.results as Row[]).map((d) => [d.slug, d.name as string]));
+  const prodDiv = new Map((prods.results as Row[]).map((p) => [p.slug, divName.get(p.division) ?? p.division]));
+  const itemsOf = new Map<string, Row[]>();
+  for (const i of items.results as Row[]) itemsOf.set(i.ref, [...(itemsOf.get(i.ref) ?? []), i]);
+  const invitationsName = divName.get('invitations') ?? 'Invitations';
   const sales = (orders.results as Row[]).filter((o) => o.progress !== 'Cancelled' && (o.payment_status === PAYMENT.confirmed || o.payment_status === PAYMENT.partial))
-    .map((o) => ({ month: (o.submitted_at || '').slice(0, 7), design: o.design_code ? `${o.design_code} ${o.design_name ?? ''}`.trim() : 'Custom design', package: packageLabel(o.package), addons: JSON.parse(o.addons || '[]') as string[], amount: paid.get(o.ref) ?? amountOf(o) ?? 0 }));
+    .map((o) => {
+      const its = itemsOf.get(o.ref) ?? [];
+      const invite = o.type === 'custom' || o.package !== 'products';
+      const cart = o.cart ? JSON.parse(o.cart) : null;
+      return {
+        month: (o.submitted_at || '').slice(0, 7),
+        design: !invite ? 'No invitation' : o.design_code ? `${o.design_code} ${o.design_name ?? ''}`.trim() : 'Custom design',
+        package: packageLabel(o.package), addons: JSON.parse(o.addons || '[]') as string[], amount: paid.get(o.ref) ?? amountOf(o) ?? 0,
+        category: !invite ? '' : o.type === 'custom' ? 'Custom design' : designCat.get(o.design_code) ?? '',
+        bundle: (cart?.bundle?.name as string) ?? '',
+        products: its.map((i) => i.name as string),
+        productDesigns: its.map((i) => `${i.design_code} ${i.design_name ?? ''}`.trim()),
+        divisions: [...new Set([...(invite ? [invitationsName] : []), ...its.map((i) => prodDiv.get(i.product) ?? 'Other')])],
+      };
+    });
   const months = new Map<string, { month: string; revenue: number; refunds: number; expenses: number; discounts: number; orders: number }>();
   const m = (k: string) => { if (!months.has(k)) months.set(k, { month: k, revenue: 0, refunds: 0, expenses: 0, discounts: 0, orders: 0 }); return months.get(k)!; };
   for (const p of pays.results as Row[]) { const x = m(p.received_on.slice(0, 7)); if (p.kind === 'refund') x.refunds = r2(x.refunds + p.amount); else x.revenue = r2(x.revenue + p.amount); }

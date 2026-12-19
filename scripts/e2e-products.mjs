@@ -198,7 +198,7 @@ try {
   r = await api('/api/admin/backup/full');
   ok(r.status === 200 && /attachment; filename="paperless-full-backup-\d{4}-\d{2}-\d{2}\.json"/.test(r.headers.get('content-disposition')), 'downloads as a dated file');
   const b = r.data;
-  ok(b.kind === 'paperless-full-backup' && b.schema === '8', 'backup of schema 8');
+  ok(b.kind === 'paperless-full-backup' && b.schema === '9', 'backup of schema 9');
   ok(['orders', 'designs', 'categories', 'settings', 'products', 'library_designs', 'divisions', 'bundles', 'payments', 'events', 'activity'].every((t) => Array.isArray(b.tables[t])), 'has every business table');
   ok(!('sessions' in b.tables) && !('rate_limits' in b.tables), 'sign-in sessions are left out');
   ok(b.tables.products.length === 28 && b.counts.designs === cat.designs.length, 'row counts match');
@@ -261,7 +261,7 @@ try {
   await toast('Picture uploaded');
   await page.getByTestId('save-publish').click();
   await toast('Saved and published');
-  ok(await page.getByTestId('library-list').locator('[data-code="TY01"]').locator('.sm-pill', { hasText: 'Published' }).isVisible(), 'TY01 published from the page');
+  ok(await page.getByTestId('library-list').locator('[data-code="TY01"]').locator('.sm-pill', { hasText: 'Published' }).waitFor({ timeout: 10000 }).then(() => true, () => false), 'TY01 published from the page');
   await shot(page, 'library-desktop');
 
   await page.goto(BASE + '/admin?view=products', { waitUntil: 'networkidle' });

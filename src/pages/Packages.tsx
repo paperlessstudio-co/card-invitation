@@ -6,7 +6,7 @@ import { site } from '../config/site';
 import { labelText, money } from '../data/catalogue';
 import { bundlePrice } from '../data/packages';
 import { productStatusText, type Bundle } from '../data/products';
-import { bundleBySlug, bundleExtras, bundleItemNames, bundleMessage, bundlePath, bundleSaving, bundleWorth, productBySlug, productPath, shopBundles } from '../data/shop';
+import { bundleBySlug, bundleExtras, bundleItemNames, bundleMessage, bundleOrderLink, bundlePath, bundleSaving, bundleWorth, productBySlug, productPath, shopBundles } from '../data/shop';
 import { asset, cx } from '../lib/util';
 import { useSeo } from '../lib/seo';
 import { OrderButton } from '../components/Order';
@@ -165,8 +165,11 @@ export function BundlePage() {
           <div className="mt-8" data-testid="bundle-actions">
             {open ? (
               <>
-                <OrderButton title={b.name} label={`Order ${b.name} via ${site.ordering.channelName} — opens ${site.ordering.channelName}`} message={bundleMessage(b)} className="btn btn-solid w-full sm:w-auto"><Icon.threads />Order via {site.ordering.channelName}</OrderButton>
-                <p className="mt-3 text-[0.82rem] text-ink-soft">Send us the message and we’ll help you choose the designs, then confirm the payment. Full payment is needed before we start.</p>
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+                  <Link to={bundleOrderLink(b.slug)} className="btn btn-solid w-full sm:w-auto" data-testid="order-online">Order online</Link>
+                  <OrderButton title={b.name} label={`Order ${b.name} via ${site.ordering.channelName} — opens ${site.ordering.channelName}`} message={bundleMessage(b)} className="btn btn-outline w-full sm:w-auto"><Icon.threads />Ask on {site.ordering.channelName}</OrderButton>
+                </div>
+                <p className="mt-3 text-[0.82rem] text-ink-soft">Order online and choose the design of each item, or ask us on {site.ordering.channelName} to help you choose. Full payment is needed before we start.</p>
               </>
             ) : (
               <div className="border border-line bg-ivory/60 p-5" data-testid="coming-soon">

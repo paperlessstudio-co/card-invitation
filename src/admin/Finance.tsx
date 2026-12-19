@@ -8,7 +8,7 @@ interface Fin {
   payments: { id: number; ref: string; kind: string; amount: number; received_on: string; method: string; name: string }[];
   expenses: { id: number; spent_on: string; category: string; description: string; amount: number; note: string }[];
   promotions: { name: string; orders: number; saved: number }[];
-  sales: { month: string; design: string; package: string; addons: string[]; amount: number }[];
+  sales: { month: string; design: string; package: string; addons: string[]; amount: number; category: string; bundle: string; products: string[]; productDesigns: string[]; divisions: string[] }[];
   totals: { revenue: number; refunds: number; expenses: number; net: number; pending: number; pendingCount: number; discounts: number; originalValue: number; agreedValue: number };
 }
 const CATS = ['Software & apps', 'Fonts & assets', 'Advertising', 'Equipment', 'Internet & phone', 'Fees', 'Other'];
@@ -79,18 +79,25 @@ type Group = { name: string; orders: number; amount: number };
 /** What sells best: designs, packages and add-ons on paid orders, for this month, this year or all time. */
 function BestSellers({ sales }: { sales: Fin['sales'] }) {
   const [period, setPeriod] = useState<Period>('year');
+  const [division, setDivision] = useState('');
   const today = todayMyt();
-  const list = sales.filter((s) => period === 'all' || (period === 'year' ? s.month.startsWith(today.slice(0, 4)) : s.month === today.slice(0, 7)));
+  const allDivisions = [...new Set(sales.flatMap((s) => s.divisions ?? []))].sort();
+  const list = sales.filter((s) => (period === 'all' || (period === 'year' ? s.month.startsWith(today.slice(0, 4)) : s.month === today.slice(0, 7)))
+    && (!division || (s.divisions ?? []).includes(division)));
   const group = (key: (s: Fin['sales'][number]) => string[]) => {
     const m = new Map<string, Group>();
     for (const s of list) for (const k of key(s)) { const g = m.get(k) ?? { name: k, orders: 0, amount: 0 }; g.orders++; g.amount += s.amount; m.set(k, g); }
     return [...m.values()].sort((a, b) => b.orders - a.orders || b.amount - a.amount);
   };
-  const designs = group((s) => [s.design]), packages = group((s) => [s.package]), addons = group((s) => s.addons);
+  const designs = group((s) => (s.design === 'No invitation' ? [] : [s.design])), packages = group((s) => [s.package]), addons = group((s) => s.addons);
+  const categories = group((s) => (s.category ? [s.category] : [])), bundles = group((s) => (s.bundle ? [s.bundle] : []));
+  const products = group((s) => [...new Set(s.products ?? [])]), productDesigns = group((s) => [...new Set(s.productDesigns ?? [])]), divisions = group((s) => s.divisions ?? []);
+  const shop = sales.some((s) => (s.products ?? []).length > 0 || s.bundle);
   const total = list.reduce((n, s) => n + s.amount, 0);
   return (
     <Card title="Best sellers" className="lg:col-span-2">
       <Tabs value={period} onChange={setPeriod} items={[['month', 'This month'], ['year', 'This year'], ['all', 'All time']]} />
+      {allDivisions.length > 1 && <div className="mt-3 max-w-xs"><Select label="Division" value={division} onChange={setDivision} options={[['', 'All divisions'], ...allDivisions.map((d) => [d, d] as [string, string])]} /></div>}
       {list.length ? (
         <>
           <p className="mt-3 text-[0.9rem]">{list.length} paid order{list.length === 1 ? '' : 's'} · {rm(Math.round(total * 100) / 100)} received</p>
@@ -98,7 +105,15 @@ function BestSellers({ sales }: { sales: Fin['sales'] }) {
             <Ranking title="Designs" rows={designs} amounts />
             <Ranking title="Packages" rows={packages} amounts />
             <Ranking title="Add-ons" rows={addons} of={list.length} />
+            <Ranking title="Invitation categories" rows={categories} amounts />
+            {shop && <>
+              <Ranking title="Divisions" rows={divisions} amounts />
+              <Ranking title="Products" rows={products} />
+              <Ranking title="Product designs" rows={productDesigns} />
+              <Ranking title="All-in-One packages" rows={bundles} amounts />
+            </>}
           </div>
+          {shop && <p className="mt-3 text-[0.78rem] text-ink-soft">Amounts are per order: an order with several products counts in each of them.</p>}
         </>
       ) : <div className="mt-3"><Empty>No paid orders in this period yet.</Empty></div>}
     </Card>

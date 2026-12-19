@@ -4,7 +4,7 @@ import { site } from '../config/site';
 import { labelText, money } from '../data/catalogue';
 import { productPrices, productStatusText, type LibraryDesign, type Picture, type Product } from '../data/products';
 import {
-  designsOf, divisionBySlug, divisionPath, invitationDesigns, productBySlug, productCustomMessage, productMessage, productPath, productPicture,
+  designsOf, divisionBySlug, divisionPath, invitationDesigns, productBySlug, productCustomMessage, productMessage, productOrderLink, productPath, productPicture,
   productPriceText, productsIn, shopBundles, shopDivisions, suggestionsFor,
 } from '../data/shop';
 import { PackagesSection } from './Packages';
@@ -266,8 +266,11 @@ export function ProductPage() {
           <div className="mt-8" data-testid="product-actions">
             {p.status === 'available' && (
               <>
-                <OrderButton title={p.name} label={`Order ${p.name} via ${site.ordering.channelName} — opens ${site.ordering.channelName}`} message={productMessage(p, chosen, line?.id)} className="btn btn-solid w-full sm:w-auto"><Icon.threads />Order via {site.ordering.channelName}</OrderButton>
-                <p className="mt-3 text-[0.82rem] text-ink-soft">Send us the message and we’ll confirm your details and the payment. Full payment is needed before we start.</p>
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+                  <Link to={productOrderLink(p, chosen?.code, line?.id)} className="btn btn-solid w-full sm:w-auto" data-testid="order-online">Order online</Link>
+                  <OrderButton title={p.name} label={`Order ${p.name} via ${site.ordering.channelName} — opens ${site.ordering.channelName}`} message={productMessage(p, chosen, line?.id)} className="btn btn-outline w-full sm:w-auto"><Icon.threads />Ask on {site.ordering.channelName}</OrderButton>
+                </div>
+                <p className="mt-3 text-[0.82rem] text-ink-soft">Order online, pay by DuitNow QR and upload your receipt, or ask us first on {site.ordering.channelName}. Full payment is needed before we start.</p>
               </>
             )}
             {p.status === 'custom' && (

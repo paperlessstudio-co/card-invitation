@@ -3,6 +3,7 @@
 // Runs for the website's pages (to put the live catalogue in them), /api/* (orders, catalogue, Studio Manager),
 // /media/* (uploaded design pictures and videos) and preview videos (see "run_worker_first" in wrangler.jsonc).
 // Pictures, fonts and code files are served directly by Cloudflare as static files, as before.
+import { setItem } from './items';
 import { serveVideo } from './video';
 import { HttpError, addEvent, checkSameSite, ensureSchema, errorResponse, json, logActivity, type Env } from './lib';
 import { draftReply, trackFile, writeReview } from './customer';
@@ -123,6 +124,7 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
     if (m === 'POST' && (r = /^\/api\/admin\/customers\/([0-9+]{9,14})$/.exec(p))) return saveCustomer(req, env, r[1]);
     if (m === 'GET' && (r = /^\/api\/admin\/files\/([^/]+)$/.exec(p))) return file(env, r[1], url);
     if (m === 'GET' && (r = /^\/api\/admin\/backups\/([^/]+)$/.exec(p))) return downloadBackup(env, r[1]);
+    if (m === 'POST' && (r = /^\/api\/admin\/orders\/([^/]+)\/items\/(\d{1,10})$/.exec(p))) { await setItem(req, env, r[1], r[2]); return orderDetail(env, r[1]); }
     if ((r = /^\/api\/admin\/orders\/([^/]+)(?:\/([a-z-]+))?$/.exec(p))) {
       const [, ref, action] = r;
       if (m === 'GET' && !action) return orderDetail(env, ref);
@@ -205,6 +207,8 @@ async function cleanup(env: Env) {
     await logActivity(env, 'storage', `Storage clean-up: ${old.results.length} old file(s) deleted from ${refs.length} order(s) finished 90+ days ago`);
   }
   await env.DB.batch([
+    // Products of drafts that are about to be deleted (the same rule as the draft itself).
+    env.DB.prepare(`DELETE FROM order_items WHERE ref IN (SELECT ref FROM orders WHERE state = 'draft' AND updated_at < ? AND ref NOT IN (SELECT ref FROM files WHERE ref IS NOT NULL))`).bind(draftCutoff),
     env.DB.prepare(`DELETE FROM orders WHERE state = 'draft' AND updated_at < ? AND ref NOT IN (SELECT ref FROM files WHERE ref IS NOT NULL)`).bind(draftCutoff),
     env.DB.prepare('DELETE FROM rate_limits WHERE reset_at < ?').bind(Math.floor(now / 1000)),
     env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(new Date(now).toISOString()),
