@@ -512,7 +512,12 @@ try {
     ok(!!info && info.src.includes(`/brand/packages/${slug}`) && info.w > 500, `${slug}: its own showcase picture loads`);
     ok(!!info && Math.abs(info.box.width / info.box.height - info.w / info.h) < 0.01, `${slug}: shown at its own proportions (not stretched or cropped)`);
     ok((await cp.getByTestId('bundle-items').locator('li').count()) === n && new RegExp(`All ${n} items`).test(await cp.getByTestId('showcase-note').innerText()), `${slug}: what’s inside lists all ${n} items`);
-    ok(!!info && new RegExp(`all ${n} items`).test(info.alt), `${slug}: the picture’s alt text names the ${n} items`);
+    ok(!!info && new RegExp(`the ${n} items inside`).test(info.alt), `${slug}: the picture’s alt text names the ${n} items`);
+    const minis = await cp.locator('[data-mini-card]').evaluateAll((els) => els.map((e) => e.getAttribute('data-mini-card')));
+    ok(slug === 'premium-wedding-experience' ? minis.join() === 'seating-chart,direction-card,countdown-video' : !minis.length,
+      `${slug}: ${slug === 'premium-wedding-experience' ? 'the 3 items not drawn in the picture are shown as matching mini cards' : 'every item is in the picture (no mini cards)'}`);
+    const wm = await cp.locator(`[data-showcase="${slug}"] [data-watermark]`).boundingBox();
+    ok(!!wm && !!info && wm.x > info.box.x + info.box.width / 2 && wm.y > info.box.y + info.box.height * 0.85, `${slug}: the watermark sits in the bottom corner, off the sample names`);
   }
   await cp.setViewportSize({ width: 390, height: 844 });
   await cp.goto(BASE + '/packages/premium-wedding-experience', { waitUntil: 'networkidle' });

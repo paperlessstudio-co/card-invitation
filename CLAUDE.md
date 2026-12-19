@@ -184,9 +184,11 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   theme: A blush floral, B sage, C dusty blue, D burgundy/gold, E pastel birthday), the owner's own images converted
   without cropping to `public/brand/packages/<slug>.webp` (+ `-sm`, 600 px). Mapping by package slug + theme colours in
   `src/data/showcases.ts`; `Cover` in `src/pages/Packages.tsx` shows the studio's uploaded picture first, else the
-  showcase, else the placeholder. "What's inside" uses themed icons (`src/components/ItemIcon.tsx`). If the owner
+  showcase, else the placeholder. "What's inside" uses themed icons (`src/components/ItemIcon.tsx`).
+  Items a picture lists but doesn't draw as a card (`notPictured`, now only D: seating chart, directions, countdown)
+  show as matching mini cards under it ("Also in this package"). Showcase watermark sits bottom-right (`wm-corner`). If the owner
   sends a new showcase, replace the two files (keep the slug names) and update width/height.
-* Tests: `npm run test:products` (227 checks), `npm run test:cart` (cart, packages, design-first, Canva privacy, item stages, phone form).
+* Tests: `npm run test:products` (237 checks), `npm run test:cart` (cart, packages, design-first, Canva privacy, item stages, phone form).
 
 ## My Checklist (owner, 2026-12-12)
 

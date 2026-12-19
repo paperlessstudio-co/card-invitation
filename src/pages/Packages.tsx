@@ -7,7 +7,7 @@ import { labelText, money } from '../data/catalogue';
 import { bundlePrice } from '../data/packages';
 import { picksDesign, productStatusText, type Bundle } from '../data/products';
 import { INSPIRATION_NOTE, bundleBySlug, bundleExtras, bundleItemNames, bundleMessage, bundleOrderLink, bundlePath, bundleSaving, bundleWorth, designsOf, productBySlug, productPath, shopBundles } from '../data/shop';
-import { showcaseAlt, showcaseOf, type ShowcaseTheme } from '../data/showcases';
+import { cardTitle, showcaseAlt, showcaseOf, type ShowcaseTheme } from '../data/showcases';
 import { asset, cx } from '../lib/util';
 import { useSeo } from '../lib/seo';
 import { OrderButton } from '../components/Order';
@@ -35,7 +35,7 @@ function Cover({ b, big = false }: { b: Bundle; big?: boolean }) {
           sizes={big ? '(min-width: 1280px) 600px, (min-width: 1024px) 46vw, 100vw' : '(min-width: 1024px) 23vw, (min-width: 640px) 31vw, 48vw'}
           width={show.width} height={show.height} alt={showcaseAlt(b, show, bundleItemNames(b))}
           loading={big ? 'eager' : 'lazy'} fetchPriority={big ? 'high' : undefined} decoding="async" className="absolute inset-0 size-full object-cover" />
-        <Watermark size={big ? 'md' : undefined} />
+        <Watermark size={big ? 'md' : undefined} corner />
       </div>
     );
   }
@@ -49,6 +49,36 @@ function Cover({ b, big = false }: { b: Bundle; big?: boolean }) {
         </>
       ) : <Placeholder p={b} big={big} kicker={kicker(b)} />}
     </div>
+  );
+}
+
+/** A small botanical sprig in the package's colours, for the mini cards. */
+function Sprig({ ink, gold, className }: { ink: string; gold: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden>
+      <path d="M62 3C49 9 37 21 27 40" fill="none" stroke={ink} strokeWidth="0.8" opacity=".5" />
+      <path d="M48 12c-6-1-10 2-11 6 5 1 9-1 11-6Z M38 24c-6 0-9 3-10 7 5 0 9-2 10-7Z" fill={ink} opacity=".3" />
+      <path d="M45 17c1-6-1-10-5-12-1 5 1 9 5 12Z M35 29c1-6-1-10-5-12-1 5 1 9 5 12Z" fill={ink} opacity=".2" />
+      {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="54" cy="4.2" rx="2.9" ry="4.4" transform={`rotate(${a} 54 9)`} fill={ink} opacity=".82" />)}
+      <circle cx="54" cy="9" r="1.7" fill={gold} />
+      {[0, 120, 240].map((a) => <ellipse key={a} cx="25" cy="39.5" rx="1.6" ry="2.6" transform={`rotate(${a} 25 42)`} fill={ink} opacity=".55" />)}
+    </svg>
+  );
+}
+
+/** A package item that the showcase picture lists but doesn't draw, as a mini card in the package's style. */
+function MiniCard({ slug, name, kind, theme }: { slug: string; name: string; kind?: string; theme: ShowcaseTheme }) {
+  const gold = theme.gold ?? '#b8954f';
+  return (
+    <figure className="relative flex aspect-[4/5] sm:aspect-[6/5] flex-col items-center justify-center overflow-hidden bg-[#fbf7f2] px-2 text-center shadow-[0_12px_24px_-14px_rgba(60,30,20,.45)]" data-mini-card={slug}>
+      <span aria-hidden className="pointer-events-none absolute inset-[6px] border" style={{ borderColor: `${theme.ink}30` }} />
+      <Sprig ink={theme.ink} gold={gold} className="absolute right-0 top-0 w-[44%] sm:w-[36%]" />
+      <Sprig ink={theme.ink} gold={gold} className="absolute bottom-0 left-0 w-[30%] sm:w-[24%] rotate-180" />
+      <span style={{ color: theme.ink }}><ItemIcon slug={slug} kind={kind} className="size-4 sm:size-5" /></span>
+      <p aria-hidden className="mt-1.5 font-script text-[1.2rem] leading-[1.05] text-ink sm:text-[1.55rem]">{cardTitle(slug, name)}</p>
+      <span aria-hidden className="mt-2 flex items-center gap-1.5"><i className="h-px w-4 sm:w-6" style={{ background: gold }} /><i className="size-1 rotate-45" style={{ background: gold }} /><i className="h-px w-4 sm:w-6" style={{ background: gold }} /></span>
+      <figcaption className="sr-only">{name}</figcaption>
+    </figure>
   );
 }
 
@@ -136,14 +166,23 @@ export function BundlePage() {
   const others = shopBundles().filter((x) => x.slug !== b.slug);
   const show = shownShowcase(b);
   const theme = show?.theme ?? NEUTRAL;
+  const unpictured = show?.notPictured ? b.items.map((it, n) => ({ it, n })).filter(({ it }) => show.notPictured!.includes(it.product)) : [];
 
   return (
     <>
       <section className="container-x grid gap-10 pt-8 pb-16 lg:grid-cols-12 lg:gap-14 lg:pt-12">
         <div className="lg:col-span-6">
-          <div className="lg:sticky lg:top-24">
+          <div className={cx(!unpictured.length && 'lg:sticky lg:top-24')}>
             <Cover b={b} big />
-            {show && <p className="mt-3 text-center text-[0.78rem] text-ink-soft" data-testid="showcase-note">All {b.items.length} items, shown in a sample design. Yours are custom-designed to match the invitation design you choose.</p>}
+            {unpictured.length > 0 && (
+              <div className="mt-6" data-testid="showcase-more">
+                <p className="eyebrow text-center">Also in this package</p>
+                <div className="mt-3 grid grid-cols-3 gap-3 sm:gap-4">
+                  {unpictured.map(({ it, n }) => <MiniCard key={it.product} slug={it.product} name={names[n]} kind={productBySlug(it.product)?.kind} theme={theme} />)}
+                </div>
+              </div>
+            )}
+            {show && <p className="mt-4 text-center text-[0.78rem] text-ink-soft" data-testid="showcase-note">All {b.items.length} items, shown in a sample design. Yours are custom-designed to match the invitation design you choose.</p>}
           </div>
         </div>
         <div className="lg:col-span-6">

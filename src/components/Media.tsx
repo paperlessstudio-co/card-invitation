@@ -10,8 +10,8 @@ export const WATERMARK = 'PREVIEW • paperlessstudio.co';
  * positioned box that holds the picture (the picture is centred in that box, so the label sits on the artwork).
  * Taps go through it. `size`: sm on cards, md for the big previews.
  */
-export function Watermark({ size = 'sm' }: { size?: 'sm' | 'md' }) {
-  return <span aria-hidden className={cx('wm', size === 'md' && 'wm-md')} data-watermark>{WATERMARK}</span>;
+export function Watermark({ size = 'sm', corner = false }: { size?: 'sm' | 'md'; corner?: boolean }) {
+  return <span aria-hidden className={cx('wm', size === 'md' && 'wm-md', corner && 'wm-corner')} data-watermark>{WATERMARK}</span>;
 }
 
 /**

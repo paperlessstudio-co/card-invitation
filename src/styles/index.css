@@ -105,6 +105,8 @@
   text-shadow: 0 0 2px rgba(0, 0, 0, .25);
 }
 .wm-md { font-size: 11px; }
+/* Package showcases: bottom-right, so the watermark doesn't sit on the sample names and dates. */
+.wm-corner { left: auto; top: auto; right: 10px; bottom: 10px; transform: none; }
 @media (min-width: 640px) { .wm { font-size: 9.5px; } .wm-md { font-size: 12.5px; } }
 /* No "Save image" on long-press (iPhone) for watermarked pictures. */
 :has(> .wm) img, :has(> .wm) video { -webkit-touch-callout: none; }
