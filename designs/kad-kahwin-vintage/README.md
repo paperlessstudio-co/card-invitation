@@ -19,4 +19,7 @@ Each concept has three files: a front and a back (PNG, 2160×3840) and a video (
 Edit them in `source/lib/info.js` (one block per design). Each QR code opens a Google Maps search for that design's sample venue.
 To rebuild: serve `source/` over HTTP on port 8765. Run `node tools/shot.js "designs/static.html?d=N&v=front|back" out.png 1080 1920 2` for the statics and `node tools/record.js N out.mp4 30` for a video.
 Then add the music with `python3 tools/music.py N m.wav` (original, synthesized, royalty-free) and combine it with the video in ffmpeg.
-All artwork is drawn procedurally (`source/lib/flora.js`, `orn.js`). Fonts are Google Fonts under the OFL.
+**Flowers:** real historical botanical art. The plates are by Redouté and others, from 1800–1830, and come from the Cleveland Museum of Art Open Access collection (CC0, public domain). See `CREDITS.md` for the full list.
+To rebuild the flower arrangements: download the plates by their CMA ids into `hi/`, then run `source/tools/botanical/cutout.py` to cut out the backgrounds (output goes to `cut/`).
+Then run `source/tools/botanical/build.py d1|d2|d3`, which composes the cut-outs into the `d*_*.png` assets.
+**Ornaments:** the gilded frame, songket, chandelier and pillars are drawn in code (`source/lib/orn.js`). Fonts are Google Fonts under the OFL.

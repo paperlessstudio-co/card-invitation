@@ -58,7 +58,7 @@
     root.innerHTML = `
     <img class="abs b-bg" src="${A}bg_d2.png" style="left:0;top:0;width:1080px;height:1920px">
     <div class="abs b-pil" style="left:0;top:0;width:1080px;height:1920px">${pillars(0.38, 300, 1400)}</div>
-    <img class="abs b-top shadow" src="${A}d2_top.png" style="left:0;top:-310px;width:1080px;height:720px">
+    <img class="abs b-top shadow" src="${A}d2_top.png" style="left:0;top:-200px;width:1080px;height:720px">
     <img class="abs b-cL shadow" src="${A}d2_corner.png" style="left:-120px;top:1590px;width:500px;height:452px">
     <img class="abs b-cR shadow" src="${A}d2_corner_b.png" style="left:700px;top:1590px;width:500px;height:452px;transform:scaleX(-1)">
     <div class="abs center b-h pin gold shadow" style="top:388px;font-size:104px;line-height:1.1">Walimatul Urus</div>

@@ -55,7 +55,7 @@
     <div class="abs center f-salam mont ol" style="top:500px;font-size:27px;font-weight:400;letter-spacing:.42em;padding-left:.42em">ASSALAMUALAIKUM</div>
     <div class="abs center f-or1" style="top:552px">${ornament(260)}</div>
     <div class="abs center f-n1 par fu" style="top:622px;font-size:178px;line-height:1.1">${i.n1}</div>
-    <div class="abs center f-amp ita gold" style="top:862px;font-size:84px;line-height:1">&amp;</div>
+    <div class="abs center f-amp ita gold" style="top:848px;font-size:104px;line-height:1">&amp;</div>
     <div class="abs center f-n2 par fu" style="top:940px;font-size:184px;line-height:1.1">${i.n2}</div>
     <div class="abs center f-or2" style="top:1186px">${ornament(260)}</div>
     <div class="abs center f-day mont ol" style="top:1250px;font-size:32px;font-weight:500;letter-spacing:.55em;padding-left:.55em">${i.day}</div>
