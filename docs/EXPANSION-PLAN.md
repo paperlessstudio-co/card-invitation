@@ -1,0 +1,235 @@
+# Paperless Studio expansion: audit, plan and risks
+
+Phase 1 of the owner's brief "Complete business expansion & e-commerce upgrade" (2026-12-19).
+**Status: waiting for the owner's approval. Nothing in the live site, admin or database has been changed.**
+
+---
+
+## 1. What exists today (audit)
+
+### Infrastructure
+
+| Part | What it is | Notes |
+|---|---|---|
+| Hosting | Cloudflare Workers `card-invitation` (static `dist/` + Worker `cloudflare/worker.ts`) | Workers Builds deploys every push to `claude/stoic-knuth-26awbu` (production) about 2 minutes later |
+| Front end | React 19 + Vite + Tailwind 4, pre-rendered pages | The Worker injects the live catalogue (`<script id="ps-catalogue">`) into every page |
+| Database | Cloudflare D1 `paperless-orders` | Schema v6. Every migration so far is additive and safe to run again (`cloudflare/lib.ts`) |
+| File storage | Workers KV `FILES` (private) | Receipts, drafts, design media (`/media/…`), monthly CSV backups. R2 not used, because R2 activation needed a card that was refused |
+| Payments | Manual: static DuitNow QR + receipt upload, verified by the studio | No payment gateway. A receipt is never counted as revenue until the studio approves it |
+| Admin | `/admin` Studio Manager, one admin password (secret `ADMIN_PASSWORD`), session cookie | 20 pages: catalogue, prices, promotions, orders, payments, custom orders, production, delivery, checklist, finance, stats, reviews… |
+| Contact channel | Threads only (no WhatsApp, no phone number) | Order buttons copy a message and open the Threads profile |
+| Tests | `test:studio`, `test:orders`, `test:e2e`, `test:cardfill`, `test:push` | Run against a local Worker and local D1 (`wrangler dev`) |
+
+### Live catalogue (read from the live site on 2026-12-19)
+
+* 4 categories, all published: **Wedding** (Floral, Fairy Tale, Traditional, Elegant), **Engagement** (Floral Arch,
+  Satin & Ribbon), **Birthday** (Girls, Boys), **Baby & Family** (Aqiqah, Gender Reveal, Baby Shower).
+* 18 published designs: W01–W07, E01–E06, B01–B02, A01–A03.
+* Packages per design: Static Image RM8 · Video RM12 · Combo RM15 (standard). W02, W03, W06, W07, E05, E06 have their
+  own prices: RM10 / RM15 / RM20.
+* Add-ons: RSVP +RM15 · PDF of video +RM2 (Video/Combo only) · Express +RM5.
+* Custom design: Static RM25 · Video RM35 · Combo RM45 (quotation first).
+* **No promotion is running right now** (the Combo Special RM10 is switched off on the live site).
+
+### How an order is stored now
+
+One row in `orders` = **one design + one package + add-ons** (`design_code`, `package`, `addons`, `price_lines`,
+`total`). Payment, draft approval, revisions, delivery, the checklist, receipts, Track Order and finance all work on
+that single row. This is the main thing the expansion has to change: an order must be able to hold several products
+(and a package) without breaking any of these.
+
+### What can be reused
+
+* **Categories + designs + media upload + publish/draft + labels (New / Best Seller) + colour options**: already a
+  working design library for invitations. The Design Library extends this instead of starting a second one.
+* **Promotions engine** (`deal()`): fixed price / % off / RM off, scope, start and end dates, hourly expiry. Reused for
+  product and package promotions.
+* **Server-side pricing** (`priceOrder` recalculates every total from the database). Extended to price a cart.
+* **Custom order flow** (request → quotation → approve → pay): reused for products set to *Custom Order*.
+* **Workflow stages, checklist, draft approval on Track Order, delivery links, receipts**: kept, then made per item.
+* **Finance, best sellers, website stats**: extended for products, packages, categories and date filters.
+
+### Things the audit found that matter for this brief
+
+1. **Package savings: two of the five suggested packages don't save the customer money** (details in section 4).
+2. **RSVP overlap**: the existing *RSVP add-on (+RM15)* and the new *Digital RSVP Card (RM15)* look like the same
+   thing to a customer. This needs your decision.
+3. **Design code format** allows 1–3 letters (`W01`); `RSVP01` has 4 letters, so the code rule needs widening.
+4. **Storage limit**: Workers KV free plan = 1 GB in total and 1,000 writes a day. Pictures are small, but preview
+   videos (up to 25 MB each) will fill 1 GB after about 40 videos. Video products need short, compressed previews
+   (about 3–6 MB, 720 px) or another storage later.
+5. **Every page carries the whole catalogue.** Fine for 18 designs; with hundreds of designs the catalogue should be
+   sent in parts (per division/product). Planned in Phase 3.
+6. **One admin login, no roles.** "Assign products to designers" can start as an *assigned to* field; separate
+   designer logins with limited permissions would be a later project.
+7. **Privacy (outside this brief, but Part 11 asks for it): the GitHub repository is public**, and some older
+   branches hold finished files of real customer orders. These should be removed or the repository made private.
+   I have not touched them; it needs your go-ahead.
+8. `CLAUDE.md` says the Combo promo is ON and the site has "4 collections only"; both are out of date or replaced
+   by this brief, and will be updated.
+
+---
+
+## 2. How the new structure fits on top of the old one
+
+```
+Division (5)                Product (with status)               Designs (Design Library)
+─────────────────────────   ─────────────────────────────────   ─────────────────────────
+Digital Invitations    ──►  Wedding / Engagement / Birthday /   W01…, E01…, B01…, A01…
+                            Aqiqah / Baby Shower / Gender        (existing designs, existing
+                            Reveal (= today's categories and     categories and sub-categories,
+                            sub-categories, unchanged URLs)      unchanged prices)
+                            Other Event Invitations (Custom)
+Digital Stationery     ──►  Save the Date, RSVP Card, …          STD01, RSVP01, …  (none yet)
+Wedding & Event Ess.   ──►  Welcome Screen, Seating Chart, …     (none yet)
+Editable Templates     ──►  Wedding Templates, … (Canva)         (none yet)
+Video & Animation      ──►  Countdown Video, Slideshow, …        (none yet)
+```
+
+* **Existing invitations stay exactly as they are**: same categories, same pages and links, same prices, same
+  order form path for an invitation-only order.
+* **New products** get one of four statuses, set by you only: `Coming Soon` · `Available` · `Custom Order` ·
+  `Hidden`. All new products start as **Coming Soon** (they have no designs yet).
+* A product can only be switched to **Available** when it has a price, at least one published design (or, for
+  Canva templates, a configured Canva link), and the fields its order needs. The admin says what is missing.
+* **Never automatic**: uploading a design does not make a product Available; you switch it.
+
+### Database changes (schema v7, additive only)
+
+New tables, nothing removed or renamed:
+
+| Table | Holds |
+|---|---|
+| `divisions` | The 5 divisions: name, order, intro, status |
+| `products` | Every product: division, name, status, description, price, promo price + dates, variations (e.g. video length), what the customer receives, which order fields it needs, recommended add-ons, labels, placeholder picture, link to an existing invitation category |
+| `product_private` | Things customers must not see before paying, e.g. Canva template links. Never put in the public catalogue |
+| `bundles` | All-in-One packages: name, description, picture, price, promo price + dates, included products, status, order |
+| `order_items` | One line per product in an order: product, design, colour, variation, price, its own details, production stage, assigned to, draft/approval/final/delivery state |
+
+New optional columns: `designs.product` (empty = invitation design, as today), `files.item_id` (which product a
+draft or final file belongs to). Existing orders keep working with no item rows: the system reads them as one item
+from their current columns, so **no existing order record is rewritten**.
+
+---
+
+## 3. Phases (each one tested before the next starts)
+
+### Phase 2: product infrastructure (admin only, invisible to customers)
+0. **Full backup first**: add *Download full backup* in the admin (every table, not only orders + money), and you
+   take one before the deploy (see section 6).
+1. Schema v7 tables; seed the 5 divisions and the 28 products from the brief with the suggested prices, all
+   **Coming Soon** (invitation products linked to the existing categories, prices untouched).
+2. Admin → **Products**: add / edit / hide products and divisions, status, prices, promo prices with dates,
+   strikethrough original price, variations, labels, placeholder picture, required order fields, recommendations.
+3. Admin → **Design Library**: one place for all designs of all products (upload pictures and preview videos, name,
+   description, product, own price, Featured / New / Best Seller, publish / unpublish, preview before publishing).
+   Built on the existing design editor.
+4. A public switch (`expansion_live`, OFF) so none of this shows on the website until you turn it on.
+
+### Phase 3: customer catalogue
+* Home page and menu show the 5 divisions; division and product pages; Coming Soon cards with a branded placeholder
+  (no fake previews, no Buy button); Custom Order cards that open the existing custom request flow with the product
+  filled in (plus the Threads button).
+* Product page: real designs from the Design Library, price, what you receive, design picker.
+* Canva templates: the page says "Editable in Canva" only when a link is configured; the link and instructions are
+  shown on Track Order only after you approve the payment.
+* QR Guestbook is sold as **QR code design only** (see decisions).
+
+### Phase 4: All-in-One packages
+* Admin → **Packages**: create unlimited packages, choose included products, price, promo price with dates, picture,
+  status. Nothing hard-coded.
+* The 5 suggested packages are added **unpublished**. A package can only be published when every included product
+  is Available; otherwise it shows as Coming Soon.
+* Savings are calculated by the server from live prices every time (section 4) and shown only when there is a real
+  saving.
+* Recommendations: per product (and per package: only products not already inside it), only Available ones, a small
+  "You may also like" step that can be skipped. No pop-ups.
+
+### Phase 5: ordering, production, analytics
+* Cart in the existing order form: invitation and/or products and/or one package, design per item, add-ons, then
+  **one event-details step that asks only for what the chosen products need** (a Thank You Card asks for names and
+  a message, not the whole wedding form), review with every line, discount and total, then the same DuitNow QR +
+  receipt flow. One order number and one payment for the whole cart.
+* Order page in the admin: every item of the order with its own details, stage, assigned to, draft and final
+  uploads, customer approval and delivery. The existing draft-approval and delivery flow stays as it is for
+  invitation-only orders.
+* Analytics: revenue (gross, discounts, refunds, net), orders, monthly revenue, average order value, best-selling
+  products and designs, categories, package sales, add-on sales, pending/completed, customer history; filters by date
+  range, division/category and status. Only real database records (payments the studio approved).
+
+### Phase 6: testing and quality control
+Existing test suites must keep passing, plus new tests for: product statuses (Coming Soon not purchasable, Hidden not
+visible), design upload/publish, package publish rules and savings, promotions with dates, cart pricing on the
+server, add-ons, item production flow, admin-only access, private Canva links, and phone layouts (screenshots).
+Then a full order on the deployed site before you switch `expansion_live` on.
+
+---
+
+## 4. Package price check (from today's live prices, no promotion running)
+
+A package includes the Static **and** Video invitation, so its invitation part is compared with that design's
+**Combo** price (the cheapest way to buy both separately): RM15 standard, RM20 for designs with their own prices.
+
+| Package | Suggested | Bought separately (standard design / own-price design) | Customer saves |
+|---|---:|---:|---|
+| A Engagement Essentials | RM49 | Combo 15/20 + Save the Date 10 + Thank You 10 = **RM35 / RM40** | **Nothing: the package costs RM14 / RM9 more** |
+| B Wedding Essentials | RM69 | 15/20 + 10 + 15 + 10 + 25 = **RM75 / RM80** | RM6 / RM11 |
+| C Complete Wedding Kit | RM99 | 15/20 + 110 = **RM125 / RM130** | RM26 / RM31 |
+| D Premium Wedding Experience | RM149 | 15/20 + 165 = **RM180 / RM185** | RM31 / RM36 |
+| E Birthday Celebration Kit | RM49 | 15 + Animated Poster 25 + Thank You 10 = **RM50** | **RM1 only** |
+
+* A must not show a saving at RM49. Suggestion: **RM29** (saves RM6–11) or add products to it.
+* E saves almost nothing. Suggestion: **RM42** (saves RM8).
+* If a Combo promotion is switched on again (e.g. RM10), every package saves RM5–10 less, and B would save only RM1.
+  The website recalculates this live and hides the saving whenever it is zero or less.
+* The package card shows the smallest real saving ("Save RM6"); checkout shows the exact saving for the chosen design.
+
+---
+
+## 5. Decisions needed from the owner
+
+1. **Package A and E prices**: keep RM49 (no saving badge shown), or change (e.g. A RM29, E RM42)?
+2. **RSVP**: is the existing RSVP add-on (+RM15) the same thing as the new Digital RSVP Card? Options: (a) keep both,
+   different things; (b) the add-on becomes the RSVP Card product; (c) keep the add-on only.
+3. **Own-price designs in packages**: one package price for every design (recommended, simple), or package price
+   + the difference for designs with their own prices (+RM5)?
+4. **QR Guestbook**: QR code design only for now (recommended), or also build a working guestbook (form + message
+   collection + moderation) as a separate, later product?
+5. **Starting branch**: branch `claude/friendly-darwin-0ih1ik` has 4 finished but unpublished commits (production
+   templates for W05, W06, E06). Build on top of them (they would go live with the first expansion deploy), or start
+   from what is live now?
+6. **Public repository**: may I remove the old branches that contain customer order files, or will you make the
+   repository private?
+
+---
+
+## 6. Backup and rollback plan
+
+* **Before the first deploy**: a full D1 export (`npx wrangler d1 export paperless-orders --remote --output
+  backup-<date>.sql`, needs your Cloudflare login) or the new *Download full backup* button, saved to Google Drive.
+  D1 Time Travel also keeps a restore point (7 days on the free plan).
+* **Database changes are additive only** (new tables, new optional columns, `CREATE … IF NOT EXISTS`), so the old code
+  still runs on the new database and no existing order, customer, payment, file or design is changed.
+* **Hidden until switched on**: the expansion deploys behind `expansion_live` (OFF), so customers see no change until
+  you turn it on in the admin, and turning it off hides it again.
+* **Code rollback**: Cloudflare dashboard → Worker → Deployments → roll back to the previous version (instant), or
+  revert the merge on the production branch (redeploys in about 2 minutes).
+* **Data rollback (last resort)**: D1 Time Travel restore to the bookmark taken before the deploy. This would also
+  undo orders placed after it, so code rollback comes first.
+
+---
+
+## 7. Risks
+
+| Risk | How it is handled |
+|---|---|
+| Breaking current invitation orders | Invitation-only orders keep their exact current path and columns; all existing tests must pass at every phase |
+| Wrong totals in a cart or package | The server prices every cart itself from the database; tests for every package and promotion case |
+| Advertising a saving that doesn't exist | Saving computed live; hidden when ≤ RM0 |
+| Selling something that isn't ready | Status rules: Coming Soon can't be added to an order (checked on the server, not only hidden buttons) |
+| Canva links leaking before payment | Stored in a private table, shown only on Track Order after the payment is approved |
+| KV storage full (1 GB) from preview videos | Compressed short previews; storage use shown in the admin; move videos to R2 or another store later if needed |
+| Big page size as designs grow | Catalogue sent per division/product from Phase 3 |
+| Order form becoming long | Ask only the fields the chosen products need; one shared event-details step |
+| Multi-product production getting confusing | One order number; items listed inside it, each with its own stage and files |
+| Customer data in the public repository | Decision 6 |
