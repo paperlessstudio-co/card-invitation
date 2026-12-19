@@ -167,7 +167,20 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   Orders.tsx; Track Order `ItemsSection`; Finance best sellers by division/product/category/package. Links
   `productOrderLink` / `bundleOrderLink` in `src/data/shop.ts` ("Order online" buttons). Product orders only work
   while the switch is ON (server prices with the public catalogue).
-* Tests: `npm run test:products` (198 checks), `npm run test:cart` (cart, packages, Canva privacy, item stages, phone form).
+* **Design-first ordering (owner's brief 2026-12-19, plan + decisions D1–D4 in docs/DESIGN-FIRST-PLAN.md, owner:
+  "yes, yes, okay, yes"):** customers pick an invitation design, then **All-in-One Package** or **Build Your Own
+  Collection** (`StepHowToOrder` in `OrderPage.tsx`, state `way`; `packagesFor(d)` in CartSteps = Available packages
+  whose invitation item takes that design; packages without an invitation stay on /packages only, D4).
+  Made products (`fulfilment: 'made'`) need **no sample designs**: they are custom-designed to match the invitation,
+  priced from the product (`designPricesApply`/`picksDesign` = Canva only; library designs of made products are
+  inspiration, link "See sample designs (for inspiration)", text `INSPIRATION_NOTE` in shop.ts, owner's exact words).
+  Canva templates still need a published design with its Canva link. **D1** `sellableInPackage`: a made product that
+  is not Hidden and has a price + fields counts as ready inside a package even while Coming Soon on its own.
+  **D2** "No invitation, stationery only": the design stays as the style reference (`cart.style`,
+  `cart.input.design`, `orders.design_code`; package `products` never gets card production). **D3** "Editable Canva
+  templates only" replaces "Other products only". Extras already in the package are refused (no double charge).
+  Never change the owner's packages, prices or inclusions.
+* Tests: `npm run test:products` (205 checks), `npm run test:cart` (cart, packages, design-first, Canva privacy, item stages, phone form).
 
 ## My Checklist (owner, 2026-12-12)
 

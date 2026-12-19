@@ -63,9 +63,10 @@ export async function saveDraft(req: Request, env: Env) {
   const colour = d ? (o.design.colour || colourOptions(d)[0].name) : null;
   // Products and packages (Phase 5): stored with the names and prices of today, one row per product.
   const cart = cartRecord(o);
-  // An order of products only: the list shows its first product as its "design".
+  // An order of products only: the lists show its first product as its "design". Made-to-order products have no
+  // design of their own (design-first ordering), so the code is then the invitation design they match (style reference).
   const first = !d && cart?.items[0];
-  const designName = d ? d.name : first ? `${first.name} · ${first.designName}${cart!.items.length > 1 ? ` (+${cart!.items.length - 1} more)` : ''}` : null;
+  const designName = d ? d.name : first ? `${first.name}${first.designName ? ` · ${first.designName}` : ''}${cart!.items.length > 1 ? ` (+${cart!.items.length - 1} more)` : ''}` : null;
 
   let ref: string | null = null, token: string | null = null;
   if (typeof body.ref === 'string' && typeof body.token === 'string' && REF_PATTERN.test(body.ref)) {
@@ -85,7 +86,7 @@ export async function saveDraft(req: Request, env: Env) {
   const now = nowIso();
   const fields = {
     type: o.type, name: o.you.name, phone: o.you.phone, phone_norm: normalisePhone(o.you.phone), email: o.you.email, threads: o.you.threads,
-    design_code: d?.code ?? (first ? first.design : null), design_name: designName, colour, package: o.pkg, addons: JSON.stringify(d ? addonLabels(o.pkg, o.addons, d) : []),
+    design_code: d?.code ?? (first ? first.design || cart!.style?.code || null : null), design_name: designName, colour, package: o.pkg, addons: JSON.stringify(d ? addonLabels(o.pkg, o.addons, d) : []),
     price_lines: JSON.stringify(priced.lines), total: priced.estimate ? null : priced.total, estimate: priced.estimate ? priced.total : 0,
     original_total: priced.estimate ? null : priced.original, discount: priced.discount, promotions: JSON.stringify(priced.promotions),
     custom: o.type === 'custom' ? JSON.stringify(o.custom) : null, event: JSON.stringify(o.ev), need_by: o.ev.need || null,

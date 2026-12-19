@@ -1,23 +1,56 @@
 // The order form's parts for the new products (expansion Phase 5): an All-in-One package, extra products with
-// their design and option, the products' questions, and their lines on the review. Only used while the new products
-// are on the website (`shopOn()`); invitation-only orders look exactly as before.
+// their option, the products' questions, and their lines on the review. Only used while the new products are on the
+// website (`shopOn()`); invitation-only orders look exactly as before.
+// Design-first ordering (owner, 2026-12-19): the customer chooses an invitation design first; every product the
+// studio makes is custom-designed to match it, so customers never pick a template for RSVP, Thank You, Menu…
+// Sample designs are inspiration only. Only Canva templates (the design IS the product) still have a design picker.
 import type { ReactNode } from 'react';
-import { addonFits, addonPrice, addons, money, type Design } from '../data/catalogue';
+import { Link } from 'react-router-dom';
+import { addonFits, addonPrice, addons, designPackages, money, type Design } from '../data/catalogue';
 import { bundleLabel, bundlePrice, INVITATION_PARTS } from '../data/packages';
-import { PRODUCT_FIELDS, productPrices, type LibraryDesign, type Product } from '../data/products';
-import { productBySlug, productsIn, shopDivisions } from '../data/shop';
+import { PRODUCT_FIELDS, picksDesign, productPrices, type Bundle, type LibraryDesign, type Product } from '../data/products';
+import { INSPIRATION_NOTE, designsOf, invitationDesigns, productBySlug, productPath, productsIn, shopBundles, shopDivisions } from '../data/shop';
+export { INSPIRATION_NOTE };
 import { asset, cx } from '../lib/util';
 import { Watermark } from '../components/Media';
 import {
-  bundleInvite, bundleLines, cartDesigns, cartProduct, hasInvite, isOptionalField, itemLines, MAX_ITEMS, neededFields, orderBundle,
+  bundleInvite, bundleLines, cartDesigns, cartProduct, hasInvite, isOptionalField, itemLines, MAX_ITEMS, neededFields, orderBundle, orderDesign,
   type CartItem, type OrderInput,
 } from './shared';
 import { Choice, Field, Note, niceDate } from './parts';
 
 type Edit = (fn: (o: OrderInput) => OrderInput) => void;
 const priceText = (regular: number, price: number) => (price < regular ? <><s className="mr-1 font-sans text-[0.7em] opacity-60">{money(regular)}</s>{money(price)}</> : money(price));
-const firstDesign = (p: Product) => cartDesigns(p.slug)[0]?.code ?? '';
+const firstDesign = (p: Product) => (picksDesign(p) ? cartDesigns(p.slug)[0]?.code ?? '' : '');
 const firstOption = (p: Product) => p.variations[0]?.id ?? '';
+
+
+/** A product can be put in the cart: Available, and (Canva templates only) with at least one design to choose. */
+const orderable = (p: Product) => p.kind === 'product' && p.status === 'available' && (!picksDesign(p) || cartDesigns(p.slug).length > 0);
+
+/** "Custom-designed to match W01 · Wedding Floral Elegance · Sage" for a product the studio makes. */
+function Matches({ d, colour }: { d?: Design; colour?: string }) {
+  return <p className="mt-1 text-[0.86rem] text-ink-soft" data-testid="matches">{d ? <>Custom-designed to match <strong className="font-medium text-ink">{d.code} · {d.name}</strong>{colour ? ` · ${colour}` : ''}</> : 'Custom-designed to match your invitation design'}</p>;
+}
+
+/** A link to a product's sample designs (only when the studio uploaded some): inspiration only, nothing to pick. */
+function Samples({ p }: { p: Product }) {
+  if (picksDesign(p) || !designsOf(p).length) return null;
+  return <Link to={productPath(p)} target="_blank" rel="noopener" className="mt-1 inline-block text-[0.82rem] underline underline-offset-4" data-testid="samples-link">See sample designs (for inspiration) ↗</Link>;
+}
+
+/**
+ * The All-in-One packages a customer can choose for an invitation design: Available ones whose invitation is in that
+ * design's category and offers its part (decision D4: packages without an invitation aren't offered here).
+ */
+export function packagesFor(d?: Design): Bundle[] {
+  if (!d) return [];
+  return shopBundles().filter((b) => {
+    if (b.status !== 'available') return false;
+    const inv = bundleInvite(b), p = inv ? cartProduct(inv.product) : undefined;
+    return !!p && invitationDesigns(p).some((x) => x.code === d.code) && designPackages(d).some((x) => x.id === inv!.pkg);
+  });
+}
 
 /** Pictures of a product's designs to choose from. */
 function DesignPicker({ product, value, onChange, label }: { product: Product; value: string; onChange: (code: string) => void; label: string }) {
@@ -49,8 +82,12 @@ function OptionSelect({ product, design, value, onChange, id }: { product: Produ
 
 /* ================= the package step ================= */
 
-/** The package: its price, what's inside, a design for each product inside, and the invitation's add-ons. */
-export function StepBundle({ o, d, edit, errors }: { o: OrderInput; d?: Design; edit: Edit; errors: Record<string, string> }) {
+/**
+ * The package: its price, what's inside (each product custom-designed to match the invitation design; a design to
+ * choose only for Canva templates), and the invitation's add-ons. `compact` leaves out the price card (shown by the
+ * package list above it).
+ */
+export function StepBundle({ o, d, edit, errors, compact = false }: { o: OrderInput; d?: Design; edit: Edit; errors: Record<string, string>; compact?: boolean }) {
   const b = orderBundle(o);
   if (!b) return <Note>This package can’t be ordered right now. Go back one step to remove it.</Note>;
   const bp = bundlePrice(b);
@@ -65,12 +102,15 @@ export function StepBundle({ o, d, edit, errors }: { o: OrderInput; d?: Design; 
   const toggle = (id: string) => edit((ord) => ({ ...ord, addons: ord.addons.includes(id) ? ord.addons.filter((x) => x !== id) : [...ord.addons, id] }));
   return (
     <>
-      <div className="mt-6 border border-line bg-white p-4" data-testid="cart-bundle">
-        <p className="eyebrow !text-[0.62rem]">All-in-One package</p>
-        <p className="mt-1 flex items-baseline justify-between gap-3"><strong className="font-serif text-[1.5rem] font-normal leading-tight">{bundleLabel(b)}</strong>{bp && <span className="whitespace-nowrap font-serif text-[1.6rem]">{priceText(bp.regular, bp.price)}</span>}</p>
-        <p className="mt-1 text-[0.88rem] text-ink-soft">One price for everything inside, for every design.</p>
-      </div>
-      <ul className="mt-4 grid gap-3">
+      {!compact && (
+        <div className="mt-6 border border-line bg-white p-4" data-testid="cart-bundle">
+          <p className="eyebrow !text-[0.62rem]">All-in-One package</p>
+          <p className="mt-1 flex items-baseline justify-between gap-3"><strong className="font-serif text-[1.5rem] font-normal leading-tight">{bundleLabel(b)}</strong>{bp && <span className="whitespace-nowrap font-serif text-[1.6rem]">{priceText(bp.regular, bp.price)}</span>}</p>
+          <p className="mt-1 text-[0.88rem] text-ink-soft">One price for everything inside, for every design.</p>
+        </div>
+      )}
+      <p className={cx(compact ? 'mt-6' : 'mt-5', 'eyebrow !text-[0.62rem]')} data-testid={compact ? 'cart-bundle' : undefined}>Included in {bundleLabel(b)}</p>
+      <ul className="mt-2 grid gap-3">
         {inv && (
           <li className="border border-line bg-white p-4">
             <p className="font-medium">{cartProduct(inv.product)?.name} ({INVITATION_PARTS[inv.pkg ?? 'video-image']})</p>
@@ -85,14 +125,17 @@ export function StepBundle({ o, d, edit, errors }: { o: OrderInput; d?: Design; 
           return (
             <li key={l.pos} className="border border-line bg-white p-4" data-error={errors[`picks.${l.pos}`] ? 'true' : undefined} tabIndex={-1} data-pick={p.slug}>
               <p className="font-medium">{p.name}{it.variation ? ` (${p.variations.find((v) => v.id === it.variation)?.label ?? ''})` : ''}</p>
-              <p className="text-[0.86rem] text-ink-soft">Choose its design{p.fulfilment === 'canva' ? ' · editable Canva template' : ''}</p>
-              <DesignPicker product={p} value={pick.design} onChange={(code) => setPick(l.pos, { design: code })} label={`Design for ${p.name}`} />
+              {picksDesign(p) ? <>
+                <p className="text-[0.86rem] text-ink-soft">Choose its design · editable Canva template</p>
+                <DesignPicker product={p} value={pick.design} onChange={(code) => setPick(l.pos, { design: code })} label={`Design for ${p.name}`} />
+              </> : <><Matches d={d} colour={o.design.colour} /><Samples p={p} /></>}
               {!it.variation && <OptionSelect id={`o-pick-${l.pos}`} product={p} design={l.design} value={pick.option || firstOption(p)} onChange={(v) => setPick(l.pos, { option: v })} />}
               {errors[`picks.${l.pos}`] && <p role="alert" className="mt-2 text-[0.86rem] text-[#a5552f]">{errors[`picks.${l.pos}`]}</p>}
             </li>
           );
         })}
       </ul>
+      <p className="mt-4 text-[0.86rem] text-ink-soft" data-testid="inspiration-note">{INSPIRATION_NOTE}</p>
       {inv && d && (
         <fieldset className="mt-7">
           <legend className="text-[0.92rem]">Add-ons for the invitation</legend>
@@ -116,7 +159,7 @@ export const startPicks = (o: OrderInput): OrderInput => {
   return { ...o, picks: b.items.map((it, i) => {
     const p = cartProduct(it.product);
     const had = o.picks[i];
-    return p && p.kind === 'product' ? { design: had?.design || firstDesign(p), option: had?.option || it.variation || firstOption(p) } : { design: '', option: '' };
+    return p && p.kind === 'product' ? { design: picksDesign(p) ? had?.design || firstDesign(p) : '', option: had?.option || it.variation || firstOption(p) } : { design: '', option: '' };
   }) };
 };
 
@@ -133,25 +176,34 @@ function suggestions(o: OrderInput, d?: Design): Product[] {
   const b = orderBundle(o);
   if (b) from.push(...b.recommends);
   for (const it of o.items) from.push(...(cartProduct(it.product)?.recommends ?? []));
-  return [...new Set(from)].map((s) => cartProduct(s)).filter((p): p is Product => !!p && p.kind === 'product' && p.status === 'available' && !inside.has(p.slug) && cartDesigns(p.slug).length > 0);
+  return [...new Set(from)].map((s) => cartProduct(s)).filter((p): p is Product => !!p && orderable(p) && !inside.has(p.slug) && (!canvaOnly(o) || picksDesign(p)));
 }
 
-/** Products that can be put in the cart right now (Available, with ≥1 design). */
-export const buyableProducts = (): Product[] => shopDivisions().flatMap((dv) => productsIn(dv.slug)).filter((p) => p.kind === 'product' && p.status === 'available' && cartDesigns(p.slug).length > 0);
+/** Products that can be put in the cart right now (Available; Canva templates with ≥1 design). `canva` = templates only. */
+export const buyableProducts = (only?: 'canva' | 'made'): Product[] => shopDivisions().flatMap((dv) => productsIn(dv.slug))
+  .filter((p) => orderable(p) && (!only || (only === 'canva') === picksDesign(p)));
+
+/** An order of Canva templates only: no invitation and no design to match (decision D3). */
+export const canvaOnly = (o: OrderInput) => o.type === 'catalogue' && !hasInvite(o) && !o.bundle && !o.design.code && o.items.every((i) => { const p = cartProduct(i.product); return !p || picksDesign(p); });
 
 export function StepExtras({ o, d, edit, errors }: { o: OrderInput; d?: Design; edit: Edit; errors: Record<string, string> }) {
   const lines = itemLines(o);
   const sugg = suggestions(o, d);
-  // Everything else that can be bought (not what is already in the package or the cart).
+  const templates = canvaOnly(o);
+  // Everything else that can be bought (not what is already in the package or the cart: never charged twice).
   const inside = new Set([...o.items.map((i) => i.product), ...(orderBundle(o)?.items.map((i) => i.product) ?? [])]);
-  const all = buyableProducts().filter((p) => !inside.has(p.slug));
+  const all = buyableProducts(templates ? 'canva' : undefined).filter((p) => !inside.has(p.slug));
   const add = (p: Product) => edit((ord) => (ord.items.length >= MAX_ITEMS ? ord : { ...ord, items: [...ord.items, { product: p.slug, design: firstDesign(p), option: firstOption(p) }] }));
   const setItem = (i: number, patch: Partial<CartItem>) => edit((ord) => ({ ...ord, items: ord.items.map((x, j) => (j === i ? { ...x, ...patch } : x)) }));
   const remove = (i: number) => edit((ord) => ({ ...ord, items: ord.items.filter((_, j) => j !== i) }));
   const onlyProducts = !hasInvite(o) && !o.bundle;
+  const build = !o.bundle && !templates;
   return (
     <>
-      <p className="mt-6 text-ink-soft">{onlyProducts ? 'Choose the products you’d like. Each one is made in the design you pick.' : 'Matching extras for your event. This step is optional: tap Continue to skip it.'}</p>
+      <p className="mt-6 text-ink-soft">{templates ? 'Choose the Canva templates you’d like. Each one is the design you pick, ready for you to edit.'
+        : o.bundle ? <>Add anything that isn’t in your package (optional: tap Continue to skip). Items already in your package aren’t listed, so nothing is charged twice.</>
+        : <>Add the items you need{d ? <>, each custom-designed to match <strong className="font-medium text-ink">{d.code} · {d.name}</strong></> : ''}. The total updates as you go.{hasInvite(o) ? ' This step is optional: tap Continue to skip it.' : ''}</>}</p>
+      {!templates && <p className="mt-2 text-[0.86rem] text-ink-soft" data-testid="inspiration-note">{INSPIRATION_NOTE}</p>}
       {lines.length > 0 && (
         <ul className="mt-5 grid gap-3" data-testid="cart-items">
           {lines.map((l) => {
@@ -164,7 +216,9 @@ export function StepExtras({ o, d, edit, errors }: { o: OrderInput; d?: Design; 
                   {l.price && <span className="whitespace-nowrap font-serif text-[1.4rem]">{priceText(l.price.regular, l.price.price)}</span>}
                 </div>
                 {p && p.status === 'available' && <>
-                  <DesignPicker product={p} value={it.design} onChange={(code) => setItem(l.pos, { design: code })} label={`Design for ${p.name}`} />
+                  {picksDesign(p)
+                    ? <DesignPicker product={p} value={it.design} onChange={(code) => setItem(l.pos, { design: code })} label={`Design for ${p.name}`} />
+                    : <><Matches d={d} colour={o.design.colour} /><Samples p={p} /></>}
                   <OptionSelect id={`o-item-${l.pos}`} product={p} design={l.design} value={it.option} onChange={(v) => setItem(l.pos, { option: v })} />
                   {p.fulfilment === 'canva' && <p className="mt-2 text-[0.84rem] text-ink-soft">Editable Canva template: you get the template link after we confirm your payment.</p>}
                 </>}
@@ -176,7 +230,7 @@ export function StepExtras({ o, d, edit, errors }: { o: OrderInput; d?: Design; 
         </ul>
       )}
       {errors.items && <p data-error="true" tabIndex={-1} role="alert" className="mt-3 text-[0.86rem] text-[#a5552f]">{errors.items}</p>}
-      {sugg.length > 0 && o.items.length < MAX_ITEMS && (
+      {!build && sugg.length > 0 && o.items.length < MAX_ITEMS && (
         <section className="mt-7" data-testid="cart-suggestions">
           <h2 className="font-serif text-[1.4rem]">You may also like</h2>
           <ul className="mt-3 grid gap-2.5">
@@ -185,24 +239,25 @@ export function StepExtras({ o, d, edit, errors }: { o: OrderInput; d?: Design; 
         </section>
       )}
       {o.items.length < MAX_ITEMS && all.length > 0 && (
-        <details className="mt-6 border-t border-line pt-4" open={onlyProducts && !o.items.length}>
-          <summary className="cursor-pointer text-[0.92rem]">All products you can order ({all.length})</summary>
+        <details className="mt-6 border-t border-line pt-4" open={build || (onlyProducts && !o.items.length)}>
+          <summary className="cursor-pointer text-[0.92rem]">{templates ? 'Canva templates you can order' : 'Everything you can add'} ({all.length})</summary>
           <ul className="mt-3 grid gap-2.5" data-testid="cart-all">
             {all.map((p) => <AddRow key={p.slug} p={p} onAdd={() => add(p)} />)}
           </ul>
         </details>
       )}
-      {!all.length && onlyProducts && !o.items.length && <Note>No products can be ordered online yet. Please choose an invitation instead.</Note>}
+      {!all.length && onlyProducts && !o.items.length && <Note>No products can be ordered online yet. Please go back and choose an invitation.</Note>}
     </>
   );
 }
 
 function AddRow({ p, onAdd }: { p: Product; onAdd: () => void }) {
-  const lines = cartDesigns(p.slug).flatMap((d) => productPrices(p, d));
+  // Made products: the product's own price (samples are inspiration only). Canva templates: their designs' prices.
+  const lines = picksDesign(p) ? cartDesigns(p.slug).flatMap((d) => productPrices(p, d)) : productPrices(p);
   const low = lines.length ? lines.reduce((a, b) => (b.price < a.price ? b : a)) : null;
   return (
     <li className="flex items-center justify-between gap-3 border border-line bg-white px-4 py-3" data-add={p.slug}>
-      <span className="min-w-0"><span className="block font-medium">{p.name}</span><span className="block text-[0.84rem] text-ink-soft">{p.short}</span></span>
+      <span className="min-w-0"><span className="block font-medium">{p.name}</span><span className="block text-[0.84rem] text-ink-soft">{p.short}</span><Samples p={p} /></span>
       <span className="flex shrink-0 items-center gap-3">
         {low && <span className="font-serif text-[1.2rem]">{lines.length > 1 && low.price !== Math.max(...lines.map((l) => l.price)) ? <span className="mr-1 font-sans text-[0.7rem]">from</span> : null}{money(low.price)}</span>}
         <button type="button" onClick={onAdd} className="btn btn-outline !min-h-10 !px-3 !py-1.5 !text-[0.66rem]" aria-label={`Add ${p.name}`}>+ Add</button>
@@ -227,7 +282,10 @@ export function ProductQuestions({ o, edit, errors, setErrors, today }: { o: Ord
         const f = PRODUCT_FIELDS.find((x) => x.id === id)!;
         const key = `details.${id}`;
         const value = o.details[id] ?? '';
-        return <Field key={id} id={`o-details-${id}`} label={f.label} required={!isOptionalField(id)} help={id === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? niceDate(value) : f.help || undefined}
+        // The notes box: customisation requests for everything the studio makes (owner, 2026-12-19).
+        const label = id === 'notes' ? 'Notes for your stationery' : f.label;
+        const help = id === 'notes' ? 'Wording, colours or anything you’d like changed or added. Everything is designed to match your invitation.' : f.help;
+        return <Field key={id} id={`o-details-${id}`} label={label} required={!isOptionalField(id)} help={id === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? niceDate(value) : help || undefined}
           type={id === 'date' ? 'date' : 'text'} min={id === 'date' ? today : undefined} area={AREA.has(id)} rows={3} value={value} error={errors[key]}
           onChange={(v) => { edit((ord) => ({ ...ord, details: { ...ord.details, [id]: v } })); if (errors[key]) setErrors(({ [key]: _, ...rest }) => rest); }} />;
       })}
@@ -241,11 +299,12 @@ export const asksPhotos = (o: OrderInput) => neededFields(o).includes('photos');
 /* ================= review ================= */
 
 export function cartRows(o: OrderInput): [string, ReactNode][] {
-  const b = orderBundle(o);
+  const b = orderBundle(o), d = orderDesign(o);
   const rows: [string, ReactNode][] = [];
   if (b) rows.push(['Package', bundleLabel(b)]);
-  for (const l of bundleLines(o)) if (l.product) rows.push([`In the package`, `${l.product.name} · ${l.design ? `${l.design.code} ${l.design.name}` : '—'}${l.product.variations.length && l.price ? ` · ${l.price.label}` : ''}`]);
-  for (const l of itemLines(o)) if (l.product) rows.push(['Extra', `${l.product.name} · ${l.design ? `${l.design.code} ${l.design.name}` : '—'}${l.product.variations.length && l.price ? ` · ${l.price.label}` : ''}`]);
+  const what = (l: ReturnType<typeof itemLines>[number]) => `${l.product!.name} · ${l.design ? `${l.design.code} ${l.design.name}` : d ? `matches ${d.code}` : 'matches your invitation'}${l.product!.variations.length && l.price ? ` · ${l.price.label}` : ''}`;
+  for (const l of bundleLines(o)) if (l.product) rows.push([`In the package`, what(l)]);
+  for (const l of itemLines(o)) if (l.product) rows.push([o.bundle ? 'Extra' : 'Item', what(l)]);
   return rows;
 }
 export const detailRows = (o: OrderInput): [string, string][] =>

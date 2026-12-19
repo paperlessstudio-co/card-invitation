@@ -459,11 +459,14 @@ const DELIVERY = ['Not started', 'Draft shared', 'Ready to deliver', 'Delivered'
 function ItemsCard({ d, act }: { d: OrderDetail; act: Act }) {
   const answers = Object.entries(d.order.details ?? {}).filter(([, v]) => v);
   const bundle = d.order.cart?.bundle;
+  const style = d.order.cart?.style;
+  const matches = style ? `Custom-designed to match ${style.code} · ${style.name} · ${style.colour}` : '';
   return (
     <Card title={`Products (${d.items.length})`}>
       {bundle && <p className="mb-3 text-[0.9rem]">All-in-One package: <b className="font-medium">{bundle.name}</b> · {rm(bundle.price)}</p>}
+      {style && <p className="mb-3 text-[0.9rem]" data-testid="order-style">{style.invitation ? 'Invitation design' : 'Style reference (no invitation in this order)'}: <b className="font-medium">{style.code} · {style.name}</b> · {style.colour}</p>}
       <ul className="grid gap-3" data-testid="order-items">
-        {d.items.map((it) => <ItemRow key={it.id} it={it} act={act} />)}
+        {d.items.map((it) => <ItemRow key={it.id} it={it} act={act} matches={matches} />)}
       </ul>
       {answers.length > 0 && <>
         <p className="mt-4 text-[0.78rem] uppercase tracking-[0.14em] text-ink-soft">Details for the products</p>
@@ -474,7 +477,7 @@ function ItemsCard({ d, act }: { d: OrderDetail; act: Act }) {
   );
 }
 
-function ItemRow({ it, act }: { it: OrderItem; act: Act }) {
+function ItemRow({ it, act, matches }: { it: OrderItem; act: Act; matches: string }) {
   const [stage, setStage] = useState(it.stage);
   const [note, setNote] = useState(it.note ?? '');
   const [link, setLink] = useState(it.link ?? '');
@@ -485,7 +488,7 @@ function ItemRow({ it, act }: { it: OrderItem; act: Act }) {
         <p className="font-medium">{it.name}{it.in_bundle && <span className="ml-2 text-[0.72rem] uppercase tracking-[0.12em] text-ink-soft">in package</span>}</p>
         <span className="text-[0.9rem]">{it.in_bundle ? '' : rm(it.price)}</span>
       </div>
-      <p className="text-[0.86rem] text-ink-soft">{[it.design_code && `${it.design_code}${it.design_name ? ` · ${it.design_name}` : ''}`, it.option_label, canva ? 'Canva template (link sent automatically on Track Order after payment)' : ''].filter(Boolean).join(' · ')}</p>
+      <p className="text-[0.86rem] text-ink-soft">{[it.design_code ? `${it.design_code}${it.design_name ? ` · ${it.design_name}` : ''}` : !canva && matches, it.option_label, canva ? 'Canva template (link sent automatically on Track Order after payment)' : ''].filter(Boolean).join(' · ')}</p>
       {!canva && <div className="mt-2 grid gap-2 sm:grid-cols-2">
         <Select label="Stage" value={stage} onChange={setStage} options={[...ITEM_STAGES]} />
         <Input label="Link for the customer" value={link} onChange={setLink} placeholder="https://" inputMode="text" help="Shown on Track Order when Delivered." />

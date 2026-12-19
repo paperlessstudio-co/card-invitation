@@ -89,8 +89,12 @@ try {
   ok(!(await (await fetch(BASE + '/')).text()).includes('"expansion"'), 'the home page has nothing new either');
 
   console.log('Status rules');
+  // Design-first ordering (owner, 2026-12-19): products the studio makes need no sample design to be sold.
   let r = await api('/api/admin/products/rsvp-card/status', { status: 'available' });
-  ok(r.status === 422 && /Publish at least one design/.test(r.data.error), 'a product without designs can’t be made Available');
+  ok(r.status === 200 && (await product('rsvp-card')).problems.length === 0, 'a made product WITHOUT sample designs can be made Available (price + details are enough)');
+  await api('/api/admin/products/rsvp-card/status', { status: 'coming_soon' });
+  r = await api('/api/admin/products/wedding-templates/status', { status: 'available' });
+  ok(r.status === 422 && /Publish at least one design \(with its Canva link\)/.test(r.data.error), 'a Canva template still needs its published design');
   r = await api('/api/admin/products/rsvp-card/status', { status: 'bogus' });
   ok(r.status === 400, 'unknown status refused');
 
@@ -125,12 +129,12 @@ try {
   ok(pub.expansion.designs.map((d) => d.code).join() === 'RSVP01', 'only published designs of products that can be bought');
   ok(pub.designs.length === cat.designs.length, 'the invitation designs are all still there');
 
-  console.log('Unpublishing the last design');
+  console.log('Unpublishing the last sample (samples are optional)');
   r = await api('/api/admin/library/RSVP01/status', { status: 'unpublished' });
-  ok(r.status === 200 && /Coming Soon/.test(r.data.warning ?? ''), 'the studio is told the product now shows as Coming Soon');
-  ok(await until(async () => (await publicCat()).expansion.products.find((p) => p.slug === 'rsvp-card').status === 'coming_soon', 'rsvp coming soon'), 'the website shows it as Coming Soon (can’t be bought)');
+  ok(r.status === 200 && !r.data.warning, 'no warning: a made product doesn’t need samples');
+  ok(await until(async () => { const c = await publicCat(); return c.expansion.products.find((p) => p.slug === 'rsvp-card').status === 'available' && !c.expansion.designs.some((d) => d.code === 'RSVP01'); }, 'rsvp still available'), 'the website still sells it, without the sample');
   const rs = await product('rsvp-card');
-  ok(rs.status === 'available' && rs.shown === 'coming_soon', 'the admin sees “Available, shown as Coming Soon”');
+  ok(rs.status === 'available' && rs.shown === 'available', 'the admin sees it Available');
   r = await api('/api/admin/library/RSVP01/status', { status: 'published' });
 
   console.log('Canva templates stay private');
@@ -149,6 +153,13 @@ try {
   const pageText = await (await fetch(BASE + '/')).text();
   ok(!pubText.includes('SECRETtoken') && !pageText.includes('SECRETtoken') && !pubText.includes('afterPurchase') && !pubText.includes('_private'), 'the Canva link and after-purchase notes are never on the website');
   ok((await api('/api/admin/products')).text.includes('SECRETtoken'), 'the studio still sees the link');
+  r = await api('/api/admin/library/TWED01/status', { status: 'unpublished' });
+  ok(r.status === 200 && /Coming Soon/.test(r.data.warning ?? ''), 'unpublishing a Canva template’s last design: the studio is told it now shows as Coming Soon');
+  ok(await until(async () => (await publicCat()).expansion.products.find((p) => p.slug === 'wedding-templates').status === 'coming_soon', 'canva soon'), 'the website shows it as Coming Soon');
+  const wt = await product('wedding-templates');
+  ok(wt.status === 'available' && wt.shown === 'coming_soon', 'the admin sees “Available, shown as Coming Soon”');
+  r = await api('/api/admin/library/TWED01/status', { status: 'published' });
+  ok(await until(async () => (await publicCat()).expansion.products.find((p) => p.slug === 'wedding-templates').status === 'available', 'canva back'), 'and Available again once it is published');
 
   console.log('Prices, promotions, options');
   r = await api('/api/admin/products/rsvp-card', { product: { ...rs, price: 18, promo: null } });
@@ -232,9 +243,10 @@ try {
   ok(await page.getByRole('heading', { name: 'Video & Animation' }).isVisible(), 'divisions listed');
   await shot(page, 'products-desktop');
   const ty = page.locator('[data-product="thank-you-card"]');
-  ok(await ty.locator('.sm-pill', { hasText: 'Coming Soon' }).isVisible(), 'Thank You Card shows Coming Soon');
-  ok(/Publish at least one design/.test(await ty.getByTestId('problems').innerText()), 'and what it still needs');
-  await ty.getByTestId('status').selectOption('available');
+  ok(await ty.locator('.sm-pill', { hasText: 'Coming Soon' }).isVisible() && !(await ty.getByTestId('problems').count()), 'Thank You Card shows Coming Soon, and needs nothing more (no samples needed)');
+  const bt = page.locator('[data-product="birthday-templates"]');
+  ok(/Publish at least one design/.test(await bt.getByTestId('problems').innerText()), 'a Canva template says it still needs its design');
+  await bt.getByTestId('status').selectOption('available');
   await alert('isn’t ready yet');
   ok(true, 'making an unready product Available is refused with a reason');
 
@@ -322,25 +334,25 @@ try {
   ok(!/RM15/.test(await menuCard.innerText()), 'and no price on its card');
   const tyCard = cp.locator('[data-product="thank-you-card"]');
   ok(await tyCard.locator('img[src*="media/"]').count() === 1 && await tyCard.locator('[data-watermark]').count() === 1, 'an Available product shows its real design picture, watermarked');
-  ok(/from RM16\.20/.test(await cp.locator('[data-product="rsvp-card"]').innerText()), 'RSVP card: from RM16.20 (10% promotion on RM18)');
+  ok(/RM16\.20/.test(await cp.locator('[data-product="rsvp-card"]').innerText()) && !/from/i.test(await cp.locator('[data-product="rsvp-card"]').innerText()), 'RSVP card: RM16.20 (10% promotion on RM18; a sample’s own price doesn’t make it “from”)');
 
   res = await cp.goto(BASE + '/products/stationery/wedding-menu', { waitUntil: 'networkidle' });
   ok(res.status() === 200 && await cp.getByTestId('coming-soon').isVisible(), 'Coming Soon product page says so');
   ok(!(await cp.getByTestId('product-actions').getByRole('link', { name: /Order|Request/ }).count()), 'and has no order button');
 
   await cp.goto(BASE + '/products/stationery/rsvp-card', { waitUntil: 'networkidle' });
-  ok((await cp.getByTestId('design-picker').locator('button').count()) === 2, 'design picker with both published designs');
+  ok((await cp.getByTestId('design-picker').locator('button').count()) === 2 && /for inspiration only/i.test(await cp.locator('body').innerText()), 'both samples shown, for inspiration only');
+  ok(await cp.getByTestId('made-note').isVisible() && /custom-designed to complement your selected invitation theme/.test(await cp.getByTestId('inspiration-note').innerText()), 'the owner’s note: custom-designed to match the invitation');
   ok(/RM16\.20/.test(await cp.getByTestId('product-price').innerText()) && /RM18/.test(await cp.getByTestId('product-price').innerText()), 'price with the promotion and the normal price');
   await cp.getByTestId('design-picker').locator('[data-code="RSVP02"]').click();
   await cp.waitForURL(/design=rsvp02/);
-  const priced = await cp.waitForFunction(() => /RM20/.test(document.querySelector('[data-testid="product-price"]')?.textContent ?? ''), null, { timeout: 8000 }).then(() => true, () => false);
-  if (!priced) console.log('    price shown:', JSON.stringify(await cp.getByTestId('product-price').innerText()));
-  ok(priced && /RM18(?!\.)/.test(await cp.getByTestId('product-price').innerText()), 'choosing RSVP02 shows its own price (RM20 → RM18)');
+  const priced = await cp.waitForFunction(() => /RM20/.test(document.querySelector('[data-testid="product-price"]')?.textContent ?? ''), null, { timeout: 3000 }).then(() => true, () => false);
+  ok(!priced && /RM16\.20/.test(await cp.getByTestId('product-price').innerText()), 'a sample’s own price is never used: still the product’s RM16.20');
   if (SHOTS) await cp.screenshot({ path: path.join(SHOTS, 'rsvp02.png') });
   const [pop] = await Promise.all([cp.waitForEvent('popup'), cp.getByTestId('product-actions').getByRole('link', { name: /^Order .* via Threads/ }).click()]);
   await pop.close();
   const msg = await cp.locator('[data-order-dialog] textarea').inputValue();
-  ok(/Product: Digital RSVP Card/.test(msg) && /Design Code: RSVP02/.test(msg) && /Price: RM18 \(Promo\)/.test(msg), 'Order via Threads copies a message with the product, design and price');
+  ok(/Product: Digital RSVP Card/.test(msg) && /Sample I like: .*\(RSVP02\)/.test(msg) && /Price: RM16\.2 \(Promo\)|Price: RM16\.20 \(Promo\)/.test(msg) && /Invitation design to match:/.test(msg), `Order via Threads copies a message with the product, the sample liked and the price (${msg.replace(/\n/g, ' / ')})`);
   await cp.keyboard.press('Escape');
   const sug = cp.getByTestId('suggestions');
   ok(await sug.locator('[data-product="thank-you-card"]').isVisible() && !(await sug.locator('[data-product="wedding-menu"]').count()), 'suggestions show only Available products');
@@ -375,7 +387,7 @@ try {
   ok(itemsOf(bd.bundles[4]) === 'birthday-invitation(video-image),animated-poster,thank-you-card,save-the-date', 'E = Static + Video birthday invitation, Animated Poster, Thank You, Save the Date');
   ok(itemsOf(bd.bundles[1]) === 'wedding-invitation(video-image),save-the-date,rsvp-card,thank-you-card,welcome-screen', 'B = Static + Video wedding invitation, Save the Date, RSVP Card, Thank You, Welcome Screen');
   ok(itemsOf(bd.bundles[2]) === itemsOf(bd.bundles[1]) + ',wedding-menu,programme-card,qr-guestbook' && itemsOf(bd.bundles[3]) === itemsOf(bd.bundles[2]) + ',seating-chart,direction-card,countdown-video', 'C = B + Menu, Programme, QR Guestbook; D = C + Seating Chart, Direction Card, Countdown Video');
-  ok(/Not Available yet: .*Save the Date.*Direction Card/.test(bd.bundles[0].problems.join(' ')), 'A lists the products that aren’t Available yet');
+  ok(/Not ready yet: Save the Date is Hidden/.test(bd.bundles[0].problems.join(' ')) && !/Direction Card/.test(bd.bundles[0].problems.join(' ')), `A lists only what really blocks it: the Hidden Save the Date, not the Coming Soon Direction Card (D1) (${bd.bundles[0].problems.join(' ')})`);
   ok(bd.bundles.every((x) => x.recommends.every((s) => !x.items.some((i) => i.product === s))), 'no package suggests what it already includes');
   ok(!((await publicCat()).expansion.bundles ?? []).length && (await fetch(BASE + '/packages')).status === 404, 'Hidden packages are not on the website (/packages is 404)');
   const catNow = (await api('/api/admin/catalogue')).data;
@@ -383,7 +395,7 @@ try {
 
   console.log('Packages: status rules');
   r = await api('/api/admin/bundles/engagement-essentials/status', { status: 'available' });
-  ok(r.status === 422 && /Not Available yet/.test(r.data.error), 'a package with products that aren’t Available can’t be made Available');
+  ok(r.status === 422 && /Save the Date is Hidden/.test(r.data.error), 'a package with a Hidden product can’t be made Available');
   r = await api('/api/admin/bundles/engagement-essentials/status', { status: 'coming_soon' });
   ok(r.status === 200, 'it can be shown as Coming Soon');
   ok(await until(async () => (await publicCat()).expansion.bundles?.some((x) => x.slug === 'engagement-essentials' && x.status === 'coming_soon'), 'A public'), 'the website shows it as Coming Soon');
@@ -425,8 +437,8 @@ try {
   r = await api('/api/admin/bundles/test-trio', { bundle: { ...duo, price: 60 }, confirmPrices: true });
   tt = await bundle('test-trio');
   ok(r.status === 200 && tt.price === 60 && tt.worth.saving === null && tt.worth.value === value, 'a package that costs more than its items shows no saving');
-  r = await api('/api/admin/bundles/test-trio', { bundle: { ...duo, items: [...duo.items, { product: 'wedding-menu' }] }, confirmPrices: true });
-  ok(r.status === 422 && /Coming Soon first/.test(r.data.error), 'an Available package can’t take a product that isn’t Available');
+  r = await api('/api/admin/bundles/test-trio', { bundle: { ...duo, items: [...duo.items, { product: 'birthday-templates' }] }, confirmPrices: true });
+  ok(r.status === 422 && /Coming Soon first/.test(r.data.error), 'an Available package can’t take a product that can’t be sold (a Canva template without its design)');
   const soon = new Date(Date.now() + 3 * 86400000).toISOString(), past = new Date(Date.now() - 86400000).toISOString();
   r = await api('/api/admin/bundles/test-trio', { bundle: { ...duo, promo: { type: 'price', value: 25, startAt: soon } }, confirmPrices: true });
   tt = await bundle('test-trio');
@@ -438,10 +450,13 @@ try {
   ok(tt.worth.price.price === 25 && tt.worth.price.regular === 30 && tt.worth.saving === Math.round((value - 25) * 100) / 100, 'a running promotion (RM5 off) lowers the price and the saving follows');
   ok((await api('/api/admin/activity')).text.includes('Package T · Test Trio'), 'package changes are in the activity log');
 
-  console.log('Packages: a product inside stops being Available');
+  console.log('Packages: a product inside can be Coming Soon on its own (D1), not Hidden');
   await api('/api/admin/products/thank-you-card/status', { status: 'coming_soon' });
   tt = await bundle('test-trio');
-  ok(tt.status === 'available' && tt.shown === 'coming_soon' && /Thank You Card/.test(tt.problems.join()), 'the admin sees “Available, shown as Coming Soon” and why');
+  ok(tt.shown === 'available' && !tt.problems.length, 'Thank You Card Coming Soon on its own: the package is still Available (sold inside it)');
+  await api('/api/admin/products/thank-you-card/status', { status: 'hidden' });
+  tt = await bundle('test-trio');
+  ok(tt.status === 'available' && tt.shown === 'coming_soon' && /Thank You Card is Hidden/.test(tt.problems.join()), 'Hidden: the admin sees “Available, shown as Coming Soon” and why');
   ok(await until(async () => (await publicCat()).expansion.bundles?.find((x) => x.slug === 'test-trio')?.status === 'coming_soon', 'trio soon'), 'the website shows it as Coming Soon (can’t be bought)');
   await api('/api/admin/products/thank-you-card/status', { status: 'available' });
   ok(await until(async () => (await publicCat()).expansion.bundles?.find((x) => x.slug === 'test-trio')?.status === 'available', 'trio back'), 'and Available again once the product is');

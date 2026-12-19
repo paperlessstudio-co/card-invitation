@@ -676,7 +676,8 @@ export async function finance(env: Env) {
         category: !invite ? '' : o.type === 'custom' ? 'Custom design' : designCat.get(o.design_code) ?? '',
         bundle: (cart?.bundle?.name as string) ?? '',
         products: its.map((i) => i.name as string),
-        productDesigns: its.map((i) => `${i.design_code} ${i.design_name ?? ''}`.trim()),
+        // Made-to-order products have no design of their own (design-first ordering): only Canva designs are ranked.
+        productDesigns: its.filter((i) => i.design_code).map((i) => `${i.design_code} ${i.design_name ?? ''}`.trim()),
         divisions: [...new Set([...(invite ? [invitationsName] : []), ...its.map((i) => prodDiv.get(i.product) ?? 'Other')])],
       };
     });

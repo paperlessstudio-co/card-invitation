@@ -5,7 +5,7 @@
 // Editable Canva templates: their template link and the product's after-purchase steps are PRIVATE (never in the
 // public catalogue). The customer sees them on Track Order only once the studio has confirmed the payment and the
 // order isn't cancelled. Nothing here messages the customer.
-import { ITEM_STAGES } from '../src/order/shared';
+import { ITEM_STAGES, type CartRecord } from '../src/order/shared';
 import { HttpError, addEvent, nowIso, readJson, type Env } from './lib';
 
 type Row = Record<string, any>;
@@ -48,10 +48,13 @@ export async function trackItems(env: Env, o: Row) {
   ]) : [{ results: [] as Row[] }, { results: [] as Row[] }];
   const link = new Map(designs.results.map((d) => [d.code, parse<{ canvaLink?: string }>(d.private, {}).canvaLink]));
   const steps = new Map(products.results.map((p) => [p.slug, parse<{ afterPurchase?: string }>(p.private, {}).afterPurchase]));
+  // Design-first ordering: products the studio makes have no design of their own; they match the invitation design.
+  const style = parse<CartRecord | null>(o.cart, null)?.style;
   return rows.results.map((i) => {
     const isCanva = i.fulfilment === 'canva';
     return {
-      name: i.name, design: i.design_code ? `${i.design_code}${i.design_name ? ` · ${i.design_name}` : ''}` : '', option: i.option_label || '',
+      name: i.name, option: i.option_label || '',
+      design: i.design_code ? `${i.design_code}${i.design_name ? ` · ${i.design_name}` : ''}` : !isCanva && style ? `Custom-designed to match ${style.code} · ${style.name}` : '',
       inBundle: !!i.in_bundle, canva: isCanva,
       stage: isCanva ? (paid ? 'Ready' : 'After payment') : i.stage,
       link: !isCanva && i.stage === 'Delivered' && /^https:\/\//.test(i.link ?? '') ? i.link : null,

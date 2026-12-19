@@ -5,11 +5,11 @@
 //   • gives the website the products part of the catalogue, only when the studio has switched the expansion on
 //     (or in the admin's preview), never with private details (Canva links, after-purchase notes);
 //   • the admin's changes, with checks on every field. A product only becomes Available when the studio sets it
-//     AND it is ready (price, a published design, its order details); nothing is ever switched on automatically.
+//     AND it is ready (price and order details; Canva templates also a published design); nothing is switched on automatically.
 import { nextCode, type Design, type DesignStatus } from '../src/data/catalogue';
 import type { Collection } from '../src/data/collections';
 import {
-  CANVA_AFTER_PURCHASE, LIBRARY_CODE, PRODUCT_CODE, PRODUCT_FIELDS, PRODUCT_STATUSES, productPrices, productProblems, productStatusText, seedDivisions, seedProducts, shownStatus,
+  CANVA_AFTER_PURCHASE, LIBRARY_CODE, PRODUCT_CODE, PRODUCT_FIELDS, PRODUCT_STATUSES, designPricesApply, productPrices, productProblems, productStatusText, seedDivisions, seedProducts, sellableInPackage, shownStatus,
   type Division, type ExpansionData, type LibraryDesign, type LibraryPrivate, type Product, type ProductPrivate, type ProductPromo, type ProductStatus,
 } from '../src/data/products';
 import { bool, fail, list, mediaPath, price, slugify, str } from './clean';
@@ -104,7 +104,9 @@ export async function expansionData(env: Env, preview: boolean, inv: Invitations
   const ids = new Set(divs.map((d) => d.slug));
   const products = a.products.filter((p) => p.status !== 'hidden' && ids.has(p.division))
     .map(({ _private, ...p }) => ({ ...p, status: shownStatus(p, problemsOf(a, p, inv)) }));
-  const open = new Set(products.filter((p) => p.kind === 'product' && (p.status === 'available' || p.status === 'custom')).map((p) => p.slug));
+  // Sample designs: for products that can be bought or asked for, and (owner, 2026-12-19) for made-to-order products
+  // sold inside packages. For made products they are inspiration only: customers never pick one.
+  const open = new Set(products.filter((p) => p.kind === 'product' && (p.status === 'available' || p.status === 'custom' || sellableInPackage(p))).map((p) => p.slug));
   const designs = a.designs.filter((d) => open.has(d.product) && d.status === 'published')
     .map(({ _private, _created, _updated, _published, ...d }) => d);
   return { live, divisions: divs, products, designs };
@@ -408,12 +410,13 @@ export async function saveLibraryDesign(req: Request, env: Env, code: string | n
   if (status === 'published') { const p = designProblems(d, priv, a); if (p) throw new HttpError(422, p); }
   // Own prices of a design customers can see need a yes first.
   const product = a.products.find((p) => p.slug === d.product)!;
-  if (prev?.status === 'published' && body.confirmPrices !== true) {
+  if (prev?.status === 'published' && designPricesApply(product) && body.confirmPrices !== true) {
     const fmt = (x: LibraryDesign) => productPrices(product, x, 0).map((l) => `${l.id === 'base' ? '' : l.label + ' '}RM${l.regular}`).join(', ');
     if (fmt(prev) !== fmt(d)) return json({ confirm: true, changes: [`${d.code}: ${fmt(prev)} → ${fmt(d)}`], message: `Change the price of ${d.code}? Existing orders keep their price.` }, 409);
   }
-  // Unpublishing the last design of an Available product turns it back into Coming Soon on the website.
-  const lastOne = prev?.status === 'published' && status !== 'published' && product.status === 'available' && publishedOf(a, product.slug) === 1;
+  // Unpublishing the last design of an Available Canva template turns it back into Coming Soon on the website
+  // (made products need no designs: their samples are optional).
+  const lastOne = prev?.status === 'published' && status !== 'published' && product.status === 'available' && product.fulfilment === 'canva' && publishedOf(a, product.slug) === 1;
   const now = nowIso();
   const renamed = !!prev && d.code !== prev.code;
   const sort = prev ? prev.sort : Math.max(0, ...a.designs.filter((x) => x.product === d.product).map((x) => x.sort)) + 10;
@@ -444,7 +447,7 @@ export async function setLibraryStatus(req: Request, env: Env, code: string) {
   if (!d) throw new HttpError(404, 'Design not found.');
   if (body.status === 'published') { const p = designProblems(d, d._private, a); if (p) throw new HttpError(422, p); }
   const product = a.products.find((p) => p.slug === d.product);
-  const lastOne = d.status === 'published' && body.status !== 'published' && product?.status === 'available' && publishedOf(a, d.product) === 1;
+  const lastOne = d.status === 'published' && body.status !== 'published' && product?.status === 'available' && product.fulfilment === 'canva' && publishedOf(a, d.product) === 1;
   const now = nowIso();
   await env.DB.prepare('UPDATE library_designs SET status = ?, updated_at = ?, published_at = COALESCE(published_at, ?) WHERE code = ?')
     .bind(body.status, now, body.status === 'published' ? now : null, code).run();

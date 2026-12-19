@@ -63,9 +63,11 @@ you switch it on** (the switch at the top of Products & Divisions):
 * **Status** (only you change it, with the box next to each product):
   **Coming Soon** (placeholder picture, can't be bought) · **Available** (designs, price, ordering) ·
   **Custom Order** (enquiry only) · **Hidden** (not on the website, kept here).
-* A product can only be **Available** when it has a price, at least one **published** design in the Design Library
-  and the order details it asks for. The orange line under a product says what it still needs. If it loses its last
-  published design, the website shows it as Coming Soon again (marked **Shown as Coming Soon** here).
+* A product made by you (RSVP card, Thank You, Menu, Save the Date…) can be **Available** as soon as it has a price
+  and the order details it asks for. **No sample designs are needed**: everything is custom-designed after payment
+  to match the invitation the customer chose. A **Canva template** product also needs at least one **published**
+  design with its Canva link; if it loses its last one, the website shows it as Coming Soon again (marked **Shown as
+  Coming Soon** here). The orange line under a product says what it still needs.
 * **Edit** a product: name, description, *what the customer receives* (only promise what you deliver), price,
   "from" price, options at different prices (e.g. 30 s / 60 s), a promotion with start and end dates (normal price
   crossed out), how it's made (by you, or an editable Canva template), the order details customers fill in,
@@ -73,7 +75,10 @@ you switch it on** (the switch at the top of Products & Divisions):
 * Invitation products (Wedding, Engagement…) are your existing categories: their designs and prices stay in
   **Catalogue & Designs** and **Prices**, unchanged.
 * **Design Library** → **+ Add design**: choose the product, the code is suggested (RSVP01, STD01…), add the name,
-  pictures, preview video, its own price if it differs, labels. **Save as draft** to check it, **Save & publish** when
+  pictures, preview video, its own price if it differs (Canva templates only; made products always use the
+  product's price), labels. For made products these are **optional samples, for inspiration only**: customers see
+  "All additional stationery will be custom-designed to complement your selected invitation theme. Sample designs
+  are for visual reference only." **Save as draft** to check it, **Save & publish** when
   ready. Publishing a design never makes the product Available: you do that in Products & Divisions.
 * **Canva templates:** each design needs its **Canva template link** before it can be published. Customers only see
   the link after you approve their payment; it is never shown on the website.
@@ -86,8 +91,10 @@ Essentials RM69, C Complete Wedding Kit RM99, D Premium Wedding Experience RM149
 They start **Hidden**. They appear on the website with the other products (same switch).
 
 * **Status:** Hidden (not on the website) · Coming Soon (shown with a placeholder, no price, can't be ordered) ·
-  Available (price, what's inside, Order via Threads). A package can only be **Available when every product inside it
-  is Available**; the orange line says what's missing. If a product inside stops being Available, the website shows
+  Available (price, what's inside, Order via Threads). A package can be **Available when every product inside it is
+  ready**: made products need a price and their order details (they may still be Coming Soon on their own, then
+  customers can only get them inside packages); Canva templates and invitations must be Available; a Hidden product
+  blocks it. No sample designs needed. The orange line says what's missing. If a product inside stops being Available, the website shows
   the package as Coming Soon (marked **Shown as Coming Soon** here).
 * **Edit:** letter (Package A…), name, short line, description, price (the same for every design), a promotion with
   start and end dates, picture, what's inside (+ Add a product; for invitations choose Static, Video or Static +
@@ -101,9 +108,15 @@ They start **Hidden**. They appear on the website with the other products (same 
 
 ### Product orders (online)
 
-While the website switch is ON, customers can order Available products and packages on `/order` ("Order online"
-on the product or package page): a package with a design for each product inside, extras ("You may also like"),
-or products only. Prices are always worked out by the server.
+While the website switch is ON, customers order **design first**: they choose an invitation design, then
+**All-in-One Package** (your Available packages that include that invitation; everything inside is custom-designed
+to match it, nothing else to pick) or **Build Your Own Collection** (the invitation and only the items they want,
+total updating as they go; they can also choose "No invitation, stationery only", then the design is kept as the
+style to match). Extras can be added to a package, but never an item already inside it. **Editable Canva templates
+only** is a separate choice. Prices are always worked out by the server.
+
+* On the order page, a stationery-only order shows **Style reference (no invitation in this order)** with the design
+  to match, and each product says **Custom-designed to match** it.
 
 * On the order page, the **Products** card lists each product with its design. For each one choose the stage (To do,
   In progress, Draft sent, Revision, Approved, Delivered), add a private note and the link for the customer, and tap

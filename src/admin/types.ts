@@ -24,7 +24,7 @@ export interface OrderDetail {
   order: Omit<OrderRow, 'event_type' | 'event_date' | 'event_names'> & {
     package_id: string; price_lines: { label: string; amount: number }[]; notes: string; quote_note: string | null; quote_valid_until: string | null;
     receipt_no: string | null; receipt_at: string | null; stage_manual: boolean;
-    cart: { bundle: { slug: string; name: string; price: number } | null } | null; details: Record<string, string>;
+    cart: { bundle: { slug: string; name: string; price: number } | null; style?: { code: string; name: string; colour: string; invitation: boolean } | null } | null; details: Record<string, string>;
     event: Record<string, string>; custom: { desc: string; theme: string; palette: string } | null; revisions: { at: string; text: string; by?: string }[]; included_revisions: number;
   };
   items: OrderItem[];

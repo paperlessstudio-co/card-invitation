@@ -9,9 +9,12 @@
  * The invitation products (Wedding, Engagement…) point at the existing invitation categories: their designs,
  * prices and order form stay exactly as before (Catalogue & Designs, Prices).
  *
- * Rules (owner): a product is never made available automatically; "Available" needs a price, at least one
- * published design and the order details it asks for. A product set to Available that stops being ready (e.g. its
- * last design is unpublished) shows as Coming Soon until it is ready again.
+ * Rules (owner): a product is never made available automatically; "Available" needs a price and the order details it
+ * asks for. Design-first ordering (owner, 2026-12-19): products the studio makes (`fulfilment: 'made'`) are custom
+ * designed to match the customer's invitation design, so they need NO sample designs; Design Library samples are
+ * optional, for inspiration only, and their own prices are not used. Canva template products still need a published
+ * design (the design is what the customer buys). A product set to Available that stops being ready shows as Coming
+ * Soon until it is ready again.
  */
 import type { DesignStatus, Label } from './catalogue';
 
@@ -98,7 +101,7 @@ export interface LibraryPrivate { canvaLink?: string }
 
 /* ================= All-in-One packages (Phase 4) ================= */
 
-/** Package statuses: set only by the studio; Available only when every product inside is Available. */
+/** Package statuses: set only by the studio; Available only when every product inside can be sold in a package (`sellableInPackage`). */
 export type BundleStatus = 'coming_soon' | 'available' | 'hidden';
 export const BUNDLE_STATUSES: BundleStatus[] = ['coming_soon', 'available', 'hidden'];
 
@@ -158,7 +161,7 @@ export const PRODUCT_FIELDS: ProductField[] = [
   { id: 'photos', label: 'Photos', help: 'Uploaded with the order' },
   { id: 'music', label: 'Song / music', help: '' },
   { id: 'duration', label: 'Video length', help: '' },
-  { id: 'notes', label: 'Other notes', help: '' },
+  { id: 'notes', label: 'Notes & special requests', help: 'Wording, colours or anything else to add or change' },
 ];
 export const fieldLabel = (id: string) => PRODUCT_FIELDS.find((f) => f.id === id)?.label ?? id;
 
@@ -196,9 +199,18 @@ export function productPrices(p: Product, d?: LibraryDesign | null, at = Date.no
   return lines.map((l) => ({ ...l, price: promo ? afterPromo(promo, l.regular) : l.regular }));
 }
 
+/**
+ * True when a design's own prices apply: only Canva templates, where the customer buys that design. Made products are
+ * custom designed to match the invitation, so their samples are inspiration only and the product's price is used.
+ */
+export const designPricesApply = (p: Pick<Product, 'fulfilment'>) => p.fulfilment === 'canva';
+/** True when customers choose one of the product's designs when ordering (Canva templates only). */
+export const picksDesign = designPricesApply;
+
 /** Lowest price a customer can pay for the product now (any design, any variation), or null. */
 export function productFrom(p: Product, designs: LibraryDesign[] = [], at = Date.now()): ProductPrice | null {
-  const all = [...productPrices(p, null, at), ...designs.filter((d) => d.product === p.slug).flatMap((d) => productPrices(p, d, at))];
+  const own = designPricesApply(p) ? designs.filter((d) => d.product === p.slug).flatMap((d) => productPrices(p, d, at)) : [];
+  const all = [...productPrices(p, null, at), ...own];
   return all.length ? all.reduce((a, b) => (b.price < a.price ? b : a)) : null;
 }
 
@@ -206,16 +218,25 @@ export function productFrom(p: Product, designs: LibraryDesign[] = [], at = Date
 
 /**
  * What a product still needs before customers can buy it ([] = ready). `published` = its published designs in the
- * Design Library; for invitation products, `invitationDesigns` = published designs in its category.
+ * Design Library (only Canva templates need one); for invitation products, `invitationDesigns` = published designs in
+ * its category. Sample designs are never needed for products the studio makes (owner, 2026-12-19).
  */
 export function productProblems(p: Product, published: number, invitationDesigns = 0): string[] {
   if (p.kind === 'invitation') return invitationDesigns > 0 ? [] : ['No published invitation designs in this category yet.'];
   const out: string[] = [];
   if (!productPrices(p).length) out.push('Set a price.');
-  if (published < 1) out.push('Publish at least one design in the Design Library.');
+  if (p.fulfilment === 'canva' && published < 1) out.push('Publish at least one design (with its Canva link) in the Design Library.');
   if (p.fulfilment === 'made' && !p.fields.length) out.push('Choose the details customers fill in when they order.');
   return out;
 }
+
+/**
+ * True when a product can be sold inside an All-in-One package (owner, 2026-12-19, decision D1): when it is Available,
+ * or when it is made by the studio and has a price and its order details, even while it is still Coming Soon on its
+ * own (then it is sold inside packages only). Never when Hidden. `p.status` must be the shown status.
+ */
+export const sellableInPackage = (p: Product) =>
+  p.status === 'available' || (p.kind === 'product' && p.fulfilment === 'made' && p.status !== 'hidden' && productProblems(p, 0).length === 0);
 
 /** The status customers see: Available only while the product is really ready, else Coming Soon. */
 export const shownStatus = (p: Product, problems: string[]): ProductStatus =>

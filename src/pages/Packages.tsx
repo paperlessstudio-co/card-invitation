@@ -5,8 +5,8 @@ import { Link, useParams } from 'react-router-dom';
 import { site } from '../config/site';
 import { labelText, money } from '../data/catalogue';
 import { bundlePrice } from '../data/packages';
-import { productStatusText, type Bundle } from '../data/products';
-import { bundleBySlug, bundleExtras, bundleItemNames, bundleMessage, bundleOrderLink, bundlePath, bundleSaving, bundleWorth, productBySlug, productPath, shopBundles } from '../data/shop';
+import { picksDesign, productStatusText, type Bundle } from '../data/products';
+import { INSPIRATION_NOTE, bundleBySlug, bundleExtras, bundleItemNames, bundleMessage, bundleOrderLink, bundlePath, bundleSaving, bundleWorth, designsOf, productBySlug, productPath, shopBundles } from '../data/shop';
 import { asset, cx } from '../lib/util';
 import { useSeo } from '../lib/seo';
 import { OrderButton } from '../components/Order';
@@ -91,7 +91,7 @@ export function PackagesPage() {
       <section className="container-x pt-8 pb-12 lg:pt-12">
         <nav aria-label="Breadcrumb" className="text-[0.75rem] uppercase tracking-[0.18em] text-ink-soft"><Link to="/products" className="link-u">Products</Link> <span className="mx-2">/</span> Packages</nav>
         <h1 className="mt-6 text-display max-w-4xl">All-in-One <em>Packages</em></h1>
-        <p className="mt-6 max-w-xl text-[1.08rem] text-ink-soft">Everything for your event in one matching style, at one price. You choose the design of each item when you order.</p>
+        <p className="mt-6 max-w-xl text-[1.08rem] text-ink-soft">Everything for your event in one matching style, at one price. Choose your invitation design and everything else is custom-designed to match it.</p>
       </section>
       <section className="container-x pb-10">
         <div className={grid}>{list.map((b, i) => <BundleCard key={b.slug} b={b} delay={(i % 4) * 60} />)}</div>
@@ -154,12 +154,14 @@ export function BundlePage() {
                 return (
                   <li key={n} className="flex items-center justify-between gap-3 py-3 text-[0.95rem]">
                     <span className="flex items-center gap-3"><Icon.check className="size-4 shrink-0 text-mocha" />{names[n]}</span>
-                    {p && <Link to={productPath(p)} className="link-u shrink-0 text-[0.72rem] uppercase tracking-[0.16em] text-ink-soft" aria-label={`See ${p.name}`}>{p.status === 'coming_soon' ? 'Soon' : 'See designs'}</Link>}
+                    {p && (p.kind === 'invitation' ? <Link to={productPath(p)} className="link-u shrink-0 text-[0.72rem] uppercase tracking-[0.16em] text-ink-soft" aria-label={`See ${p.name} designs`}>See designs</Link>
+                      : designsOf(p).length > 0 && !picksDesign(p) ? <Link to={productPath(p)} className="link-u shrink-0 text-[0.72rem] uppercase tracking-[0.16em] text-ink-soft" aria-label={`See ${p.name} samples`}>Samples</Link> : null)}
                   </li>
                 );
               })}
             </ul>
-            <p className="mt-3 text-[0.84rem] text-ink-soft">You choose the design of each item when you order; we match them in one style.</p>
+            <p className="mt-3 text-[0.84rem] text-ink-soft">You choose your invitation design when you order. Everything else in the package is custom-designed to match it: no templates to choose.</p>
+            <p className="mt-2 text-[0.84rem] text-ink-soft" data-testid="inspiration-note">{INSPIRATION_NOTE}</p>
           </div>
 
           <div className="mt-8" data-testid="bundle-actions">
@@ -169,7 +171,7 @@ export function BundlePage() {
                   <Link to={bundleOrderLink(b.slug)} className="btn btn-solid w-full sm:w-auto" data-testid="order-online">Order online</Link>
                   <OrderButton title={b.name} label={`Order ${b.name} via ${site.ordering.channelName} — opens ${site.ordering.channelName}`} message={bundleMessage(b)} className="btn btn-outline w-full sm:w-auto"><Icon.threads />Ask on {site.ordering.channelName}</OrderButton>
                 </div>
-                <p className="mt-3 text-[0.82rem] text-ink-soft">Order online and choose the design of each item, or ask us on {site.ordering.channelName} to help you choose. Full payment is needed before we start.</p>
+                <p className="mt-3 text-[0.82rem] text-ink-soft">Order online and choose your invitation design, or ask us on {site.ordering.channelName} to help you choose. Full payment is needed before we start.</p>
               </>
             ) : (
               <div className="border border-line bg-ivory/60 p-5" data-testid="coming-soon">

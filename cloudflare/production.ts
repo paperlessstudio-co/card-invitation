@@ -36,7 +36,8 @@ const productsFor = (pkg: string, code: string): Product[] => {
   return want.filter((p) => TEMPLATES[code]?.products.includes(p));
 };
 
-const templateOf = (o: Row) => (o.type === 'catalogue' && o.design_code && TEMPLATES[o.design_code] ? { code: o.design_code as string, ...TEMPLATES[o.design_code] } : null);
+// Orders without an invitation (package 'products') only use the design as a style reference: no card to produce.
+const templateOf = (o: Row) => (o.type === 'catalogue' && o.package !== 'products' && o.design_code && TEMPLATES[o.design_code] ? { code: o.design_code as string, ...TEMPLATES[o.design_code] } : null);
 
 async function latestRevision(env: Env, ref: string) {
   return env.DB.prepare('SELECT rev, card, flags, note, by, created_at FROM card_revisions WHERE ref = ? ORDER BY rev DESC LIMIT 1').bind(ref).first<Row>();

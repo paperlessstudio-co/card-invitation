@@ -2,7 +2,8 @@
 // All-in-One packages on the server (expansion Phase 4, owner's brief 2026-12-19).
 //   • fills the table once with packages A–E (Hidden: the studio publishes them);
 //   • the admin's changes, checked field by field. A package is Available only when the studio sets it AND every
-//     product inside is Available; a price change on an Available package asks first;
+//     product inside can be sold in a package (sellableInPackage: no sample designs needed); a price change on an
+//     Available package asks first;
 //   • the website's copy (no hidden packages; an Available package that stops being ready shows as Coming Soon).
 // Prices of the products inside are read from the live catalogue: call useLiveCatalogue(env) before these.
 import { packages as invitationPackages } from '../src/data/catalogue';

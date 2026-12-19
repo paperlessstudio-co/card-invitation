@@ -51,11 +51,13 @@ export default function Library() {
 
   return (
     <>
-      <PageHead title="Design Library" sub="Designs for every product. Upload, check, then publish: a published design shows under its product on the website by itself."
+      <PageHead title="Design Library" sub="Sample designs for the products (optional) and the designs of Canva templates. Upload, check, then publish: a published design shows under its product on the website by itself."
         actions={<button type="button" className="sm-btn sm-btn-primary" disabled={!products.length} onClick={() => setEditing('new')} data-testid="add-library-design">+ Add design</button>} />
       <Card className="mb-5">
         <p className="text-[0.88rem] text-ink-soft">Invitation designs (W01, E01…) are still edited in <button type="button" className="underline underline-offset-4" onClick={() => setParams({ view: 'catalogue' })}>Catalogue & Designs</button>.
           Publishing a design here never makes its product Available: you set that in <button type="button" className="underline underline-offset-4" onClick={() => setParams({ view: 'products' })}>Products & Divisions</button>.</p>
+        <p className="mt-2 text-[0.88rem] text-ink-soft" data-testid="samples-optional"><b className="font-medium text-ink">Samples are optional.</b> Products you make (RSVP, Thank You, Menu…) are custom-designed to match the customer’s invitation design, so they can be sold and put in packages without any sample here. Samples only inspire customers; they don’t pick them, and the product’s price is used.
+          Canva templates are different: each one needs its published design with its Canva link, because that design is what the customer buys.</p>
       </Card>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <Input label="Search" value={q} onChange={setQ} placeholder="Code or name" className="min-w-[180px] flex-1" />
@@ -208,6 +210,7 @@ function LibraryEditor({ data, design, startProduct, onClose, onSaved, onDeleted
       </Section>
 
       <Section title="3. Price">
+        {product && product.fulfilment !== 'canva' && <p className="mb-3 text-[0.84rem] text-[#765512]">This is a sample for inspiration: customers pay {product.name}’s own price. An own price here is not used.</p>}
         <div className="grid gap-2 sm:grid-cols-2">
           <Radio checked={f.priceMode === 'product'} onChange={() => set('priceMode', 'product')} label="The product’s price"
             sub={product ? (productPrices(product).map((l) => `${l.id === 'base' ? '' : l.label + ' '}${rm(l.regular)}`).join(' · ') || 'Not set yet') : ''} />

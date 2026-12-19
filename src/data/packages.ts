@@ -5,12 +5,13 @@
  * starting data (packages A–E from the brief, with the owner's choice of 2026-12-19 for A and E: "kekalkan RM49 tambah
  * barang"), added once and Hidden until the studio publishes them.
  *
- * Owner's rules: nothing hard-coded; a package is Available only when every product inside it is Available; the
+ * Owner's rules: nothing hard-coded; a package is Available only when every product inside it can be sold (Available,
+ * or made by the studio with a price and its details: no sample designs needed, owner 2026-12-19); the
  * saving is shown only when it can be worked out exactly from today's prices and is more than zero; one package price
  * for every invitation design (designs with their own prices included).
  */
 import { designsIn, designsInSub, packagePrice } from './catalogue';
-import { afterPromo, productPrices, promoRunning, type Bundle, type BundleItem, type LibraryDesign, type Product } from './products';
+import { afterPromo, designPricesApply, productPrices, promoRunning, sellableInPackage, type Bundle, type BundleItem, type LibraryDesign, type Product } from './products';
 
 /** Names of the invitation parts a package can include. */
 export const INVITATION_PARTS: Record<string, string> = { image: 'Static Image', video: 'Video', 'video-image': 'Static + Video' };
@@ -45,7 +46,8 @@ export function itemPrice(i: BundleItem, products: Product[], libraryDesigns: Li
     const prices = list.map((d) => packagePrice(d, i.pkg ?? 'video-image')).filter((n): n is number => n != null);
     return prices.length ? Math.min(...prices) : null;
   }
-  const lines = [...productPrices(p, null, at), ...libraryDesigns.filter((d) => d.product === p.slug && d.status === 'published').flatMap((d) => productPrices(p, d, at))]
+  const own = designPricesApply(p) ? libraryDesigns.filter((d) => d.product === p.slug && d.status === 'published').flatMap((d) => productPrices(p, d, at)) : [];
+  const lines = [...productPrices(p, null, at), ...own]
     .filter((l) => !i.variation || l.id === i.variation);
   return lines.length ? Math.min(...lines.map((l) => l.price)) : null;
 }
@@ -69,7 +71,8 @@ export function bundleValue(b: Bundle, products: Product[], libraryDesigns: Libr
 
 /**
  * What a package still needs before customers can buy it ([] = ready). `products` must carry the status customers
- * see (an Available product that isn't ready counts as Coming Soon).
+ * see (an Available product that isn't ready counts as Coming Soon). A made-to-order product that is still Coming
+ * Soon on its own is fine once it has a price and its order details (decision D1, owner 2026-12-19).
  */
 export function bundleProblems(b: Bundle, products: Product[]): string[] {
   const out: string[] = [];
@@ -77,8 +80,10 @@ export function bundleProblems(b: Bundle, products: Product[]): string[] {
   if (b.items.length < 2) out.push('Add at least two products.');
   const missing = b.items.filter((i) => !products.some((p) => p.slug === i.product));
   if (missing.length) out.push(`Remove products that no longer exist: ${missing.map((i) => i.product).join(', ')}.`);
-  const notReady = b.items.map((i) => products.find((p) => p.slug === i.product)).filter((p): p is Product => !!p && p.status !== 'available');
-  if (notReady.length) out.push(`Not Available yet: ${[...new Set(notReady.map((p) => p.name))].join(', ')}.`);
+  const notReady = b.items.map((i) => products.find((p) => p.slug === i.product)).filter((p): p is Product => !!p && !sellableInPackage(p));
+  const why = (p: Product) => p.status === 'hidden' ? `${p.name} is Hidden` : p.kind === 'invitation' ? `${p.name} must be Available (with published invitation designs)`
+    : p.fulfilment === 'canva' ? `${p.name} (Canva template) must be Available` : `${p.name} needs a price and its order details`;
+  if (notReady.length) out.push(`Not ready yet: ${[...new Set(notReady.map(why))].join('; ')}. No sample designs are needed.`);
   return out;
 }
 

@@ -1,6 +1,7 @@
 // Products & Divisions (expansion, owner's brief 2026-12-19): everything the studio sells, in divisions, with a
-// status set by the studio only (Coming Soon · Available · Custom Order · Hidden). Available needs a price, a published
-// design in the Design Library and the order details it asks for; the server checks it again.
+// status set by the studio only (Coming Soon · Available · Custom Order · Hidden). Available needs a price and the order
+// details it asks for (Canva templates also a published design); the server checks it again. Sample designs are
+// optional (owner, 2026-12-19): made products are custom-designed to match the customer's invitation design.
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { labelText } from '../data/catalogue';
@@ -75,7 +76,7 @@ export default function Products() {
           <a href="/products?preview=1" target="_blank" rel="noopener" className="sm-btn sm-btn-line sm-btn-sm" data-testid="preview-products">Preview on website ↗</a>
         </div>
         <p className="mt-3 text-[0.84rem] text-ink-soft">Coming Soon = shown with a placeholder, can’t be bought · Available = designs, prices and ordering · Custom Order = enquiry only · Hidden = not on the website.
-          Designs for the products are added in <button type="button" className="underline underline-offset-4" onClick={() => setParams({ view: 'library' })}>Design Library</button>.</p>
+          Sample designs are optional, added in <button type="button" className="underline underline-offset-4" onClick={() => setParams({ view: 'library' })}>Design Library</button>: products you make are custom-designed to match the customer’s invitation, so they can be Available without samples (Canva templates need their design).</p>
       </Card></div>
 
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Show">
@@ -228,7 +229,7 @@ function ProductEditor({ data, product, onClose, onSaved, onDeleted }: { data: A
           {product.problems.length ? <span className="text-[#765512]">To make it Available: {product.problems.join(' ')}</span> : <span className="text-ink-soft">Ready to sell.</span>}
         </div>
       )}
-      {!product && <p className="mb-5 rounded-xl bg-ivory p-3 text-[0.86rem] text-ink-soft">New products start as <b>Coming Soon</b>. Add designs in the Design Library, then set it to <b>Available</b> when everything is ready.</p>}
+      {!product && <p className="mb-5 rounded-xl bg-ivory p-3 text-[0.86rem] text-ink-soft">New products start as <b>Coming Soon</b>. Set a price and the details customers fill in, then set it to <b>Available</b>. Sample designs are optional (Canva templates need their design in the Design Library).</p>}
 
       <Section title="1. Product">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -247,7 +248,7 @@ function ProductEditor({ data, product, onClose, onSaved, onDeleted }: { data: A
       {!invitation && (
         <Section title="2. Price">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Price" prefix="RM" inputMode="decimal" value={f.price} onChange={(v) => set('price', v)} help={f.variations.length ? 'With options below, each option’s price is used.' : 'Designs can have their own price in the Design Library.'} />
+            <Input label="Price" prefix="RM" inputMode="decimal" value={f.price} onChange={(v) => set('price', v)} help={f.variations.length ? 'With options below, each option’s price is used.' : f.fulfilment === 'canva' ? 'Templates can have their own price in the Design Library.' : 'Customers pay this price. Sample designs don’t change it.'} />
             <Input label="Small print under the price" value={f.priceNote} onChange={(v) => set('priceNote', v)} placeholder="e.g. Longer videos are quoted first" />
           </div>
           <Check checked={f.priceFrom} onChange={(v) => set('priceFrom', v)} label="Show as “from” price" sub="For prices that depend on length or detail" />

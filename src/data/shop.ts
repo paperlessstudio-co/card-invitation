@@ -6,7 +6,10 @@
 import { collectionBySlug } from './collections';
 import { designsIn, designsInSub, expansion, money, priceFrom, subPath, type Design } from './catalogue';
 import { bundleLabel, bundlePrice, bundleSuggestions, bundleValue, itemName } from './packages';
-import { productFrom, productPrices, type Bundle, type Division, type LibraryDesign, type Picture, type Product } from './products';
+import { picksDesign, productFrom, productPrices, type Bundle, type Division, type LibraryDesign, type Picture, type Product } from './products';
+
+/** The owner's words (2026-12-19), shown wherever customers add stationery (design-first ordering). */
+export const INSPIRATION_NOTE = 'All additional stationery will be custom-designed to complement your selected invitation theme. Sample designs are for visual reference only.';
 
 /** True when the website shows the new divisions and products. */
 export const shopOn = () => !!expansion;
@@ -56,7 +59,7 @@ export function productPriceText(p: Product): { text: string; regular?: string }
   }
   const low = productFrom(p, designsOf(p));
   if (!low) return null;
-  const several = p.priceFrom || p.variations.length > 1 || designsOf(p).some((d) => d.price && Object.keys(d.price).length);
+  const several = p.priceFrom || p.variations.length > 1 || (picksDesign(p) && designsOf(p).some((d) => d.price && Object.keys(d.price).length));
   return { text: `${several ? 'from ' : ''}${money(low.price)}`, regular: low.price < low.regular ? money(low.regular) : undefined };
 }
 
@@ -66,15 +69,18 @@ export const suggestionsFor = (p: Product): Product[] =>
 
 /** Enquiry message for a product (Threads can't prefill messages: the customer copies and pastes it). */
 export function productMessage(p: Product, d?: LibraryDesign | null, option?: string) {
-  const lines = productPrices(p, d);
+  // Made products: a design is only a sample the customer liked; the product's own price applies.
+  const own = picksDesign(p);
+  const lines = productPrices(p, own ? d : null);
   const line = lines.find((l) => l.id === option) ?? lines[0];
   const price = line ? `${p.priceFrom ? 'from ' : ''}${money(line.price)}${line.price < line.regular ? ' (Promo)' : ''}` : '';
   return [
     "Hi Paperless Studio! I'm interested in this product.",
     '',
     `Product: ${p.name}`,
-    ...(d ? [`Design: ${d.name}`, `Design Code: ${d.code}`] : []),
+    ...(d ? (own ? [`Design: ${d.name}`, `Design Code: ${d.code}`] : [`Sample I like: ${d.name} (${d.code})`]) : []),
     ...(line && p.variations.length ? [`Option: ${line.label}`] : []),
+    ...(own ? [] : ['Invitation design to match: ']),
     ...(price ? [`Price: ${price}`] : []),
     'Event date: ',
     '',
@@ -124,7 +130,9 @@ export function bundleMessage(b: Bundle) {
     `Includes: ${bundleItemNames(b).join(', ')}`,
     'Event date: ',
     '',
-    "I'd like to choose the designs and know the next steps. Thank you!",
+    'Invitation design I like: ',
+    '',
+    "I'd like to know the next steps. Thank you!",
   ].join('\n');
 }
 

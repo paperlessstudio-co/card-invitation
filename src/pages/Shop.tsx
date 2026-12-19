@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { site } from '../config/site';
 import { labelText, money } from '../data/catalogue';
-import { productPrices, productStatusText, type LibraryDesign, type Picture, type Product } from '../data/products';
+import { picksDesign, productPrices, productStatusText, type LibraryDesign, type Picture, type Product } from '../data/products';
 import {
   designsOf, divisionBySlug, divisionPath, invitationDesigns, productBySlug, productCustomMessage, productMessage, productOrderLink, productPath, productPicture,
-  productPriceText, productsIn, shopBundles, shopDivisions, suggestionsFor,
+  productPriceText, productsIn, shopBundles, shopDivisions, suggestionsFor, INSPIRATION_NOTE,
 } from '../data/shop';
 import { PackagesSection } from './Packages';
 import { asset, cx } from '../lib/util';
@@ -182,7 +182,10 @@ export function ProductPage() {
   const p = productBySlug(product);
   const designs = useMemo(() => (p ? designsOf(p) : []), [p]);
   const chosen = designs.find((x) => x.code.toLowerCase() === (params.get('design') || '').toLowerCase()) ?? designs[0] ?? null;
-  const lines = p ? productPrices(p, chosen) : [];
+  // Design-first ordering (owner, 2026-12-19): products the studio makes are custom-designed to match the customer's
+  // invitation design. Their designs are samples, for inspiration only, and the product's own price is used.
+  const made = !!p && p.kind === 'product' && !picksDesign(p);
+  const lines = p ? productPrices(p, made ? null : chosen) : [];
   const [option, setOption] = useState('');
   const line = lines.find((l) => l.id === option) ?? lines[0];
   useSeo({ title: p ? p.name : 'Not found', description: p ? `${p.short}. ${p.description || ''}`.trim() : 'Not found', path: `/products/${division}/${product}`, image: chosen?.cover?.image ? asset(chosen.cover.image) : undefined });
@@ -191,6 +194,8 @@ export function ProductPage() {
   const d = divisionBySlug(p.division);
   const canva = p.fulfilment === 'canva' && p.status === 'available' && designs.length > 0;
   const suggestions = suggestionsFor(p);
+  // Decision D1: a made product still Coming Soon on its own can already be bought inside an Available package.
+  const inPackages = p.status === 'coming_soon' && shopBundles().some((b) => b.status === 'available' && b.items.some((i) => i.product === p.slug));
   const pick = (code: string) => setParams((q) => { const n = new URLSearchParams(q); n.set('design', code.toLowerCase()); return n; }, { replace: true, preventScrollReset: true });
 
   return (
@@ -234,7 +239,7 @@ export function ProductPage() {
 
           {designs.length > 1 && (
             <div className="mt-7">
-              <p className="eyebrow mb-3">Choose a design · {designs.length}</p>
+              <p className="eyebrow mb-3">{made ? `Sample designs · for inspiration only · ${designs.length}` : `Choose a design · ${designs.length}`}</p>
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-4" data-testid="design-picker">
                 {designs.map((x) => (
                   <button key={x.code} type="button" onClick={() => pick(x.code)} aria-pressed={x.code === chosen?.code} data-code={x.code}
@@ -250,7 +255,7 @@ export function ProductPage() {
             </div>
           )}
           {chosen && (
-            <p className="mt-5 text-[0.9rem]"><span className="text-ink-soft">Design:</span> <strong className="font-medium">{chosen.name}</strong> <span className="text-ink-soft">· {chosen.code}</span>
+            <p className="mt-5 text-[0.9rem]"><span className="text-ink-soft">{made ? 'Sample:' : 'Design:'}</span> <strong className="font-medium">{chosen.name}</strong> <span className="text-ink-soft">· {chosen.code}</span>
               {chosen.labels.map((l) => <span key={l} className="tag tag-label ml-2 align-middle">{labelText[l]}</span>)}
               {(chosen.summary || chosen.description) && <span className="mt-1 block text-ink-soft">{chosen.description || chosen.summary}</span>}</p>
           )}
@@ -261,13 +266,19 @@ export function ProductPage() {
               <p className="mt-2 text-[0.95rem] text-ink-soft">{p.receive}</p>
             </div>
           )}
+          {made && (
+            <div className="mt-5 border border-line bg-ivory/60 p-4 text-[0.9rem]" data-testid="made-note">
+              <p>When you order, you first choose your invitation design. Your {p.name} is then custom-designed to match its colours, fonts and style: there’s no template to pick.</p>
+              <p className="mt-2 text-ink-soft" data-testid="inspiration-note">{INSPIRATION_NOTE}</p>
+            </div>
+          )}
           {canva && <p className="mt-4 text-[0.9rem] text-ink-soft">You edit this template yourself in Canva (a free Canva account is enough). After your payment is confirmed you get the template link and step-by-step instructions.</p>}
 
           <div className="mt-8" data-testid="product-actions">
             {p.status === 'available' && (
               <>
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-                  <Link to={productOrderLink(p, chosen?.code, line?.id)} className="btn btn-solid w-full sm:w-auto" data-testid="order-online">Order online</Link>
+                  <Link to={productOrderLink(p, made ? undefined : chosen?.code, line?.id)} className="btn btn-solid w-full sm:w-auto" data-testid="order-online">Order online</Link>
                   <OrderButton title={p.name} label={`Order ${p.name} via ${site.ordering.channelName} — opens ${site.ordering.channelName}`} message={productMessage(p, chosen, line?.id)} className="btn btn-outline w-full sm:w-auto"><Icon.threads />Ask on {site.ordering.channelName}</OrderButton>
                 </div>
                 <p className="mt-3 text-[0.82rem] text-ink-soft">Order online, pay by DuitNow QR and upload your receipt, or ask us first on {site.ordering.channelName}. Full payment is needed before we start.</p>
@@ -282,7 +293,9 @@ export function ProductPage() {
             {p.status === 'coming_soon' && (
               <div className="border border-line bg-ivory/60 p-5" data-testid="coming-soon">
                 <p className="font-serif text-[1.35rem]">Coming soon</p>
-                <p className="mt-1.5 text-[0.9rem] text-ink-soft">This product isn’t ready to order yet. Follow us on {site.ordering.channelName} to hear when it launches.</p>
+                {inPackages
+                  ? <p className="mt-1.5 text-[0.9rem] text-ink-soft" data-testid="in-packages">On its own soon. You can already get it inside our <Link to="/packages" className="underline underline-offset-4">All-in-One Packages</Link>.</p>
+                  : <p className="mt-1.5 text-[0.9rem] text-ink-soft">This product isn’t ready to order yet. Follow us on {site.ordering.channelName} to hear when it launches.</p>}
                 <a href={site.ordering.url} target="_blank" rel="noopener" className="btn btn-ghost mt-3 !px-0"><Icon.threads />{site.ordering.handle}</a>
               </div>
             )}

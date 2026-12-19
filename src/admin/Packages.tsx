@@ -1,6 +1,6 @@
 // All-in-One Packages (expansion Phase 4, owner's brief 2026-12-19): matching sets of products at one price.
 // Everything is edited here (name, price, promotion, what's inside, picture); nothing is hard-coded. A package can be
-// Available only when every product inside is Available; the saving is shown only when it is exact and above zero.
+// Available only when every product inside can be sold (no sample designs needed, owner 2026-12-19); the saving is shown only when it is exact and above zero.
 // The server checks all of it again.
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -53,7 +53,7 @@ export default function Packages() {
 
   return (
     <>
-      <PageHead title="All-in-One Packages" sub="Matching sets at one price. A package can only be Available when every product inside it is Available."
+      <PageHead title="All-in-One Packages" sub="Matching sets at one price. No sample designs needed: everything inside is custom-designed to match the invitation design the customer chooses. A product still Coming Soon on its own can be sold inside an Available package once it has a price and its order details."
         actions={<button type="button" className="sm-btn sm-btn-primary" onClick={() => setEditing('new')} data-testid="add-bundle">+ Add package</button>} />
 
       <div className="mb-5"><Card>
@@ -197,7 +197,7 @@ function BundleEditor({ data, products, bundle, onClose, onSaved, onDeleted }: {
       {bundle
         ? <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl bg-ivory p-3 text-[0.86rem]"><BundlePill s={bundle.status} />
             {bundle.problems.length ? <span className="text-[#765512]">To make it Available: {bundle.problems.join(' ')}</span> : <span className="text-ink-soft">Ready to sell.</span>}</div>
-        : <p className="mb-5 rounded-xl bg-ivory p-3 text-[0.86rem] text-ink-soft">New packages start as <b>Hidden</b>. Set them to Coming Soon to show them, and to Available when every product inside is Available.</p>}
+        : <p className="mb-5 rounded-xl bg-ivory p-3 text-[0.86rem] text-ink-soft">New packages start as <b>Hidden</b>. Set them to Coming Soon to show them, and to Available when every product inside has a price and its order details (no sample designs needed).</p>}
 
       <Section title="1. Package">
         <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">

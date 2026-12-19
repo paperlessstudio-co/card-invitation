@@ -1,6 +1,7 @@
 # Design-first ordering: audit and plan (owner's brief, 2026-12-19)
 
-Status: **plan only, waiting for the owner's approval.** Nothing in the code or the database has been changed.
+Status: **approved and built (2026-12-19).** Owner: "yes, yes, okay, yes" = decisions D1–D4 as recommended.
+Built on `claude/eager-meitner-lghn5x`; no database change, no package, price or inclusion changed.
 Based on production `claude/stoic-knuth-26awbu` at `eaf1ed6` (expansion Phases 2–6 live, expansion switch OFF).
 
 ## 1. What the owner asked for

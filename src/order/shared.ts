@@ -5,7 +5,7 @@
  */
 import { addons, byCode, colourOptions, customPricing, deal, designPackages, expansion, fittingAddons, addonPrice, packages, type Design } from '../data/catalogue';
 import { bundleLabel, bundlePrice } from '../data/packages';
-import { PRODUCT_FIELDS, productPrices, type Bundle, type BundleItem, type LibraryDesign, type Product, type ProductPrice } from '../data/products';
+import { PRODUCT_FIELDS, picksDesign, productPrices, sellableInPackage, type Bundle, type BundleItem, type LibraryDesign, type Product, type ProductPrice } from '../data/products';
 import { invitationDesigns } from '../data/shop';
 
 export const EVENT_TYPES = ['Tunang / Engagement', 'Kahwin / Wedding', 'Aqiqah', 'Cukur Jambul', 'Birthday', 'Baby Shower', 'Gender Reveal', 'Other Events'] as const;
@@ -83,11 +83,14 @@ export interface OrderInput {
   /** Upload ids of reference pictures. */
   refs: string[];
   /* ---- the cart (expansion Phase 5; only while the new products are on the website) ---- */
-  /** false = products only, no invitation (ignored with a package: the package decides). */
+  /**
+   * false = no invitation (ignored with a package: the package decides). Design-first ordering (owner, 2026-12-19):
+   * `design` is then the style reference the products are made to match (empty only for Canva templates).
+   */
   invite: boolean;
   /** All-in-One package slug, or ''. With a package its invitation (if any) is `design` and its part is fixed. */
   bundle: string;
-  /** The design (and option) chosen for each item of the package, by position (the invitation item's entry is unused). */
+  /** The option (and, for Canva templates, the design) of each item of the package, by position (the invitation item's entry is unused). */
   picks: ItemPick[];
   /** Extra products, one line each. */
   items: CartItem[];
@@ -139,7 +142,8 @@ export function cleanOrder(raw: unknown): OrderInput {
   for (const f of PRODUCT_FIELDS) { const v = str(r.details?.[f.id], 2000); if (v) o.details[f.id] = v; }
   if (o.type === 'custom') { o.design = { code: '', colour: '' }; o.invite = true; o.bundle = ''; o.picks = []; o.items = []; o.details = {}; }
   if (!o.bundle) o.picks = [];
-  if (!hasInvite(o)) { o.design = { code: '', colour: '' }; o.addons = []; o.pkg = PRODUCTS_ONLY; }
+  // Without an invitation the design stays as the style reference (design-first ordering), when it is a real design.
+  if (!hasInvite(o)) { if (o.type !== 'catalogue' || !byCode(o.design.code)) o.design = { code: '', colour: '' }; o.addons = []; o.pkg = PRODUCTS_ONLY; }
   else if (o.bundle) o.pkg = bundleInvite(orderBundle(o))?.pkg ?? o.pkg;
   return o;
 }
@@ -168,15 +172,22 @@ export const hasInvite = (o: Pick<OrderInput, 'type' | 'bundle' | 'invite'>) => 
 /** True when the order has anything from the new products (a package or extra products). */
 export const isCart = (o: Pick<OrderInput, 'bundle' | 'items'>) => !!o.bundle || o.items.length > 0;
 
-/** One product line of the order, with what it costs now (null price when it can't be ordered as chosen). */
+/**
+ * One product line of the order, with what it costs now (null price when it can't be ordered as chosen).
+ * Design-first ordering (owner, 2026-12-19): products the studio makes are custom designed to match the order's
+ * invitation design, so they have no design of their own (`design` undefined) and use the product's price. Only
+ * Canva templates need a design picked. Inside a package a made product may still be Coming Soon on its own (D1).
+ */
 export interface CartLine { pos: number; inBundle: boolean; product: Product | undefined; design: LibraryDesign | undefined; price: ProductPrice | undefined; ok: boolean }
 const lineOf = (pos: number, inBundle: boolean, productSlug: string, pick: ItemPick, fixedOption?: string): CartLine => {
   const product = cartProduct(productSlug);
-  const design = product ? cartDesign(product.slug, pick.design) : undefined;
+  const picks = !!product && picksDesign(product);
+  const design = product && picks ? cartDesign(product.slug, pick.design) : undefined;
   const prices = product ? productPrices(product, design) : [];
   const option = fixedOption || pick.option;
   const price = product?.variations.length ? prices.find((l) => l.id === option) : prices[0];
-  const ok = !!product && product.kind === 'product' && product.status === 'available' && !!design && !!price;
+  const sellable = !!product && (inBundle ? sellableInPackage(product) : product.status === 'available');
+  const ok = !!product && product.kind === 'product' && sellable && (!picks || !!design) && !!price;
   return { pos, inBundle, product, design, price, ok };
 };
 /** The products of the package (not its invitation), each with the design the customer picked. */
@@ -188,10 +199,17 @@ export function bundleLines(o: OrderInput): CartLine[] {
 }
 export const itemLines = (o: OrderInput): CartLine[] => o.items.map((it, i) => lineOf(i, false, it.product, it));
 
-/** The questions the chosen products ask (made by the studio; Canva templates ask none). */
+/** True when the order has products the studio makes (custom designed to match the invitation design). */
+export const hasMadeProducts = (o: OrderInput) => [...bundleLines(o), ...itemLines(o)].some((l) => l.product?.fulfilment === 'made');
+
+/**
+ * The questions the chosen products ask (made by the studio; Canva templates ask none). Orders with made products
+ * always offer the optional "notes" box (customisation requests for the stationery, owner 2026-12-19).
+ */
 export function neededFields(o: OrderInput): string[] {
   const ids = new Set<string>();
   for (const l of [...bundleLines(o), ...itemLines(o)]) if (l.product?.fulfilment === 'made') for (const f of l.product.fields) ids.add(f);
+  if (hasMadeProducts(o)) ids.add('notes');
   if (hasInvite(o)) for (const f of ANSWERED_BY_INVITATION) ids.delete(f);
   return PRODUCT_FIELDS.map((f) => f.id).filter((id) => ids.has(id));
 }
@@ -221,8 +239,13 @@ export function normalisePhone(p: string) {
 
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));
 
-/** The design for a catalogue order (only real catalogue designs). */
+/** The design for a catalogue order (only real catalogue designs): the invitation, or the style reference without one. */
 export const orderDesign = (o: OrderInput): Design | undefined => (o.type === 'catalogue' ? byCode(o.design.code) : undefined);
+/**
+ * True when the order needs an invitation design: for its invitation, or as the style reference of the products the
+ * studio makes (design-first ordering). Orders of Canva templates only don't.
+ */
+export const needsDesign = (o: OrderInput) => o.type === 'catalogue' && (hasInvite(o) || !!o.bundle || !!o.design.code || hasMadeProducts(o));
 
 /** Parts of the order form, in order (the form shows only the ones an order needs). */
 export type OrderPart = 'you' | 'design' | 'package' | 'extras' | 'details';
@@ -246,11 +269,11 @@ export function validateOrder(o: OrderInput, today: string, part?: OrderPart): R
     if (o.type === 'catalogue') {
       const b = orderBundle(o);
       if (o.bundle && (!b || b.status !== 'available')) e.bundle = 'This package can’t be ordered right now. Please choose another or remove it.';
-      else if (invite) {
+      else if (needsDesign(o)) {
         const d = orderDesign(o);
-        const inv = bundleInvite(b);
+        const inv = invite ? bundleInvite(b) : undefined;
         const invProduct = inv ? cartProduct(inv.product) : undefined;
-        if (!d) e['design.code'] = 'Please choose a design.';
+        if (!d) e['design.code'] = invite ? 'Please choose a design.' : 'Please choose the invitation design your products should match.';
         else if (invProduct && (!invitationDesigns(invProduct).some((x) => x.code === d.code) || !designPackages(d).some((p) => p.id === inv!.pkg))) e['design.code'] = `Please choose one of the ${invProduct.name} designs for this package.`;
         else if (o.design.colour && !colourOptions(d).some((c) => c.name === o.design.colour)) e['design.colour'] = 'Please choose one of the colour themes shown.';
       }
@@ -258,15 +281,18 @@ export function validateOrder(o: OrderInput, today: string, part?: OrderPart): R
   }
   if (all || part === 'package') {
     if (invite && !o.bundle && !o.pkg) e.pkg = 'Please choose a package.';
-    for (const l of bundleLines(o)) if (!l.ok) e[`picks.${l.pos}`] = l.product && l.product.status !== 'available' ? `${l.product.name} can’t be ordered right now.` : `Please choose a design for ${l.product?.name ?? 'this item'}.`;
+    for (const l of bundleLines(o)) if (!l.ok) e[`picks.${l.pos}`] = !l.product || !sellableInPackage(l.product) ? `${l.product?.name ?? 'This product'} can’t be ordered right now.` : !l.price ? `Please choose an option for ${l.product.name}.` : `Please choose a design for ${l.product.name}.`;
   }
   if (o.type === 'catalogue' && (all || part === 'extras')) {
     const seen = new Set<string>();
+    // Never charged twice: a product already inside the package can't be added again as an extra.
+    const inPackage = new Set(orderBundle(o)?.items.map((i) => i.product) ?? []);
     for (const l of itemLines(o)) {
       const it = o.items[l.pos];
-      const key = `${it.product}|${it.design}|${it.option}`;
+      const key = l.product && !picksDesign(l.product) ? `${it.product}|${it.option}` : `${it.product}|${it.design}|${it.option}`;
       if (!l.product || l.product.kind !== 'product' || l.product.status !== 'available') e[`items.${l.pos}`] = `${l.product?.name ?? 'This product'} can’t be ordered right now. Please remove it.`;
-      else if (!l.design) e[`items.${l.pos}`] = `Please choose a design for ${l.product.name}.`;
+      else if (inPackage.has(l.product.slug)) e[`items.${l.pos}`] = `${l.product.name} is already in your package. Please remove it here.`;
+      else if (picksDesign(l.product) && !l.design) e[`items.${l.pos}`] = `Please choose a design for ${l.product.name}.`;
       else if (!l.price) e[`items.${l.pos}`] = `Please choose an option for ${l.product.name}.`;
       else if (seen.has(key)) e[`items.${l.pos}`] = `${l.product.name} is in your order twice.`;
       seen.add(key);
@@ -384,11 +410,13 @@ export function priceOrder(o: OrderInput): Priced | null {
     }
   }
 
-  // Extra products: each at its own price today (its promotion included), from the published designs only.
+  // Extra products: each at its own price today (its promotion included). A product already inside the package is
+  // never charged again. Made products match the invitation design; Canva templates carry their design's code.
+  const inPackage = new Set(orderBundle(o)?.items.map((i) => i.product) ?? []);
   for (const l of itemLines(o)) {
-    if (!l.ok) return null;
+    if (!l.ok || inPackage.has(l.product!.slug)) return null;
     const p = l.product!, pr = l.price!, promo = pr.price < pr.regular;
-    lines.push({ label: `${p.name} · ${l.design!.code}${p.variations.length ? ` · ${pr.label}` : ''}${promo ? ` (${p.promo?.label || 'Promo'})` : ''}`, amount: pr.price });
+    lines.push({ label: `${p.name}${l.design ? ` · ${l.design.code}` : ''}${p.variations.length ? ` · ${pr.label}` : ''}${promo ? ` (${p.promo?.label || 'Promo'})` : ''}`, amount: pr.price });
     original += pr.regular;
     if (promo) {
       const id = `product:${p.slug}`, saved = r2(pr.regular - pr.price), had = promotions.find((x) => x.id === id);
@@ -404,22 +432,26 @@ export function priceOrder(o: OrderInput): Priced | null {
 /** What the order holds besides the invitation, as stored with it (names and prices at the time of ordering). */
 export interface CartRecord {
   bundle: { slug: string; code: string; name: string; price: number; regular: number; items: string[] } | null;
+  /** The invitation design the products are custom designed to match (design-first ordering; older orders have none). */
+  style?: { code: string; name: string; colour: string; invitation: boolean } | null;
   items: { pos: number; inBundle: boolean; product: string; name: string; design: string; designName: string; option: string; optionLabel: string; price: number; regular: number; fulfilment: 'made' | 'canva' }[];
-  /** What the customer chose, to check the price again before submitting. */
-  input: Pick<OrderInput, 'invite' | 'bundle' | 'picks' | 'items' | 'details'>;
+  /** What the customer chose, to check the price again before submitting (`design` since design-first ordering). */
+  input: Pick<OrderInput, 'invite' | 'bundle' | 'picks' | 'items' | 'details'> & Partial<Pick<OrderInput, 'design'>>;
 }
 export function cartRecord(o: OrderInput): CartRecord | null {
   if (o.type !== 'catalogue' || !isCart(o)) return null;
   const b = orderBundle(o), bp = b ? bundlePrice(b) : null;
   const rec = (l: CartLine): CartRecord['items'][number] => ({
-    pos: l.pos, inBundle: l.inBundle, product: l.product!.slug, name: l.product!.name, design: l.design!.code, designName: l.design!.name,
+    pos: l.pos, inBundle: l.inBundle, product: l.product!.slug, name: l.product!.name, design: l.design?.code ?? '', designName: l.design?.name ?? '',
     option: l.product!.variations.length ? l.price!.id : '', optionLabel: l.product!.variations.length ? l.price!.label : '',
     price: l.inBundle ? 0 : l.price!.price, regular: l.inBundle ? 0 : l.price!.regular, fulfilment: l.product!.fulfilment,
   });
+  const d = orderDesign(o);
   return {
     bundle: b && bp ? { slug: b.slug, code: b.code, name: b.name, price: bp.price, regular: bp.regular, items: b.items.map((i) => cartProduct(i.product)?.name ?? i.product) } : null,
+    style: d ? { code: d.code, name: d.name, colour: o.design.colour || colourOptions(d)[0].name, invitation: hasInvite(o) } : null,
     items: [...bundleLines(o).filter((l) => l.ok).map(rec), ...itemLines(o).filter((l) => l.ok).map(rec)],
-    input: { invite: o.invite, bundle: o.bundle, picks: o.picks, items: o.items, details: o.details },
+    input: { invite: o.invite, bundle: o.bundle, picks: o.picks, items: o.items, details: o.details, design: o.design },
   };
 }
 

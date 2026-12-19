@@ -12,48 +12,56 @@ import { useSeo } from '../lib/seo';
 import { asset, cx } from '../lib/util';
 import { ApiError, post, prepareFile, uploadFile, type UploadKind } from './api';
 import {
-  EVENT_TYPES, LIMITS, bundleInvite, cartProduct, emptyOrder, hasInvite, isCoupleEvent, needsWork, normaliseThreads, orderBundle, packageLabel, priceOrder, validateOrder,
+  EVENT_TYPES, LIMITS, bundleInvite, cartProduct, emptyOrder, hasInvite, isCoupleEvent, needsDesign, needsWork, normaliseThreads, orderBundle, packageLabel, priceOrder, validateOrder,
   type OrderInput, type OrderPart, type PriceLine,
 } from './shared';
-import { shopOn, invitationDesigns } from '../data/shop';
+import { shopOn, invitationDesigns, bundleItemNames, bundleSaving } from '../data/shop';
 import { bundleLabel, bundlePrice } from '../data/packages';
-import { ProductQuestions, StepBundle, StepExtras, asksPhotos, buyableProducts, cartRows, detailRows, linkedProduct, startPicks } from './CartSteps';
+import { picksDesign, type Bundle } from '../data/products';
+import { INSPIRATION_NOTE, ProductQuestions, StepBundle, StepExtras, asksPhotos, buyableProducts, canvaOnly, cartRows, detailRows, linkedProduct, packagesFor, startPicks } from './CartSteps';
 import { Alert, Choice, Field, Note, PaymentBox, Uploader, focusFirstError, localToday, niceDate, workdaysFromToday, type UploadItem } from './parts';
 
 const STORE = 'ps-order-v1';
 export const LAST_ORDER = 'ps-last-order';
 
 interface Draft { ref: string; token: string; total: number; lines: PriceLine[]; estimate: boolean; original?: number; discount?: number }
-interface State { step: number; order: OrderInput; refs: UploadItem[]; receipt: UploadItem | null; terms: boolean; draft: Draft | null; reviewed: boolean; picking: boolean; from: string }
-const fresh = (): State => ({ step: 1, order: emptyOrder(), refs: [], receipt: null, terms: false, draft: null, reviewed: false, picking: false, from: '' });
+/** How the customer buys after choosing the design (design-first ordering): an All-in-One package or Build Your Own. */
+type Way = '' | 'bundle' | 'build';
+interface State { step: number; order: OrderInput; refs: UploadItem[]; receipt: UploadItem | null; terms: boolean; draft: Draft | null; reviewed: boolean; picking: boolean; from: string; way: Way }
+const fresh = (): State => ({ step: 1, order: emptyOrder(), refs: [], receipt: null, terms: false, draft: null, reviewed: false, picking: false, from: '', way: '' });
 
 type StepId = OrderPart | 'review' | 'receipt';
 /**
  * The steps an order goes through. Invitation-only orders: the same 6 steps as always (5 for custom requests).
- * While the new products are on the website, an optional "Extras" step comes before the details; an order of
- * products only skips the invitation package, and its details step only when nothing needs to be filled in.
+ * While the new products are on the website (design-first ordering, owner 2026-12-19): 1 you · 2 the invitation
+ * design · 3 "How would you like to order?" (All-in-One package or Build Your Own) · 4 add more / build the collection
+ * · 5 details · review & pay. An order of Canva templates only skips step 3, and its details step when nothing needs
+ * to be filled in.
  */
 function stepIdsFor(o: OrderInput, shop: boolean): StepId[] {
   if (o.type === 'custom') return ['you', 'design', 'package', 'details', 'review'];
   const invite = hasInvite(o);
   const ids: StepId[] = ['you', 'design'];
-  if (invite || o.bundle) ids.push('package');
+  if (invite || o.bundle || (shop && needsDesign(o))) ids.push('package');
   if (shop) ids.push('extras');
   if (invite || needsWork(o)) ids.push('details');
   ids.push('review', 'receipt');
   return ids;
 }
+const designFirst = (o: OrderInput) => o.type === 'catalogue' && shopOn();
 const stepTitle = (id: StepId, o: OrderInput) => ({
-  you: 'Tell us about you', design: 'What would you like to order?', package: o.bundle ? 'Your package' : 'Choose your package', extras: 'Add more to your order',
+  you: 'Tell us about you', design: designFirst(o) && !canvaOnly(o) ? 'Choose your invitation design' : 'What would you like to order?',
+  package: designFirst(o) ? 'How would you like to order?' : o.bundle ? 'Your package' : 'Choose your package',
+  extras: o.bundle ? 'Add more to your package' : canvaOnly(o) ? 'Choose your templates' : designFirst(o) ? 'Build your collection' : 'Add more to your order',
   details: hasInvite(o) ? 'Your invitation details' : 'Your details', review: o.type === 'custom' ? 'Review your request' : 'Review & payment', receipt: 'Payment receipt',
 })[id];
 const stepLabel = (id: StepId, o: OrderInput) => ({
-  you: 'Your details', design: 'Design', package: 'Package', extras: 'Extras', details: hasInvite(o) ? 'Invitation details' : 'Details',
-  review: o.type === 'custom' ? 'Review & submit' : 'Review & pay', receipt: 'Payment receipt',
+  you: 'Your details', design: 'Design', package: designFirst(o) ? 'How to order' : 'Package', extras: o.bundle || !designFirst(o) || canvaOnly(o) ? 'Extras' : 'Collection',
+  details: hasInvite(o) ? 'Invitation details' : 'Details', review: o.type === 'custom' ? 'Review & submit' : 'Review & pay', receipt: 'Payment receipt',
 })[id];
 /** Which step a field belongs to, to send the customer back to the right place if the server finds a problem. */
 const partOf = (key: string): StepId => (key.startsWith('you.') ? 'you' : key.startsWith('design.') || key.startsWith('custom.') || key === 'refs' || key === 'bundle' ? 'design'
-  : key === 'pkg' || key.startsWith('picks.') ? 'package' : key === 'items' || key.startsWith('items.') ? 'extras' : key.startsWith('ev.') || key.startsWith('details.') ? 'details' : 'review');
+  : key === 'pkg' || key === 'way' || key.startsWith('picks.') ? 'package' : key === 'items' || key.startsWith('items.') ? 'extras' : key.startsWith('ev.') || key.startsWith('details.') ? 'details' : 'review');
 const shortName = (d: Design) => d.name.replace(/^(Wedding|Engagement|Birthday|Aqiqah|Gender Reveal|Baby Shower) /, '');
 const thumbOf = (d: Design, colour?: string) => { const o = colourOptions(d).find((c) => c.name === colour); return asset(o?.thumb ?? d.colourways[0].thumb); };
 
@@ -71,16 +79,20 @@ function fromLink(q: URLSearchParams): State | null {
     return s;
   }
   // From a product page (new products) or a package page.
+  // Design-first ordering: a product the studio makes starts with "which invitation design should it match?" and
+  // Build Your Own (no invitation unless the customer adds one); a Canva template keeps its own design.
   const p = linkedProduct(q.get('product'));
   if (p) {
-    const design = (q.get('design') || '').toUpperCase();
+    const design = picksDesign(p) ? (q.get('design') || '').toUpperCase() : '';
     s.order = { ...s.order, invite: false, pkg: '', items: [{ product: p.slug, design, option: q.get('option') || p.variations[0]?.id || '' }] };
+    if (!picksDesign(p)) s.way = 'build';
     return s;
   }
   const b = q.get('bundle') ? orderBundle({ bundle: q.get('bundle')! }) : undefined;
   if (b && b.status === 'available') {
     const inv = bundleInvite(b);
     s.order = startPicks({ ...s.order, bundle: b.slug, invite: true, pkg: inv?.pkg ?? '' });
+    s.way = 'bundle';
     return s;
   }
   if (q.get('type') === 'custom') {
@@ -125,6 +137,8 @@ export default function OrderPage() {
   const at = (id: StepId) => Math.max(1, ids.indexOf(id) + 1 || ids.indexOf('review') + 1);
   const stepOf = (key: string) => at(partOf(key));
   const d = custom || !hasInvite(o) ? undefined : byCode(o.design.code);
+  // The design the products are custom-designed to match: the invitation, or the style reference without one.
+  const look = custom ? undefined : byCode(o.design.code);
   const priced = priceOrder(o);
   const set = (fn: (st: State) => State) => setS((st) => fn(st));
   const edit = (fn: (ord: OrderInput) => OrderInput) => set((st) => ({ ...st, order: fn(st.order), draft: st.draft }));
@@ -179,6 +193,11 @@ export default function OrderPage() {
     if (cur !== 'review' && cur !== 'receipt') {
       const e = validateOrder(o, localToday(), cur);
       if ((cur === 'design' || cur === 'details') && s.refs.some((u) => !u.id && !u.error)) e.refs = 'Please wait for your pictures to finish uploading.';
+      if (cur === 'package' && designFirst(o) && !o.bundle) {
+        const offered = packagesFor(look).length > 0;
+        if (offered && !s.way) e.way = 'Please choose an All-in-One Package or Build Your Own Collection.';
+        else if (s.way === 'bundle' && offered) e.way = 'Please choose a package, or choose Build Your Own Collection.';
+      }
       if (Object.keys(e).length) return showErrors(e);
       setErrors({});
       if (ids[stepN] === 'review') return toReview();
@@ -234,8 +253,10 @@ export default function OrderPage() {
           <div key={cur} className="fade-in" data-step={cur}>
             {cur === 'you' && <StepYou s={s} field={field} />}
             {cur === 'design' && <StepDesign s={s} set={set} errors={errors} field={field} addFiles={addFiles} removeFile={removeFile} upErr={upErr} />}
-            {cur === 'package' && (o.bundle ? <StepBundle o={o} d={d} edit={edit} errors={errors} /> : <StepPackage s={s} d={d} edit={edit} />)}
-            {cur === 'extras' && <StepExtras o={o} d={d} edit={edit} errors={errors} />}
+            {cur === 'package' && (designFirst(o)
+              ? <StepHowToOrder s={s} set={set} d={look} edit={edit} errors={errors} />
+              : o.bundle ? <StepBundle o={o} d={d} edit={edit} errors={errors} /> : <StepPackage s={s} d={d} edit={edit} />)}
+            {cur === 'extras' && <StepExtras o={o} d={look} edit={edit} errors={errors} />}
             {cur === 'details' && <StepDetails s={s} field={field} addFiles={addFiles} removeFile={removeFile} upErr={upErr} errors={errors} edit={edit} setErrors={setErrors} />}
             {cur === 'review' && s.draft && <StepReview s={s} d={d} goto={(id) => { set((st) => ({ ...st, reviewed: true })); goto(at(id)); }} setTerms={(v) => { set((st) => ({ ...st, terms: v })); if (v) setErrors(({ terms: _, ...r }) => r); }} error={errors.terms} />}
             {cur === 'receipt' && s.draft && (
@@ -317,9 +338,17 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
   const [coll, setColl] = useState(() => d?.collection ?? collections[0].slug);
   const [sub, setSub] = useState('');
   const subs = subsOf(coll).filter((x) => designs.some((y) => y.collection === coll && y.sub === x.slug));
-  const shop = shopOn() && buyableProducts().length > 0;
-  const setType = (type: OrderInput['type'], invite = true) => set((st) => ({ ...st, order: { ...st.order, type, invite, bundle: type === 'custom' ? '' : st.order.bundle, pkg: invite && st.order.pkg === 'products' ? 'video-image' : st.order.pkg }, draft: null, receipt: null }));
-  const dropBundle = () => set((st) => ({ ...st, order: { ...st.order, bundle: '', picks: [], pkg: st.order.pkg || 'video-image' }, draft: null }));
+  // Decision D3 (owner, 2026-12-19): an order without an invitation design is only for Canva templates; everything the
+  // studio makes is custom-designed to match the invitation design chosen here.
+  const templatesShop = shopOn() && buyableProducts('canva').length > 0;
+  const templates = canvaOnly(o);
+  const made = o.items.map((i) => cartProduct(i.product)).filter((p) => p && !picksDesign(p)).map((p) => p!.name);
+  const setType = (type: OrderInput['type'], invite = true) => set((st) => ({ ...st, way: type === 'custom' ? '' : st.way, order: {
+    ...st.order, type, invite, bundle: type === 'custom' || !invite ? '' : st.order.bundle, pkg: invite && st.order.pkg === 'products' ? 'video-image' : st.order.pkg,
+    // Canva templates only: no design to match, and only templates in the cart.
+    ...(type === 'catalogue' && !invite ? { design: { code: '', colour: '' }, picks: [], items: st.order.items.filter((i) => { const p = cartProduct(i.product); return !!p && picksDesign(p); }) } : {}),
+  }, draft: null, receipt: null }));
+  const dropBundle = () => set((st) => ({ ...st, way: '', order: { ...st.order, bundle: '', picks: [], pkg: st.order.pkg || 'video-image' }, draft: null }));
   const pick = (x: Design) => set((st) => ({ ...st, picking: false, order: { ...st.order, design: { code: x.code, colour: colourOptions(x)[0].name } } }));
   return (
     <>
@@ -327,24 +356,25 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
         <div className="mt-6 border border-line bg-white p-4" data-testid="design-bundle">
           <p className="eyebrow !text-[0.62rem]">All-in-One package</p>
           <p className="mt-1 font-medium">{bundleLabel(b)}</p>
-          <p className="mt-1 text-[0.88rem] text-ink-soft">{inv ? `Choose the design of your ${invProduct?.name ?? 'invitation'} below. You choose the other designs in the next step.` : 'You choose the designs in the next step.'}</p>
+          <p className="mt-1 text-[0.88rem] text-ink-soft">{inv ? `Choose the design of your ${invProduct?.name ?? 'invitation'} below. Everything in the package is custom-designed to match it.` : 'Choose the invitation design everything in this package should match.'}</p>
           <button type="button" onClick={dropBundle} className="btn btn-ghost mt-2 !min-h-10 !px-0 !text-[0.68rem]">Remove package</button>
         </div>
       ) : (
         <fieldset className="mt-6">
           <legend className="sr-only">Order type</legend>
           <div className="grid gap-2.5">
-            <Choice name="type" checked={o.type === 'catalogue' && o.invite} onSelect={() => setType('catalogue')} title="Existing catalogue design" text="Choose one of our designs and personalise it." />
+            <Choice name="type" checked={o.type === 'catalogue' && !templates} onSelect={() => setType('catalogue')} title="Existing catalogue design"
+              text={shopOn() ? 'Choose one of our invitation designs. Your matching stationery is custom-designed in the same style.' : 'Choose one of our designs and personalise it.'} />
             <Choice name="type" checked={o.type === 'custom'} onSelect={() => setType('custom')} title="Custom invitation design" text={`Designed from your idea. From ${money(customPricing.from)}, price confirmed by quotation.`} />
-            {shop && <Choice name="type" checked={o.type === 'catalogue' && !o.invite} onSelect={() => setType('catalogue', false)} title="Other products only" text="Stationery, event essentials, templates or videos, without an invitation." />}
+            {(templatesShop || templates) && <Choice name="type" checked={templates} onSelect={() => setType('catalogue', false)} title="Editable Canva templates only" text="Templates you edit yourself in Canva, without an invitation from us." />}
           </div>
         </fieldset>
       )}
 
-      {o.type === 'catalogue' && !o.invite && !b && <Note>Choose your products in the next step.</Note>}
-      {o.type === 'catalogue' && b && !inv && <Note>This package has no invitation: choose its designs in the next step.</Note>}
+      {templates && <Note>Choose your templates in the next step.</Note>}
+      {o.type === 'catalogue' && !templates && !b && made.length > 0 && <Note>Choose the invitation design your {made.join(', ')} should match. You can add the invitation itself in the next step, or skip it.</Note>}
 
-      {o.type === 'catalogue' && (o.invite || b) && (!b || inv) && (
+      {o.type === 'catalogue' && !templates && (
         <>
           {d && !s.picking && (
             <div className="mt-6 border border-line bg-white p-4">
@@ -431,24 +461,30 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
   );
 }
 
-function StepPackage({ s, d, edit }: { s: State; d?: Design; edit: (fn: (o: OrderInput) => OrderInput) => void }) {
-  const o = s.order, custom = o.type === 'custom';
-  const choose = (pkg: string) => edit((ord) => ({ ...ord, pkg, addons: ord.addons.filter((id) => addonFits(id, pkg, custom ? undefined : d)) }));
+/**
+ * The invitation package (Static / Video / Combo) and its add-ons. In Build Your Own (design-first ordering) it can
+ * also offer "No invitation" (decision D2): only the products, custom-designed to match the chosen design.
+ */
+function StepPackage({ s, d, edit, noInvite = false, legend }: { s: State; d?: Design; edit: (fn: (o: OrderInput) => OrderInput) => void; noInvite?: boolean; legend?: string }) {
+  const o = s.order, custom = o.type === 'custom', invite = custom || o.invite;
+  const choose = (pkg: string) => edit((ord) => ({ ...ord, invite: true, pkg, addons: ord.addons.filter((id) => addonFits(id, pkg, custom ? undefined : d)) }));
   const toggle = (id: string) => edit((ord) => ({ ...ord, addons: ord.addons.includes(id) ? ord.addons.filter((x) => x !== id) : [...ord.addons, id] }));
   return (
     <>
       <fieldset className="mt-6">
-        <legend className="sr-only">Package</legend>
-        <div className="grid gap-2.5">
+        <legend className={legend ? 'text-[0.92rem]' : 'sr-only'}>{legend ?? 'Package'}</legend>
+        <div className={cx('grid gap-2.5', legend && 'mt-2')}>
           {(custom || !d ? packages : designPackages(d)).map((p) => {
             const price = custom ? customPricing.packages[p.id] : d ? packagePrice(d, p.id) : null;
             const promo = !custom && d && onPromo(d, p.id);
-            return <Choice key={p.id} name="pkg" checked={o.pkg === p.id} onSelect={() => choose(p.id)} title={promo ? `${p.label} · ${promoFor(d!, p.id)?.badge ?? 'Promo'}` : p.label} text={p.text}
+            return <Choice key={p.id} name="pkg" checked={invite && o.pkg === p.id} onSelect={() => choose(p.id)} title={promo ? `${p.label} · ${promoFor(d!, p.id)?.badge ?? 'Promo'}` : p.label} text={p.text}
               price={price != null ? (promo ? <PackagePrice d={d!} id={p.id} /> : <>{custom && <span className="mr-1 font-sans text-[0.75rem]">from</span>}{money(price)}</>) : null} />;
           })}
+          {noInvite && d && <Choice name="pkg" checked={!invite} onSelect={() => edit((ord) => ({ ...ord, invite: false, addons: [] }))} title="No invitation, stationery only"
+            text={`Only the items you add next, custom-designed to match ${d.code} · ${d.name}.`} />}
         </div>
       </fieldset>
-      <fieldset className="mt-7">
+      {invite && <fieldset className="mt-7">
         <legend className="text-[0.92rem]">Add-ons</legend>
         <div className="mt-2 grid gap-2.5">
           {addons.filter((a) => custom || !d || addonPrice(d, a.id) !== null).map((a) => {
@@ -458,8 +494,76 @@ function StepPackage({ s, d, edit }: { s: State; d?: Design; edit: (fn: (o: Orde
               title={`Add ${a.label}`} text={fits ? a.text : 'Available with the Video or Combo package.'} price={price != null ? `+${money(price)}` : null} />;
           })}
         </div>
-      </fieldset>
+      </fieldset>}
       {custom && <Note>These are starting prices. Your final price comes in your quotation, and you pay only after you approve it.</Note>}
+    </>
+  );
+}
+
+/**
+ * Step 3 of design-first ordering (owner, 2026-12-19): with the invitation design chosen, buy an All-in-One package
+ * (the studio's Available packages for that design's category, nothing to pick: everything inside is custom-designed
+ * to match) or Build Your Own (the invitation part, or none, then the items in the next step). Prices, names and
+ * inclusions are the studio's own, read from the live catalogue.
+ */
+function StepHowToOrder({ s, set, d, edit, errors }: { s: State; set: SetFn; d?: Design; edit: (fn: (o: OrderInput) => OrderInput) => void; errors: Record<string, string> }) {
+  const o = s.order;
+  const b = orderBundle(o);
+  const list = packagesFor(d);
+  const shown = b && !list.some((x) => x.slug === b.slug) ? [b, ...list] : list;
+  const offered = shown.length > 0;
+  const way: Way = b ? 'bundle' : offered ? s.way : 'build';
+  const canSkipInvite = buyableProducts('made').length > 0;
+  const chooseBundle = (x: Bundle) => set((st) => {
+    const inv = bundleInvite(x);
+    return { ...st, way: 'bundle', draft: null, order: startPicks({
+      ...st.order, bundle: x.slug, invite: true, pkg: inv?.pkg ?? st.order.pkg,
+      addons: inv && d ? st.order.addons.filter((id) => addonFits(id, inv.pkg!, d)) : [],
+      // Never charged twice: extras that are inside the package are taken out.
+      items: st.order.items.filter((i) => !x.items.some((y) => y.product === i.product)),
+    }) };
+  });
+  const toBuild = () => set((st) => ({ ...st, way: 'build', draft: null, order: { ...st.order, bundle: '', picks: [], invite: st.order.bundle ? true : st.order.invite,
+    pkg: st.order.pkg && st.order.pkg !== 'products' ? st.order.pkg : 'video-image' } }));
+  const toBundle = () => (list.length === 1 ? chooseBundle(list[0]) : set((st) => ({ ...st, way: 'bundle' })));
+  const err = errors.way;
+  return (
+    <>
+      {d && <p className="mt-6 text-ink-soft">Your design: <strong className="font-medium text-ink">{d.code} · {d.name}</strong>{o.design.colour ? ` · ${o.design.colour}` : ''}</p>}
+      {offered && (
+        <fieldset className="mt-5" data-error={err ? 'true' : undefined} tabIndex={-1} data-testid="how-to-order">
+          <legend className="sr-only">How would you like to order?</legend>
+          <div className="grid gap-2.5">
+            <Choice name="way" checked={way === 'bundle'} onSelect={toBundle} title="All-in-One Package"
+              text={`A matching set at one price. Everything inside is custom-designed to match ${d?.code ?? 'your design'}: no templates to choose.`} />
+            <Choice name="way" checked={way === 'build'} onSelect={toBuild} title="Build Your Own Collection"
+              text="Choose your invitation and only the items you need. The total updates as you go." />
+          </div>
+          {err && <p role="alert" className="mt-2 text-[0.86rem] text-[#a5552f]">{err}</p>}
+        </fieldset>
+      )}
+      {way === 'bundle' && (
+        <>
+          <fieldset className="mt-7" data-testid="bundle-choices">
+            <legend className="text-[0.92rem]">Choose your package</legend>
+            <div className="mt-2 grid gap-2.5">
+              {shown.map((x) => {
+                const bp = bundlePrice(x), saving = bundleSaving(x);
+                return <Choice key={x.slug} name="bundle" checked={o.bundle === x.slug} onSelect={() => chooseBundle(x)} title={bundleLabel(x)}
+                  text={<>Includes {bundleItemNames(x).join(', ')}.{saving ? <span className="mt-1 block text-mocha">You save {money(saving)} compared with buying separately.</span> : null}</>}
+                  price={bp ? (bp.price < bp.regular ? <><s className="mr-1 font-sans text-[0.7em] opacity-60">{money(bp.regular)}</s>{money(bp.price)}</> : money(bp.price)) : null} />;
+              })}
+            </div>
+          </fieldset>
+          {b && <StepBundle o={o} d={d} edit={edit} errors={errors} compact />}
+        </>
+      )}
+      {way === 'build' && (
+        <>
+          <StepPackage s={s} d={d} edit={edit} noInvite={canSkipInvite} legend={offered ? 'Your invitation' : undefined} />
+          {canSkipInvite && <Note>Next, add the stationery you need. {INSPIRATION_NOTE}</Note>}
+        </>
+      )}
     </>
   );
 }
@@ -526,6 +630,8 @@ function StepReview({ s, d, goto, setTerms, error }: { s: State; d?: Design; got
   const o = s.order, custom = o.type === 'custom', ev = o.ev, draft = s.draft!;
   const extras = addons.filter((a) => o.addons.includes(a.id) && addonFits(a.id, o.pkg, custom ? undefined : d));
   const invite = hasInvite(o);
+  // Without an invitation, the design the products are custom-designed to match (design-first ordering).
+  const look = !custom && !invite ? byCode(o.design.code) : undefined;
   const cart = cartRows(o), answers = detailRows(o);
   return (
     <>
@@ -534,6 +640,7 @@ function StepReview({ s, d, goto, setTerms, error }: { s: State; d?: Design; got
         <Rows rows={[
           ...(invite ? [['Order type', custom ? 'Custom invitation design' : 'Catalogue design'] as [string, string]] : []),
           ...(custom ? [['Your idea', o.custom.desc], ['Theme', o.custom.theme], ['Colours', o.custom.palette]] as [string, string][] : invite ? [['Design', d ? `${d.code} · ${d.name}` : ''], ['Colour theme', o.design.colour]] as [string, string][] : []),
+          ...(look ? [['Matching design', `${look.code} · ${look.name} (no invitation)`], ['Colour theme', o.design.colour]] as [string, string][] : []),
           ...(invite && !o.bundle ? [['Package', packageLabel(o.pkg)] as [string, string]] : []),
           ...(invite ? [['Add-ons', extras.map((a) => a.label).join(', ') || 'None'] as [string, string]] : []),
           ...cart,
