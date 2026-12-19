@@ -477,7 +477,9 @@ try {
   ok(res.status() === 200 && (await cp.title()).startsWith('All-in-One Packages'), '/packages is a live page with its own title');
   ok((await cp.locator('[data-bundle]').count()) === 2, 'only the packages that aren’t Hidden');
   const aCard = cp.locator('[data-bundle="engagement-essentials"]');
-  ok(await aCard.locator('[data-placeholder]').isVisible() && /Coming soon/i.test(await aCard.innerText()) && !/RM49/.test(await aCard.innerText()), 'a Coming Soon package: branded placeholder, no price');
+  const tCardEarly = () => cp.locator('[data-bundle="test-trio"]');
+  ok(await aCard.locator('[data-showcase="engagement-essentials"] img').isVisible() && !(await aCard.locator('[data-placeholder]').count()) && /Coming soon/i.test(await aCard.innerText()) && !/RM49/.test(await aCard.innerText()), 'a Coming Soon package: its showcase picture, no price');
+  ok(!(await tCardEarly().locator('[data-showcase]').count()), 'a package without a showcase keeps its own picture or the branded placeholder');
   const tCard = cp.locator('[data-bundle="test-trio"]');
   ok(/RM25/.test(await tCard.innerText()) && /save rm\d/i.test(await tCard.getByTestId('bundle-saving').innerText()), 'an Available package: its price and the exact saving');
   await shot(cp, 'packages-desktop');
@@ -497,6 +499,28 @@ try {
   await cp.goto(BASE + '/packages/engagement-essentials', { waitUntil: 'networkidle' });
   ok(await cp.getByTestId('coming-soon').isVisible() && !(await cp.getByTestId('bundle-actions').getByRole('link', { name: /Order/ }).count()), 'a Coming Soon package has no order button');
   ok(!(await cp.getByTestId('bundle-worth').count()), 'and no saving claim');
+
+  console.log('Packages: showcase pictures (A–E, each on its own page)');
+  const SHOW = { 'engagement-essentials': 5, 'wedding-essentials': 5, 'complete-wedding-kit': 8, 'premium-wedding-experience': 11, 'birthday-celebration-kit': 4 };
+  const wasHidden = [];
+  for (const slug of Object.keys(SHOW)) if ((await bundle(slug)).status === 'hidden') { wasHidden.push(slug); await api(`/api/admin/bundles/${slug}/status`, { status: 'coming_soon' }); }
+  await until(async () => (await publicCat()).expansion.bundles?.filter((x) => x.slug in SHOW).length === 5, 'all five listed');
+  for (const [slug, n] of Object.entries(SHOW)) {
+    await cp.goto(BASE + '/packages/' + slug, { waitUntil: 'networkidle' });
+    const img = cp.locator(`[data-showcase="${slug}"] img`);
+    const info = await img.evaluate((el) => ({ src: el.currentSrc || el.src, w: el.naturalWidth, h: el.naturalHeight, box: el.getBoundingClientRect(), alt: el.alt })).catch(() => null);
+    ok(!!info && info.src.includes(`/brand/packages/${slug}`) && info.w > 500, `${slug}: its own showcase picture loads`);
+    ok(!!info && Math.abs(info.box.width / info.box.height - info.w / info.h) < 0.01, `${slug}: shown at its own proportions (not stretched or cropped)`);
+    ok((await cp.getByTestId('bundle-items').locator('li').count()) === n && new RegExp(`All ${n} items`).test(await cp.getByTestId('showcase-note').innerText()), `${slug}: what’s inside lists all ${n} items`);
+    ok(!!info && new RegExp(`all ${n} items`).test(info.alt), `${slug}: the picture’s alt text names the ${n} items`);
+  }
+  await cp.setViewportSize({ width: 390, height: 844 });
+  await cp.goto(BASE + '/packages/premium-wedding-experience', { waitUntil: 'networkidle' });
+  const mbox = await cp.locator('[data-showcase] img').boundingBox();
+  ok(!!mbox && mbox.width > 330 && mbox.width <= 390 && (await cp.evaluate(() => document.documentElement.scrollWidth)) <= 390, 'phone: the showcase fills the width with no sideways scrolling');
+  await shot(cp, 'package-showcase-phone');
+  await cp.setViewportSize({ width: 1280, height: 900 });
+  for (const slug of wasHidden) await api(`/api/admin/bundles/${slug}/status`, { status: 'hidden' });
   await cp.goto(BASE + '/products', { waitUntil: 'networkidle' });
   ok(await cp.getByTestId('packages-section').isVisible(), '/products shows the packages');
   await cp.goto(BASE + '/', { waitUntil: 'networkidle' });

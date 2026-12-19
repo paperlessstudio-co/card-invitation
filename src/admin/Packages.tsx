@@ -9,6 +9,8 @@ import { bundleLabel, bundleProblems, bundleValue, INVITATION_PARTS } from '../d
 import { BUNDLE_STATUSES, productStatusText, promoRunning, type Bundle, type BundleItem, type BundleStatus, type Product, type ProductPromo } from '../data/products';
 import { Card, Check, Empty, Input, Loading, PageHead, Pill, Select, Sheet, TextArea, Toggle, fromMyt, rm, toMyt, useApi, useSend, useToast, type Tone } from './kit';
 import { Section, type Pic } from './designkit';
+import { showcaseOf } from '../data/showcases';
+import { asset } from '../lib/util';
 import { mediaUrl, uploadPicture } from './media';
 import { ProductPill } from './Products';
 import type { AdminBundle, AdminBundles, AdminProducts } from './types';
@@ -70,6 +72,7 @@ export default function Packages() {
           {data.bundles.map((b, i) => (
             <li key={b.slug} className="sm-card flex flex-wrap items-center gap-3 p-3 sm:flex-nowrap" data-bundle={b.slug}>
               {b.cover ? <img src={mediaUrl(b.cover.thumb || b.cover.image)} alt="" className="h-16 w-14 shrink-0 rounded-lg bg-ivory object-cover" />
+                : showcaseOf(b) ? <img src={asset(showcaseOf(b)!.thumb)} alt="" className="h-16 w-14 shrink-0 rounded-lg bg-ivory object-cover" data-showcase={b.slug} />
                 : <span aria-hidden className="grid h-16 w-14 shrink-0 place-items-center rounded-lg bg-ivory font-serif text-[1.3rem] text-mocha">{b.code || '✿'}</span>}
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-1.5">
@@ -162,6 +165,7 @@ function BundleEditor({ data, products, bundle, onClose, onSaved, onDeleted }: {
     if (await send(`/api/admin/bundles/${bundle.slug}/delete`, {}, `${bundle.name} deleted.`)) onDeleted();
   };
   const close = () => { if (!dirty || window.confirm('Close without saving your changes?')) onClose(); };
+  const showcase = bundle ? showcaseOf(bundle) : null;
   const coverPick = async (file?: File) => {
     if (!file) return;
     try { const r = await uploadPicture(file, (n) => setUp(`Uploading… ${n}%`)); set('cover', { image: r.image, thumb: r.thumb }); toast('Picture uploaded. Remember to save.'); }
@@ -297,13 +301,16 @@ function BundleEditor({ data, products, bundle, onClose, onSaved, onDeleted }: {
         {up && <p role="status" className="mb-2 text-[0.86rem]">{up}</p>}
         <div className="flex flex-wrap items-start gap-3">
           {f.cover ? <img src={mediaUrl(f.cover.thumb || f.cover.image)} alt="" className="h-32 rounded-xl border border-line bg-ivory object-contain" />
+            : showcase ? <img src={asset(showcase.thumb)} alt="" className="h-32 rounded-xl border border-line bg-ivory object-contain" data-testid="showcase-preview" />
             : <span className="grid h-32 w-28 place-items-center rounded-xl border-2 border-dashed border-line bg-white px-2 text-center text-[0.76rem] text-ink-soft">Branded placeholder</span>}
           <div className="grid gap-2">
             <label className="sm-btn sm-btn-line sm-btn-sm cursor-pointer">{f.cover ? 'Replace picture' : 'Upload picture'}<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" className="sr-only" onChange={(e) => { coverPick(e.target.files?.[0]); e.target.value = ''; }} /></label>
             {f.cover && <button type="button" className="sm-btn sm-btn-soft sm-btn-sm" onClick={() => set('cover', null)}>Remove</button>}
           </div>
         </div>
-        <p className="mt-2 text-[0.8rem] text-ink-soft">Use a real picture of your designs. Without one, the website shows a Paperless Studio placeholder.</p>
+        <p className="mt-2 text-[0.8rem] text-ink-soft">{showcase && !f.cover
+          ? 'Showing the package showcase (all the items together). Upload your own picture only if you want to replace it.'
+          : `Use a real picture of your designs. Without one, the website shows ${showcase ? 'the package showcase' : 'a Paperless Studio placeholder'}.`}</p>
       </Section>
     </Sheet>
   );

@@ -7,11 +7,13 @@ import { labelText, money } from '../data/catalogue';
 import { bundlePrice } from '../data/packages';
 import { picksDesign, productStatusText, type Bundle } from '../data/products';
 import { INSPIRATION_NOTE, bundleBySlug, bundleExtras, bundleItemNames, bundleMessage, bundleOrderLink, bundlePath, bundleSaving, bundleWorth, designsOf, productBySlug, productPath, shopBundles } from '../data/shop';
+import { showcaseAlt, showcaseOf, type ShowcaseTheme } from '../data/showcases';
 import { asset, cx } from '../lib/util';
 import { useSeo } from '../lib/seo';
 import { OrderButton } from '../components/Order';
 import { Watermark } from '../components/Media';
 import { CustomBand } from '../components/Sections';
+import { ItemIcon } from '../components/ItemIcon';
 import { Icon, Reveal, SectionHeading } from '../components/ui';
 import { Placeholder, ShopCard } from './Shop';
 import NotFound from './NotFound';
@@ -19,9 +21,26 @@ import NotFound from './NotFound';
 const kicker = (b: Bundle) => (b.code ? `Package ${b.code}` : 'All-in-One');
 const grid = 'grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4';
 
+/** The package's showcase when the studio hasn't uploaded its own picture (see data/showcases.ts). */
+const shownShowcase = (b: Bundle) => (b.cover?.image ? null : showcaseOf(b));
+const NEUTRAL: ShowcaseTheme = { tint: 'var(--color-ivory)', ink: 'var(--color-mocha)' };
+
+/** The package's picture: the studio's own upload, else its showcase mockup, else the branded placeholder. */
 function Cover({ b, big = false }: { b: Bundle; big?: boolean }) {
+  const show = shownShowcase(b);
+  if (show) {
+    return (
+      <div className="relative overflow-hidden bg-cream" style={{ aspectRatio: `${show.width} / ${show.height}` }} data-showcase={b.slug}>
+        <img src={asset(big ? show.image : show.thumb)} srcSet={`${asset(show.thumb)} 600w, ${asset(show.image)} ${show.width}w`}
+          sizes={big ? '(min-width: 1280px) 600px, (min-width: 1024px) 46vw, 100vw' : '(min-width: 1024px) 23vw, (min-width: 640px) 31vw, 48vw'}
+          width={show.width} height={show.height} alt={showcaseAlt(b, show, bundleItemNames(b))}
+          loading={big ? 'eager' : 'lazy'} fetchPriority={big ? 'high' : undefined} decoding="async" className="absolute inset-0 size-full object-cover" />
+        <Watermark size={big ? 'md' : undefined} />
+      </div>
+    );
+  }
   return (
-    <div className="relative aspect-[4/5] overflow-hidden bg-cream">
+    <div className="relative aspect-[1211/1299] overflow-hidden bg-cream">
       {b.cover?.image ? (
         <>
           <img src={asset(big ? b.cover.image : b.cover.thumb || b.cover.image)} alt={b.cover.alt || `${b.name} package`} loading={big ? undefined : 'lazy'} decoding="async"
@@ -43,7 +62,8 @@ export function BundleCard({ b, delay = 0 }: { b: Bundle; delay?: number }) {
       <Link to={bundlePath(b)} className="block" data-bundle={b.slug}>
         <div className="relative">
           <Cover b={b} />
-          <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {/* On a showcase the tags sit at the bottom, clear of the package title printed at the top of the picture. */}
+          <div className={cx('absolute left-3 flex flex-wrap gap-1.5', shownShowcase(b) ? 'bottom-3' : 'top-3')}>
             {!open && <span className="tag" data-testid="bundle-status">{productStatusText[b.status]}</span>}
             {open && b.labels.map((l) => <span key={l} className="tag tag-label">{labelText[l]}</span>)}
             {open && price && price.price < price.regular && <span className="tag tag-promo">{b.promo?.label || 'Promo'}</span>}
@@ -105,7 +125,7 @@ export function PackagesPage() {
 export function BundlePage() {
   const { slug = '' } = useParams();
   const b = bundleBySlug(slug);
-  useSeo({ title: b ? b.name : 'Not found', description: b ? `${b.short}. ${b.description || ''}`.trim() : 'Not found', path: `/packages/${slug}`, image: b?.cover?.image ? asset(b.cover.image) : undefined });
+  useSeo({ title: b ? b.name : 'Not found', description: b ? `${b.short}. ${b.description || ''}`.trim() : 'Not found', path: `/packages/${slug}`, image: b?.cover?.image ? asset(b.cover.image) : b ? showcaseOf(b)?.image : undefined });
   if (!b) return <NotFound />;
   const price = bundlePrice(b);
   const open = b.status === 'available';
@@ -114,11 +134,18 @@ export function BundlePage() {
   const names = bundleItemNames(b);
   const extras = open ? bundleExtras(b) : [];
   const others = shopBundles().filter((x) => x.slug !== b.slug);
+  const show = shownShowcase(b);
+  const theme = show?.theme ?? NEUTRAL;
 
   return (
     <>
       <section className="container-x grid gap-10 pt-8 pb-16 lg:grid-cols-12 lg:gap-14 lg:pt-12">
-        <div className="lg:col-span-6"><Cover b={b} big /></div>
+        <div className="lg:col-span-6">
+          <div className="lg:sticky lg:top-24">
+            <Cover b={b} big />
+            {show && <p className="mt-3 text-center text-[0.78rem] text-ink-soft" data-testid="showcase-note">All {b.items.length} items, shown in a sample design. Yours are custom-designed to match the invitation design you choose.</p>}
+          </div>
+        </div>
         <div className="lg:col-span-6">
           <nav aria-label="Breadcrumb" className="text-[0.72rem] uppercase tracking-[0.18em] text-ink-soft">
             <Link to="/products" className="link-u">Products</Link><span className="mx-2">/</span><Link to="/packages" className="link-u">Packages</Link>
@@ -147,13 +174,16 @@ export function BundlePage() {
           )}
 
           <div className="mt-7">
-            <p className="eyebrow">What’s inside · {b.items.length}</p>
+            <p className="eyebrow">What’s inside · {b.items.length} items</p>
             <ul className="mt-3 divide-y divide-line border-y border-line" data-testid="bundle-items">
               {b.items.map((it, n) => {
                 const p = productBySlug(it.product);
                 return (
-                  <li key={n} className="flex items-center justify-between gap-3 py-3 text-[0.95rem]">
-                    <span className="flex items-center gap-3"><Icon.check className="size-4 shrink-0 text-mocha" />{names[n]}</span>
+                  <li key={n} className="flex items-center justify-between gap-3 py-2.5 text-[0.95rem]">
+                    <span className="flex items-center gap-3.5">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full" style={{ background: theme.tint, color: theme.ink }}><ItemIcon slug={it.product} kind={p?.kind} /></span>
+                      {names[n]}
+                    </span>
                     {p && (p.kind === 'invitation' ? <Link to={productPath(p)} className="link-u shrink-0 text-[0.72rem] uppercase tracking-[0.16em] text-ink-soft" aria-label={`See ${p.name} designs`}>See designs</Link>
                       : designsOf(p).length > 0 && !picksDesign(p) ? <Link to={productPath(p)} className="link-u shrink-0 text-[0.72rem] uppercase tracking-[0.16em] text-ink-soft" aria-label={`See ${p.name} samples`}>Samples</Link> : null)}
                   </li>

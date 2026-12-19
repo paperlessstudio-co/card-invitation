@@ -180,7 +180,13 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   `cart.input.design`, `orders.design_code`; package `products` never gets card production). **D3** "Editable Canva
   templates only" replaces "Other products only". Extras already in the package are refused (no double charge).
   Never change the owner's packages, prices or inclusions.
-* Tests: `npm run test:products` (205 checks), `npm run test:cart` (cart, packages, design-first, Canva privacy, item stages, phone form).
+* **Package showcases (owner, 2026-12-19):** one mockup picture per package A–E (all items together, each in its own
+  theme: A blush floral, B sage, C dusty blue, D burgundy/gold, E pastel birthday), the owner's own images converted
+  without cropping to `public/brand/packages/<slug>.webp` (+ `-sm`, 600 px). Mapping by package slug + theme colours in
+  `src/data/showcases.ts`; `Cover` in `src/pages/Packages.tsx` shows the studio's uploaded picture first, else the
+  showcase, else the placeholder. "What's inside" uses themed icons (`src/components/ItemIcon.tsx`). If the owner
+  sends a new showcase, replace the two files (keep the slug names) and update width/height.
+* Tests: `npm run test:products` (227 checks), `npm run test:cart` (cart, packages, design-first, Canva privacy, item stages, phone form).
 
 ## My Checklist (owner, 2026-12-12)
 
