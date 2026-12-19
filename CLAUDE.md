@@ -76,13 +76,27 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   The public website keeps its own cream icon and is not installable.
 * Rules kept: price changes on published designs and standard prices need a confirm (409 `{confirm}` →
   `confirmPrices: true`); payments only counted when the studio confirms them; nothing is messaged automatically.
-* Tests: `npm run test:studio` (catalogue, uploads, publish, promotions ON/OFF, expiry, security, phone layout),
+* Tests: `npm run test:cardfill` (rules), `npm run test:studio` (catalogue, uploads, publish, promotions ON/OFF, expiry, security, phone layout),
   `npm run test:orders`, `npm run test:e2e` (static preview, uses the seed data), `npm run test:push` (encryption).
 
 ## Studio workflow, Custom Orders, AI Studio, Delivery (owner's upgrade brief, 2026-12-19)
 
-* Plan, costs and open decisions for AI generation / editing studio / Drive upload: **docs/AI-STUDIO-PLAN.md**. Only
-  Stage 1 is built; generation is NOT connected, and nothing may claim it is (no fake "AI Generating" states).
+* Plan, costs and decisions: **docs/AI-STUDIO-PLAN.md**. Owner (2026-12-19): **no paid services, no AI** — the order's
+  details go straight into the design's template by rules and the studio checks them. Never claim AI generation.
+* **Production from templates (Stage 2):** `src/order/cardfill.ts` (`TEMPLATES` = designs with a template, now only
+  W04; `fillCard` rules + flags; `cleanCard`; `checkCard`), `cloudflare/production.ts` (schema v6 tables
+  `card_revisions` (never overwritten) and `render_jobs` (unique running job per order); routes
+  `GET/POST /api/admin/orders/:ref/production {action: save|refill|render|publish|cancel}`, `POST …/music`,
+  `GET/POST /api/admin/renderer`, templates for the live preview at `/api/admin/studio-tpl/…` (signed in; the public
+  `/studio-tpl/*` is always 404), renderer API `/api/render/:id/:exp/:sig[/music|/file|/done]` (signed, 3 h)).
+  Templates: `public/studio-tpl/<CODE>/static.html` + `video.html` + `plates/` (from branch
+  `claude/ecstatic-hypatia-ofqc3j`), read `window.ORDER.card` or a base64 `#hash`. Renderer `production/render.mjs`
+  (Playwright + ffmpeg; music = uploaded file or the design's `preview.mp4` audio; video kept under 25 MB), run by
+  GitHub Actions in a private repo (`production/github-workflow.yml`, repository_dispatch with the job link; token in
+  D1 `settings.renderer`). Generated files are kind `gen_draft` / `gen_final` (only the studio sees them) until
+  **Approve & send draft** (copies to `draft` + `markDraftSent`) / **Approve final** (copies to `final`). The final
+  renders the revision of the last sent draft. Stage "Generating Draft" (was "AI Generating Invitation") while a draft
+  job is queued/running. To add a design: build its template like W04, add it to `TEMPLATES`, check stills by eye.
 * Workflow stages: `STANDARD_STAGES` / `CUSTOM_STAGES` / `deriveStage()` / `currentStage()` in `src/order/shared.ts`;
   server `cloudflare/workflow.ts` (`syncStage` after every order change: `orderDetail` covers all admin routes, plus
   submit, Track Order receipt and draft reply; `setStage` = hand-set stage, kept until the derived stage moves on).
@@ -91,7 +105,8 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   status. "AI Generating Invitation" can't be set by hand.
 * `POST /api/admin/orders` = custom order recorded by the studio (`createCustomOrder` in admin.ts; name + Malaysian
   phone required; agreed price → Awaiting Payment / Quotation Approved, else Quotation Pending).
-* Pages: `Studio.tsx` (AI Studio board, standard orders only), `Requests.tsx` (now **Custom Orders**), `Delivery.tsx`.
+* Pages: `Studio.tsx` (AI Studio board, standard orders only, + renderer connection), `Production.tsx` (Card
+  production card on the order page), `Requests.tsx` (now **Custom Orders**), `Delivery.tsx`.
   Menu sections in `AdminPage.tsx`; view ids unchanged. Payment buttons: **Approve payment** / **Reject payment**.
 * The repository is public and old per-order branches hold customer data: see the privacy section of the plan.
 

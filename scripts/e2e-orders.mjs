@@ -45,7 +45,7 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
   const page = await ctx.newPage();
-  const errors = [];
+  const errors = (globalThis.pageErrors = []);
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
   page.on('dialog', (d) => d.accept());
@@ -571,6 +571,7 @@ try {
   if (process.env.SHOTS) { await page.setViewportSize({ width: 390, height: 900 }); await page.waitForTimeout(500); await page.screenshot({ path: process.env.SHOTS + '/stats.png', fullPage: true }); await page.goto(BASE + '/admin?view=reviews', { waitUntil: 'networkidle' }); await page.screenshot({ path: process.env.SHOTS + '/reviews-admin.png', fullPage: true }); await page.setViewportSize({ width: 1280, height: 900 }); }
 
   /* ---------- studio workflow: standard and custom tracks (owner, 2026-12-19) ---------- */
+  let customRef = '';
   console.log('Workflow stages');
   {
     const api = (u, b) => page.evaluate(async ([u, b]) => { const r = await fetch(u, b === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); return { status: r.status, body: await r.json().catch(() => null) }; }, [u, b]);
@@ -604,12 +605,12 @@ try {
     const wd = (await api(`/api/admin/orders/${w}`)).body;
     const times = wd.events.filter((e) => e.kind === 'stage');
     ok(times.length >= 10 && times.every((e) => e.at), `each stage change is in the history with its time (${times.length})`);
-    ok(!wd.events.some((e) => e.value === 'AI Generating Invitation'), 'no AI generation is claimed');
+    ok(!wd.events.some((e) => e.value === 'Generating Draft'), 'no AI generation is claimed');
 
     // Hand-set stage holds until the next real change, and refuses stages of the other track.
     const xs = await stageOf(xref);
     ok((await api(`/api/admin/orders/${xref}/stage`, { stage: 'In Manual Production' })).status === 400, 'a custom-only stage is refused on a standard order');
-    ok((await api(`/api/admin/orders/${xref}/stage`, { stage: 'AI Generating Invitation' })).status === 400, '“AI Generating Invitation” can’t be set by hand');
+    ok((await api(`/api/admin/orders/${xref}/stage`, { stage: 'Generating Draft' })).status === 400, '“Generating Draft” can’t be set by hand');
     await api(`/api/admin/orders/${xref}/stage`, { stage: 'Draft Ready', note: 'checking' });
     const xd2 = (await api(`/api/admin/orders/${xref}`)).body.order;
     ok(xd2.stage === 'Draft Ready' && xd2.stage_manual === true, `stage set by hand (${xs} → Draft Ready)`);
@@ -620,6 +621,7 @@ try {
     ok((await api('/api/admin/orders', { you: { name: 'X', phone: '12' }, pkg: 'video' })).status === 422, 'recording a custom order needs a name and a Malaysian phone');
     const cr = await api('/api/admin/orders', { you: { name: 'Nurul Custom', phone: '011-2223 3344', threads: 'nurulc' }, pkg: 'video-image', price: '60', custom: { desc: 'Floral arch with our photo' }, ev: { type: 'Aqiqah', main: 'Baby Aisyah' }, needBy: inDays(30) });
     const c = cr.body?.order;
+    customRef = c?.ref;
     ok(cr.status === 200 && c.type === 'custom' && c.source === 'studio' && c.quote_amount === 60 && c.payment_status === 'Awaiting Payment', `custom order ${c?.ref} recorded with agreed price RM60, waiting for payment`);
     ok(c.stage === 'Order Submitted', 'custom order starts at Order Submitted');
     await api(`/api/admin/orders/${c.ref}/payment`, { status: 'confirmed' });
@@ -649,11 +651,11 @@ try {
     ok(await page.getByTestId('workflow').locator('[aria-current=step]').textContent().then((t) => t.includes('Final Files Ready')), 'Workflow card shows the custom track and the current stage');
     await page.goto(BASE + `/admin?view=orders&order=${w}`, { waitUntil: 'networkidle' });
     await page.getByTestId('workflow').waitFor();
-    ok(await page.getByTestId('workflow').locator('li[data-stage="AI Generating Invitation"]').count() === 1 && await page.getByText('Standard catalogue order').isVisible(), 'standard order page shows the standard track');
+    ok(await page.getByTestId('workflow').locator('li[data-stage="Generating Draft"]').count() === 1 && await page.getByText('Standard catalogue order').isVisible(), 'standard order page shows the standard track');
     await page.goto(BASE + '/admin?view=studio', { waitUntil: 'networkidle' });
     await page.getByTestId('studio-board').waitFor();
     const board = await page.getByTestId('studio-board').innerText();
-    ok(!board.includes(c.ref) && await page.getByTestId('engine-status').isVisible(), 'AI Studio: standard orders only, and says honestly that generation is not connected');
+    ok(!board.includes(c.ref) && (await page.getByTestId('engine-status').innerText()).includes('no AI'), 'AI Studio: standard orders only, and says plainly how drafts are made (no AI) and that the renderer isn’t connected');
     await page.goto(BASE + '/admin?view=requests', { waitUntil: 'networkidle' });
     await page.getByTestId('custom-production').waitFor();
     ok((await page.getByTestId('custom-production').innerText()).includes(c.ref), 'Custom Orders → In production lists it under its stage');
@@ -672,12 +674,99 @@ try {
     if (process.env.SHOTS) for (const v of ['studio', 'delivery', 'requests']) { await page.goto(BASE + '/admin?view=' + v, { waitUntil: 'networkidle' }); await page.screenshot({ path: `${process.env.SHOTS}/${v}.png`, fullPage: true }); }
   }
 
+  /* ---------- production from the W04 template: fill → check → draft → approve & send → final (no AI) ---------- */
+  console.log('Production from templates');
+  {
+    const api = (u, b) => page.evaluate(async ([u, b]) => { const r = await fetch(u, b === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); return { status: r.status, body: await r.json().catch(() => null) }; }, [u, b]);
+    const ev = { type: 'Kahwin / Wedding', bride: 'NUR ALIA BINTI AHMAD', groom: 'Muhammad Amir Hakim bin Zainal', main: '', bp: 'Ahmad bin Hassan & Rohana binti Musa', gp: '', date: inDays(45), time: '11.30 am - 4.30 pm', venue: 'Dewan Serbaguna Taman Melati, Jalan Melati 3, 53100 Kuala Lumpur', wording: 'Ali 0123456789, Aminah 0198765432', colours: '', music: '', need: inDays(25) };
+    const draft = await (await fetch(BASE + '/api/orders/draft', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ order: { type: 'catalogue', you: { name: 'Alia Template', phone: '0124445555', email: '', threads: '@aliat' }, design: { code: 'W04', colour: '' }, pkg: 'video-image', addons: [], custom: {}, ev, refs: [] } }) })).json();
+    const up = await (await fetch(BASE + '/api/uploads?kind=receipt', { method: 'POST', body: PNG, headers: { 'x-file-name': 'r.png' } })).json();
+    await fetch(BASE + '/api/orders/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: draft.ref, token: draft.token, receipt: up.id, terms: true }) });
+    const r = draft.ref;
+    let p = (await api(`/api/admin/orders/${r}/production`)).body;
+    ok(p.template?.code === 'W04' && p.rev === 1 && p.template.products.join() === 'card,video', `${r}: W04 template found, card filled from the order form (revision 1)`);
+    ok(p.card.first.name === 'Nur Alia' && p.card.first.bin === 'binti Ahmad' && p.card.second.name === 'Muhammad Amir Hakim' && p.card.monogram.join('') === 'AA', 'names, bin/binti and monogram filled by rules');
+    ok(/^(Ahad|Isnin|Selasa|Rabu|Khamis|Jumaat|Sabtu)$/.test(p.card.day) && p.card.times[0][1] === '11.30 Pagi – 4.30 Petang' && p.card.contacts.length === 2, `Malay day (${p.card.day}), time and contacts filled`);
+    ok(!p.checks.some((f) => f.level === 'missing'), 'nothing missing for this order');
+    ok((await api(`/api/admin/orders/${r}/production`, { action: 'render', mode: 'draft' })).status === 409, 'no draft before the payment is approved');
+    await api(`/api/admin/orders/${r}/payment`, { status: 'confirmed' });
+    p = (await api(`/api/admin/orders/${r}/production`, { action: 'save', card: { ...p.card, hosts: ['', ''] }, note: 'test' })).body;
+    ok(p.rev === 2 && p.checks.some((f) => f.field === 'hosts' && f.level === 'missing'), 'an edit is saved as revision 2; an empty field is flagged');
+    const blocked = await api(`/api/admin/orders/${r}/production`, { action: 'render', mode: 'draft' });
+    ok(blocked.status === 400 && /hosts/i.test(blocked.body.error), 'a draft is refused while something is missing');
+    p = (await api(`/api/admin/orders/${r}/production`, { action: 'save', card: { ...p.card, hosts: ['Ahmad bin Hassan', 'Rohana binti Musa'] } })).body;
+    const again = (await api(`/api/admin/orders/${r}/production`, { action: 'save', card: p.card })).body;
+    ok(p.rev === 3 && again.rev === 3 && again.revisions.length === 3, 'revision 3 saved; saving the same text again adds nothing; earlier revisions kept');
+    p = (await api(`/api/admin/orders/${r}/production`, { action: 'render', mode: 'draft' })).body;
+    const job = p.jobs[0];
+    ok(job.status === 'queued' && job.rev === 3 && job.link, 'Generate draft → job queued from revision 3 (renderer not connected: it waits)');
+    ok((await api(`/api/admin/orders/${r}/production`, { action: 'render', mode: 'draft' })).status === 409, 'a second tap can’t start a second render');
+    ok((await api(`/api/admin/orders/${r}`)).body.order.stage === 'Generating Draft', 'stage: Generating Draft');
+    const bad = job.link.replace(/\/([A-Za-z0-9_-]+)$/, '/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+    ok((await fetch(bad)).status === 410, 'a changed job link is refused');
+    ok((await fetch(BASE + '/studio-tpl/W04/static')).status === 404 && (await fetch(BASE + '/api/admin/studio-tpl/W04/static')).status === 401
+      && (await page.evaluate(async () => (await fetch('/api/admin/studio-tpl/W04/static')).status)) === 200, 'production templates are only served to the signed-in studio');
+
+    // The renderer: the same script GitHub Actions runs (video shortened to 3 seconds for the test).
+    const render = (link) => new Promise((resolve) => { const pr = spawn('node', ['production/render.mjs', link], { cwd: root, env: { ...process.env, PS_RENDER_SECONDS: '3' }, stdio: ['ignore', 'pipe', 'pipe'] }); let out = ''; pr.stdout.on('data', (d) => { out += d; }); pr.stderr.on('data', (d) => { out += d; }); pr.on('close', (code) => resolve({ code, out })); });
+    let rr = await render(job.link);
+    ok(rr.code === 0, `renderer made the draft${rr.code ? ': ' + rr.out.slice(-300) : ''}`);
+    p = (await api(`/api/admin/orders/${r}/production`)).body;
+    const done = p.jobs[0];
+    const d1 = (await api(`/api/admin/orders/${r}`)).body;
+    const gen = d1.files.filter((f) => f.kind === 'gen_draft');
+    ok(done.status === 'done' && gen.map((f) => f.name).sort().join('|') === `DRAFT_${r}_Card Invitation.png|DRAFT_${r}_Video.mp4`, `draft files named DRAFT_${r}_Card Invitation / DRAFT_${r}_Video`);
+    ok(d1.order.stage === 'Draft Ready' && !d1.files.some((f) => f.kind === 'draft'), 'stage Draft Ready; nothing is shown to the customer yet');
+    ok((await fetch(job.link)).status === 409, 'a finished job link can’t be used again');
+    const png = await page.evaluate(async (id) => { const b = new Uint8Array(await (await fetch('/api/admin/files/' + id)).arrayBuffer()); const v = new DataView(b.buffer); return [v.getUint32(16), v.getUint32(20)]; }, gen.find((f) => f.mime === 'image/png').id);
+    ok(png[0] === 1080 && png[1] === 1920, `card is ${png.join('×')}`);
+    const trackBefore = await (await fetch(BASE + '/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: r, phone: '0124445555' }) })).json();
+    ok(!trackBefore.extras?.draft && !JSON.stringify(trackBefore).includes('DRAFT_'), 'Track Order shows no draft before you approve it');
+
+    // UI: the production card on the order page.
+    await page.goto(BASE + `/admin?view=orders&order=${r}`, { waitUntil: 'networkidle' });
+    await page.getByTestId('production').waitFor();
+    const frame = page.frameLocator('[data-testid=production] iframe').first();
+    ok(await seen(frame.getByText('Nur Alia')) , 'live preview shows the real template with the card text');
+    ok(await page.getByTestId('approve-send-draft').isVisible(), 'Approve & send draft is offered for the finished draft');
+    await page.getByTestId('approve-send-draft').click();
+    await page.getByText('Draft approved and shown on Track Order.', { exact: true }).waitFor();
+    const d2 = (await api(`/api/admin/orders/${r}`)).body;
+    ok(d2.order.stage === 'Draft Sent to Customer' && d2.order.progress === 'Awaiting Customer Approval' && d2.files.filter((f) => f.kind === 'draft').length === 2, 'Approve & send draft → draft on Track Order, recorded as sent (the Threads message is still yours to send)');
+    const reply = await fetch(BASE + '/api/track/draft', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: r, phone: '0124445555', action: 'approve' }) });
+    ok(reply.ok && (await api(`/api/admin/orders/${r}`)).body.order.stage === 'Customer Approved Draft', 'customer approves on Track Order → Customer Approved Draft');
+
+    // Final: same revision, no watermark, named <ref>_..._FINAL.
+    p = (await api(`/api/admin/orders/${r}/production`, { action: 'save', card: { ...p.card, venue_short: 'Changed after approval' } })).body;
+    p = (await api(`/api/admin/orders/${r}/production`, { action: 'render', mode: 'final' })).body;
+    ok(p.jobs[0].mode === 'final' && p.jobs[0].rev === 3, 'the final uses the revision the customer approved (3), not a later edit');
+    rr = await render(p.jobs[0].link);
+    ok(rr.code === 0, `renderer made the final${rr.code ? ': ' + rr.out.slice(-300) : ''}`);
+    p = (await api(`/api/admin/orders/${r}/production`)).body;
+    const fin = (await api(`/api/admin/orders/${r}`)).body.files.filter((f) => f.kind === 'gen_final');
+    ok(fin.map((f) => f.name).sort().join('|') === `${r}_Card Invitation_FINAL.png|${r}_Video_FINAL.mp4`, `final files named ${r}_Card Invitation_FINAL / ${r}_Video_FINAL`);
+    const diff = await page.evaluate(async ([a, b]) => {
+      const img = async (id) => { const bm = await createImageBitmap(await (await fetch('/api/admin/files/' + id)).blob()); const c = new OffscreenCanvas(bm.width, bm.height); const x = c.getContext('2d'); x.drawImage(bm, 0, 0); return x.getImageData(0, 0, bm.width, bm.height).data; };
+      const [x, y] = [await img(a), await img(b)]; let top = 0, bottom = 0;
+      for (let i = 0; i < x.length; i += 4) { if (Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]) > 30) { if (i / 4 / 1080 < 1800) top++; else bottom++; } }
+      return { top, bottom };
+    }, [gen.find((f) => f.mime === 'image/png').id, fin.find((f) => f.mime === 'image/png').id]);
+    ok(diff.top === 0 && diff.bottom > 100, `draft and final cards are identical except the DRAFT mark at the bottom (${diff.bottom} px differ there, ${diff.top} elsewhere)`);
+    ok((await api(`/api/admin/orders/${r}`)).body.order.stage === 'Final Files Generated', 'stage: Final Files Generated');
+    await api(`/api/admin/orders/${r}/production`, { action: 'publish', job: p.jobs[0].id });
+    ok((await api(`/api/admin/orders/${r}`)).body.files.filter((f) => f.kind === 'final').length === 2, 'Approve final → the order’s final files');
+    ok((await api(`/api/admin/orders/${r}/production`, { action: 'publish', job: p.jobs[0].id })).status === 409, 'approving twice is refused');
+    ok((await api(`/api/admin/orders/${customRef}/production`)).body.template === null, 'custom orders never get a template (made by hand)');
+    if (process.env.SHOTS) { await page.goto(BASE + `/admin?view=orders&order=${r}`, { waitUntil: 'networkidle' }); await page.getByTestId('production').waitFor(); await page.waitForTimeout(1200); await page.getByTestId('production').screenshot({ path: process.env.SHOTS + '/production.png' }); }
+  }
+
   ok(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await browser.close();
 } catch (e) {
   failures++;
   console.error(e);
   console.error('\n--- server log ---\n' + log.slice(-3000));
+  if (globalThis.pageErrors?.length) console.error('\n--- page errors ---\n' + globalThis.pageErrors.join('\n'));
   // Show what was on screen when it stopped.
   for (const c of browser?.contexts() ?? []) for (const p of c.pages()) console.error('\n--- page', p.url(), '---\n', (await p.locator('main, body').first().innerText().catch(() => '')).slice(0, 1500));
 } finally {

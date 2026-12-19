@@ -1,10 +1,11 @@
 // Orders: the list (search, filters, sort) and one order's page (details, payment, progress, revisions, delivery,
 // files, messages, history). Nothing here sends anything to the customer: messages are copied and sent on Threads.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { collections } from '../data/collections';
 import { cx } from '../lib/util';
-import { ApiError, fileSize } from '../order/api';
+import { ApiError, fileSize, get } from '../order/api';
+import { ProductionCard } from './Production';
 import { CANCELLED_STAGE, CUSTOMER_STAGE, EVENT_TYPES, PAYMENT, PROGRESS, REQUEST_STATUSES, isCoupleEvent, stagesFor, type Progress } from '../order/shared';
 import { GUEST_TEMPLATES, fillTemplate, guestValues, type Template } from '../order/templates';
 import { Card, CopyBtn, Empty, Input, Loading, PageHead, Pill, Select, Sheet, StatusPill, Tabs, TextArea, day, dayLong, rm, todayMyt, useApi, useSend, useToast, when } from './kit';
@@ -135,6 +136,7 @@ function OrderPage({ ref_, onBack }: { ref_: string; onBack: () => void }) {
   const [edit, setEdit] = useState(false);
   const send = useSend();
   useEffect(() => { if (loaded) setD(loaded); }, [loaded]);
+  const reload = useCallback(() => { get<OrderDetail>(`/api/admin/orders/${encodeURIComponent(ref_)}`).then(setD).catch(() => {}); }, [ref_]);
   const act: Act = async (path, body, done) => { const r = await send<OrderDetail>(`/api/admin/orders/${ref_}/${path}`, body as Record<string, unknown>, done); if (r) setD(r); return !!r; };
 
   const back = <button type="button" onClick={onBack} className="sm-btn sm-btn-soft sm-btn-sm mb-3">← All orders</button>;
@@ -180,6 +182,7 @@ function OrderPage({ ref_, onBack }: { ref_: string; onBack: () => void }) {
               `Event: ${ev.type}`, isCoupleEvent(ev.type) ? `Bride: ${ev.bride}${ev.bp ? ` (${ev.bp})` : ''}\nGroom: ${ev.groom}${ev.gp ? ` (${ev.gp})` : ''}` : `Name: ${ev.main}`,
               `Date: ${day(ev.date)}`, `Time: ${ev.time}`, `Venue: ${ev.venue}`, ev.wording && `Wording:\n${ev.wording}`, ev.colours && `Colours: ${ev.colours}`, ev.music && `Music: ${ev.music}`, `Needed by: ${day(o.need_by)}`].filter(Boolean).join('\n')} />
           </Card>
+          {!custom && <ProductionCard ref_={o.ref} onOrderChanged={reload} />}
           <FilesCard d={d} setD={setD} />
           <DeliveryCard d={d} act={act} />
           <HistoryCard d={d} act={act} />
@@ -300,7 +303,7 @@ function WorkflowCard({ d, act }: { d: OrderDetail; act: Act }) {
   const idx = stages.indexOf(current);
   const [pick, setPick] = useState('');
   const [note, setNote] = useState('');
-  const manualOptions = stages.filter((s) => s !== 'AI Generating Invitation');
+  const manualOptions = stages.filter((s) => s !== 'Generating Draft');
   return (
     <Card title="Workflow" className="!border-taupe" action={<Pill tone={current === CANCELLED_STAGE ? 'bad' : 'dark'} className="!text-[0.78rem]">{current || '—'}</Pill>}>
       <ol className="grid gap-1 text-[0.88rem]" data-testid="workflow">
@@ -402,7 +405,7 @@ function FilesCard({ d, setD }: { d: OrderDetail; setD: (x: OrderDetail) => void
   const [busy, setBusy] = useState('');
   const inp = useRef<HTMLInputElement>(null);
   const kind = useRef<'draft' | 'final'>('draft');
-  const groups: [string, string][] = [['receipt', 'Payment receipts'], ['reference', 'Customer’s reference pictures'], ['draft', 'Drafts'], ['final', 'Final files']];
+  const groups: [string, string][] = [['receipt', 'Payment receipts'], ['reference', 'Customer’s reference pictures'], ['gen_draft', 'Generated drafts (only you see these until you approve them)'], ['draft', 'Drafts (shown on Track Order)'], ['gen_final', 'Generated finals (waiting for your approval)'], ['final', 'Final files'], ['music', 'Music for the video']];
   const upload = async (file?: File) => {
     if (!file) return;
     if (file.size > 25 * 1024 * 1024) { toast('This file is larger than 25 MB. Put it on Google Drive and save the link under Delivery.', 'bad'); return; }

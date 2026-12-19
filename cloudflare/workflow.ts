@@ -11,24 +11,30 @@ type Row = Record<string, any>;
 /** Draft and final file counts per order (one query for many orders). */
 export async function fileCounts(env: Env, refs?: string[]) {
   const rows = refs && refs.length === 1
-    ? await env.DB.prepare(`SELECT ref, kind, COUNT(*) AS n FROM files WHERE ref = ? AND kind IN ('draft', 'final') GROUP BY ref, kind`).bind(refs[0]).all<Row>()
-    : await env.DB.prepare(`SELECT ref, kind, COUNT(*) AS n FROM files WHERE ref IS NOT NULL AND kind IN ('draft', 'final') GROUP BY ref, kind`).all<Row>();
-  const m = new Map<string, { drafts: number; finals: number }>();
+    ? await env.DB.prepare(`SELECT ref, kind, COUNT(*) AS n FROM files WHERE ref = ? AND kind IN ('draft', 'final', 'gen_draft', 'gen_final') GROUP BY ref, kind`).bind(refs[0]).all<Row>()
+    : await env.DB.prepare(`SELECT ref, kind, COUNT(*) AS n FROM files WHERE ref IS NOT NULL AND kind IN ('draft', 'final', 'gen_draft', 'gen_final') GROUP BY ref, kind`).all<Row>();
+  const m = new Map<string, { drafts: number; finals: number; generating?: boolean }>();
   for (const r of rows.results) {
     const c = m.get(r.ref) ?? { drafts: 0, finals: 0 };
-    if (r.kind === 'draft') c.drafts = r.n; else c.finals = r.n;
+    // Generated drafts/finals waiting for the studio's review count too (see cloudflare/production.ts).
+    if (r.kind === 'draft' || r.kind === 'gen_draft') c.drafts += r.n; else c.finals += r.n;
     m.set(r.ref, c);
   }
+  // Drafts being made from a production template (render_jobs, schema v6).
+  const jobs = refs && refs.length === 1
+    ? await env.DB.prepare(`SELECT ref FROM render_jobs WHERE ref = ? AND mode = 'draft' AND status IN ('queued', 'generating')`).bind(refs[0]).all<Row>()
+    : await env.DB.prepare(`SELECT ref FROM render_jobs WHERE mode = 'draft' AND status IN ('queued', 'generating')`).all<Row>();
+  for (const r of jobs.results) m.set(r.ref, { ...(m.get(r.ref) ?? { drafts: 0, finals: 0 }), generating: true });
   return m;
 }
 
 const parse = (s: unknown, fallback: unknown) => { try { return typeof s === 'string' ? JSON.parse(s) : s ?? fallback; } catch { return fallback; } };
 
 /** The derived stage of an order row (as stored in D1) and the stage shown to the studio. */
-export function stageOf(o: Row, files: { drafts: number; finals: number } | undefined) {
+export function stageOf(o: Row, files: { drafts: number; finals: number; generating?: boolean } | undefined) {
   const derived = deriveStage({
     type: o.type, progress: o.progress, payment_status: o.payment_status, approval_status: o.approval_status, final_approved_at: o.final_approved_at,
-    revisions_used: o.revisions_used, delivery: parse(o.delivery, {}), drafts: files?.drafts ?? 0, finals: files?.finals ?? 0,
+    revisions_used: o.revisions_used, delivery: parse(o.delivery, {}), drafts: files?.drafts ?? 0, finals: files?.finals ?? 0, generating: !!files?.generating,
   });
   return { derived, stage: currentStage(derived, o.stage_manual, o.stage_manual_base) };
 }
@@ -64,7 +70,7 @@ export async function setStage(req: Request, env: Env, ref: string) {
   const note = typeof body.note === 'string' ? body.note.trim().slice(0, 500) : '';
   if (wanted && !stagesFor(o.type).includes(wanted)) throw new HttpError(400, 'That stage doesn’t belong to this kind of order.');
   if (o.progress === 'Cancelled' && wanted) throw new HttpError(409, 'This order is cancelled.');
-  if (wanted === 'AI Generating Invitation') throw new HttpError(400, 'This stage is only set by the AI generation itself.');
+  if (wanted === 'Generating Draft') throw new HttpError(400, 'This stage is only set while a draft is being generated.');
   const { derived } = stageOf(o, (await fileCounts(env, [ref])).get(ref));
   const before = o.stage ?? derived;
   const after = wanted || derived;

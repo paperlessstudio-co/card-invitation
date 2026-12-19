@@ -2,19 +2,22 @@
 // "waiting for generation" to "ready to deliver". Custom orders are never shown here (they are made by hand, see
 // Custom Orders). Each card opens the order's workspace (customer, payment, design, files, revisions, delivery).
 //
-// The automatic draft generator is not connected yet: until it is, this board shows the honest state and drafts are
-// made as before and uploaded under the order's Files → + Draft. Nothing here pretends to generate anything.
+// Drafts are generated from each design's production template, filled from the order form by rules (no AI; see
+// cloudflare/production.ts). Designs without a template are made by hand and uploaded under Files → + Draft, as
+// before. The renderer (GitHub Actions) is connected once here; until then jobs wait in the queue and say so.
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Empty, Loading, PageHead, Pill, Stat, day, todayMyt, useApi } from './kit';
+import { TEMPLATES } from '../order/cardfill';
+import { Empty, Input, Loading, PageHead, Pill, Stat, day, todayMyt, useApi, useSend } from './kit';
 import type { OrderRow } from './types';
 
 const LANES: { id: string; title: string; hint: string; stages: string[] }[] = [
-  { id: 'waiting', title: 'Waiting for generation', hint: 'Payment approved. Make the first draft and upload it under Files → + Draft.', stages: ['Payment Approved'] },
-  { id: 'generating', title: 'Generating now', hint: 'Drafts being generated.', stages: ['AI Generating Invitation'] },
-  { id: 'review', title: 'Drafts waiting for your review', hint: 'Check the draft, then Draft, approval & revisions → Mark draft sent.', stages: ['Draft Ready'] },
+  { id: 'waiting', title: 'Waiting for a draft', hint: 'Payment approved. Designs with a template: open the order → Card production → Generate draft. Others: make the draft and upload it under Files → + Draft.', stages: ['Payment Approved'] },
+  { id: 'generating', title: 'Generating now', hint: 'Drafts being made from the template (waiting for the renderer, or rendering).', stages: ['Generating Draft'] },
+  { id: 'review', title: 'Drafts waiting for your review', hint: 'Check the draft, then Approve & send draft (generated) or Mark draft sent (uploaded by hand).', stages: ['Draft Ready'] },
   { id: 'revision', title: 'Revisions to make', hint: 'The customer asked for changes. Upload the revised draft, then Sent an updated draft.', stages: ['Revision Requested'] },
   { id: 'customer', title: 'With the customer', hint: 'Waiting for the customer’s reply (24 hours).', stages: ['Draft Sent to Customer', 'Revised Draft Sent'] },
-  { id: 'final', title: 'Final files waiting', hint: 'The customer approved. Prepare the final files without watermark and upload them under Files → + Final.', stages: ['Customer Approved Draft'] },
+  { id: 'final', title: 'Final files waiting', hint: 'The customer approved. Generate final (no watermark) and Approve final, or upload the final files under Files → + Final.', stages: ['Customer Approved Draft'] },
   { id: 'deliver', title: 'Ready to deliver', hint: 'Final files are in. Add the Google Drive link and deliver (Delivery Management).', stages: ['Final Files Generated', 'Google Drive Link Added'] },
 ];
 
@@ -30,9 +33,7 @@ export default function Studio() {
   return (
     <>
       {head}
-      <div className="mb-5 rounded-2xl border border-[#e2c98f] bg-[#fbf3e2] p-4 text-[0.9rem] text-[#5f4510]" data-testid="engine-status">
-        <p><b className="font-medium">Automatic draft generation is not connected yet.</b> It needs a production template for each catalogue design and a rendering service; the setup plan and costs are in <code>docs/AI-STUDIO-PLAN.md</code>. Until then this board tracks every standard order through production, and drafts and final files are uploaded on each order (Files → + Draft / + Final).</p>
-      </div>
+      <Engine />
       <div className="mb-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <Stat label="Waiting for a draft" value={lane('waiting').length} tone={lane('waiting').length ? 'warn' : undefined} />
         <Stat label="Drafts to review" value={lane('review').length} />
@@ -40,7 +41,7 @@ export default function Studio() {
         <Stat label="Finals waiting" value={lane('final').length} />
       </div>
       <div className="grid gap-6" data-testid="studio-board">
-        {LANES.filter((l) => l.id !== 'generating').map((l) => {
+        {LANES.map((l) => {
           const list = lane(l.id);
           return (
             <section key={l.id} data-lane={l.id}>
@@ -73,5 +74,39 @@ export default function Studio() {
         })}
       </div>
     </>
+  );
+}
+
+/** Which designs can be generated, and the renderer connection (one-time set-up). */
+function Engine() {
+  const { data, setData } = useApi<{ connected: boolean; repo: string | null }>('/api/admin/renderer');
+  const send = useSend();
+  const [repo, setRepo] = useState('');
+  const [token, setToken] = useState('');
+  const [busy, setBusy] = useState(false);
+  const codes = Object.keys(TEMPLATES);
+  const save = async (body: Record<string, unknown>, done: string) => {
+    setBusy(true);
+    const r = await send<{ connected: boolean; repo: string | null }>('/api/admin/renderer', body, done);
+    setBusy(false);
+    if (r) { setData(r); setToken(''); }
+  };
+  return (
+    <div className={`mb-5 rounded-2xl border p-4 text-[0.9rem] ${data?.connected ? 'border-line bg-paper' : 'border-[#e2c98f] bg-[#fbf3e2] text-[#5f4510]'}`} data-testid="engine-status">
+      <p><b className="font-medium">Drafts from design templates (no AI):</b> {codes.join(', ')}. The card text is filled from the order form and you check it before anything is made. Other designs: make the draft by hand and upload it on the order.</p>
+      {data && (data.connected
+        ? <p className="mt-2">Renderer connected: <b className="font-medium">{data.repo}</b>. <button type="button" className="underline underline-offset-4" disabled={busy} onClick={() => window.confirm('Disconnect the renderer? Drafts will wait in the queue until it is connected again.') && save({ disconnect: true }, 'Renderer disconnected.')}>Disconnect</button></p>
+        : (
+          <details className="mt-2">
+            <summary className="cursor-pointer"><b className="font-medium">The renderer isn’t connected yet</b>: generated drafts wait in the queue. Connect it (one-time set-up)</summary>
+            <p className="mt-2 text-[0.84rem]">Follow docs/AI-STUDIO-PLAN.md → “Connect the renderer”: a private GitHub repository with the render workflow, and a fine-grained token that may start it (Actions: read and write, only that repository).</p>
+            <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+              <Input label="Repository (owner/name)" value={repo} onChange={setRepo} placeholder="paperlessstudio-co/studio-renderer" />
+              <Input label="Token" type="password" value={token} onChange={setToken} placeholder="github_pat_…" />
+              <button type="button" className="sm-btn sm-btn-primary" disabled={busy || !repo || !token} onClick={() => save({ repo, token }, 'Renderer connected.')}>{busy ? 'Checking…' : 'Connect'}</button>
+            </div>
+          </details>
+        ))}
+    </div>
   );
 }

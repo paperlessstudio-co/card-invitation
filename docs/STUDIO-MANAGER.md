@@ -33,6 +33,15 @@ revision or the approval, upload final files, save the Drive link and deliver. *
 to (e.g. *Awaiting Customer Information* on a custom order); it stays until the next of those changes. Customers
 don't see it. Automatic AI drafts are not switched on yet: see docs/AI-STUDIO-PLAN.md.
 
+### Card production (designs with a template: W04 for now)
+On the order page, **Card production** shows the card filled from the order form (no AI) and a live preview of the
+card and video. Lines marked **Missing** or **Check** need your eye (e.g. bin/binti, no contact numbers, only the
+groom's parents). Edit the text, **Save as new revision** (every version is kept), upload the customer's song if they
+chose one, then **Generate draft**. When it says *Ready to review*, open the card and video, then **Approve & send
+draft**: the draft appears on the customer's Track Order and is recorded as sent. Send them the Threads message
+yourself (Messages). After they approve, **Generate final** (no watermark) and **Approve final**.
+The renderer is connected once on the AI Studio page (see docs/AI-STUDIO-PLAN.md → Connect the renderer).
+
 ### Approve or reject a payment
 **Approve payment** only after the money is in your account. **Reject payment** asks why (wrong amount, not
 received, unreadable receipt) and lets the customer upload a new receipt on Track Order.

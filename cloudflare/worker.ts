@@ -11,6 +11,7 @@ import { recordStats, statsReport, trimStats } from './stats';
 import { approveQuote, saveDraft, submit, track, trackDocument, trackDocumentFile, trackReceipt, upload } from './orders';
 import { addFileDeletionTasks, addTask, listTasks, openFileDeletionTasks, taskAction } from './checklist';
 import { setStage } from './workflow';
+import { TEMPLATE_PREFIX, production, serveTemplate, productionAction, renderApi, rendererInfo, saveRenderer, uploadMusic } from './production';
 import { notifyStudio, pushInfo, pushSubscribe, pushTest, pushUnsubscribe } from './push';
 import {
   activity, addExpense, createCustomOrder, autoCancelUnpaid, backupNow, downloadBackup, listBackups, monthlyBackup, morningSummary, setAutoCancel, approveQuoteAsAdmin, deleteExpense, orderDocument, unfinishedAction, exportCsv, file, finance, getTemplates, listCustomers, listOrders, logMessage, login, logout,
@@ -25,8 +26,11 @@ import {
 async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Promise<Response> {
   const p = url.pathname, m = req.method;
   if (!env.DB || !env.FILES) throw new HttpError(503, 'Online ordering isn’t switched on yet. Please message us on Threads @paperlessstudio.co.');
-  if (m !== 'GET' && m !== 'HEAD') checkSameSite(req, url);
   await ensureSchema(env);
+  // The renderer (GitHub Actions or a computer) works through signed job links, from outside the website.
+  let rj: RegExpExecArray | null;
+  if ((rj = /^\/api\/render\/([A-Za-z0-9_-]{16})\/(\d{9,11})\/([A-Za-z0-9_-]{20,64})(?:\/(music|file|done))?$/.exec(p))) return renderApi(req, env, url, rj[1], rj[2], rj[3], rj[4], ctx);
+  if (m !== 'GET' && m !== 'HEAD') checkSameSite(req, url);
 
   // Customer
   if (m === 'GET' && p === '/api/catalogue') return catalogueApi(env);
@@ -68,6 +72,9 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
     if (m === 'POST' && p === '/api/admin/push/unsubscribe') return pushUnsubscribe(req, env);
     if (m === 'POST' && p === '/api/admin/push/test') return pushTest(env);
     if (m === 'POST' && p === '/api/admin/settings/auto-cancel') return setAutoCancel(req, env);
+    if (m === 'GET' && p.startsWith('/api/admin' + TEMPLATE_PREFIX)) return serveTemplate(req, env, url);
+    if (m === 'GET' && p === '/api/admin/renderer') return rendererInfo(env);
+    if (m === 'POST' && p === '/api/admin/renderer') return saveRenderer(req, env);
     if (m === 'GET' && p === '/api/admin/checklist') return listTasks(env);
     if (m === 'GET' && p === '/api/admin/reviews') return listReviews(env);
     if (m === 'POST' && p === '/api/admin/reviews') return addReview(req, env);
@@ -115,6 +122,9 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
       if (m === 'POST' && action === 'quote') return setQuote(req, env, ref);
       if (m === 'POST' && action === 'quote-approve') return approveQuoteAsAdmin(env, ref);
       if (m === 'GET' && (action === 'receipt' || action === 'quotation')) return orderDocument(env, ref, action, url);
+      if (m === 'GET' && action === 'production') return production(env, ref, url.origin);
+      if (m === 'POST' && action === 'production') return productionAction(req, env, ref, url, ctx);
+      if (m === 'POST' && action === 'music') return uploadMusic(req, env, ref, url);
     }
   }
   throw new HttpError(404, 'Not found.');
@@ -165,6 +175,9 @@ export default {
       try { return await api(req, env, url, ctx); } catch (e) { return errorResponse(e); }
     }
     if (url.pathname.startsWith('/media/')) return serveMedia(req, env, url);
+    // Production templates are never public: the studio's live preview reads them through /api/admin/studio-tpl/
+    // (signed in), and the renderer uses the files in the repository.
+    if (url.pathname.startsWith(TEMPLATE_PREFIX)) return new Response('Not found', { status: 404 });
     if (url.pathname.endsWith('.mp4')) return serveVideo(req, env);
     try {
       if (url.pathname === '/sitemap.xml' && env.DB) { await ensureSchema(env); return await sitemap(env, url); }

@@ -1,5 +1,9 @@
 # AI Studio: plan, costs and decisions (2026-12-19)
 
+**Owner's decisions (2026-12-19):** no paid services; no AI: the order's details go straight into the design's
+template (rules), the studio checks them; renderer on GitHub Actions in a separate private repository; W04 first,
+then W05, W06, E06, E03; Google Drive automatic upload later.
+
 The owner asked for automatic draft generation for **standard catalogue orders**, an editing studio, final rendering
 without watermark and Google Drive delivery. Custom orders stay manual. This file explains what is built, what is
 proposed, what it costs, and what needs the owner's decision before the bigger changes start.
@@ -18,6 +22,38 @@ proposed, what it costs, and what needs the owner's decision before the bigger c
 
 Tests: `npm run test:orders` (181 checks, incl. every stage of both tracks, hand-set stages, recording a custom order,
 the new pages), `npm run test:studio`, `npm run test:e2e`, `npm run check`.
+
+## 1b. Built and tested: drafts and finals from the W04 template (Stage 2, no AI, no cost)
+
+* **Card production** card on every standard order whose design has a template (now W04): the card text is filled
+  from the order form by rules (`src/order/cardfill.ts`: bin/binti, short names, monogram, Malay day/month, time in
+  Malay, venue lines, contact numbers found in the wording), with **flags** for anything missing or doubtful (never
+  guessed). Live preview of the real template (card + video) while typing. Every save is a new **revision**; nothing
+  is overwritten. Music: upload the customer's song (MP3/M4A/WAV) or the design's own music is used.
+* **Generate draft** (paid orders only, nothing missing) → render job (one at a time per order) → the renderer makes
+  `DRAFT_<ref>_Card Invitation.png` / `DRAFT_<ref>_Video.mp4` with the small `DRAFT • paperlessstudio.co` mark →
+  **only you** see them (Files → Generated drafts) → **Approve & send draft** shows them on Track Order and records the
+  draft as sent (you still send the Threads message yourself).
+* After the customer approves: **Generate final** (same revision the customer approved, no watermark) →
+  `<ref>_Card Invitation_FINAL.png` / `<ref>_Video_FINAL.mp4` → **Approve final** → the order's final files.
+* Renderer: `production/render.mjs` (Chrome + ffmpeg). Tested here: the full 41.9 s W04 video renders in about
+  2 minutes, 10 MB, 1080×1920 with music. Draft and final cards are identical except the DRAFT mark.
+* Tests: `npm run test:cardfill`, and the "Production from templates" section of `npm run test:orders` (fill, flags,
+  revisions, duplicate protection, signed links, the real renderer, Approve & send, customer approval, final).
+
+## Connect the renderer (one-time, free)
+
+Until this is done, generated drafts wait in the queue (the order page says so), and a job can be run by hand with
+`node production/render.mjs "<job link>"` (Card production → Run it on a computer → Copy job link).
+
+1. **Private repository:** create `studio-renderer` (private) under the same GitHub account/organisation.
+2. Add the file `.github/workflows/render.yml` with the content of `production/github-workflow.yml`.
+3. **Token:** GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token. Repository access:
+   only `studio-renderer`. Permissions: **Contents: Read and write** (needed to start a workflow by
+   repository_dispatch). Expiry: up to one year (put a reminder to renew it).
+4. Studio Manager → **AI Studio** → "Connect it" → repository `owner/studio-renderer` + the token → **Connect** (it
+   checks the token before saving; the token is stored in the database, never in the code).
+5. Test with one order: Generate draft → about 3–5 minutes on GitHub → "Ready to review".
 
 ## 2. Why "AI" here must not mean an image generator
 

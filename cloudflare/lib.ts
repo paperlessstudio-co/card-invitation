@@ -129,6 +129,7 @@ export async function ensureSchema(env: Env) {
   if (v < 3) await migrateV3(env);
   if (v < 4) await migrateV4(env);
   if (v < 5) await migrateV5(env);
+  if (v < 6) await migrateV6(env);
   schemaReady = true;
 }
 
@@ -192,6 +193,25 @@ async function migrateV4(env: Env) {
 async function migrateV5(env: Env) {
   await addOrderColumns(env, [['stage', 'TEXT'], ['stage_manual', 'TEXT'], ['stage_manual_base', 'TEXT'], ['source', "TEXT NOT NULL DEFAULT 'website'"]]);
   await env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '5')`).run();
+}
+
+/**
+ * Schema version 6 (2026-12-19): production from design templates (no AI). card_revisions = every saved version of
+ * an order's card text (never overwritten); render_jobs = draft/final renders (at most one running per order, so a
+ * double tap can't start two). Only adds tables.
+ */
+async function migrateV6(env: Env) {
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS card_revisions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, ref TEXT NOT NULL, rev INTEGER NOT NULL, card TEXT NOT NULL, flags TEXT,
+      note TEXT, by TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE (ref, rev))`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS render_jobs (
+      id TEXT PRIMARY KEY, ref TEXT NOT NULL, rev INTEGER NOT NULL, mode TEXT NOT NULL, products TEXT NOT NULL,
+      status TEXT NOT NULL, error TEXT, files TEXT, published_at TEXT, created_at TEXT NOT NULL, started_at TEXT, finished_at TEXT)`),
+    env.DB.prepare(`CREATE INDEX IF NOT EXISTS render_jobs_ref ON render_jobs (ref)`),
+    env.DB.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS render_jobs_running ON render_jobs (ref) WHERE status IN ('queued', 'generating')`),
+    env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '6')`),
+  ]);
 }
 
 /** Records a studio action in the activity log. */

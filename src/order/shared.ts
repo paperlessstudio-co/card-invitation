@@ -260,7 +260,7 @@ export const REF_PATTERN = /^PS-[2-9A-HJKMNP-Z]{6}$/;
  * a hand-set stage holds until the next real change on the order. Customers never see it: Track Order keeps showing
  * the customer-facing `progress` (CUSTOMER_STAGE).
  */
-export const STANDARD_STAGES = ['Order Submitted', 'Payment Pending Verification', 'Payment Approved', 'AI Generating Invitation', 'Draft Ready',
+export const STANDARD_STAGES = ['Order Submitted', 'Payment Pending Verification', 'Payment Approved', 'Generating Draft', 'Draft Ready',
   'Draft Sent to Customer', 'Revision Requested', 'Revised Draft Sent', 'Customer Approved Draft', 'Final Files Generated', 'Google Drive Link Added',
   'Delivered / Completed'] as const;
 export const CUSTOM_STAGES = ['Order Submitted', 'Payment Pending Verification', 'Payment Approved', 'Awaiting Customer Information', 'In Manual Production',
@@ -274,6 +274,8 @@ export interface StageFacts {
   revisions_used?: number | null; delivery?: { status?: string; links?: Record<string, string> } | null;
   /** Draft / final files uploaded (or generated) for the order. */
   drafts: number; finals: number;
+  /** A draft is being made from the design's production template right now. */
+  generating?: boolean;
 }
 
 /** The workflow stage that follows from the order's facts. */
@@ -290,6 +292,7 @@ export function deriveStage(o: StageFacts): string {
   if (o.progress === 'Revision' || o.approval_status === 'Revision requested') return 'Revision Requested';
   if (o.progress === 'Awaiting Customer Approval' || o.progress === 'Draft Sent') return !custom && (o.revisions_used ?? 0) > 0 ? 'Revised Draft Sent' : 'Draft Sent to Customer';
   if (o.payment_status === PAYMENT.confirmed || o.progress === 'Payment Confirmed' || o.progress === 'In Design') {
+    if (o.generating) return 'Generating Draft';
     if (o.drafts > 0) return 'Draft Ready';
     if (custom && o.progress === 'In Design') return 'In Manual Production';
     return 'Payment Approved';

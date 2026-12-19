@@ -85,7 +85,7 @@ export async function listOrders(env: Env) {
   return json({ orders: rows.results.map((r) => listRow(r, paid.get(r.ref) ?? 0, files.get(r.ref))) });
 }
 
-async function getOrder(env: Env, ref: string) {
+export async function getOrder(env: Env, ref: string) {
   if (!REF_PATTERN.test(ref)) throw new HttpError(404, 'Order not found.');
   const o = await env.DB.prepare(`SELECT * FROM orders WHERE ref = ? AND state = 'submitted'`).bind(ref).first<Row>();
   if (!o) throw new HttpError(404, 'Order not found.');
@@ -346,6 +346,14 @@ export async function setDetails(req: Request, env: Env, ref: string) {
   return orderDetail(env, ref);
 }
 
+/** Records that the studio sent the (updated) draft: the customer's 24 hours to reply on Track Order start now. */
+export async function markDraftSent(env: Env, o: Row, now = nowIso()) {
+  // draft_round_at: when this draft was sent (the customer's 24 hours to reply on Track Order start then).
+  await env.DB.prepare(`UPDATE orders SET draft_sent_at = ?, draft_round_at = ?, approval_status = 'Awaiting approval', final_approved_at = NULL, progress = CASE WHEN progress IN ('Payment Confirmed', 'In Design', 'Revision', 'Draft Sent') THEN 'Awaiting Customer Approval' ELSE progress END, updated_at = ? WHERE ref = ?`)
+    .bind(o.draft_sent_at ?? now, now, now, o.ref).run();
+  return o.draft_sent_at ? 'Updated draft sent to the customer' : 'First draft sent to the customer';
+}
+
 /**
  * POST /api/admin/orders/:ref/revision { action, text?, on? }
  * Tracks the studio's process: draft first → customer approval → 2 minor revisions → final delivery.
@@ -359,10 +367,7 @@ export async function setRevision(req: Request, env: Env, ref: string) {
   let msg = '';
   switch (body.action) {
     case 'draft-sent':
-      // draft_round_at: when this draft was sent (the customer's 24 hours to reply on Track Order start then).
-      await env.DB.prepare(`UPDATE orders SET draft_sent_at = ?, draft_round_at = ?, approval_status = 'Awaiting approval', final_approved_at = NULL, progress = CASE WHEN progress IN ('Payment Confirmed', 'In Design', 'Revision', 'Draft Sent') THEN 'Awaiting Customer Approval' ELSE progress END, updated_at = ? WHERE ref = ?`)
-        .bind(o.draft_sent_at ?? now, now, now, ref).run();
-      msg = o.draft_sent_at ? 'Updated draft sent to the customer' : 'First draft sent to the customer';
+      msg = await markDraftSent(env, o, now);
       break;
     case 'request': {
       const text = note(body.text, 1000);
