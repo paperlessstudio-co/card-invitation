@@ -201,6 +201,10 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   (Combo + RSVP = RM25). **Since the Studio Manager the owner turns it ON/OFF in /admin → Promotions & Discounts (Combo Special switch);
   `site.ts` → `pricing.promo` is only the starting value.** The e2e tests assume it ON (`PROMO_COMBO = 10` in
   `scripts/e2e.mjs`, which uses the seed, and `scripts/e2e-orders.mjs`, which uses a fresh database seeded ON).
+* **Static Image = two images, front and back** (owner, 2026-12-19: "static image tu akan dapat dua (ibarat depan
+  belakang card physical tapi in digital)"): Static Image and Combo package texts and `pricing.note` say so. The live
+  texts are in D1 `settings.pricing`; `ensureFrontBackTexts` (meta `package_texts_front_back`) replaced the old
+  default texts there once (a text the studio changed itself is kept).
 * **Standard prices** (`site.ts` → `pricing.packages`, used by every design without its own prices):
   Static Image Invitation RM8 · Video Invitation RM12 · Combo Package (Video + Static Image) RM15.
 * **W02, W03, E05, W06, E06 only** have their own prices in `designs.json` (`"price"`):

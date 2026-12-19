@@ -67,6 +67,7 @@ async function ensureSeeded(env: Env) {
   }
   await ensureSubCategories(env);
   await ensureExpressAddon(env);
+  await ensureFrontBackTexts(env);
   seeded = true;
 }
 
@@ -88,6 +89,36 @@ async function ensureExpressAddon(env: Env) {
     }
   }
   await env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('addon_express_added', ?)`).bind(nowIso()).run();
+}
+
+/** Package texts before the owner's front-and-back rule (2026-12-19); only these are replaced. */
+const OLD_PACKAGE_TEXTS: Record<string, string> = {
+  image: 'A personalised digital invitation card delivered as an image file.',
+  'video-image': 'The animated video plus the static image card — share both with your guests.',
+};
+
+/**
+ * Once (owner, 2026-12-19: "static image tu akan dapat dua, ibarat depan belakang card physical tapi in digital"):
+ * the live price list was copied into the database with the old package texts, so the Static Image and Combo texts
+ * are updated there too. A text the studio changed itself is left as it is.
+ */
+async function ensureFrontBackTexts(env: Env) {
+  if (await env.DB.prepare(`SELECT 1 FROM meta WHERE key = 'package_texts_front_back'`).first()) return;
+  const row = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'pricing'`).first<Row>();
+  if (row) {
+    const pricing = JSON.parse(row.value) as Pricing, seed = seedCatalogue().pricing.packages;
+    let n = 0;
+    for (const p of pricing.packages) {
+      const text = seed.find((s) => s.id === p.id)?.text;
+      if (OLD_PACKAGE_TEXTS[p.id] && p.text === OLD_PACKAGE_TEXTS[p.id] && text) { p.text = text; n++; }
+    }
+    if (n) {
+      await env.DB.prepare(`UPDATE settings SET value = ?, updated_at = ? WHERE key = 'pricing'`).bind(JSON.stringify(pricing), nowIso()).run();
+      await logActivity(env, 'prices', 'Static Image now described as two images, front and back');
+      await changed(env);
+    }
+  }
+  await env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('package_texts_front_back', ?)`).bind(nowIso()).run();
 }
 
 /**

@@ -86,13 +86,14 @@ export const site = {
     },
     currency: 'RM',
     /** Small print under the price list. */
-    note: 'One event · one video · one image',
+    note: 'One event · one video · front & back images',
     /** Shown under the standard price list, because some designs have their own prices. */
     standardNote: 'Standard prices. Some designs have their own prices, shown on each design.',
+    // Owner, 2026-12-19: the static image is two images, front and back, like a printed card in digital form.
     packages: [
-      { id: 'image', label: 'Static Image Invitation', short: 'Static Image', price: 8, text: 'A personalised digital invitation card delivered as an image file.' },
+      { id: 'image', label: 'Static Image Invitation', short: 'Static Image', price: 8, text: 'Two personalised image cards, a front and a back, like a printed card in digital form.' },
       { id: 'video', label: 'Video Invitation', short: 'Video', price: 12, text: 'An animated invitation video with motion graphics and transitions.' },
-      { id: 'video-image', label: 'Combo Package (Video + Static Image)', short: 'Combo · Video + Image', price: 15, text: 'The animated video plus the static image card — share both with your guests.' },
+      { id: 'video-image', label: 'Combo Package (Video + Static Image)', short: 'Combo · Video + Image', price: 15, text: 'The animated video plus the static image cards (front and back) — share them with your guests.' },
     ],
     /**
      * Add-ons a customer can put on a package (the price is added to the package price). `packages` limits an
