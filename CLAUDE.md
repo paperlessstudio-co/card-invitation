@@ -110,6 +110,33 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   Menu sections in `AdminPage.tsx`; view ids unchanged. Payment buttons: **Approve payment** / **Reject payment**.
 * The repository is public and old per-order branches hold customer data: see the privacy section of the plan.
 
+## Expansion: products, divisions, Design Library (owner's brief, 2026-12-19; plan docs/EXPANSION-PLAN.md)
+
+* Owner approved the plan ("Approve and start"). Phases: 2 product infrastructure (done, admin only) → 3 customer
+  catalogue → 4 All-in-One packages → 5 cart/ordering/production/analytics → 6 testing. Never mark a phase done
+  without its tests. Open decisions (package A/E prices, own-price designs in packages) are in the plan, section 5.
+* Data: `src/data/products.ts` (types, `PRODUCT_FIELDS`, prices `productPrices`/`productFrom`, readiness
+  `productProblems`/`shownStatus`, starting data `seedDivisions`/`seedProducts`: 5 divisions, 28 products).
+  Server `cloudflare/products.ts`; schema v7 tables `divisions`, `products`, `library_designs` (column `private` =
+  Canva links / after-purchase notes, never public). Seeded once (meta `products_seeded`); the 21 new products start
+  **Coming Soon**; the 7 invitation products link to the existing categories (`link`), prices untouched.
+* Statuses `coming_soon | available | custom | hidden`, set only by the studio. Available needs a price, ≥1 published
+  library design and order fields (canva products: no fields; each published design needs its Canva link). Publishing
+  a design never changes the product's status. Available-but-not-ready shows as Coming Soon (`shownStatus`).
+* New-product designs live in `library_designs` (codes = product letters + digits, e.g. RSVP01; product letters
+  2–5, never a category code, and categories can't take a product's letters). Invitation designs stay in `designs`
+  and Catalogue & Designs, untouched; codes are unique across both tables.
+* Public: `CatalogueData.expansion` only when settings `expansion.live` is true (POST `/api/admin/expansion`, no UI
+  yet: Phase 3) or in the admin preview. Hidden products/divisions are left out; designs only for available/custom.
+* Admin: `Products.tsx` (view `products`), `Library.tsx` (view `library`), shared uploader `designkit.tsx` (moved
+  out of Catalogue.tsx). Routes `/api/admin/products|divisions|library…` in `worker.ts` → `productsApi`.
+* Full backup: `GET /api/admin/backup/full` (`cloudflare/backup.ts`, every table as JSON except sessions/rate
+  limits; settings `renderer`/`vapid` values blanked), button in Finance → Backups.
+* Decisions taken while waiting for the owner: the RSVP add-on (+RM15) is unchanged and separate from the Digital RSVP
+  Card product; QR Guestbook = QR design only; the work is based on production (`claude/stoic-knuth-26awbu`), not on
+  `claude/friendly-darwin-0ih1ik`; old customer branches untouched.
+* Tests: `npm run test:products`.
+
 ## My Checklist (owner, 2026-12-12)
 
 * Owner: "after confirm payment put draft then orders numbers. if not finish by that day, it will bring to tomorrow

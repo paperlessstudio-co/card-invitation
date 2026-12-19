@@ -13,6 +13,7 @@
 import raw from './designs.json';
 import { collectionBySlug, collections, seedCollections, setCollections, type Collection, type SubCategory } from './collections';
 import { site } from '../config/site';
+import type { ExpansionData } from './products';
 
 export type Format = 'static' | 'video';
 
@@ -138,6 +139,8 @@ export interface CatalogueData {
   promotions: Promotion[];
   /** True when this is the admin's preview (drafts included). */
   preview?: boolean;
+  /** The new divisions and products (src/data/products.ts): only when the studio has switched them on, or in the preview. */
+  expansion?: ExpansionData;
   /** Published customer reviews (newest first), shown on the home page. */
   reviews?: PublicReview[];
 }

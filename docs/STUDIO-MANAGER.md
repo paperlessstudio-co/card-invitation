@@ -23,7 +23,7 @@ nothing to update. Links to the website (like "Preview on website") open in a sm
   orders in production; **+ Record custom order** for customers who ordered by DM), **Delivery Management** (final
   files → paste Google Drive link → Mark delivered)
 - **Payments:** Payment Management, Finance
-- **Design Management:** Catalogue & Designs, Prices, Promotions & Discounts, Reviews
+- **Design Management:** **Products & Divisions**, **Design Library**, Catalogue & Designs, Prices, Promotions & Discounts, Reviews
 - **Settings:** Message Templates, Notifications & Activity, Website Stats
 
 ### Workflow on each order
@@ -45,6 +45,36 @@ The renderer is connected once on the AI Studio page (see docs/AI-STUDIO-PLAN.md
 ### Approve or reject a payment
 **Approve payment** only after the money is in your account. **Reject payment** asks why (wrong amount, not
 received, unreadable receipt) and lets the customer upload a new receipt on Track Order.
+
+## Products, divisions and the Design Library (new, 19 Dec 2026)
+
+Everything you sell is in **Products & Divisions**, in 5 divisions: Digital Invitations, Digital Stationery,
+Wedding & Event Essentials, Editable Digital Templates, Video & Animation. **Customers don't see any of this yet**:
+the website stays exactly as before until the new customer pages are ready and the products are switched on.
+
+* **Status** (only you change it, with the box next to each product):
+  **Coming Soon** (placeholder picture, can't be bought) · **Available** (designs, price, ordering) ·
+  **Custom Order** (enquiry only) · **Hidden** (not on the website, kept here).
+* A product can only be **Available** when it has a price, at least one **published** design in the Design Library
+  and the order details it asks for. The orange line under a product says what it still needs. If it loses its last
+  published design, the website shows it as Coming Soon again (marked **Shown as Coming Soon** here).
+* **Edit** a product: name, description, *what the customer receives* (only promise what you deliver), price,
+  "from" price, options at different prices (e.g. 30 s / 60 s), a promotion with start and end dates (normal price
+  crossed out), how it's made (by you, or an editable Canva template), the order details customers fill in,
+  products suggested with it, New / Best Seller / Featured, and an optional card picture.
+* Invitation products (Wedding, Engagement…) are your existing categories: their designs and prices stay in
+  **Catalogue & Designs** and **Prices**, unchanged.
+* **Design Library** → **+ Add design**: choose the product, the code is suggested (RSVP01, STD01…), add the name,
+  pictures, preview video, its own price if it differs, labels. **Save as draft** to check it, **Save & publish** when
+  ready. Publishing a design never makes the product Available: you do that in Products & Divisions.
+* **Canva templates:** each design needs its **Canva template link** before it can be published. Customers only see
+  the link after you approve their payment; it is never shown on the website.
+* **QR Guestbook Design** is the QR code design only (it links to the customer's own guestbook form).
+
+### Full backup
+**Finance → Backups → Download full backup** saves everything in the Studio Manager (orders, customers, money,
+designs, prices, promotions, products, settings, history) as one file. Download one before any big change and keep
+it in your Google Drive. Pictures, videos and receipts are stored separately and are not in that file.
 
 ## Quick guide
 

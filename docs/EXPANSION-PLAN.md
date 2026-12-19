@@ -1,7 +1,7 @@
 # Paperless Studio expansion: audit, plan and risks
 
 Phase 1 of the owner's brief "Complete business expansion & e-commerce upgrade" (2026-12-19).
-**Status: waiting for the owner's approval. Nothing in the live site, admin or database has been changed.**
+**Status: plan approved by the owner (2026-12-19). Phase 2 built and tested on branch `claude/magical-goldberg-e0u674`; not deployed yet.**
 
 ---
 
@@ -101,10 +101,10 @@ New tables, nothing removed or renamed:
 | Table | Holds |
 |---|---|
 | `divisions` | The 5 divisions: name, order, intro, status |
-| `products` | Every product: division, name, status, description, price, promo price + dates, variations (e.g. video length), what the customer receives, which order fields it needs, recommended add-ons, labels, placeholder picture, link to an existing invitation category |
-| `product_private` | Things customers must not see before paying, e.g. Canva template links. Never put in the public catalogue |
-| `bundles` | All-in-One packages: name, description, picture, price, promo price + dates, included products, status, order |
-| `order_items` | One line per product in an order: product, design, colour, variation, price, its own details, production stage, assigned to, draft/approval/final/delivery state |
+| `products` | Every product (a `private` column holds what customers must not see before paying, e.g. after-purchase notes): division, name, status, description, price, promo price + dates, variations (e.g. video length), what the customer receives, which order fields it needs, recommended add-ons, labels, placeholder picture, link to an existing invitation category |
+| `bundles` (Phase 4) | All-in-One packages: name, description, picture, price, promo price + dates, included products, status, order |
+| `library_designs` | The Design Library: designs of the new products (a `private` column holds Canva template links, never public) |
+| `order_items` (Phase 5) | One line per product in an order: product, design, colour, variation, price, its own details, production stage, assigned to, draft/approval/final/delivery state |
 
 New optional columns: `designs.product` (empty = invitation design, as today), `files.item_id` (which product a
 draft or final file belongs to). Existing orders keep working with no item rows: the system reads them as one item
@@ -188,6 +188,15 @@ A package includes the Static **and** Video invitation, so its invitation part i
 
 ## 5. Decisions needed from the owner
 
+Taken for now (owner said "Approve and start" without answering; each can still change):
+* RSVP: the existing add-on (+RM15) stays unchanged; Digital RSVP Card is a separate product (Coming Soon).
+* QR Guestbook: QR code design only.
+* Starting branch: built on what is live now (`claude/stoic-knuth-26awbu`); the unpublished template commits stay
+  on `claude/friendly-darwin-0ih1ik`.
+* Old customer branches: untouched.
+
+Still open (needed in Phase 4): package A and E prices, own-price designs in packages.
+
 1. **Package A and E prices**: keep RM49 (no saving badge shown), or change (e.g. A RM29, E RM42)?
 2. **RSVP**: is the existing RSVP add-on (+RM15) the same thing as the new Digital RSVP Card? Options: (a) keep both,
    different things; (b) the add-on becomes the RSVP Card product; (c) keep the add-on only.
@@ -202,6 +211,14 @@ A package includes the Static **and** Video invitation, so its invitation part i
    repository private?
 
 ---
+
+## Phase 2 result (2026-12-19)
+
+Built: schema v7 (divisions, products, library_designs), 5 divisions and 28 products seeded (21 new ones Coming Soon,
+invitations linked to the existing categories, prices untouched), admin **Products & Divisions** and **Design
+Library**, server-side readiness rules, private Canva links, the `expansion` switch (OFF; customers see no change),
+and **Download full backup** (Finance → Backups). Tests: new `npm run test:products` (86 checks) plus all existing
+suites (`test:studio`, `test:orders`, `test:e2e`, `test:cardfill`) pass.
 
 ## 6. Backup and rollback plan
 

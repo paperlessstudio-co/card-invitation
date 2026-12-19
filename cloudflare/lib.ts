@@ -130,6 +130,7 @@ export async function ensureSchema(env: Env) {
   if (v < 4) await migrateV4(env);
   if (v < 5) await migrateV5(env);
   if (v < 6) await migrateV6(env);
+  if (v < 7) await migrateV7(env);
   schemaReady = true;
 }
 
@@ -211,6 +212,27 @@ async function migrateV6(env: Env) {
     env.DB.prepare(`CREATE INDEX IF NOT EXISTS render_jobs_ref ON render_jobs (ref)`),
     env.DB.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS render_jobs_running ON render_jobs (ref) WHERE status IN ('queued', 'generating')`),
     env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '6')`),
+  ]);
+}
+
+/**
+ * Schema version 7 (2026-12-19, expansion Phase 2): divisions, products and the Design Library for the new products
+ * (Save the Date, RSVP Card…). `private` holds what customers must never see before paying (e.g. Canva links); it is
+ * never put in the public catalogue. Only adds tables: the invitation designs, orders and everything else are unchanged.
+ */
+async function migrateV7(env: Env) {
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS divisions (
+      slug TEXT PRIMARY KEY, name TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'published', sort INTEGER NOT NULL DEFAULT 0,
+      data TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS products (
+      slug TEXT PRIMARY KEY, division TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'coming_soon', sort INTEGER NOT NULL DEFAULT 0,
+      data TEXT NOT NULL, private TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS library_designs (
+      code TEXT PRIMARY KEY, product TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', sort INTEGER NOT NULL DEFAULT 0,
+      data TEXT NOT NULL, private TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL, updated_at TEXT NOT NULL, published_at TEXT)`),
+    env.DB.prepare(`CREATE INDEX IF NOT EXISTS library_designs_product ON library_designs (product, status)`),
+    env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', '7')`),
   ]);
 }
 

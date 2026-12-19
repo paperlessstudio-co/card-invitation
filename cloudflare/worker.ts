@@ -18,8 +18,13 @@ import {
   orderDetail, overview, requireAdmin, saveCustomer, saveTemplates, setDelivery, setDetails, setNotes, setPayment, setProgress, setQuote, setRequestStatus,
   setRevision, uploadOrderFile,
 } from './admin';
+import { fullBackup } from './backup';
 import {
-  adminCatalogue, catalogueApi, expirePromotions, orderCategories, orderDesigns, previewCatalogue, promotionAction, saveCategory, saveDesign,
+  adminProducts, deleteLibraryDesign, deleteProduct, orderDivisions, orderLibrary, orderProducts, saveDivision, saveLibraryDesign, saveProduct, setExpansion,
+  setLibraryStatus, setProductStatus,
+} from './products';
+import {
+  adminCatalogue, catalogueApi, catalogueChanged, ensureCatalogueSeeded, expirePromotions, orderCategories, orderDesigns, previewCatalogue, promotionAction, saveCategory, saveDesign,
   savePricing, savePromotion, saveSubs, setDesignSub, serveMedia, servePage, setCategoryStatus, setDesignStatus, sitemap, uploadMedia,
 } from './catalogue';
 
@@ -83,6 +88,16 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
     // Backups
     if (m === 'GET' && p === '/api/admin/backups') return listBackups(env);
     if (m === 'POST' && p === '/api/admin/backups') return backupNow(env);
+    if (m === 'GET' && p === '/api/admin/backup/full') return fullBackup(env);
+    // Products, divisions and the Design Library (expansion). Every change refreshes the website's catalogue.
+    if (p.startsWith('/api/admin/products') || p.startsWith('/api/admin/divisions') || p.startsWith('/api/admin/library') || p === '/api/admin/expansion') {
+      await ensureCatalogueSeeded(env);
+      if (m === 'GET' && p === '/api/admin/products') return adminProducts(env);
+      if (m !== 'POST') throw new HttpError(404, 'Not found.');
+      const res = await productsApi(req, env, p);
+      if (res.ok) await catalogueChanged(env);
+      return res;
+    }
     // Catalogue, prices, promotions
     if (m === 'GET' && p === '/api/admin/catalogue') return adminCatalogue(env);
     if (m === 'GET' && p === '/api/admin/catalogue/preview') return previewCatalogue(env);
@@ -127,6 +142,22 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
       if (m === 'POST' && action === 'music') return uploadMusic(req, env, ref, url);
     }
   }
+  throw new HttpError(404, 'Not found.');
+}
+
+/** The admin's changes to products, divisions and the Design Library (POST only). */
+async function productsApi(req: Request, env: Env, p: string): Promise<Response> {
+  let r: RegExpExecArray | null;
+  if (p === '/api/admin/products') return saveProduct(req, env, null);
+  if (p === '/api/admin/products/order') return orderProducts(req, env);
+  if (p === '/api/admin/divisions') return saveDivision(req, env, null);
+  if (p === '/api/admin/divisions/order') return orderDivisions(req, env);
+  if (p === '/api/admin/library') return saveLibraryDesign(req, env, null);
+  if (p === '/api/admin/library/order') return orderLibrary(req, env);
+  if (p === '/api/admin/expansion') return setExpansion(req, env);
+  if ((r = /^\/api\/admin\/products\/([a-z0-9-]{1,80})(?:\/(status|delete))?$/.exec(p))) return r[2] === 'status' ? setProductStatus(req, env, r[1]) : r[2] === 'delete' ? deleteProduct(env, r[1]) : saveProduct(req, env, r[1]);
+  if ((r = /^\/api\/admin\/divisions\/([a-z0-9-]{1,80})$/.exec(p))) return saveDivision(req, env, r[1]);
+  if ((r = /^\/api\/admin\/library\/([A-Z]{2,5}\d{2,3})(?:\/(status|delete))?$/.exec(p))) return r[2] === 'status' ? setLibraryStatus(req, env, r[1]) : r[2] === 'delete' ? deleteLibraryDesign(env, r[1]) : saveLibraryDesign(req, env, r[1]);
   throw new HttpError(404, 'Not found.');
 }
 

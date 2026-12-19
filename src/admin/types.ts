@@ -1,5 +1,6 @@
 import type { Design, PackageDef, AddonDef, CustomPricing, Promotion } from '../data/catalogue';
 import type { Collection } from '../data/collections';
+import type { Division, LibraryDesign, LibraryPrivate, Product, ProductField, ProductPrivate, ProductStatus } from '../data/products';
 
 export interface Pricing { packages: PackageDef[]; addons: AddonDef[]; custom: CustomPricing }
 export type AdminDesign = Design & { _created: string; _updated: string; _published: string | null };
@@ -30,3 +31,17 @@ export interface OrderDetail {
   customer: { name: string; email: string; threads: string; notes: string } | null;
 }
 export interface Notice { kind: string; tone: 'urgent' | 'warn' | 'info'; text: string; ref?: string; at: string }
+
+/* ---------------- products & Design Library (expansion) ---------------- */
+export interface AdminProduct extends Product {
+  _private: ProductPrivate;
+  /** What it still needs before it can be Available ([] = ready), and the status customers see. */
+  problems: string[]; shown: ProductStatus;
+  /** Published / all (not archived) designs in the Design Library; invitation products: published designs in their category. */
+  published: number; designs: number; invitationDesigns: number;
+}
+export type AdminLibraryDesign = LibraryDesign & { _private: LibraryPrivate; _created: string; _updated: string; _published: string | null };
+export interface AdminProducts {
+  live: boolean; now: string; divisions: Division[]; products: AdminProduct[]; designs: AdminLibraryDesign[];
+  categories: { slug: string; code: string; name: string; status?: string }[]; codes: string[]; fields: ProductField[];
+}

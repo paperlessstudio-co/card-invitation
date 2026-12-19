@@ -138,6 +138,10 @@ function Backups() {
         </li>))}</ul>
         : <p className="mt-3 text-[0.88rem] text-ink-soft">{data ? 'No backups yet. The first one is saved on the 1st of next month, or tap Back up now.' : 'Loading…'}</p>}
       {data?.backups[0]?.at && <p className="mt-2 text-[0.78rem] text-ink-soft">Last saved {when(data.backups.reduce((a, b) => (b.at > a ? b.at : a), ''))}</p>}
+      <div className="mt-4 rounded-xl bg-ivory p-3">
+        <p className="text-[0.88rem]"><b>Full backup</b>: everything in the Studio Manager (orders, customers, money, designs, prices, promotions, products, settings, history) in one file. Download it before big changes and keep it in your Google Drive. Pictures, videos and receipts are stored separately and are not in this file.</p>
+        <a href="/api/admin/backup/full" className="sm-btn sm-btn-primary sm-btn-sm mt-2" data-testid="full-backup">Download full backup ⇩</a>
+      </div>
     </Card>
   );
 }

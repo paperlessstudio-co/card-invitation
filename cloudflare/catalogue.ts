@@ -12,7 +12,9 @@ import {
 import type { Collection, SubCategory } from '../src/data/collections';
 import { HttpError, cleanFileName, extFor, json, logActivity, nowIso, randomId, readJson, sniffType, type Env } from './lib';
 import { bufferResponse } from './video';
+import { bool, fail, list, mediaPath, price, slugify, str } from './clean';
 import { publishedReviews } from './reviews';
+import { expansionData } from './products';
 
 type Row = Record<string, any>;
 export type PromoState = 'active' | 'scheduled' | 'inactive' | 'expired' | 'archived';
@@ -187,6 +189,9 @@ export async function loadCatalogue(env: Env, preview = false): Promise<Catalogu
     promotions: a.promotions.filter((p) => p.state === 'active').map(publicPromotion),
     reviews: await publishedReviews(env).catch(() => []),
     ...(preview ? { preview: true } : {}),
+    // The new divisions and products: only once the studio switches them on (or in the preview). If they can't
+    // be read, the invitations still work exactly as before.
+    ...await expansionData(env, preview, a).then((expansion) => (expansion ? { expansion } : {}), (e) => { console.error('products unavailable', e); return {}; }),
   };
 }
 
@@ -205,6 +210,9 @@ export async function useLiveCatalogue(env: Env) {
   applyCatalogue(data);
   return data;
 }
+
+/** Makes sure the catalogue was moved into the database (first run), e.g. before the products read its categories. */
+export const ensureCatalogueSeeded = (env: Env) => ensureSeeded(env);
 
 /** Something on the website changed outside the catalogue editor (e.g. a review was published). */
 export const catalogueChanged = (env: Env) => changed(env);
@@ -350,29 +358,6 @@ export async function previewCatalogue(env: Env) {
 
 /* ================= checks on what the admin sends ================= */
 
-const str = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+$/g, '').replace(/^\s+/, '').slice(0, max) : '');
-const bool = (v: unknown) => v === true;
-const list = (v: unknown, max: number, each = 60) => (Array.isArray(v) ? v.map((x) => str(x, each)).filter(Boolean).slice(0, max) : []);
-const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
-const MEDIA_PATH = /^(portfolio|media)\/[A-Za-z0-9._/-]+\.(webp|jpg|jpeg|png|mp4)$/;
-const mediaPath = (v: unknown, field: string, errors: Record<string, string>) => {
-  const s = str(v, 200);
-  if (s && (!MEDIA_PATH.test(s) || s.includes('..'))) errors[field] = 'This picture or video could not be used. Please upload it again.';
-  return MEDIA_PATH.test(s) && !s.includes('..') ? s : '';
-};
-
-/** A price in RM: 0–100000 with at most 2 decimals, or null if empty. Throws a field error if it isn't valid. */
-function price(v: unknown, field: string, errors: Record<string, string>): number | null {
-  if (v === '' || v === null || v === undefined) return null;
-  const n = typeof v === 'number' ? v : Number(String(v).replace(/^RM/i, '').trim());
-  if (!Number.isFinite(n) || n < 0 || n > 100000 || Math.round(n * 100) !== n * 100) { errors[field] = 'Enter a price in RM, e.g. 12 or 9.90.'; return null; }
-  return n;
-}
-
-function fail(errors: Record<string, string>) {
-  if (Object.keys(errors).length) throw new HttpError(422, Object.values(errors)[0], errors);
-}
-
 /** Builds a clean design from what the admin sent, keeping everything the admin page doesn't edit (colour themes…). */
 function cleanDesign(r: Row, prev: Design | null, cats: Collection[], pricing: Pricing, errors: Record<string, string>): Design {
   const code = str(r.code, 6).toUpperCase();
@@ -507,7 +492,7 @@ export async function saveDesign(req: Request, env: Env, code: string | null) {
 
   const renamed = !!prevRow && d.code !== prevRow.code;
   if (!prevRow || renamed) {
-    if (a.designs.some((x) => x.code === d.code)) throw new HttpError(409, `${d.code} is already used by another design. Codes are never reused.`, { code: `${d.code} is already used.` });
+    if (a.designs.some((x) => x.code === d.code) || await env.DB.prepare('SELECT 1 FROM library_designs WHERE code = ?').bind(d.code).first()) throw new HttpError(409, `${d.code} is already used by another design. Codes are never reused.`, { code: `${d.code} is already used.` });
     if (renamed && (prevRow!.status !== 'draft' || prevRow!._published)) throw new HttpError(409, 'The code of a design that has been on the website can’t change (existing orders and links use it).', { code: 'This code can’t change any more.' });
   }
   let status: DesignStatus = STATUS.includes(body.status) ? body.status : prevRow?.status ?? 'draft';
@@ -604,6 +589,7 @@ export async function saveCategory(req: Request, env: Env, slug: string | null) 
   const code = str(r.code, 3).toUpperCase();
   if (!/^[A-Z]{1,3}$/.test(code)) errors.code = 'Use 1–3 letters, e.g. Q for Aqiqah.';
   else if (a.categories.some((c) => c.code === code && c.slug !== prev?.slug)) errors.code = `${code} is already used by another category.`;
+  else if ((await env.DB.prepare('SELECT data FROM products').all<Row>()).results.some((r) => JSON.parse(r.data).code === code)) errors.code = `${code} is already used by a product in Products (its design codes).`;
   const lower = name.toLowerCase();
   if (a.categories.some((c) => c.name.toLowerCase() === lower && c.slug !== prev?.slug)) errors.name = `There is already a category called ${name}.`;
   const status = ['published', 'hidden', 'archived'].includes(r.status) ? r.status : prev?.status ?? 'hidden';
