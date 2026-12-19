@@ -47,6 +47,14 @@ export const TEMPLATES: Record<string, TemplateInfo> = {
       video: ['heading', 'names', 'short', 'monogram', 'event_label', 'child', 'hosts', 'parents2', 'date', 'times', 'venue_short', 'map', 'dress', 'rsvp_by', 'contacts'],
     },
   },
+  E06: {
+    name: 'Engagement Coquette Pink Ribbon', products: ['card', 'video'], videoSeconds: 60.4,
+    card: { w: 1080, h: 1920, scale: 1 }, video: { w: 1080, h: 1920, scale: 1 },
+    fields: {
+      card: ['short', 'monogram', 'date', 'venue_short'],
+      video: ['names', 'short', 'monogram', 'event_label', 'child', 'hosts', 'parents2', 'date', 'times', 'venue', 'venue_short'],
+    },
+  },
 };
 export const hasTemplate = (code: string | null | undefined) => !!code && code.toUpperCase() in TEMPLATES;
 /** Every field the design shows, card and video together (what the editor offers). */

@@ -86,6 +86,14 @@ ok('W06: map link becomes the QR (and leaves the address), optional extras', () 
   assert.equal(C.cleanCard({ ...card, map: 'javascript:alert(1)' }).map, '');
   assert.equal(C.cleanCard({ ...card, map: 'http://x.example/a' }).map, '', 'https only');
 });
+ok('E06: engagement wording, both families, no contacts needed', () => {
+  const { card } = C.fillCard(order({ type: 'Tunang / Engagement', bride: 'Aien Farhanah binti Ibrahem', groom: 'Ahmad Faisal bin Aminuddin', bp: 'Hj Ibrahem & Hjh Siti Aminah', gp: 'Ahmad Aminuddin & Fatimah', date: '2026-12-12', time: '11am-4pm', venue: 'Kediaman Pihak Perempuan, Kuala Lumpur' }));
+  assert.equal(card.event_label, 'Majlis Pertunangan'); assert.equal(card.child, 'puteri');
+  assert.deepEqual(card.parents2, ['Ahmad Aminuddin', 'Fatimah']);
+  assert.deepEqual(C.checkCard(card, 'video-image', 'E06'), [], 'E06 shows no contacts or map');
+  assert.deepEqual(C.checkCard({ ...card, times: [] }, 'image', 'E06'), [], 'the static card has no time');
+  assert.deepEqual(C.checkCard({ ...card, times: [] }, 'video', 'E06').map((x) => x.field), ['times']);
+});
 ok('cleanCard strips HTML and unknown keys', () => {
   const c = C.cleanCard({ first: { name: '<b>Ali</b>', x: 1 }, parents2: ['<i>Zul</i>'], contacts: [['A', '1'], ['', '']], venue: ['x'], omit: ['couple', 'bad'], evil: 1 });
   assert.equal(c.first.name, 'bAli/b'); assert.deepEqual(c.contacts, [['A', '1']]); assert.deepEqual(c.omit, ['couple']); assert.equal(c.evil, undefined); assert.deepEqual(c.parents2, ['iZul/i', '']);
