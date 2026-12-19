@@ -100,7 +100,9 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   2026-12-19; token + Connect **on hold** by the owner, so drafts stay "Waiting for the renderer").
 * **Adding a design's template** (owner 2026-12-19: "buat dulu untuk every design"): rebuild it from the design's own
   source where one exists (W05 = branch `claude/youthful-darwin-4740l9` v2/, W06 = `claude/champagne-royale-stationery-dxjwa4`,
-  E06 = `claude/gracious-franklin-uv24wf`), keep layout/art/timeline exactly, only swap the sample text for `O.*`.
+  E06 = `claude/gracious-franklin-uv24wf`, E04 = `claude/trusting-maxwell-etfksw` `source/video/` (text-free plate
+  `blank.png` + Python `render.py`); checked 2026-12-19: W01–W03, E01–E03, E05, B01–B02, A01–A03 have no editable
+  source in any repo in reach (not in the Video-Editing repo either), only the flat catalogue picture and video), keep layout/art/timeline exactly, only swap the sample text for `O.*`.
   Pictures that carry names (W05 seal, envelope, tag card) are drawn at load and baked to PNG by
   `public/studio-tpl/bake.js`. Add a `TEMPLATES` entry in cardfill.ts with page `card`/`video` sizes (CSS px + render
   scale) and `fields` per product (the editor shows only those; `checkCard(card, pkg, code)` asks only for them).
