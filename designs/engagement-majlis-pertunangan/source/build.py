@@ -34,12 +34,19 @@ D = {
 }
 
 # Ink colours are given for multiply over the paper (paper ~ #f3f2ee).
-ORN = "#bfb4a0"      # damask / lines / corners
-MONO = "#a29d88"
-TITLE = "#928c72"
-DATE = "#7d765b"
-INK = "#2b2722"
-BOX = "#d6d0c3"
+# Colour sets: pick one with the THEME environment variable (THEME=brown or THEME=maroon).
+THEMES = {
+    "taupe":  dict(ORN="#bfb4a0", MONO=("#aaa58f", "#a29d88", "#99947d"), TITLE="#928c72", DATE="#7d765b",
+                   INK="#2b2722", HEAD="#1d1a17", BOX="#d6d0c3", BOXLINE="#9a9283", RULE="#b9b1a5"),
+    "brown":  dict(ORN="#c19a74", MONO=("#9a6b47", "#87593a", "#74492e"), TITLE="#7f5232", DATE="#6a4126",
+                   INK="#3a2416", HEAD="#2e1b10", BOX="#e6d3bd", BOXLINE="#a98564", RULE="#c9ab8b"),
+    "maroon": dict(ORN="#a2545c", MONO=("#8e3440", "#7a2733", "#661d29"), TITLE="#73202c", DATE="#5e1823",
+                   INK="#3a1117", HEAD="#2e0b10", BOX="#e8cfcf", BOXLINE="#9a5a61", RULE="#c2898f"),
+}
+THEME = os.environ.get("THEME", "brown")
+_c = THEMES[THEME]
+ORN, MONO, TITLE, DATE = _c["ORN"], _c["MONO"], _c["TITLE"], _c["DATE"]
+INK, HEAD, BOX, BOXLINE, RULE = _c["INK"], _c["HEAD"], _c["BOX"], _c["BOXLINE"], _c["RULE"]
 # monogram letter placement relative to its centre: (top x, y, size, bottom x, y, size)
 MONO_POS = (-22, -205, 230, 10, 280, 360)
 
@@ -138,8 +145,8 @@ def front_body(p="f_", H=1754, oy=0):
     L.append(layer(p + "drules", '<rect x="789" y="1350" width="2.6" height="148"/>'
                    '<rect x="1012" y="1350" width="2.6" height="148"/>', ORN))
     L.append(layer(p + "mono", f'<defs><linearGradient id="{p}mg" x1="0" y1="0" x2="1" y2="1">'
-               f'<stop offset="0" stop-color="#aaa58f"/><stop offset="0.5" stop-color="{MONO}"/>'
-               f'<stop offset="1" stop-color="#99947d"/></linearGradient></defs>'
+               f'<stop offset="0" stop-color="{MONO[0]}"/><stop offset="0.5" stop-color="{MONO[1]}"/>'
+               f'<stop offset="1" stop-color="{MONO[2]}"/></linearGradient></defs>'
                f'<g transform="translate(872,835)" fill="url(#{p}mg)" font-family="Nastaliq" '
                f'font-weight="700" text-anchor="middle">'
                f'<text x="{MONO_POS[0]}" y="{MONO_POS[1]}" font-size="{MONO_POS[2]}">{D["mono_top"]}</text>'
@@ -194,17 +201,17 @@ def back_body(p="b_", H=1754, oy=0):
         L.append(layer_h(layer(f"{p}c{i}", f'<g transform="{tf} scale(0.94)">{cg}</g>', ORN), H))
     full = L
     L = []
-    L.append(layer(p + "rule", '<rect x="255" y="648" width="760" height="2" fill="#b9b1a5"/>'))
+    L.append(layer(p + "rule", f'<rect x="255" y="648" width="760" height="2" fill="{RULE}"/>'))
     L.append(layer(p + "box", f'<rect x="108" y="968" width="1024" height="300" rx="44" fill="{BOX}"/>'
-                   f'<rect x="508" y="992" width="2" height="252" fill="#9a9283"/>'
-                   f'<rect x="508" y="1104" width="520" height="2" fill="#9a9283"/>'))
+                   f'<rect x="508" y="992" width="2" height="252" fill="{BOXLINE}"/>'
+                   f'<rect x="508" y="1104" width="520" height="2" fill="{BOXLINE}"/>'))
     L.append(layer(p + "qr", qr_frame(620, 1424, 168)))
     svg = "".join(L)
     body = f"font-family:Tinos;color:{INK};font-size:30px;letter-spacing:1.6px"
     bold = f"font-family:Tinos;font-weight:700;color:{INK};font-size:36px;letter-spacing:0.5px"
     cin = f"font-family:Cinzel;font-weight:700;color:{INK};font-size:40px;letter-spacing:1px"
     t = []
-    t.append(ctext(620, 70, D["jawi"], f"font-family:Amiri;font-weight:700;font-size:76px;color:#1d1a17;"
+    t.append(ctext(620, 70, D["jawi"], f"font-family:Amiri;font-weight:700;font-size:76px;color:{HEAD};"
                    f"line-height:1.4", w=560))
     t.append(ctext(620, 198, D["intro"][0], body))
     t.append(ctext(620, 246, D["intro"][1], body))
