@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../lib/base.css">
+<script src="../lib/art.js"></script><script src="../lib/core.js"></script><script src="../lib/content.js"></script>
+<style>
+  .cream{color:#f1e6d4}
+  .t-cap{font-family:'Cinzel';font-weight:500;letter-spacing:.26em}
+  .t-serif{font-family:'Cormorant Garamond';font-weight:500}
+  .t-it{font-family:'Cormorant Garamond';font-style:italic;font-weight:500}
+  .t-script{font-family:'Great Vibes';font-weight:400}
+  .mono{font-family:'Cormorant Garamond';font-weight:600;line-height:1}
+</style>
+</head><body>
+<script>
+/* DESIGN 1 — "Renda Koko" : dark-chocolate cartouche on embossed ivory lace, moody garden florals */
+const A = Art, M = Studio.mode;
+const C = Content({ });
+const COUPLE = { a: 'Amir', b: 'Sofea', fa: 'Muhammad Amir', fb: 'Nur Sofea', ia: 'A', ib: 'S' };
+const DATE = { day: 'SABTU', short: '12.06.2027', long: 'Sabtu, 12 Jun 2027' };
+const COL = { bg: '#e6e0d6', lace: '#f7f3ec', choc: '#3b2216', choc2: '#563423', cream: '#f1e6d4', edge: '#f4eee5', wm: '#f1e6d4' };
+window.MUSIC = { file: 'm1.wav', start: 0 };
+
+/* ---------- lace background ---------- */
+function laceTile(s) {
+  const c = COL.lace;
+  const ros = (x, y, R, rot = 0) => {
+    let g = `<g transform="translate(${x} ${y}) rotate(${rot})">`;
+    for (let i = 0; i < 6; i++) g += `<g transform="rotate(${i * 60})"><path d="${A.petalPath(R, R * 0.42, 0.9)}" fill="${c}"/><path d="${A.petalPath(R * 0.62, R * 0.18, 0.5)}" fill="${COL.bg}" opacity=".55"/></g>`;
+    g += `<circle r="${R * 0.28}" fill="${c}"/><circle r="${R * 0.12}" fill="${COL.bg}" opacity=".5"/>`;
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g += `<circle cx="${Math.cos(a) * R * 1.25}" cy="${Math.sin(a) * R * 1.25}" r="${R * 0.07}" fill="${c}"/>`; }
+    return g + '</g>';
+  };
+  const scroll = (x, y, R, rot, flip = 1) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${flip} 1)"><path d="M0 0 C${R * 0.6} ${-R * 0.1} ${R * 1.1} ${R * 0.4} ${R * 0.9} ${R * 0.9} C${R * 0.75} ${R * 1.25} ${R * 0.3} ${R * 1.2} ${R * 0.35} ${R * 0.85} C${R * 0.4} ${R * 0.6} ${R * 0.7} ${R * 0.62} ${R * 0.68} ${R * 0.82}" stroke="${c}" stroke-width="${R * 0.16}" fill="none" stroke-linecap="round"/>
+     <g transform="translate(${R * 0.2} ${-R * 0.05}) rotate(-60)"><path d="${A.petalPath(R * 0.7, R * 0.16, 0.2)}" fill="${c}"/></g><g transform="translate(${R * 0.5} ${R * 0.1}) rotate(-20)"><path d="${A.petalPath(R * 0.55, R * 0.14, 0.2)}" fill="${c}"/></g></g>`;
+  const motif = (x, y, k) => ros(x, y, s * 0.11 * k, 15) + scroll(x + s * 0.06 * k, y - s * 0.02, s * 0.18 * k, -30) + scroll(x - s * 0.06 * k, y - s * 0.02, s * 0.18 * k, 30, -1)
+    + scroll(x + s * 0.05 * k, y + s * 0.06 * k, s * 0.15 * k, 130) + scroll(x - s * 0.05 * k, y + s * 0.06 * k, s * 0.15 * k, -130, -1);
+  let g = '';
+  [[0, 0], [s, 0], [0, s], [s, s]].forEach(p => g += motif(p[0], p[1], 1));
+  g += motif(s / 2, s / 2, 0.85);
+  // small sprigs & dots fill
+  [[s / 2, 0], [0, s / 2], [s, s / 2], [s / 2, s]].forEach(p => {
+    g += `<g transform="translate(${p[0]} ${p[1]})">${[0, 72, 144, 216, 288].map(a => `<g transform="rotate(${a})"><path d="${A.petalPath(s * 0.05, s * 0.025, 1)}" fill="${c}"/></g>`).join('')}<circle r="${s * 0.012}" fill="${COL.bg}"/></g>`;
+  });
+  for (let i = 0; i < 26; i++) { const r = A.rng(40 + i); g += `<circle cx="${(r() * s).toFixed(1)}" cy="${(r() * s).toFixed(1)}" r="${(s * 0.006).toFixed(1)}" fill="${c}"/>`; }
+  return g;
+}
+function bgSVG(w, h, tile) {
+  return Studio.svg(w, h, A.defs() + `
+    <defs><pattern id="lace" width="${tile}" height="${tile}" patternUnits="userSpaceOnUse">${laceTile(tile)}</pattern>
+    <radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#3b2a1d" stop-opacity="0.22"/></radialGradient></defs>
+    <defs>${A.netPattern('tulle', tile * 0.045, '#ffffff', 0.35, tile * 0.0025)}</defs>
+    <rect width="${w}" height="${h}" fill="${COL.bg}"/>
+    <rect width="${w}" height="${h}" fill="url(#tulle)"/>
+    <rect width="${w}" height="${h}" fill="url(#lace)" filter="url(#emboss)"/>
+    ${A.grainRect(w, h, 0.10, 0.9)}
+    <rect width="${w}" height="${h}" fill="url(#vig)"/>`);
+}
+
+/* ---------- cartouche frame ---------- */
+function frameSVG(w, h, fw, fh, k) { // k = scale factor (1 for A4)
+  const cx = w / 2, cy = h / 2;
+  const P = (dw = 0, dh = 0) => A.cartouchePath(fw + dw, fh + dh, { corner: fw * 0.15, crest: fh * 0.045, waist: fw * 0.025 });
+  return Studio.svg(w, h, A.defs() + `
+   <defs><radialGradient id="chocg" cx="50%" cy="42%" r="65%"><stop offset="0" stop-color="${COL.choc2}"/><stop offset="1" stop-color="${COL.choc}"/></radialGradient></defs>
+   <g transform="translate(${cx} ${cy})" filter="url(#liftshadow)">
+     <path d="${P(130 * k, 130 * k)}" fill="none" stroke="${COL.edge}" stroke-width="${44 * k}" stroke-dasharray="0 ${50 * k}" stroke-linecap="round"/>
+     <path d="${P(70 * k, 70 * k)}" fill="${COL.edge}"/>
+     <path d="${P(70 * k, 70 * k)}" fill="none" stroke="${COL.choc}" stroke-width="${7 * k}" stroke-dasharray="0 ${22 * k}" stroke-linecap="round" opacity=".55" transform="scale(.985)"/>
+     <path d="${P()}" fill="url(#chocg)" stroke="${COL.choc}" stroke-width="${6 * k}"/>
+     <path d="${P(-80 * k, -80 * k)}" fill="none" stroke="${COL.cream}" stroke-width="${9 * k}" stroke-dasharray="0 ${24 * k}" stroke-linecap="round" opacity=".9"/>
+     <path d="${P(-118 * k, -118 * k)}" fill="none" stroke="${COL.cream}" stroke-width="${2.2 * k}" opacity=".45"/>
+   </g>
+   ${crest(cx, cy - fh / 2 - 40 * k, k)}${crest(cx, cy + fh / 2 + 40 * k, k, true)}`);
+}
+function crest(x, y, k, flip) {
+  const c = COL.choc;
+  return `<g transform="translate(${x} ${y}) scale(${k} ${flip ? -k : k})">
+    <path d="M0 20 C-40 -10 -120 10 -150 -30 C-170 -55 -140 -80 -118 -62 C-100 -48 -118 -28 -132 -38" stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M0 20 C40 -10 120 10 150 -30 C170 -55 140 -80 118 -62 C100 -48 118 -28 132 -38" stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M0 -70 C18 -40 18 -10 0 20 C-18 -10 -18 -40 0 -70Z" fill="${c}"/>
+    <circle cy="-92" r="12" fill="${c}"/><circle cx="-60" cy="-8" r="7" fill="${c}"/><circle cx="60" cy="-8" r="7" fill="${c}"/></g>`;
+}
+
+/* ---------- florals ---------- */
+const DAH = ['#3a1712', '#b48683'], ROSE = ['#4a2a22', '#c9a596'];
+const LV = [['#33442a', '#7c8c50'], ['#4d5e36', '#9aa66a'], ['#2e3b26', '#66784a']];
+const EU = [['#5f776f', '#a3b6ac'], ['#6d847a', '#b8c7bd']];
+function clusterTL() {
+  const back = [], front = [];
+  // leaves & branches
+  [[60, 360], [95, 330], [130, 300], [165, 370], [205, 300], [30, 300], [-15, 260], [240, 250]].forEach((p, i) => back.push(`<g transform="rotate(${p[0]})">${A.leaf(p[1], p[1] * 0.27, LV[i % 3][0], LV[i % 3][1])}</g>`));
+  back.push(A.branch({ x2: 520, y2: -40, cx: 260, cy: -120, n: 10, L: 70, round: true, colors: EU, stem: '#56695f', w: 4, seed: 4 }));
+  back.push(A.branch({ x2: -40, y2: 560, cx: -120, cy: 260, n: 10, L: 66, round: true, colors: EU, stem: '#56695f', w: 4, seed: 6 }));
+  [[-30, 110, 760, 40, 5], [40, 150, 560, -30, 6], [-95, 70, 640, 30, 7], [110, 120, 420, 20, 8]].forEach(s => back.push(`<g transform="translate(${s[0]} ${s[1]})">${A.strand(s[2], s[3], 17, '#6f8040', '#a2ad62', s[4])}</g>`));
+  // flowers
+  front.push(`<g transform="translate(330 40)">${A.pod(52, '#4a2b26', '#9c7b73', 2)}</g>`);
+  front.push(`<g transform="translate(-30 320)">${A.pod(46, '#4a2b26', '#9c7b73', 3)}</g>`);
+  front.push(`<g transform="translate(230 -45)">${A.P.dahlia(118, DAH, 11, 0.8, 20)}</g>`);
+  front.push(`<g transform="translate(-85 170)">${A.P.rose(96, ROSE, 12, 0.85, -30)}</g>`);
+  front.push(`<g transform="translate(40 30)">${A.P.dahlia(165, DAH, 13, 0.88, -10)}</g>`);
+  front.push(`<g transform="translate(175 150)">${A.P.plumeria(72, ['#fbf6ec', '#e9c46a'], 14, 0.9, 25)}</g>`);
+  front.push(`<g transform="translate(-60 -95)">${A.P.plumeria(60, ['#fbf6ec', '#e9c46a'], 15, 0.85, -15)}</g>`);
+  front.push(`<g transform="translate(95 255)">${A.P.plumeria(55, ['#fbf6ec', '#e9c46a'], 16, 0.9, 40)}</g>`);
+  return { back: back.join(''), front: front.join('') };
+}
+function clusterBR() {
+  const back = [], front = [];
+  [[-60, 340], [-95, 320], [-125, 360], [-160, 300], [-30, 300], [-200, 280], [0, 260], [-240, 240]].forEach((p, i) => back.push(`<g transform="rotate(${p[0]})">${A.leaf(p[1], p[1] * 0.27, LV[i % 3][0], LV[i % 3][1])}</g>`));
+  back.push(A.branch({ x2: -540, y2: 30, cx: -270, cy: 120, n: 10, L: 70, round: true, colors: EU, stem: '#56695f', w: 4, seed: 9 }));
+  back.push(A.branch({ x2: 30, y2: -560, cx: 130, cy: -270, n: 10, L: 66, round: true, colors: EU, stem: '#56695f', w: 4, seed: 10 }));
+  [[60, 40, 380, 25, 11], [-40, 60, 300, -20, 12]].forEach(s => back.push(`<g transform="translate(${s[0]} ${s[1]})">${A.strand(s[2], s[3], 16, '#6f8040', '#a2ad62', s[4])}</g>`));
+  front.push(`<g transform="translate(-340 -20)">${A.pod(50, '#4a2b26', '#9c7b73', 5)}</g>`);
+  front.push(`<g transform="translate(40 -330)">${A.pod(44, '#4a2b26', '#9c7b73', 6)}</g>`);
+  front.push(`<g transform="translate(-230 50)">${A.P.rose(110, ROSE, 21, 0.85, 15)}</g>`);
+  front.push(`<g transform="translate(70 -190)">${A.P.dahlia(110, DAH, 22, 0.82, 30)}</g>`);
+  front.push(`<g transform="translate(-30 -20)">${A.P.dahlia(170, DAH, 23, 0.9, 5)}</g>`);
+  front.push(`<g transform="translate(-180 -150)">${A.P.plumeria(70, ['#fbf6ec', '#e9c46a'], 24, 0.9, -20)}</g>`);
+  front.push(`<g transform="translate(120 60)">${A.P.plumeria(58, ['#fbf6ec', '#e9c46a'], 25, 0.9, 10)}</g>`);
+  return { back: back.join(''), front: front.join('') };
+}
+function clusterSVG(cl, x, y, k, part) {
+  const W = 1400, H = 1600, ox = 700, oy = 600;
+  const inner = part === 'back' ? cl.back : part === 'front' ? cl.front : cl.back + cl.front;
+  return `<svg class="abs" style="left:${x - ox * k}px;top:${y - oy * k}px" width="${W * k}" height="${H * k}" viewBox="0 0 ${W} ${H}">${A.defs()}<g transform="translate(${ox} ${oy})" filter="url(#softshadow)"><g filter="url(#paint)">${inner}</g></g></svg>`;
+}
+function sparkle(x, y, L, op = 1) {
+  return `<svg class="abs" style="left:${x - L}px;top:${y - L}px;opacity:${op}" width="${L * 2}" height="${L * 2}" viewBox="${-L} ${-L} ${L * 2} ${L * 2}">
+    <defs><radialGradient id="sg${x}${y}"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#fff6e2" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <circle r="${L * 0.45}" fill="url(#sg${x}${y})"/>
+    <path d="M0 ${-L} Q${L * 0.05} ${-L * 0.05} ${L} 0 Q${L * 0.05} ${L * 0.05} 0 ${L} Q${-L * 0.05} ${L * 0.05} ${-L} 0 Q${-L * 0.05} ${-L * 0.05} 0 ${-L}Z" fill="#fff"/>
+    <path d="M0 ${-L * 0.5} Q${L * 0.04} ${-L * 0.04} ${L * 0.5} 0 Q${L * 0.04} ${L * 0.04} 0 ${L * 0.5} Q${-L * 0.04} ${L * 0.04} ${-L * 0.5} 0 Q${-L * 0.04} ${-L * 0.04} 0 ${-L * 0.5}Z" fill="#fff" transform="rotate(45)"/></svg>`;
+}
+
+/* ---------- monogram ---------- */
+function mono(fs) {
+  const w = fs * 1.25, h = fs * 1.15;
+  return `<div style="position:relative;width:${w}px;height:${h}px;margin:0 auto;font-size:${fs}px">
+    <span style="position:absolute;left:${fs * 0.08}px;top:${fs * 0.0}px">${COUPLE.ia}</span>
+    <span style="position:absolute;left:${fs * 0.55}px;top:${fs * 0.26}px;font-style:italic;font-weight:500">${COUPLE.ib}</span>
+    <svg style="position:absolute;left:0;top:0" width="${w}" height="${h}"><path d="M${w * 0.12} ${h * 0.93} L${w * 0.9} ${h * 0.07}" stroke="#f1e6d4" stroke-width="${fs * 0.006}" opacity=".55"/></svg></div>`;
+}
+/* ---------- text helper ---------- */
+function T(id, y, html, css, cls = '') {
+  return `<div class="abs" style="left:0;width:100%;top:${y}px;transform:translateY(-50%)"><div id="${id}" class="anim c ${cls}" style="${css}">${html}</div></div>`;
+}
+const sep = (w, c, k = 1) => `<svg width="${w}" height="${30 * k}" viewBox="${-w / 2} -15 ${w} 30" style="margin:0 auto;display:block"><path d="M${-w / 2} 0 L${-40} 0 M40 0 L${w / 2} 0" stroke="${c}" stroke-width="${2}" opacity=".7"/><path d="M0 -12 L12 0 L0 12 L-12 0Z" fill="${c}"/><circle cx="-26" r="4" fill="${c}"/><circle cx="26" r="4" fill="${c}"/></svg>`;
+
+/* ================= BUILD ================= */
+let H = '';
+if (M === 'front' || M === 'back' || M.startsWith('wm')) {
+  Studio.size(M === 'wm-video' ? 1080 : 2480, M === 'wm-video' ? 1920 : 3508);
+}
+if (M === 'front') {
+  H += `<div class="layer">${bgSVG(2480, 3508, 430)}</div>`;
+  H += `<div class="layer">${frameSVG(2480, 3508, 1660, 2700, 1)}</div>`;
+  const tl = clusterTL(), br = clusterBR();
+  H += clusterSVG(tl, 470, 520, 1.38) + clusterSVG(br, 2020, 3020, 1.38);
+  H += sparkle(1830, 760, 110) + sparkle(640, 2830, 80, .9) + sparkle(1950, 2380, 50, .8);
+  H += T('f1', 860, 'Walimatulurus', 'font-size:80px', 'cream t-cap');
+  H += T('f2', 1330, mono(600), '', 'cream mono');
+  H += T('f3', 1990, `${COUPLE.a} <span style="font-size:.7em">&amp;</span> ${COUPLE.b}`, 'font-size:250px;line-height:1', 'cream t-script');
+  H += T('f4', 2290, `${DATE.day}<span style="display:inline-block;width:3px;height:70px;background:#f1e6d4;opacity:.7;margin:0 46px;vertical-align:-8px"></span>${DATE.short}`, 'font-size:92px;font-weight:600;letter-spacing:.08em', 'cream t-serif');
+  H += T('f5', 2560, `${C.verse}<br><span style="font-size:.8em;font-style:normal;letter-spacing:.06em">${C.verseRef}</span>`, 'font-size:66px;line-height:1.35;opacity:.92', 'cream t-it');
+}
+if (M === 'back') {
+  H += `<div class="layer">${bgSVG(2480, 3508, 430)}</div>`;
+  H += `<div class="layer">${frameSVG(2480, 3508, 2000, 3150, 1)}</div>`;
+  const tl = clusterTL(), br = clusterBR();
+  H += clusterSVG(tl, 290, 330, 0.85) + clusterSVG(br, 2200, 3200, 0.85);
+  H += sparkle(2010, 420, 80, .9) + sparkle(420, 3050, 60, .8);
+  const cr = '#f1e6d4';
+  H += T('b1', 450, C.bismillah, "font-family:'Amiri';font-size:96px;direction:rtl", 'cream');
+  H += T('b2', 572, C.salam, 'font-size:54px', 'cream t-it');
+  H += T('b3', 760, nl2br(C.parents), 'font-size:52px;line-height:1.4;letter-spacing:.12em', 'cream t-cap');
+  H += T('b4', 1050, nl2br(C.invite), 'font-size:48px;line-height:1.5;max-width:1460px;margin:0 auto', 'cream t-serif');
+  H += T('b5', 1305, COUPLE.fa, 'font-size:165px;line-height:1', 'cream t-script');
+  H += T('b6', 1425, C.joiner, 'font-size:50px', 'cream t-it');
+  H += T('b7', 1545, COUPLE.fb, 'font-size:165px;line-height:1', 'cream t-script');
+  H += T('b8', 1655, sep(900, cr), '', '');
+  H += T('b9', 1845, `${DATE.long.toUpperCase()}<br><span style="font-family:'Cormorant Garamond';font-size:58px;letter-spacing:.04em;font-weight:500">${C.time}</span>`, 'font-size:64px;line-height:1.5', 'cream t-cap');
+  H += T('b10', 2035, `<b style="font-weight:600">${C.venue}</b><br>${C.address}`, 'font-size:52px;line-height:1.45', 'cream t-serif');
+  H += T('b11', 2170, sep(900, cr), '', '');
+  H += T('b12', 2255, 'Atur Cara Majlis', 'font-size:52px', 'cream t-cap');
+  H += T('b13', 2398, `<table style="margin:0 auto;border-spacing:26px 4px;font-size:48px">${C.programme.map(p => `<tr><td style="text-align:right;font-weight:600">${p[0]}</td><td>·</td><td style="text-align:left">${p[1]}</td></tr>`).join('')}</table>`, '', 'cream t-serif');
+  H += `<div class="abs" style="left:0;width:2480px;top:2540px;display:flex;justify-content:center;align-items:center;gap:70px">
+     <div style="text-align:center">${qrBox(270, cr, 'rgba(241,230,212,.06)', C.qrPlaceholder)}<div class="t-cap cream" style="font-size:28px;margin-top:14px;letter-spacing:.1em">${C.qrLabel}</div></div>
+     <div class="cream t-serif" style="font-size:48px;line-height:1.55"><div class="t-cap" style="font-size:48px;margin-bottom:10px">Hubungi</div>${C.contacts.map(c => `${c[0]} &nbsp;·&nbsp; ${c[1]}`).join('<br>')}<br><span class="t-it" style="font-size:42px;opacity:.85">RSVP sebelum [Tarikh Akhir RSVP]</span></div></div>`;
+  H += T('b14', 3030, C.doa, 'font-size:42px;line-height:1.45;max-width:1220px;margin:0 auto;opacity:.92', 'cream t-it');
+}
+/* watermark layers (same position relative to page) */
+const WM = { y: 0.5, color: '#f1e6d4', op: 0.42 };
+if (M === 'wm-front') H += `<div class="wm" style="top:${3508 * 0.5 + 10}px;font-size:56px;color:${WM.color};opacity:${WM.op}">@paperlessstudio.co</div>`;
+if (M === 'wm-back') H += `<div class="wm" style="top:${1722}px;font-size:46px;color:${WM.color};opacity:${WM.op}">@paperlessstudio.co</div>`;
+if (M === 'wm-video') H += `<div class="wm" style="top:${1920 * 0.5}px;font-size:26px;color:${WM.color};opacity:${WM.op}">@paperlessstudio.co</div>`;
+
+/* ================= VIDEO ================= */
+if (M === 'video') {
+  Studio.size(1080, 1920);
+  const k = 0.4355; // 1080/2480
+  H += `<div id="bg" class="layer anim">${bgSVG(1080, 1920, 200)}</div>`;
+  H += `<div id="frame" class="layer anim" style="transform-origin:540px 960px">${frameSVG(1080, 1920, 860, 1560, 0.5)}</div>`;
+  const tl = clusterTL(), br = clusterBR();
+  H += `<div id="tlb" class="abs anim" style="left:0;top:0;width:1080px;height:1920px;transform-origin:150px 250px">${clusterSVG(tl, 150, 250, 0.62, 'back')}</div>`;
+  H += `<div id="tlf" class="abs anim" style="left:0;top:0;width:1080px;height:1920px;transform-origin:150px 250px">${clusterSVG(tl, 150, 250, 0.62, 'front')}</div>`;
+  H += `<div id="brb" class="abs anim" style="left:0;top:0;width:1080px;height:1920px;transform-origin:930px 1680px">${clusterSVG(br, 930, 1680, 0.62, 'back')}</div>`;
+  H += `<div id="brf" class="abs anim" style="left:0;top:0;width:1080px;height:1920px;transform-origin:930px 1680px">${clusterSVG(br, 930, 1680, 0.62, 'front')}</div>`;
+  H += `<div id="sp1" class="abs anim" style="left:0;top:0">${sparkle(800, 330, 60)}</div><div id="sp2" class="abs anim" style="left:0;top:0">${sparkle(290, 1600, 46)}</div><div id="sp3" class="abs anim" style="left:0;top:0">${sparkle(840, 1260, 30)}</div>`;
+  H += `<div id="dust" class="layer"></div>`;
+  // scene 1 — cover
+  H += T('v1', 560, 'Walimatulurus', 'font-size:36px', 'cream t-cap');
+  H += T('v2', 790, mono(270), '', 'cream mono');
+  H += T('v3', 1090, `${COUPLE.a} <span style="font-size:.7em">&amp;</span> ${COUPLE.b}`, 'font-size:112px;line-height:1', 'cream t-script');
+  H += T('v4', 1235, `${DATE.day}<span style="display:inline-block;width:2px;height:32px;background:#f1e6d4;opacity:.7;margin:0 22px;vertical-align:-4px"></span>${DATE.short}`, 'font-size:42px;font-weight:600;letter-spacing:.08em', 'cream t-serif');
+  H += T('v5', 1360, `${C.verse}<br><span style="font-size:.8em;font-style:normal">${C.verseRef}</span>`, 'font-size:30px;line-height:1.35', 'cream t-it');
+  // scene 2 — invitation
+  H += T('w1', 470, C.bismillah, "font-family:'Amiri';font-size:52px;direction:rtl", 'cream');
+  H += T('w2', 545, C.salam, 'font-size:28px', 'cream t-it');
+  H += T('w3', 665, nl2br(C.parents), 'font-size:27px;line-height:1.5;letter-spacing:.12em', 'cream t-cap');
+  H += T('w4', 830, nl2br(C.invite), 'font-size:28px;line-height:1.5;max-width:680px;margin:0 auto', 'cream t-serif');
+  H += T('w5', 1030, COUPLE.fa, 'font-size:84px;line-height:1', 'cream t-script');
+  H += T('w6', 1100, C.joiner, 'font-size:27px', 'cream t-it');
+  H += T('w7', 1175, COUPLE.fb, 'font-size:84px;line-height:1', 'cream t-script');
+  H += T('w8', 1275, sep(420, '#f1e6d4'), '', '');
+  // scene 3 — details
+  H += T('x1', 520, 'Tarikh & Masa', 'font-size:28px', 'cream t-cap');
+  H += T('x2', 600, `${DATE.long}<br><span style="font-size:.78em">${C.time}</span>`, 'font-size:44px;line-height:1.4;font-weight:600', 'cream t-serif');
+  H += T('x3', 730, sep(380, '#f1e6d4'), '', '');
+  H += T('x4', 800, 'Tempat', 'font-size:28px', 'cream t-cap');
+  H += T('x5', 885, `<b style="font-weight:600">${C.venue}</b><br><span style="font-size:.85em">${C.address}</span>`, 'font-size:34px;line-height:1.4;max-width:640px;margin:0 auto', 'cream t-serif');
+  H += T('x6', 1010, sep(380, '#f1e6d4'), '', '');
+  H += T('x7', 1080, 'Atur Cara Majlis', 'font-size:28px', 'cream t-cap');
+  H += T('x8', 1200, C.programme.map(p => `<b style="font-weight:600">${p[0]}</b> · ${p[1]}`).join('<br>'), 'font-size:31px;line-height:1.65', 'cream t-serif');
+  // scene 4 — contact
+  H += T('y1', 520, 'Hubungi', 'font-size:30px', 'cream t-cap');
+  H += T('y2', 612, C.contacts.map(c => `${c[0]} · ${c[1]}`).join('<br>'), 'font-size:33px;line-height:1.6', 'cream t-serif');
+  H += T('y3', 708, 'RSVP sebelum [Tarikh Akhir RSVP]', 'font-size:28px', 'cream t-it');
+  H += T('y4', 825, `${qrBox(200, '#f1e6d4', 'rgba(241,230,212,.06)', C.qrPlaceholder)}`, 'display:flex;justify-content:center', '');
+  H += T('y5', 998, C.qrLabel, 'font-size:20px;letter-spacing:.14em', 'cream t-cap');
+  H += T('y6', 1150, C.doa, 'font-size:27px;line-height:1.5;max-width:620px;margin:0 auto', 'cream t-it');
+  // scene 5 — closing
+  H += T('z1', 760, 'Jemputan Ikhlas', 'font-size:32px', 'cream t-cap');
+  H += T('z2', 930, `${COUPLE.a} <span style="font-size:.7em">&amp;</span> ${COUPLE.b}`, 'font-size:120px;line-height:1', 'cream t-script');
+  H += T('z3', 1080, DATE.long, 'font-size:38px;font-weight:600;letter-spacing:.06em', 'cream t-serif');
+  H += T('z4', 1170, 'Terima kasih', 'font-size:34px', 'cream t-it');
+}
+document.body.innerHTML = H;
+
+if (M === 'video') {
+  TL.duration = 38;
+  TL.add('#bg', 0, 2.5, { o: 0, s: 1.08, b: 8 }, { o: 1, s: 1, b: 0 }, 'out');
+  TL.loop('#bg', t => ({ s: 1 + t * 0.0012 }));
+  TL.add('#frame', 0.6, 2.2, { o: 0, s: 0.86 }, { o: 1, s: 1 }, 'back');
+  [['#tlb', 1.4, -8], ['#tlf', 1.9, -6], ['#brb', 1.6, 8], ['#brf', 2.1, 6]].forEach(([s, t0, r0], i) => {
+    TL.add(s, t0, 2.2, { o: 0, s: 0.55, r: r0 }, { o: 1, s: 1, r: 0 }, 'out');
+    TL.loop(s, t => ({ r: Math.sin(t * 0.7 + i) * (i % 2 ? 0.9 : 1.3) }));
+  });
+  ['#sp1', '#sp2', '#sp3'].forEach((s, i) => TL.loop(s, t => ({ o: Math.max(0, Math.sin(t * 1.3 + i * 2)) ** 2, s: 0.6 + 0.4 * Math.max(0, Math.sin(t * 1.3 + i * 2)) })));
+  TL.particles(Studio.$('#dust'), 70, { w: 1080, h: 1920, speed: 22, sway: 30, dir: 'up', twinkle: 1.6, seed: 5, scale: [0.5, 1.4], opacity: 0.9,
+    html: (i, r) => `<div style="width:8px;height:8px;border-radius:50%;background:radial-gradient(#fff8e6,rgba(255,240,210,0))"></div>` });
+  const sc = [['v1', 2.6], ['v2', 3.2], ['v3', 4.2], ['v4', 5.0], ['v5', 5.6]];
+  sc.forEach(([id, t]) => TL.show('#' + id, t, 10.4, id === 'v2' ? { o: 0, s: 1.15, b: 10 } : { o: 0, y: 26 }));
+  [['w1', 11.6], ['w2', 12.1], ['w3', 12.6], ['w4', 13.3], ['w5', 14.2], ['w6', 14.7], ['w7', 15.1], ['w8', 15.6]].forEach(([id, t]) => TL.show('#' + id, t, 19.6, id === 'w5' || id === 'w7' ? { o: 0, x: id === 'w5' ? -40 : 40 } : { o: 0, y: 24 }));
+  [['x1', 20.6], ['x2', 21.0], ['x3', 21.6], ['x4', 22.0], ['x5', 22.4], ['x6', 23.0], ['x7', 23.4], ['x8', 23.8]].forEach(([id, t]) => TL.show('#' + id, t, 27.6, { o: 0, y: 24 }));
+  [['y1', 28.6], ['y2', 29.0], ['y3', 29.5], ['y4', 29.9], ['y5', 30.3], ['y6', 30.8]].forEach(([id, t]) => TL.show('#' + id, t, 33.4, { o: 0, y: 24 }));
+  [['z1', 34.2], ['z2', 34.6], ['z3', 35.3], ['z4', 35.8]].forEach(([id, t]) => TL.show('#' + id, t, null, id === 'z2' ? { o: 0, s: 1.1, b: 8 } : { o: 0, y: 20 }));
+  TL.seek(0);
+}
+window.__ready = true;
+</script>
+</body></html>

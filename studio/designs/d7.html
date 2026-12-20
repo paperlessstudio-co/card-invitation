@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../lib/base.css">
+<script src="../lib/art.js"></script><script src="../lib/core.js"></script><script src="../lib/content.js"></script><script src="../lib/ui.js"></script>
+<style>
+  .ink{color:#46502c}
+  .t-cap{font-family:'Cinzel';font-weight:500;letter-spacing:.22em}
+  .t-serif{font-family:'Lora';font-weight:400}
+  .t-it{font-family:'Lora';font-style:italic;font-weight:400}
+  .t-name{font-family:'Playfair Display';font-style:italic;font-weight:400}
+</style>
+</head><body>
+<script>
+/* DESIGN 7 — "Satin Sage" : sage satin drape, lace-trimmed ivory card, ivory bow, white orchids, sage wax seal */
+const A = Art, M = Studio.mode;
+const C = Content({});
+const COUPLE = { a: 'Aiman', b: 'Hana', fa: 'Aiman Hakimi', fb: 'Hana Medina', ia: 'A', ib: 'H' };
+const DATE = { long: 'Ahad, 10 Oktober 2027', short: 'AHAD | 10 OKTOBER 2027' };
+const COL = { sage: '#7f8c5c', sage2: '#a4ae80', sage3: '#5f6b3e', card: '#f7f3e8', lace: '#fbf8f0', laceLine: '#8b9468', ink: '#46502c' };
+window.MUSIC = { file: 'm7.wav', start: 0 };
+
+function bgSVG(w, h, k = 1) {
+  return Studio.svg(w, h, A.defs() + `<defs>
+    <linearGradient id="bgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${COL.sage2}"/><stop offset=".55" stop-color="${COL.sage}"/><stop offset="1" stop-color="${COL.sage3}"/></linearGradient>
+    <linearGradient id="drape" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9d0ad" stop-opacity="0"/><stop offset=".35" stop-color="#d9dfc0" stop-opacity=".55"/><stop offset=".5" stop-color="#eef1dc" stop-opacity=".7"/><stop offset=".7" stop-color="#b8c196" stop-opacity=".45"/><stop offset="1" stop-color="#8f9a6a" stop-opacity="0"/></linearGradient>
+    ${A.netPattern('bgnet', 34 * k, '#e8ecd4', 0.22, 1.4 * k)}</defs>
+    <rect width="${w}" height="${h}" fill="url(#bgg)"/><rect width="${w}" height="${h}" fill="url(#bgnet)"/>
+    <path id="dr1" d="M${-w * .2} ${h * .15} C${w * .3} ${h * .05} ${w * .55} ${h * .45} ${w * 1.2} ${h * .3} L${w * 1.2} ${h * .48} C${w * .6} ${h * .6} ${w * .25} ${h * .22} ${-w * .2} ${h * .33}Z" fill="url(#drape)"/>
+    <path d="M${-w * .2} ${h * .78} C${w * .25} ${h * .62} ${w * .6} ${h * 1.02} ${w * 1.2} ${h * .76} L${w * 1.2} ${h * .9} C${w * .55} ${h * 1.12} ${w * .3} ${h * .78} ${-w * .2} ${h * .95}Z" fill="url(#drape)" opacity=".8"/>
+    ${A.grainRect(w, h, .12, .8)}`);
+}
+function laceCard(w, h, cw, ch, k, cy) {
+  cy = cy || h / 2; const cx = w / 2, band = 110 * k;
+  const R = (dw, dh) => `M${-(cw + dw) / 2} ${-(ch + dh) / 2} h${cw + dw} v${ch + dh} h${-(cw + dw)}Z`;
+  const scal = A.scallopRectPath(cw + band * 2, ch + band * 2, 46 * k);
+  // lace eyelets along band
+  let eye = '';
+  const step = 72 * k, W2 = cw / 2 + band / 2, H2 = ch / 2 + band / 2;
+  for (let x = -W2; x <= W2 + 1; x += step) eye += `<g transform="translate(${x} ${-H2})">${eyelet(k)}</g><g transform="translate(${x} ${H2})">${eyelet(k)}</g>`;
+  for (let y = -H2 + step; y < H2 - 1; y += step) eye += `<g transform="translate(${-W2} ${y})">${eyelet(k)}</g><g transform="translate(${W2} ${y})">${eyelet(k)}</g>`;
+  return Studio.svg(w, h, A.defs() + `<defs>${A.netPattern('lnet', 15 * k, COL.laceLine, .45, 1.3 * k)}</defs>
+    <g transform="translate(${cx} ${cy})">
+      <g filter="url(#liftshadow)"><path d="${scal}" fill="${COL.lace}"/></g>
+      <path d="${scal}" fill="url(#lnet)"/>
+      <path d="${scal}" fill="none" stroke="${COL.laceLine}" stroke-width="${2.5 * k}" opacity=".7"/>
+      <path d="${R(band * 1.55, band * 1.55)}" fill="none" stroke="${COL.laceLine}" stroke-width="${3 * k}" stroke-dasharray="0 ${14 * k}" stroke-linecap="round" opacity=".8"/>
+      ${eye}
+      <path d="${R(0, 0)}" fill="${COL.card}" stroke="${COL.laceLine}" stroke-width="${2.5 * k}"/>
+      <path d="${R(-50 * k, -50 * k)}" fill="none" stroke="${COL.laceLine}" stroke-width="${5 * k}" stroke-dasharray="0 ${16 * k}" stroke-linecap="round" opacity=".75"/>
+    </g>`);
+}
+function eyelet(k) {
+  let g = `<circle r="${12 * k}" fill="none" stroke="${COL.laceLine}" stroke-width="${2.2 * k}"/>`;
+  for (let i = 0; i < 6; i++) g += `<g transform="rotate(${i * 60})"><path d="${A.petalPath(26 * k, 9 * k, .7)}" transform="translate(0 ${-12 * k})" fill="none" stroke="${COL.laceLine}" stroke-width="${1.8 * k}"/></g>`;
+  return g;
+}
+/* phalaenopsis orchid */
+function orchid(R, seed, rot = 0, tilt = .92) {
+  const r = A.rng(seed), id = 'or' + seed;
+  const pet = (ang, L, W, c1, c2) => `<g transform="rotate(${ang})"><path d="${A.petalPath(L, W, 1)}" fill="url(#${id}${c1})" stroke="#cfd3b8" stroke-width="${R * .01}"/><path d="M0 0 L0 ${-L * .85}" stroke="#d8dcc4" stroke-width="${R * .008}" opacity=".7"/></g>`;
+  let g = `<defs>${A.linGrad(id + 'a', [[0, '#e6ecc8'], [.45, '#fbfbf3'], [1, '#ffffff']], 0, 0, 0, -R)}${A.linGrad(id + 'b', [[0, '#dfe6bd'], [1, '#f8f9ef']], 0, 0, 0, -R)}</defs>`;
+  g += `<g transform="rotate(${rot}) scale(1 ${tilt})">`;
+  g += pet(0, R * .95, R * .3, 'b') + pet(140, R * .9, R * .3, 'b') + pet(220, R * .9, R * .3, 'b');
+  g += pet(72, R * .95, R * .62, 'a') + pet(-72, R * .95, R * .62, 'a');
+  g += `<path d="M${-R * .2} ${R * .02} C${-R * .3} ${R * .35} ${R * .3} ${R * .35} ${R * .2} ${R * .02} C${R * .12} ${-R * .1} ${-R * .12} ${-R * .1} ${-R * .2} ${R * .02}Z" fill="#e9d36a"/>
+    <path d="M${-R * .12} ${R * .08} C${-R * .1} ${R * .22} ${R * .1} ${R * .22} ${R * .12} ${R * .08}" stroke="#c9a03e" stroke-width="${R * .02}" fill="none"/>
+    <ellipse cx="0" cy="${-R * .06}" rx="${R * .07}" ry="${R * .09}" fill="#f6f2d8" stroke="#cdbf86" stroke-width="${R * .01}"/>`;
+  for (let i = 0; i < 6; i++) g += `<circle cx="${(r() - .5) * R * .25}" cy="${R * (.05 + r() * .12)}" r="${R * .012}" fill="#b98a3a"/>`;
+  return g + '</g>';
+}
+function calla(L, rot) {
+  return `<g transform="rotate(${rot})"><path d="M0 0 L0 ${L * 1.1}" stroke="#7d8a4c" stroke-width="${L * .05}"/>
+    <path d="M0 0 C${-L * .45} ${-L * .2} ${-L * .4} ${-L * .8} ${-L * .05} ${-L} C${L * .3} ${-L * .75} ${L * .45} ${-L * .35} 0 0Z" fill="#fbfaf2" stroke="#d6dbbf" stroke-width="${L * .012}"/>
+    <path d="M0 ${-L * .05} C${L * .2} ${-L * .3} ${L * .25} ${-L * .6} ${-L * .05} ${-L}" stroke="#e1e6cb" stroke-width="${L * .02}" fill="none"/>
+    <path d="M0 ${-L * .1} L0 ${-L * .5}" stroke="#ead36a" stroke-width="${L * .06}" stroke-linecap="round"/>
+    <path d="M0 0 C${-L * .2} ${L * .05} ${-L * .1} ${L * .25} 0 ${L * .3} C${L * .1} ${L * .25} ${L * .15} ${L * .05} 0 0Z" fill="#a6b276"/></g>`;
+}
+function orchidCluster(seed, part) {
+  let back = '', front = '';
+  [[-30, 520, 'a'], [20, 440], [-80, 460], [60, 380], [-130, 400], [100, 320]].forEach((p, i) => back += `<g transform="rotate(${p[0]})">${A.leaf(p[1], p[1] * .2, '#4f5c30', '#9daa70')}</g>`);
+  back += `<g transform="translate(40 -60)">${A.branch({ x2: 380, y2: -420, cx: 340, cy: -80, n: 9, L: 60, colors: [['#5f6d38', '#a8b47a']], stem: '#5f6d38', w: 4, seed: seed + 3, wr: .35 })}</g>`;
+  back += `<g transform="translate(-30 60)">${A.strand(520, 50, 15, '#8a9a52', '#b8c486', seed + 4)}</g><g transform="translate(60 40)">${A.strand(380, -40, 13, '#8a9a52', '#b8c486', seed + 5)}</g>`;
+  front += `<g transform="translate(-190 -170)">${calla(230, -35)}</g><g transform="translate(-260 -60)">${calla(190, -60)}</g>`;
+  front += `<g transform="translate(150 -120)">${orchid(120, seed + 1, 15)}</g><g transform="translate(-40 -40)">${orchid(165, seed + 2, -8)}</g><g transform="translate(-170 110)">${orchid(115, seed + 3, 25)}</g><g transform="translate(130 90)">${orchid(95, seed + 4, -20)}</g>`;
+  front += `<g transform="translate(250 -10)"><circle r="20" fill="#e9eecd"/><circle cx="30" cy="-30" r="15" fill="#dfe6bd"/><circle cx="55" cy="-55" r="11" fill="#d3dbaa"/></g>`;
+  return part === 'back' ? back : part === 'front' ? front : back + front;
+}
+function clusterSVG(x, y, k, seed, part, flip) {
+  return `<svg class="abs" style="left:${x - 700 * k}px;top:${y - 700 * k}px" width="${1400 * k}" height="${1400 * k}" viewBox="-700 -700 1400 1400">${A.defs()}<g filter="url(#softshadow)" transform="scale(${flip ? -1 : 1} 1)"><g filter="url(#paint)">${orchidCluster(seed, part)}</g></g></svg>`;
+}
+function bowSVG(k) {
+  const g1 = `<linearGradient id="sat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f1efe4"/><stop offset=".7" stop-color="#d9d8c8"/><stop offset="1" stop-color="#fbfaf4"/></linearGradient>`;
+  const st = `stroke="#c9c8b6" stroke-width="3"`;
+  return `<defs>${g1}</defs><g transform="scale(${k})">
+    <path d="M-8 10 C-40 90 -90 170 -150 250 L-95 238 L-80 290 C-35 200 -10 110 -2 20Z" fill="url(#sat)" ${st}/>
+    <path d="M8 10 C40 90 90 170 150 250 L95 238 L80 290 C35 200 10 110 2 20Z" fill="url(#sat)" ${st}/>
+    <path d="M0 0 C-70 -110 -230 -110 -235 -20 C-238 60 -110 60 0 0Z" fill="url(#sat)" ${st}/>
+    <path d="M0 0 C70 -110 230 -110 235 -20 C238 60 110 60 0 0Z" fill="url(#sat)" ${st}/>
+    <path d="M-30 -10 C-80 -60 -170 -70 -200 -25 M30 -10 C80 -60 170 -70 200 -25" stroke="#ffffff" stroke-width="10" fill="none" opacity=".8"/>
+    <path d="M-25 5 C-80 30 -160 40 -210 10 M25 5 C80 30 160 40 210 10" stroke="#cfcdbd" stroke-width="5" fill="none" opacity=".7"/>
+    <rect x="-34" y="-30" width="68" height="60" rx="24" fill="url(#sat)" ${st}/></g>`;
+}
+function sealSVG(S) {
+  let d = '';
+  for (let i = 0; i <= 48; i++) { const a = i / 48 * Math.PI * 2, rr = S * (1 + .05 * Math.sin(i * 2.7) + .03 * Math.cos(i * 5.3)); d += (i ? 'L' : 'M') + (Math.cos(a) * rr).toFixed(1) + ' ' + (Math.sin(a) * rr).toFixed(1); }
+  return `<defs><radialGradient id="wax" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#c9cf9f"/><stop offset=".55" stop-color="#8f9a62"/><stop offset="1" stop-color="#5d6738"/></radialGradient>
+    <radialGradient id="wax2" cx="60%" cy="65%" r="70%"><stop offset="0" stop-color="#7d8853"/><stop offset="1" stop-color="#a9b27c"/></radialGradient></defs>
+    <g filter="url(#softshadow)"><path d="${d}Z" fill="url(#wax)"/><circle r="${S * .72}" fill="url(#wax2)"/><circle r="${S * .72}" fill="none" stroke="#dfe3c2" stroke-width="${S * .03}" opacity=".7"/>
+    <circle r="${S * .62}" fill="none" stroke="#5d6738" stroke-width="${S * .015}" stroke-dasharray="${S * .02} ${S * .05}" opacity=".7"/>
+    <text x="0" y="${S * .2}" text-anchor="middle" font-family="Playfair Display" font-style="italic" font-size="${S * .62}" fill="#4f5a2e" stroke="#e5e8cc" stroke-width="${S * .012}">${COUPLE.ia}${COUPLE.ib}</text>
+    <path d="M${-S * .45} ${-S * .5} A${S * .7} ${S * .7} 0 0 1 ${S * .2} ${-S * .68}" stroke="#ffffff" stroke-width="${S * .05}" fill="none" opacity=".35" stroke-linecap="round"/></g>`;
+}
+const svgAt = (x, y, R, inner, extra = '') => `<svg class="abs" style="left:${x - R}px;top:${y - R}px${extra}" width="${R * 2}" height="${R * 2}" viewBox="${-R} ${-R} ${R * 2} ${R * 2}">${A.defs()}${inner}</svg>`;
+
+/* ================= BUILD ================= */
+pageSize(M);
+let H = '';
+if (M === 'front') {
+  H += `<div class="layer">${bgSVG(2480, 3508)}</div>`;
+  H += `<div class="layer">${laceCard(2480, 3508, 1520, 2420, 1, 1800)}</div>`;
+  H += clusterSVG(2020, 950, 1.0, 51, 'all', true);
+  H += clusterSVG(420, 2950, 1.15, 61, 'all', true);
+  H += svgAt(1240, 600, 340, `<g filter="url(#softshadow)">${bowSVG(1.15)}</g>`);
+  H += sparkleSVG(450, 520, 70, .9) + sparkleSVG(2150, 2600, 60, .85) + sparkleSVG(2280, 1700, 40, .8);
+  H += T('f1', 1010, 'Majlis Perkahwinan', 'font-size:58px', 'ink t-cap');
+  H += T('f2', 1520, `${COUPLE.a}<br><span style="font-size:.5em;font-style:normal;font-family:Cinzel">&amp;</span><br>${COUPLE.b}`, 'font-size:250px;line-height:.98', 'ink t-name');
+  H += T('f3', 2110, DATE.short, 'font-size:60px;letter-spacing:.18em', 'ink t-cap');
+  H += svgAt(1240, 2400, 200, sealSVG(140));
+  H += T('f4', 2650, `${C.verse}<br><span style="font-size:.82em;font-style:normal">${C.verseRef}</span>`, 'font-size:46px;line-height:1.45', 'ink t-it');
+}
+if (M === 'back') {
+  H += `<div class="layer">${bgSVG(2480, 3508)}</div>`;
+  H += `<div class="layer">${laceCard(2480, 3508, 1900, 3000, 1, 1754)}</div>`;
+  H += clusterSVG(380, 470, 0.72, 51, 'all', false);
+  H += clusterSVG(2130, 3130, 0.7, 61, 'all', true);
+  H += sparkleSVG(2250, 300, 60, .9) + sparkleSVG(250, 3250, 50, .85);
+  H += T('b1', 470, C.bismillah, "font-family:'Amiri';font-size:92px;direction:rtl", 'ink');
+  H += T('b2', 590, C.salam, 'font-size:46px', 'ink t-it');
+  H += T('b3', 755, nl2br(C.parents), 'font-size:48px;line-height:1.42;letter-spacing:.14em', 'ink t-cap');
+  H += T('b4', 1030, nl2br(C.invite), 'font-size:44px;line-height:1.55;max-width:1620px;margin:0 auto', 'ink t-serif');
+  H += T('b5', 1290, COUPLE.fa, 'font-size:120px;line-height:1.1', 'ink t-name');
+  H += T('b6', 1400, C.joiner, 'font-size:46px', 'ink t-it');
+  H += T('b7', 1510, COUPLE.fb, 'font-size:120px;line-height:1.1', 'ink t-name');
+  H += T('b8', 1640, sepLine(760, COL.ink), '', '');
+  H += T('b9', 1790, `${DATE.long}<br><span style="font-size:.82em">${C.time}</span>`, 'font-size:58px;line-height:1.5;font-weight:500', 'ink t-serif');
+  H += T('b10', 1995, `<b style="font-weight:600">${C.venue}</b><br>${C.address}`, 'font-size:48px;line-height:1.5', 'ink t-serif');
+  H += T('b11', 2150, sepLine(760, COL.ink), '', '');
+  H += T('b12', 2240, 'Atur Cara Majlis', 'font-size:46px', 'ink t-cap');
+  H += T('b13', 2385, `<table style="margin:0 auto;border-spacing:26px 4px;font-size:44px">${C.programme.map(p => `<tr><td style="text-align:right;font-weight:600">${p[0]}</td><td>:</td><td style="text-align:left">${p[1]}</td></tr>`).join('')}</table>`, '', 'ink t-serif');
+  H += T('b15', 2720, `<div style="display:flex;justify-content:center;align-items:center;gap:70px">
+       <div style="text-align:center">${qrBox(260, COL.ink, 'rgba(255,255,255,.4)', C.qrPlaceholder)}<div class="t-cap ink" style="font-size:22px;margin-top:12px;letter-spacing:.14em">${C.qrLabel}</div></div>
+       <div class="ink t-serif" style="font-size:44px;line-height:1.6;text-align:left"><div class="t-cap" style="font-size:42px;margin-bottom:8px">Hubungi</div>${C.contacts.map(c => `${c[0]} &nbsp;:&nbsp; ${c[1]}`).join('<br>')}<br><span class="t-it" style="font-size:40px;opacity:.85">RSVP sebelum [Tarikh Akhir RSVP]</span></div></div>`, '', '');
+  H += T('b14', 3060, C.doa, 'font-size:40px;line-height:1.5;max-width:1320px;margin:0 auto;opacity:.92', 'ink t-it');
+}
+H += wmLayer(M, { front: 1985, back: 1680, video: 960, color: '#6d7748', op: 0.38 });
+
+/* ================= VIDEO ================= */
+if (M === 'video') {
+  H += `<div id="bg" class="layer anim" style="width:1240px;left:-80px">${bgSVG(1240, 1920, .5)}</div>`;
+  H += `<div id="card" class="layer anim" style="transform-origin:540px 990px">${laceCard(1080, 1920, 760, 1300, .5, 1000)}</div>`;
+  H += wrap('c1b', clusterSVG(880, 470, 0.5, 51, 'back', true), 880, 470, 1080, 1920) + wrap('c1f', clusterSVG(880, 470, 0.5, 51, 'front', true), 880, 470, 1080, 1920);
+  H += wrap('c2b', clusterSVG(210, 1580, 0.56, 61, 'back', false), 210, 1580, 1080, 1920) + wrap('c2f', clusterSVG(210, 1580, 0.56, 61, 'front', false), 210, 1580, 1080, 1920);
+  H += wrap('bow', svgAt(540, 330, 200, `<g filter="url(#softshadow)">${bowSVG(0.6)}</g>`), 540, 330, 1080, 1920);
+  H += `<div id="sp" class="layer"></div>`;
+  H += T('v1', 520, 'Majlis Perkahwinan', 'font-size:27px', 'ink t-cap');
+  H += T('v2', 730, `${COUPLE.a}<br><span style="font-size:.5em;font-style:normal;font-family:Cinzel">&amp;</span><br>${COUPLE.b}`, 'font-size:112px;line-height:.98', 'ink t-name');
+  H += T('v3', 1030, DATE.short, 'font-size:28px;letter-spacing:.16em', 'ink t-cap');
+  H += wrap('seal', svgAt(540, 1170, 100, sealSVG(72)), 540, 1170, 1080, 1920);
+  H += T('v4', 1330, `${C.verse}<br><span style="font-size:.82em;font-style:normal">${C.verseRef}</span>`, 'font-size:25px;line-height:1.45', 'ink t-it');
+  H += T('w1', 470, C.bismillah, "font-family:'Amiri';font-size:44px;direction:rtl", 'ink');
+  H += T('w2', 535, C.salam, 'font-size:22px', 'ink t-it');
+  H += T('w3', 630, nl2br(C.parents), 'font-size:23px;line-height:1.45;letter-spacing:.12em', 'ink t-cap');
+  H += T('w4', 800, nl2br(C.invite), 'font-size:25px;line-height:1.55;max-width:640px;margin:0 auto', 'ink t-serif');
+  H += T('w5', 1030, COUPLE.fa, 'font-size:58px', 'ink t-name');
+  H += T('w6', 1095, C.joiner, 'font-size:24px', 'ink t-it');
+  H += T('w7', 1160, COUPLE.fb, 'font-size:58px', 'ink t-name');
+  H += T('w8', 1250, sepLine(340, COL.ink), '', '');
+  H += T('x1', 520, 'Tarikh & Masa', 'font-size:25px', 'ink t-cap');
+  H += T('x2', 600, `${DATE.long}<br><span style="font-size:.82em">${C.time}</span>`, 'font-size:33px;line-height:1.5', 'ink t-serif');
+  H += T('x3', 720, 'Tempat', 'font-size:25px', 'ink t-cap');
+  H += T('x4', 805, `<b style="font-weight:600">${C.venue}</b><br><span style="font-size:.85em">${C.address}</span>`, 'font-size:29px;line-height:1.45;max-width:640px;margin:0 auto', 'ink t-serif');
+  H += T('x5', 910, sepLine(300, COL.ink), '', '');
+  H += T('x6', 1010, 'Atur Cara Majlis', 'font-size:25px', 'ink t-cap');
+  H += T('x7', 1125, C.programme.map(p => `<b style="font-weight:600">${p[0]}</b> : ${p[1]}`).join('<br>'), 'font-size:27px;line-height:1.7', 'ink t-serif');
+  H += T('y1', 520, 'Hubungi', 'font-size:27px', 'ink t-cap');
+  H += T('y2', 612, C.contacts.map(c => `${c[0]} : ${c[1]}`).join('<br>'), 'font-size:29px;line-height:1.6', 'ink t-serif');
+  H += T('y3', 706, 'RSVP sebelum [Tarikh Akhir RSVP]', 'font-size:25px', 'ink t-it');
+  H += T('y4', 826, qrBox(200, COL.ink, 'rgba(255,255,255,.4)', C.qrPlaceholder), 'display:flex;justify-content:center', '');
+  H += T('y5', 996, C.qrLabel, 'font-size:17px;letter-spacing:.14em', 'ink t-cap');
+  H += T('y6', 1140, C.doa, 'font-size:25px;line-height:1.55;max-width:600px;margin:0 auto', 'ink t-it');
+  H += T('z1', 700, 'Jemputan Ikhlas', 'font-size:27px', 'ink t-cap');
+  H += T('z2', 860, `${COUPLE.a} <span style="font-size:.5em;font-style:normal;font-family:Cinzel">&amp;</span> ${COUPLE.b}`, 'font-size:96px', 'ink t-name');
+  H += T('z3', 1030, DATE.long, 'font-size:32px', 'ink t-serif');
+  H += T('z4', 1110, 'Terima kasih', 'font-size:29px', 'ink t-it');
+}
+document.body.innerHTML = H;
+
+if (M === 'video') {
+  TL.duration = 38;
+  TL.add('#bg', 0, 1.5, { o: 0 }, { o: 1 });
+  TL.loop('#bg', t => ({ x: Math.sin(t * 0.25) * 40 }));
+  TL.add('#card', 0.6, 2.0, { o: 0, y: 140, s: 0.95 }, { o: 1, y: 0, s: 1 }, 'out');
+  [['#c1b', 1.5, 0], ['#c1f', 1.8, 1], ['#c2b', 1.7, 2], ['#c2f', 2.0, 3]].forEach(([s, t, i]) => {
+    TL.add(s, t, 2.0, { o: 0, s: 0.5, r: i < 2 ? 15 : -15 }, { o: 1, s: 1, r: 0 }, 'out');
+    TL.loop(s, tt => ({ r: Math.sin(tt * 0.65 + i) * 1.1 }));
+  });
+  TL.add('#bow', 2.6, 1.3, { o: 0, s: 0.2, r: -25 }, { o: 1, s: 1, r: 0 }, 'back');
+  TL.loop('#bow', t => ({ r: Math.sin(t * 1.0) * 1.2 }));
+  TL.particles(Studio.$('#sp'), 14, { w: 1080, h: 1920, speed: 0, sway: 6, dir: 'none', twinkle: 1.3, seed: 21, scale: [0.4, 1.1], start: 2,
+    html: (i, r) => `<svg width="60" height="60" viewBox="-30 -30 60 60"><path d="M0 -28 Q2 -2 28 0 Q2 2 0 28 Q-2 2 -28 0 Q-2 -2 0 -28Z" fill="#fff"/><circle r="9" fill="#fff" opacity=".5"/></svg>` });
+  [['v1', 3.4], ['v2', 3.9], ['v3', 5.0]].forEach(([id, t]) => TL.show('#' + id, t, 10.6, id === 'v2' ? { o: 0, b: 10, s: 1.08 } : { o: 0, y: 22 }));
+  TL.add('#seal', 5.6, 0.7, { o: 0, s: 1.8 }, { o: 1, s: 1 }, 'in');
+  TL.loop('#seal', t => (t > 6.3 && t < 6.6 ? { x: Math.sin(t * 90) * 3 } : {}));
+  TL.add('#seal', 10.6, 0.9, {}, { o: 0, s: 0.9 }, 'inout');
+  TL.show('#v4', 6.4, 10.6, { o: 0, y: 20 });
+  [['w1', 11.6], ['w2', 12.0], ['w3', 12.5], ['w4', 13.1], ['w5', 14.0], ['w6', 14.5], ['w7', 14.9], ['w8', 15.4]].forEach(([id, t]) => TL.show('#' + id, t, 19.6, { o: 0, y: 22 }));
+  [['x1', 20.5], ['x2', 20.9], ['x3', 21.5], ['x4', 21.9], ['x5', 22.4], ['x6', 22.8], ['x7', 23.2]].forEach(([id, t]) => TL.show('#' + id, t, 27.6, { o: 0, y: 22 }));
+  [['y1', 28.5], ['y2', 28.9], ['y3', 29.3], ['y4', 29.7], ['y5', 30.1], ['y6', 30.6]].forEach(([id, t]) => TL.show('#' + id, t, 33.4, { o: 0, y: 22 }));
+  [['z1', 34.2], ['z2', 34.6], ['z3', 35.3], ['z4', 35.8]].forEach(([id, t]) => TL.show('#' + id, t, null, id === 'z2' ? { o: 0, b: 8, s: 1.06 } : { o: 0, y: 18 }));
+  TL.seek(0);
+}
+window.__ready = true;
+</script>
+</body></html>

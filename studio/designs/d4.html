@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../lib/base.css">
+<script src="../lib/art.js"></script><script src="../lib/core.js"></script><script src="../lib/content.js"></script><script src="../lib/ui.js"></script>
+<style>
+  .br{color:#3d2418}
+  .t-title{font-family:'Parisienne'}
+  .t-script{font-family:'Italianno'}
+  .t-serif{font-family:'Cormorant Garamond';font-weight:500}
+  .t-it{font-family:'Cormorant Garamond';font-style:italic;font-weight:500}
+  .t-cap{font-family:'Cormorant Garamond';font-weight:600;letter-spacing:.3em;text-transform:uppercase}
+</style>
+</head><body>
+<script>
+/* DESIGN 4 — "Linen Senja" : warm linen ground, cascading caramel-and-cream garden blooms, chocolate butterfly */
+const A = Art, M = Studio.mode;
+const C = Content({});
+const COUPLE = { a: 'Hakim', b: 'Zara', fa: 'Hakim Iskandar', fb: 'Zara Aleesya' };
+const DATE = { short: '04 . 12 . 2027', long: 'Sabtu, 4 Disember 2027', day: 'Sabtu' };
+const COL = { linen: '#e7e0d4', line: '#cfc6b6', text: '#3d2418' };
+window.MUSIC = { file: 'm4.wav', start: 0 };
+
+function bgSVG(w, h) {
+  return Studio.svg(w, h, A.defs() + `<defs>
+    <pattern id="lin" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="${COL.linen}"/><path d="M0 1.5 H6 M1.5 0 V6" stroke="${COL.line}" stroke-width="1.1" opacity=".55"/><path d="M0 4.5 H6" stroke="#fffaf0" stroke-width=".8" opacity=".5"/></pattern>
+    <filter id="slub"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.18" numOctaves="2" seed="9"/><feColorMatrix type="matrix" values="0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .44  0 0 0 .5 -.1"/></filter>
+    <radialGradient id="vg" cx="55%" cy="45%" r="75%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#5a4330" stop-opacity=".16"/></radialGradient></defs>
+    <rect width="${w}" height="${h}" fill="url(#lin)"/><rect width="${w}" height="${h}" filter="url(#slub)" opacity=".35"/>${A.grainRect(w, h, .14, .9)}<rect width="${w}" height="${h}" fill="url(#vg)"/>`);
+}
+/* palette for blooms */
+const BL = {
+  lily: () => [['#f4ecdf', '#c9a27a', '#7a4a2a']],
+  dahlia: ['#4a2416', '#c79a78'], dahliaD: ['#2e1610', '#8a5a44'],
+  rose: ['#b8906e', '#f3e6d4'], roseW: ['#d9c8b4', '#fbf6ee'],
+  anem: ['#f7f2ea', '#2b1d17'], cos: ['#d8a878', '#5a3420'], cosW: ['#f1e6d6', '#a07a4c'],
+};
+const LVS = [['#6b4a30', '#b48a62'], ['#8a6a48', '#d2b48e'], ['#5b5136', '#a59a72']];
+function bloom(type, R, seed, tilt, rot) {
+  switch (type) {
+    case 'lily': return A.P.lily(R, ['#f6eee2', '#c9a27a', '#8a5a3a'], seed, tilt, rot);
+    case 'dahlia': return A.P.dahlia(R, seed % 2 ? BL.dahlia : BL.dahliaD, seed, tilt, rot);
+    case 'rose': return A.P.rose(R, seed % 2 ? BL.rose : BL.roseW, seed, tilt, rot);
+    case 'anem': return A.P.anemone(R, BL.anem, seed, tilt, rot);
+    case 'cos': return A.P.cosmos(R, seed % 2 ? BL.cos : BL.cosW, seed, tilt, rot);
+    case 'star': return A.P.star(R, ['#f3e8d8', '#9a6a3e'], seed, tilt, rot);
+  }
+}
+/* vertical cascade along an edge: returns {back, front} drawn in local coords (x 0..wid, y 0..len) */
+function cascade(len, wid, seed, density = 1) {
+  const r = A.rng(seed);
+  let back = '', front = '';
+  const nL = Math.round(len / 90 * density);
+  for (let i = 0; i < nL; i++) {
+    const y = r() * len, x = r() * wid * 0.9, L = 160 + r() * 200, c = LVS[Math.floor(r() * 3)];
+    back += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(30 + r() * 300).toFixed(0)})">${A.leaf(L, L * (0.18 + r() * .14), c[0], c[1])}</g>`;
+  }
+  for (let i = 0; i < nL / 3; i++) {
+    const y = r() * len, x = r() * wid * .7;
+    back += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})">${A.branch({ x2: 120 + r() * 200, y2: -100 + r() * 200, cx: 100, cy: -60, n: 7, L: 50, colors: LVS, stem: '#6b4a30', w: 3, seed: seed + i, wr: .3 })}</g>`;
+  }
+  const types = ['dahlia', 'rose', 'lily', 'anem', 'cos', 'rose', 'dahlia', 'lily', 'star', 'anem'];
+  const nF = Math.round(len / 150 * density);
+  const fl = [];
+  for (let i = 0; i < nF; i++) {
+    const y = (i + r() * .8) / nF * len, x = wid * (0.12 + r() * 0.55) * (1 - 0.25 * Math.sin(y / len * Math.PI));
+    const t = types[Math.floor(r() * types.length)];
+    const R = (t === 'star' ? 60 : t === 'cos' ? 95 : 120) + r() * 90;
+    fl.push([x, y, t, R, seed * 7 + i, 0.7 + r() * .28, r() * 360]);
+  }
+  fl.sort((a, b) => a[3] - b[3]);
+  fl.forEach(f => front += `<g transform="translate(${f[0].toFixed(0)} ${f[1].toFixed(0)})">${bloom(f[2], f[3], f[4], f[5], f[6])}</g>`);
+  return { back, front };
+}
+function cascadeSVG(x, y, len, wid, seed, k, part, density, flip) {
+  const c = cascade(len, wid, seed, density);
+  const inner = part === 'back' ? c.back : part === 'front' ? c.front : c.back + c.front;
+  return `<svg class="abs" style="left:${x}px;top:${y}px" width="${(wid + 400) * k}" height="${(len + 400) * k}" viewBox="-200 -200 ${wid + 400} ${len + 400}">${A.defs()}<g filter="url(#softshadow)" ${flip ? `transform="translate(${wid} 0) scale(-1 1)"` : ''}><g filter="url(#paint)">${inner}</g></g></svg>`;
+}
+function cornerSVG(x, y, k, seed, part) { // compact bouquet in a corner
+  const r = A.rng(seed);
+  let back = '', front = '';
+  [[-150, 330], [-110, 300], [-70, 340], [-30, 280], [-190, 260], [10, 240]].forEach((p, i) => { const c = LVS[i % 3]; back += `<g transform="rotate(${p[0]})">${A.leaf(p[1], p[1] * .26, c[0], c[1])}</g>`; });
+  front += `<g transform="translate(-260 -40)">${bloom('lily', 150, seed + 1, .75, 20)}</g><g transform="translate(-40 -230)">${bloom('cos', 110, seed + 2, .85, 0)}</g>`;
+  front += `<g transform="translate(-120 -80)">${bloom('rose', 160, seed + 3, .85, 10)}</g><g transform="translate(40 -40)">${bloom('dahlia', 130, seed + 4, .85, 0)}</g><g transform="translate(-300 -230)">${bloom('star', 70, seed + 5, .9, 0)}</g>`;
+  const inner = part === 'back' ? back : part === 'front' ? front : back + front;
+  return `<svg class="abs" style="left:${x - 700 * k}px;top:${y - 700 * k}px" width="${1000 * k}" height="${1000 * k}" viewBox="-700 -700 1000 1000">${A.defs()}<g filter="url(#softshadow)"><g filter="url(#paint)">${inner}</g></g></svg>`;
+}
+function butterflySVG(x, y, S, rot, open = 1) {
+  return `<svg class="abs" style="left:${x - S * 1.3}px;top:${y - S * 1.3}px" width="${S * 2.6}" height="${S * 2.6}" viewBox="${-S * 1.3} ${-S * 1.3} ${S * 2.6} ${S * 2.6}">${A.defs()}<g transform="rotate(${rot})" filter="url(#softshadow)"><g filter="url(#paint)">${A.butterfly(S, '#4a2416', '#b0805a', '#f3e8d6', open)}</g></g></svg>`;
+}
+
+/* ================= BUILD ================= */
+pageSize(M);
+let H = '';
+const cx = 1340; // text column centre (shifted right of the cascade)
+if (M === 'front') {
+  H += `<div class="layer">${bgSVG(2480, 3508)}</div>`;
+  H += cascadeSVG(-200, -150, 3800, 720, 21, 1, 'all', 1.15);
+  H += cornerSVG(2440, 520, 1.0, 40, 'all');
+  H += butterflySVG(2190, 3170, 185, -18);
+  H += butterflySVG(1900, 1500, 70, 22);
+  H += `<div class="abs" style="left:700px;width:1400px;top:0;height:3508px">
+    ${T('f1', 760, 'Walimatulurus', 'font-size:190px', 'br t-title')}
+    ${T('f2', 1370, COUPLE.a, 'font-size:380px;line-height:1', 'br t-script')}
+    ${T('f3', 1640, '&amp;', 'font-size:170px;line-height:1;font-family:Italianno', 'br')}
+    ${T('f4', 1930, COUPLE.b, 'font-size:380px;line-height:1', 'br t-script')}
+    ${T('f5', 2380, DATE.short, 'font-size:92px;letter-spacing:.22em;font-weight:600', 'br t-serif')}
+    ${T('f6', 2490, DATE.day.toUpperCase(), 'font-size:48px', 'br t-cap')}
+    ${T('f7', 2760, `${C.verse}<br><span style="font-size:.85em">[${C.verseRef}]</span>`, 'font-size:58px;line-height:1.4', 'br t-it')}</div>`;
+}
+if (M === 'back') {
+  H += `<div class="layer">${bgSVG(2480, 3508)}</div>`;
+  H += cascadeSVG(-220, -160, 3800, 560, 23, 0.62, 'all', 1.2);
+  H += butterflySVG(2240, 3250, 120, -18);
+  H += `<div class="abs" style="left:430px;width:1960px;top:0;height:3508px">
+    ${T('b1', 330, C.bismillah, "font-family:'Amiri';font-size:96px;direction:rtl", 'br')}
+    ${T('b2', 455, C.salam, 'font-size:54px', 'br t-it')}
+    ${T('b3', 625, nl2br(C.parents), 'font-size:50px;line-height:1.42;letter-spacing:.16em', 'br t-cap')}
+    ${T('b4', 900, nl2br(C.invite), 'font-size:50px;line-height:1.5;max-width:1620px;margin:0 auto', 'br t-serif')}
+    ${T('b5', 1175, COUPLE.fa, 'font-size:200px;line-height:1', 'br t-script')}
+    ${T('b6', 1310, C.joiner, 'font-size:52px', 'br t-it')}
+    ${T('b7', 1440, COUPLE.fb, 'font-size:200px;line-height:1', 'br t-script')}
+    ${T('b8', 1590, sepLine(760, '#3d2418'), '', '')}
+    ${T('b9', 1760, `${DATE.long}<br><span style="font-size:.85em;font-weight:500">${C.time}</span>`, 'font-size:66px;line-height:1.45;font-weight:600', 'br t-serif')}
+    ${T('b10', 1968, `<b style="font-weight:600">${C.venue}</b><br>${C.address}`, 'font-size:54px;line-height:1.45', 'br t-serif')}
+    ${T('b11', 2125, sepLine(760, '#3d2418'), '', '')}
+    ${T('b12', 2222, 'Atur Cara Majlis', 'font-size:50px', 'br t-cap')}
+    ${T('b13', 2370, `<table style="margin:0 auto;border-spacing:26px 2px;font-size:50px">${C.programme.map(p => `<tr><td style="text-align:right;font-weight:600">${p[0]}</td><td>~</td><td style="text-align:left">${p[1]}</td></tr>`).join('')}</table>`, '', 'br t-serif')}
+    ${T('b15', 2700, `<div style="display:flex;justify-content:center;align-items:center;gap:70px">
+       <div style="text-align:center">${qrBox(280, '#3d2418', 'rgba(255,255,255,.25)', C.qrPlaceholder)}<div class="t-cap br" style="font-size:24px;margin-top:12px;letter-spacing:.16em">${C.qrLabel}</div></div>
+       <div class="br t-serif" style="font-size:50px;line-height:1.55;text-align:left"><div class="t-cap" style="font-size:46px;margin-bottom:8px">Hubungi</div>${C.contacts.map(c => `${c[0]} &nbsp;~&nbsp; ${c[1]}`).join('<br>')}<br><span class="t-it" style="font-size:44px;opacity:.85">RSVP sebelum [Tarikh Akhir RSVP]</span></div></div>`, '', '')}
+    ${T('b14', 3120, C.doa, 'font-size:46px;line-height:1.45;max-width:1600px;margin:0 auto;opacity:.92', 'br t-it')}</div>`;
+}
+H += wmLayer(M, { front: 1742, back: 1636, video: 960, color: '#6b4a30', op: 0.36 });
+
+/* ================= VIDEO ================= */
+if (M === 'video') {
+  H += `<div id="bg" class="layer anim">${bgSVG(1080, 1920)}</div>`;
+  H += wrap('cb', cascadeSVG(-110, -90, 4100, 480, 21, 0.5, 'back', 1.1), 0, 960, 1080, 1920);
+  H += wrap('cf', cascadeSVG(-110, -90, 4100, 480, 21, 0.5, 'front', 1.1), 0, 960, 1080, 1920);
+  H += wrap('crn', cornerSVG(1065, 245, 0.42, 40, 'all'), 1080, 200, 1080, 1920);
+  H += `<div id="pet" class="layer"></div>`;
+  H += `<div id="bf" class="abs anim" style="left:0;top:0;width:0;height:0"><div id="bfw" class="anim" style="position:absolute;left:-120px;top:-120px;width:240px;height:240px;transform-origin:120px 120px">${butterflySVG(120, 120, 90, 0).replace('class="abs"', 'style="position:absolute"')}</div></div>`;
+  const col = `<div class="abs" style="left:250px;width:790px;top:0;height:1920px">`;
+  H += col + T('v1', 430, 'Walimatulurus', 'font-size:90px', 'br t-title')
+    + T('v2', 690, COUPLE.a, 'font-size:180px;line-height:1', 'br t-script') + T('v3', 822, '&amp;', 'font-size:84px;line-height:1;font-family:Italianno', 'br')
+    + T('v4', 1080, COUPLE.b, 'font-size:180px;line-height:1', 'br t-script')
+    + T('v5', 1260, DATE.short, 'font-size:44px;letter-spacing:.2em;font-weight:600', 'br t-serif') + T('v6', 1318, DATE.day.toUpperCase(), 'font-size:24px', 'br t-cap')
+    + T('v7', 1470, `${C.verse}<br><span style="font-size:.85em">[${C.verseRef}]</span>`, 'font-size:29px;line-height:1.4', 'br t-it')
+    + T('w1', 420, C.bismillah, "font-family:'Amiri';font-size:48px;direction:rtl", 'br') + T('w2', 490, C.salam, 'font-size:27px', 'br t-it')
+    + T('w3', 600, nl2br(C.parents), 'font-size:25px;line-height:1.45;letter-spacing:.14em', 'br t-cap')
+    + T('w4', 785, nl2br(C.invite), 'font-size:27px;line-height:1.5;max-width:700px;margin:0 auto', 'br t-serif')
+    + T('w5', 1030, COUPLE.fa, 'font-size:98px;line-height:1', 'br t-script') + T('w6', 1105, C.joiner, 'font-size:27px', 'br t-it')
+    + T('w7', 1180, COUPLE.fb, 'font-size:98px;line-height:1', 'br t-script') + T('w8', 1270, sepLine(360, '#3d2418'), '', '')
+    + T('x1', 470, 'Tarikh & Masa', 'font-size:26px', 'br t-cap') + T('x2', 550, `${DATE.long}<br><span style="font-size:.82em;font-weight:500">${C.time}</span>`, 'font-size:38px;line-height:1.4;font-weight:600', 'br t-serif')
+    + T('x3', 680, 'Tempat', 'font-size:26px', 'br t-cap') + T('x4', 770, `<b style="font-weight:600">${C.venue}</b><br><span style="font-size:.85em">${C.address}</span>`, 'font-size:32px;line-height:1.4;max-width:680px;margin:0 auto', 'br t-serif')
+    + T('x5', 905, sepLine(320, '#3d2418'), '', '') + T('x6', 1010, 'Atur Cara Majlis', 'font-size:26px', 'br t-cap')
+    + T('x7', 1130, C.programme.map(p => `<b style="font-weight:600">${p[0]}</b> ~ ${p[1]}`).join('<br>'), 'font-size:30px;line-height:1.65', 'br t-serif')
+    + T('y1', 520, 'Hubungi', 'font-size:28px', 'br t-cap') + T('y2', 612, C.contacts.map(c => `${c[0]} ~ ${c[1]}`).join('<br>'), 'font-size:32px;line-height:1.6', 'br t-serif')
+    + T('y3', 706, 'RSVP sebelum [Tarikh Akhir RSVP]', 'font-size:27px', 'br t-it')
+    + T('y4', 826, qrBox(200, '#3d2418', 'rgba(255,255,255,.25)', C.qrPlaceholder), 'display:flex;justify-content:center', '')
+    + T('y5', 996, C.qrLabel, 'font-size:18px;letter-spacing:.16em', 'br t-cap') + T('y6', 1140, C.doa, 'font-size:27px;line-height:1.5;max-width:640px;margin:0 auto', 'br t-it')
+    + T('z1', 700, 'Jemputan Ikhlas', 'font-size:28px', 'br t-cap') + T('z2', 860, `${COUPLE.a} &amp; ${COUPLE.b}`, 'font-size:140px;line-height:1', 'br t-script')
+    + T('z3', 1030, DATE.long, 'font-size:36px;font-weight:600', 'br t-serif') + T('z4', 1110, 'Terima kasih', 'font-size:32px', 'br t-it') + '</div>';
+}
+document.body.innerHTML = H;
+
+if (M === 'video') {
+  TL.duration = 38;
+  TL.add('#bg', 0, 1.6, { o: 0 }, { o: 1 });
+  TL.add('#cb', 0.3, 2.4, { o: 0, x: -160, r: -4 }, { o: 1, x: 0, r: 0 }, 'out');
+  TL.add('#cf', 0.7, 2.4, { o: 0, x: -200, r: -5 }, { o: 1, x: 0, r: 0 }, 'out');
+  TL.loop('#cb', t => ({ r: Math.sin(t * 0.55) * 0.6 }));
+  TL.loop('#cf', t => ({ r: Math.sin(t * 0.55 + 0.6) * 0.8 }));
+  TL.add('#crn', 1.4, 2.0, { o: 0, s: 0.6 }, { o: 1, s: 1 }, 'out');
+  TL.loop('#crn', t => ({ r: Math.sin(t * 0.7) * 1.2 }));
+  // butterfly path: drifts in from right, wanders, settles bottom-right
+  TL.loop('#bf', t => {
+    const p = Math.min(1, t / 9);
+    const x = 1180 - p * 300 + Math.sin(t * 0.9) * 60 * (1 - p * .6);
+    const y = 1500 + Math.sin(t * 0.7) * 90 - p * 40 + Math.cos(t * 1.3) * 25;
+    return { x, y, r: -15 + Math.sin(t * 0.8) * 12 };
+  });
+  TL.loop('#bfw', t => ({ sx: 0.35 + 0.65 * Math.abs(Math.cos(t * 5.2)) }));
+  TL.particles(Studio.$('#pet'), 18, { w: 1080, h: 1920, speed: 70, sway: 70, spin: 120, seed: 3, scale: [0.6, 1.3], start: 2,
+    html: (i, r) => `<svg width="44" height="44" viewBox="-22 -22 44 44"><path d="${A.petalPath(18, 9, 1)}" fill="${['#f3e6d4', '#c79a78', '#e2cdb2'][i % 3]}" stroke="#a27a5a" stroke-width=".8" stroke-opacity=".5"/></svg>` });
+  [['v1', 2.4], ['v2', 3.2], ['v3', 3.8], ['v4', 4.2], ['v5', 5.0], ['v6', 5.3], ['v7', 5.9]].forEach(([id, t]) => TL.show('#' + id, t, 10.6, id === 'v2' || id === 'v4' ? { o: 0, b: 10, y: 10 } : { o: 0, y: 22 }));
+  [['w1', 11.6], ['w2', 12.0], ['w3', 12.5], ['w4', 13.1], ['w5', 14.0], ['w6', 14.5], ['w7', 14.9], ['w8', 15.4]].forEach(([id, t]) => TL.show('#' + id, t, 19.6, id === 'w5' || id === 'w7' ? { o: 0, b: 8 } : { o: 0, y: 22 }));
+  [['x1', 20.5], ['x2', 20.9], ['x3', 21.5], ['x4', 21.9], ['x5', 22.4], ['x6', 22.8], ['x7', 23.2]].forEach(([id, t]) => TL.show('#' + id, t, 27.6, { o: 0, y: 22 }));
+  [['y1', 28.5], ['y2', 28.9], ['y3', 29.3], ['y4', 29.7], ['y5', 30.1], ['y6', 30.6]].forEach(([id, t]) => TL.show('#' + id, t, 33.4, { o: 0, y: 22 }));
+  [['z1', 34.2], ['z2', 34.6], ['z3', 35.3], ['z4', 35.8]].forEach(([id, t]) => TL.show('#' + id, t, null, id === 'z2' ? { o: 0, b: 10 } : { o: 0, y: 18 }));
+  TL.seek(0);
+}
+window.__ready = true;
+</script>
+</body></html>

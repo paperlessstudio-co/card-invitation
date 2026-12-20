@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../lib/base.css">
+<script src="../lib/art.js"></script><script src="../lib/core.js"></script><script src="../lib/content.js"></script><script src="../lib/ui.js"></script>
+<style>
+  .cr{color:#f0e4cf}
+  .t-cap{font-family:'Cormorant Garamond';font-weight:600;letter-spacing:.28em;text-transform:uppercase}
+  .t-serif{font-family:'Cormorant Garamond';font-weight:500}
+  .t-it{font-family:'Cormorant Garamond';font-style:italic;font-weight:500}
+  .t-script{font-family:'Pinyon Script';font-weight:400}
+</style>
+</head><body>
+<script>
+/* DESIGN 2 — "Taman Renda" : muted chintz botanical print, lace-trimmed arch window, espresso panel */
+const A = Art, M = Studio.mode;
+const C = Content({});
+const COUPLE = { a: 'Danial', b: 'Aisyah', fa: 'Danial Haziq', fb: 'Nur Aisyah' };
+const DATE = { day: 'SABTU', short: '21 OGOS 2027', long: 'Sabtu, 21 Ogos 2027' };
+const COL = { paper: '#efe6d6', blue: '#8aa0b4', blue2: '#5f7790', olive: '#77744a', olive2: '#a3a070', sage: '#9aa58a', brown: '#3c2618', brown2: '#5a3a26', lace: '#f3ece0', laceLine: '#4a3222', cream: '#f0e4cf' };
+window.MUSIC = { file: 'm2.wav', start: 0 };
+
+/* ---------- chintz tile ---------- */
+function chintzTile(s) {
+  const r = A.rng(77);
+  const items = [];
+  // vines
+  for (let i = 0; i < 7; i++) {
+    const x = r() * s, y = r() * s, x2 = (r() - .5) * s * .6, y2 = (r() - .5) * s * .6;
+    items.push([x, y, `<path d="M0 0 Q${x2 * .5 + (r() - .5) * s * .3} ${y2 * .5 + (r() - .5) * s * .3} ${x2} ${y2}" stroke="${COL.olive}" stroke-width="${s * .006}" fill="none" opacity=".8"/>`]);
+  }
+  // leaves
+  for (let i = 0; i < 46; i++) {
+    const L = s * (0.06 + r() * 0.07), c = r() < .55 ? [COL.olive, COL.olive2] : [COL.sage, '#c3c9b1'];
+    items.push([r() * s, r() * s, `<g transform="rotate(${r() * 360})">${A.leaf(L, L * (0.22 + r() * .12), c[0], c[1], { veins: false })}<path d="M0 0 L0 ${-L * .9}" stroke="${A.shade(c[0], .25)}" stroke-width="${s * .002}" opacity=".6"/></g>`]);
+  }
+  // flowers: blue carnation-like + small blossoms + buds
+  const fl = [];
+  for (let i = 0; i < 9; i++) fl.push([r() * s, r() * s, `<g>${A.P.peony(s * (0.045 + r() * .02), [COL.blue2, '#c9d4de'], 300 + i, 0.75 + r() * .2, r() * 360)}</g>`]);
+  for (let i = 0; i < 12; i++) fl.push([r() * s, r() * s, `<g>${A.P.blossom(s * (0.022 + r() * .012), [COL.blue, '#e8dcc4'], 400 + i, 0.85, r() * 360)}</g>`]);
+  for (let i = 0; i < 10; i++) fl.push([r() * s, r() * s, `<g>${A.P.cosmos(s * (0.02 + r() * .01), ['#e9dfcb', '#c9b27a'], 500 + i, 0.8, r() * 360)}</g>`]);
+  let g = '';
+  [...items, ...fl].forEach(([x, y, svg]) => {
+    for (const dx of [-s, 0, s]) for (const dy of [-s, 0, s]) {
+      if (x + dx < -s * .2 || x + dx > s * 1.2 || y + dy < -s * .2 || y + dy > s * 1.2) continue;
+      g += `<g transform="translate(${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)})">${svg}</g>`;
+    }
+  });
+  return g;
+}
+function bgSVG(w, h, tile, shift = 0) {
+  return Studio.svg(w, h, A.defs() + `
+    <defs><pattern id="chintz" width="${tile}" height="${tile}" patternUnits="userSpaceOnUse" patternTransform="translate(${shift} ${shift * .4})">${chintzTile(tile)}</pattern>
+    <radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#4a3a28" stop-opacity="0.18"/></radialGradient></defs>
+    <rect width="${w}" height="${h}" fill="${COL.paper}"/>
+    <g filter="url(#paint)"><rect width="${w}" height="${h}" fill="url(#chintz)" opacity=".92"/></g>
+    ${A.grainRect(w, h, 0.12, 0.8)}
+    <rect width="${w}" height="${h}" fill="url(#vig)"/>`);
+}
+
+/* ---------- lace arch window ---------- */
+function samplePath(d, n) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const sv = document.createElementNS(ns, 'svg'); const p = document.createElementNS(ns, 'path');
+  p.setAttribute('d', d); sv.appendChild(p); document.body.appendChild(sv);
+  const L = p.getTotalLength(), pts = [];
+  for (let i = 0; i < n; i++) { const a = p.getPointAtLength(L * i / n), b = p.getPointAtLength(Math.min(L, L * i / n + 1)); pts.push([a.x, a.y, Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI]); }
+  sv.remove(); return pts;
+}
+function laceMotif(R, c) {
+  let g = '';
+  for (let i = 0; i < 8; i++) g += `<g transform="rotate(${i * 45})"><path d="${A.petalPath(R, R * .38, .8)}" fill="none" stroke="${c}" stroke-width="${R * .07}"/></g>`;
+  g += `<circle r="${R * .22}" fill="${c}"/><circle r="${R * 1.15}" fill="none" stroke="${c}" stroke-width="${R * .05}" stroke-dasharray="${R * .05} ${R * .16}" stroke-linecap="round"/>`;
+  return g;
+}
+function archWindow(w, h, fw, fh, band, k, opts = {}) {
+  const cx = w / 2, cy = opts.cy || h / 2;
+  const dome = fw / 2;
+  const inner = A.archPath(fw, fh, { dome, bot: fw * 0.08 });
+  const outer = A.archPath(fw + band * 2, fh + band * 2, { dome: dome + band, bot: fw * 0.08 + band });
+  const scal = A.archPath(fw + band * 2 + 10 * k, fh + band * 2 + 10 * k, { dome: dome + band + 5 * k, bot: fw * 0.08 + band });
+  const mid = A.archPath(fw + band, fh + band, { dome: dome + band / 2, bot: fw * 0.08 + band / 2 });
+  const motifs = samplePath(mid, Math.round((2 * (fh + fw)) / (band * 1.05)));
+  return Studio.svg(w, h, A.defs() + `
+    <defs>${A.netPattern('net2', 13 * k, COL.laceLine, 0.55, 1.3 * k)}
+      <radialGradient id="pan" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="${COL.brown2}"/><stop offset="1" stop-color="${COL.brown}"/></radialGradient>
+      <clipPath id="bandclip"><path d="${outer}" transform="translate(${cx} ${cy})"/></clipPath></defs>
+    <g transform="translate(${cx} ${cy})" filter="url(#liftshadow)">
+      <path d="${scal}" fill="none" stroke="${COL.lace}" stroke-width="${30 * k}" stroke-dasharray="0 ${34 * k}" stroke-linecap="round"/>
+      <path d="${outer}" fill="${COL.lace}" opacity=".93"/>
+    </g>
+    <g transform="translate(${cx} ${cy})">
+      <path d="${outer}" fill="url(#net2)"/>
+      <path d="${scal}" fill="none" stroke="${COL.laceLine}" stroke-width="${3 * k}" stroke-dasharray="0 ${34 * k}" stroke-linecap="round" opacity=".7"/>
+      <path d="${outer}" fill="none" stroke="${COL.laceLine}" stroke-width="${2.5 * k}" opacity=".75"/>
+      <path d="${A.archPath(fw + band * 2 - 18 * k, fh + band * 2 - 18 * k, { dome: dome + band - 9 * k, bot: fw * .08 + band - 9 * k })}" fill="none" stroke="${COL.laceLine}" stroke-width="${2 * k}" stroke-dasharray="${8 * k} ${7 * k}" opacity=".7"/>
+      ${motifs.map((p, i) => `<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${p[2].toFixed(1)})">${i % 2 ? laceMotif(band * .26, COL.laceLine) : `<g transform="scale(.8)">${laceMotif(band * .2, COL.laceLine)}</g><path d="M${-band * .5} 0 Q0 ${-band * .32} ${band * .5} 0" fill="none" stroke="${COL.laceLine}" stroke-width="${2 * k}"/>`}</g>`).join('')}
+      <path d="${inner}" fill="url(#pan)" stroke="${COL.laceLine}" stroke-width="${6 * k}"/>
+      <path d="${A.archPath(fw - 50 * k, fh - 50 * k, { dome: dome - 25 * k, bot: fw * .08 - 25 * k })}" fill="none" stroke="${COL.cream}" stroke-width="${3 * k}" opacity=".55"/>
+      <path d="${A.archPath(fw - 74 * k, fh - 74 * k, { dome: dome - 37 * k, bot: fw * .08 - 37 * k })}" fill="none" stroke="${COL.cream}" stroke-width="${7 * k}" stroke-dasharray="0 ${20 * k}" stroke-linecap="round" opacity=".7"/>
+    </g>`);
+}
+/* little ribbon bow + pearl charm at the top of the arch */
+function bowSVG(k) {
+  const c = COL.brown, c2 = COL.brown2;
+  return `<g transform="scale(${k})">
+    <path d="M0 0 C-60 -70 -170 -60 -150 0 C-140 40 -60 30 0 0Z" fill="${c2}" stroke="${c}" stroke-width="4"/>
+    <path d="M0 0 C60 -70 170 -60 150 0 C140 40 60 30 0 0Z" fill="${c2}" stroke="${c}" stroke-width="4"/>
+    <path d="M-10 6 C-40 60 -70 120 -95 170 L-60 160 L-45 190 C-25 130 -5 70 -2 10Z" fill="${c2}" stroke="${c}" stroke-width="4"/>
+    <path d="M10 6 C40 60 70 120 95 170 L60 160 L45 190 C25 130 5 70 2 10Z" fill="${c2}" stroke="${c}" stroke-width="4"/>
+    <path d="M-120 -20 C-90 -35 -50 -25 -20 -6 M120 -20 C90 -35 50 -25 20 -6" stroke="${A.tint(c2, .25)}" stroke-width="4" fill="none" opacity=".7"/>
+    <ellipse rx="26" ry="22" fill="${c}"/><circle cy="58" r="20" fill="#f4eee2" stroke="#cbbfa8" stroke-width="3"/><circle cx="-6" cy="52" r="6" fill="#fff" opacity=".8"/></g>`;
+}
+/* cream line-art sprig divider */
+function sprig(w, c, k = 1) {
+  let g = `<path d="M${-w / 2} 0 Q0 ${-14 * k} ${w / 2} 0" stroke="${c}" stroke-width="${2.5 * k}" fill="none"/>`;
+  for (let i = -4; i <= 4; i++) {
+    if (!i) continue;
+    const x = i * w / 10, y = -14 * k * (1 - Math.pow(x / (w / 2), 2));
+    g += `<g transform="translate(${x} ${y}) rotate(${i < 0 ? -60 : 60})"><path d="${A.petalPath(26 * k, 9 * k, .2)}" fill="none" stroke="${c}" stroke-width="${2 * k}"/></g><g transform="translate(${x} ${y}) rotate(${i < 0 ? -130 : 130})"><path d="${A.petalPath(20 * k, 7 * k, .2)}" fill="none" stroke="${c}" stroke-width="${2 * k}"/></g>`;
+  }
+  g += `<g transform="translate(0 ${-16 * k})">${[0, 72, 144, 216, 288].map(a => `<g transform="rotate(${a})"><path d="${A.petalPath(18 * k, 9 * k, 1)}" fill="none" stroke="${c}" stroke-width="${2 * k}"/></g>`).join('')}<circle r="${4 * k}" fill="${c}"/></g>`;
+  return `<svg width="${w + 40}" height="${80 * k}" viewBox="${-w / 2 - 20} ${-50 * k} ${w + 40} ${80 * k}" style="display:block;margin:0 auto">${g}</svg>`;
+}
+
+/* ================= BUILD ================= */
+pageSize(M);
+let H = '';
+const cr = COL.cream;
+if (M === 'front') {
+  H += `<div class="layer">${bgSVG(2480, 3508, 760)}</div>`;
+  H += `<div class="layer">${archWindow(2480, 3508, 1500, 2300, 190, 1, { cy: 1830 })}</div>`;
+  H += `<svg class="abs" style="left:0;top:0" width="2480" height="3508">${A.defs()}<g transform="translate(1240 690)" filter="url(#softshadow)">${bowSVG(1.25)}</g></svg>`;
+  H += T('f1', 1090, 'Majlis Perkahwinan', 'font-size:62px', 'cr t-cap');
+  H += T('f2', 1530, `${COUPLE.a}<br><span style="font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-size:.42em;position:relative;top:-.12em">&amp;</span><br>${COUPLE.b}`, 'font-size:270px;line-height:.9', 'cr t-script');
+  H += T('f3', 1975, sprig(620, cr, 1.4), '', '');
+  H += T('f4', 2215, `${DATE.day} <span style="opacity:.7;margin:0 .35em">|</span> ${DATE.short}`, 'font-size:84px;letter-spacing:.14em;font-weight:500', 'cr t-serif');
+  H += T('f6', 2760, sprig(360, cr, 1), 'opacity:.7', '');
+  H += T('f5', 2480, `${C.verse}<br><span style="font-size:.78em;font-style:normal">${C.verseRef}</span>`, 'font-size:62px;line-height:1.4;max-width:1200px;margin:0 auto', 'cr t-it');
+}
+if (M === 'back') {
+  H += `<div class="layer">${bgSVG(2480, 3508, 760)}</div>`;
+  H += `<div class="layer">${archWindow(2480, 3508, 1880, 3020, 150, 1, { cy: 1780 })}</div>`;
+  H += T('b1', 700, C.bismillah, "font-family:'Amiri';font-size:92px;direction:rtl", 'cr');
+  H += T('b2', 820, C.salam, 'font-size:52px', 'cr t-it');
+  H += T('b3', 990, nl2br(C.parents), 'font-size:48px;line-height:1.45;letter-spacing:.16em', 'cr t-cap');
+  H += T('b4', 1255, nl2br(C.invite), 'font-size:47px;line-height:1.5;max-width:1500px;margin:0 auto', 'cr t-serif');
+  H += T('b5', 1500, COUPLE.fa, 'font-size:150px;line-height:1', 'cr t-script');
+  H += T('b6', 1612, C.joiner, 'font-size:48px', 'cr t-it');
+  H += T('b7', 1725, COUPLE.fb, 'font-size:150px;line-height:1', 'cr t-script');
+  H += T('b8', 1860, sprig(520, cr, 1.1), '', '');
+  H += T('b9', 2010, `${DATE.long}<br><span style="font-size:.85em">${C.time}</span>`, 'font-size:62px;line-height:1.45;font-weight:600;letter-spacing:.03em', 'cr t-serif');
+  H += T('b10', 2200, `<b style="font-weight:600">${C.venue}</b><br>${C.address}`, 'font-size:50px;line-height:1.45', 'cr t-serif');
+  H += T('b11', 2370, 'Atur Cara', 'font-size:46px', 'cr t-cap');
+  H += T('b12', 2500, `<table style="margin:0 auto;border-spacing:26px 2px;font-size:46px">${C.programme.map(p => `<tr><td style="text-align:right;font-weight:600">${p[0]}</td><td>—</td><td style="text-align:left">${p[1]}</td></tr>`).join('')}</table>`, '', 'cr t-serif');
+  H += `<div class="abs" style="left:0;width:2480px;top:2655px;display:flex;justify-content:center;align-items:center;gap:64px">
+     <div style="text-align:center">${qrBox(250, cr, 'rgba(240,228,207,.06)', C.qrPlaceholder)}<div class="t-cap cr" style="font-size:24px;margin-top:12px;letter-spacing:.14em">${C.qrLabel}</div></div>
+     <div class="cr t-serif" style="font-size:46px;line-height:1.55"><div class="t-cap" style="font-size:44px;margin-bottom:8px">Hubungi</div>${C.contacts.map(c => `${c[0]} &nbsp;—&nbsp; ${c[1]}`).join('<br>')}<br><span class="t-it" style="font-size:40px;opacity:.85">RSVP sebelum [Tarikh Akhir RSVP]</span></div></div>`;
+  H += T('b13', 3070, C.doa, 'font-size:40px;line-height:1.45;max-width:1500px;margin:0 auto;opacity:.92', 'cr t-it');
+}
+H += wmLayer(M, { front: 2092, back: 1860 - 62, video: 960, color: '#f0e4cf', op: 0.42 });
+
+/* ================= VIDEO ================= */
+if (M === 'video') {
+  H += `<div id="bg" class="layer anim" style="width:1240px;height:2100px;left:-80px;top:-90px">${bgSVG(1240, 2100, 380)}</div>`;
+  H += `<div id="win" class="layer anim" style="transform-origin:540px 1000px">${archWindow(1080, 1920, 820, 1400, 92, 0.5, { cy: 1010 })}</div>`;
+  H += `<div id="bow" class="abs anim" style="left:0;top:0;transform-origin:540px 250px"><svg width="1080" height="600">${A.defs()}<g transform="translate(540 252)" filter="url(#softshadow)">${bowSVG(0.62)}</g></svg></div>`;
+  H += `<div id="pet" class="layer"></div>`;
+  H += T('v1', 520, 'Majlis Perkahwinan', 'font-size:28px', 'cr t-cap');
+  H += T('v2', 745, `${COUPLE.a}<br><span style="font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-size:.42em;position:relative;top:-.12em">&amp;</span><br>${COUPLE.b}`, 'font-size:126px;line-height:.9', 'cr t-script');
+  H += T('v3', 1005, sprig(300, cr, .7), '', '');
+  H += T('v4', 1100, `${DATE.day} <span style="opacity:.7;margin:0 .35em">|</span> ${DATE.short}`, 'font-size:38px;letter-spacing:.14em;font-weight:500', 'cr t-serif');
+  H += T('v5', 1235, `${C.verse}<br><span style="font-size:.78em;font-style:normal">${C.verseRef}</span>`, 'font-size:29px;line-height:1.4;max-width:600px;margin:0 auto', 'cr t-it');
+  H += T('w1', 470, C.bismillah, "font-family:'Amiri';font-size:46px;direction:rtl", 'cr');
+  H += T('w2', 540, C.salam, 'font-size:26px', 'cr t-it');
+  H += T('w3', 650, nl2br(C.parents), 'font-size:25px;line-height:1.45;letter-spacing:.14em', 'cr t-cap');
+  H += T('w4', 815, nl2br(C.invite), 'font-size:27px;line-height:1.5;max-width:640px;margin:0 auto', 'cr t-serif');
+  H += T('w5', 1025, COUPLE.fa, 'font-size:76px;line-height:1', 'cr t-script');
+  H += T('w6', 1095, C.joiner, 'font-size:26px', 'cr t-it');
+  H += T('w7', 1165, COUPLE.fb, 'font-size:76px;line-height:1', 'cr t-script');
+  H += T('w8', 1265, sprig(260, cr, .6), '', '');
+  H += T('x1', 530, 'Tarikh & Masa', 'font-size:26px', 'cr t-cap');
+  H += T('x2', 610, `${DATE.long}<br><span style="font-size:.8em">${C.time}</span>`, 'font-size:40px;line-height:1.4;font-weight:600', 'cr t-serif');
+  H += T('x3', 735, 'Tempat', 'font-size:26px', 'cr t-cap');
+  H += T('x4', 820, `<b style="font-weight:600">${C.venue}</b><br><span style="font-size:.85em">${C.address}</span>`, 'font-size:33px;line-height:1.4;max-width:640px;margin:0 auto', 'cr t-serif');
+  H += T('x5', 905, sprig(240, cr, .55), '', '');
+  H += T('x6', 1005, 'Atur Cara', 'font-size:26px', 'cr t-cap');
+  H += T('x7', 1125, C.programme.map(p => `<b style="font-weight:600">${p[0]}</b> — ${p[1]}`).join('<br>'), 'font-size:30px;line-height:1.65', 'cr t-serif');
+  H += T('y1', 520, 'Hubungi', 'font-size:28px', 'cr t-cap');
+  H += T('y2', 612, C.contacts.map(c => `${c[0]} — ${c[1]}`).join('<br>'), 'font-size:32px;line-height:1.6', 'cr t-serif');
+  H += T('y3', 706, 'RSVP sebelum [Tarikh Akhir RSVP]', 'font-size:27px', 'cr t-it');
+  H += T('y4', 826, qrBox(200, cr, 'rgba(240,228,207,.06)', C.qrPlaceholder), 'display:flex;justify-content:center', '');
+  H += T('y5', 996, C.qrLabel, 'font-size:19px;letter-spacing:.14em', 'cr t-cap');
+  H += T('y6', 1140, C.doa, 'font-size:27px;line-height:1.5;max-width:610px;margin:0 auto', 'cr t-it');
+  H += T('z1', 720, 'Dengan Penuh Kasih', 'font-size:28px', 'cr t-cap');
+  H += T('z2', 880, `${COUPLE.a} <span style="font-size:.6em">&amp;</span> ${COUPLE.b}`, 'font-size:104px;line-height:1', 'cr t-script');
+  H += T('z3', 1010, DATE.long, 'font-size:36px;font-weight:600;letter-spacing:.05em', 'cr t-serif');
+  H += T('z4', 1100, 'Terima kasih', 'font-size:32px', 'cr t-it');
+  H += `<div class="wmv"></div>`;
+}
+document.body.innerHTML = H;
+
+if (M === 'video') {
+  TL.duration = 33;
+  TL.add('#bg', 0, 2, { o: 0 }, { o: 1 }, 'out');
+  TL.loop('#bg', t => ({ x: -t * 1.6, y: -t * 0.9 }));
+  TL.add('#win', 0.5, 2.4, { o: 0, s: 0.9, y: 50 }, { o: 1, s: 1, y: 0 }, 'out');
+  TL.add('#bow', 2.4, 1.4, { o: 0, y: -60, r: -12 }, { o: 1, y: 0, r: 0 }, 'back');
+  TL.loop('#bow', t => ({ r: Math.sin(t * 1.1) * 1.6 }));
+  TL.particles(Studio.$('#pet'), 16, { w: 1080, h: 1920, speed: 60, sway: 60, spin: 90, seed: 8, scale: [0.6, 1.2], opacity: 0.85, start: 2.5,
+    html: (i, r) => `<svg width="40" height="40" viewBox="-20 -20 40 40">${i % 3 ? `<path d="${A.petalPath(16, 7, .9)}" fill="${i % 2 ? '#8aa0b4' : '#a3a070'}" opacity=".8"/>` : `<path d="${A.petalPath(18, 5, .1)}" fill="#77744a"/>`}</svg>` });
+  [['v1', 3.0], ['v2', 3.5], ['v3', 4.6], ['v4', 5.2], ['v5', 5.8]].forEach(([id, t]) => TL.show('#' + id, t, 9.6, id === 'v2' ? { o: 0, s: 1.12, b: 8 } : { o: 0, y: 24 }));
+  [['w1', 10.6], ['w2', 11.0], ['w3', 11.5], ['w4', 12.1], ['w5', 12.9], ['w6', 13.4], ['w7', 13.8], ['w8', 14.3]].forEach(([id, t]) => TL.show('#' + id, t, 17.8, id === 'w5' || id === 'w7' ? { o: 0, x: id === 'w5' ? -40 : 40 } : { o: 0, y: 22 }));
+  [['x1', 18.7], ['x2', 19.1], ['x3', 19.7], ['x4', 20.1], ['x5', 20.6], ['x6', 21.0], ['x7', 21.4]].forEach(([id, t]) => TL.show('#' + id, t, 24.6, { o: 0, y: 22 }));
+  [['y1', 25.4], ['y2', 25.8], ['y3', 26.2], ['y4', 26.6], ['y5', 27.0], ['y6', 27.4]].forEach(([id, t]) => TL.show('#' + id, t, 29.6, { o: 0, y: 22 }));
+  [['z1', 30.2], ['z2', 30.5], ['z3', 31.1], ['z4', 31.5]].forEach(([id, t]) => TL.show('#' + id, t, null, id === 'z2' ? { o: 0, s: 1.1, b: 8 } : { o: 0, y: 18 }));
+  TL.seek(0);
+}
+window.__ready = true;
+</script>
+</body></html>

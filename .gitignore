@@ -1,0 +1,7 @@
+studio/music/*.wav
+output/preview*
+output/d*_v_*.jpg
+output/d*_preview_*.png
+node_modules/
+output/*
+!output/Design_Information.md
