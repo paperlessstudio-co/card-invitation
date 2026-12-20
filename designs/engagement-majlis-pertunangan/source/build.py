@@ -9,6 +9,8 @@ FONTS = os.path.join(HERE, "fonts")
 D = {
     # front
     "short_1": "HANA", "short_2": "AIMAN",
+    # monogram: Jawi initials, top letter then bottom letter (Hana = هنا, Aiman = أيمن)
+    "mono_top": "ه", "mono_bottom": "أ",
     "title_1": "MAJLIS", "title_2": "PERTUNANGAN",
     "day": "SABTU", "date": "16", "month": "JANUARI", "year": "2027",
     # back
@@ -38,11 +40,14 @@ TITLE = "#928c72"
 DATE = "#7d765b"
 INK = "#2b2722"
 BOX = "#d6d0c3"
+# monogram letter placement relative to its centre: (top x, y, size, bottom x, y, size)
+MONO_POS = (-22, -205, 230, 10, 280, 360)
 
 def fontface():
     faces = [("CinzelDeco", "CinzelDeco-400.ttf", 400), ("CinzelDeco", "CinzelDeco-700.ttf", 700),
              ("Cinzel", "Cinzel-400.ttf", 400), ("Cinzel", "Cinzel-600.ttf", 600),
              ("Cinzel", "Cinzel-700.ttf", 700), ("Amiri", "Amiri-700.ttf", 700),
+             ("Nastaliq", "NotoNastaliqUrdu-700.ttf", 700),
              ("Tinos", "Tinos-400.ttf", 400), ("Tinos", "Tinos-700.ttf", 700)]
     css = "".join(f"@font-face{{font-family:{n};src:url('file://{FONTS}/{f}');font-weight:{w}}}"
                   for n, f, w in faces)
@@ -135,8 +140,11 @@ def front_body(p="f_", H=1754, oy=0):
     L.append(layer(p + "mono", f'<defs><linearGradient id="{p}mg" x1="0" y1="0" x2="1" y2="1">'
                f'<stop offset="0" stop-color="#aaa58f"/><stop offset="0.5" stop-color="{MONO}"/>'
                f'<stop offset="1" stop-color="#99947d"/></linearGradient></defs>'
-               f'<g transform="translate(872,835) skewX(-7) scale(1.04)" fill="url(#{p}mg)">'
-               f'<path d="{orn.monogram()}"/></g>'))
+               f'<g transform="translate(872,835)" fill="url(#{p}mg)" font-family="Nastaliq" '
+               f'font-weight="700" text-anchor="middle">'
+               f'<text x="{MONO_POS[0]}" y="{MONO_POS[1]}" font-size="{MONO_POS[2]}">{D["mono_top"]}</text>'
+               f'<text x="{MONO_POS[3]}" y="{MONO_POS[4]}" font-size="{MONO_POS[5]}">{D["mono_bottom"]}</text>'
+               f'</g>'))
     svg_orn = "".join(L)
     return "".join(full) + shifted(oy, svg_orn + "".join(front_text(p)))
 

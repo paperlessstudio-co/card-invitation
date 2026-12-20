@@ -100,7 +100,7 @@ function front(t, full){
   wipe('f_lace', k(t, .8, 3.3, eio), 0, CH, 120);
   rise('f_title1', k(t, 2.2, 3.6));
   rise('f_title2', k(t, 2.7, 4.1));
-  wipe('f_mono', k(t, 3.8, 6.2, eio), 560, 1110, 70);
+  wipe('f_mono', k(t, 3.8, 6.2, eio), 480, 1110, 70);
   const pn = k(t, 5.9, 7.6);
   rise('f_names', pn, 10, 4);
   if ($('f_names')) $('f_names').style.letterSpacing = `${7 + (1 - pn) * 16}px`;

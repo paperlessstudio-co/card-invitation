@@ -1,7 +1,6 @@
 # Majlis Pertunangan — A4 invitation (front + back)
 
 Output: `../Design1_Front.png`, `../Design1_Back.png` (A4, 2480 x 3508 px, 300 DPI) and
-`../Design1_Video.mp4` (1080 x 1528, 30 fps, 36 s, no audio) and
 `../Design1_Video_TikTok.mp4` (1080 x 1920, 9:16, 30 fps, 55.5 s, with the customer's sound).
 
 All names, dates, venue, programme and phone numbers are SAMPLE details. Edit the `D` dictionary
@@ -12,7 +11,7 @@ at the top of `build.py`, then re-render:
     node shot.js "$PWD/front.html" "$PWD/front.png" 1240 1754 2
     node shot.js "$PWD/back.html"  "$PWD/back.png"  1240 1754 2
 
-Video (uses the same artwork and details):
+A4-ratio video without sound (optional):
 
     python3 video.py           # writes video.html (timeline is in its JS)
     node render.js video.html frames 30 36
@@ -31,4 +30,5 @@ All ornaments (damask, lace border, dividers, corner flourishes, monogram) are d
 Fonts are from Google Fonts (SIL Open Font License).
 
 The QR area on the back is an empty "SCAN ME" frame: add the real Google Maps QR there.
-The monogram is drawn for the initials H and A; redraw `monogram()` in `orn.py` for other couples.
+The monogram is the couple's Jawi initials in Noto Nastaliq Urdu: set `mono_top` / `mono_bottom` in `D`
+(and nudge `MONO_POS` in `build.py` if a letter needs more room).
