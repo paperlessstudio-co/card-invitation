@@ -323,8 +323,11 @@ try {
   ok(await cp.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Products' }).isVisible(), 'Products is in the menu');
   await shot(cp, 'shop-desktop');
   await cp.goto(BASE + '/', { waitUntil: 'networkidle' });
-  ok(await cp.getByTestId('home-divisions').isVisible(), 'the home page shows the divisions');
-  ok(await cp.locator('[data-testid="home-divisions"] a[href="/products/stationery"]').isVisible(), 'with a link to each division');
+  // Homepage redesign (2026-12-20): no product tiles on the home page; Products is in the footer and the menu lists each division.
+  ok(await cp.locator('footer a[href="/products"]').isVisible(), 'the home page footer links to Products');
+  await cp.getByRole('button', { name: 'Open menu' }).click();
+  ok(await cp.locator('#site-menu a[href="/products/stationery"]').waitFor({ timeout: 5000 }).then(() => true, () => false), 'the menu links to each division');
+  await cp.getByRole('button', { name: 'Close menu' }).click();
 
   res = await cp.goto(BASE + '/products/stationery', { waitUntil: 'networkidle' });
   ok(res.status() === 200 && await cp.getByRole('heading', { name: 'Digital Stationery', level: 1 }).isVisible(), 'division page');
@@ -529,7 +532,7 @@ try {
   await cp.goto(BASE + '/products', { waitUntil: 'networkidle' });
   ok(await cp.getByTestId('packages-section').isVisible(), '/products shows the packages');
   await cp.goto(BASE + '/', { waitUntil: 'networkidle' });
-  ok(await cp.getByTestId('home-packages').isVisible(), 'the home page has a packages tile');
+  ok(await cp.locator('footer a[href="/packages"]').isVisible(), 'the home page footer links to the packages');
 
   console.log('Packages page (Studio Manager)');
   await page.goto(BASE + '/admin?view=packages', { waitUntil: 'networkidle' });
@@ -565,8 +568,8 @@ try {
   }
   await ph.goto(BASE + '/', { waitUntil: 'networkidle' });
   await ph.getByRole('button', { name: 'Open menu' }).click();
-  ok(await ph.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'Digital Stationery' }).waitFor({ timeout: 5000 }).then(() => true, () => false), 'the phone menu lists the divisions');
-  ok(await ph.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'All-in-One Packages' }).isVisible(), 'and the packages');
+  ok(await ph.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Digital Stationery' }).waitFor({ timeout: 5000 }).then(() => true, () => false), 'the phone menu lists the divisions');
+  ok(await ph.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'All-in-One Packages' }).isVisible(), 'and the packages');
   for (const w of [768, 1024]) {
     const t = await browser.newContext({ viewport: { width: w, height: 900 } });
     const tp = await t.newPage();

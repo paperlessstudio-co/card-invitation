@@ -3,6 +3,13 @@
 @import '@fontsource/instrument-serif/400-italic.css';
 @import '@fontsource-variable/jost';
 @import '@fontsource/pinyon-script/400.css';
+/* Homepage, header and footer (2026-12-20 redesign): editorial serif + clean sans. */
+@import '@fontsource/cormorant-garamond/300.css';
+@import '@fontsource/cormorant-garamond/300-italic.css';
+@import '@fontsource/cormorant-garamond/400.css';
+@import '@fontsource/cormorant-garamond/400-italic.css';
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource-variable/inter';
 
 /* ============================================================
    paperless.co — design tokens
@@ -25,10 +32,21 @@
   --color-ink-soft: #6b5a4e;
   --color-line: #e2d7c8;
 
+  /* Quiet-luxury palette (homepage, header, footer — 2026-12-20 redesign) */
+  --color-lux-ivory: #f7f2ea;
+  --color-lux-champagne: #e9ded0;
+  --color-lux-nude: #d5c2af;
+  --color-lux-taupe: #a18c7a;
+  --color-lux-label: #7a6656;
+  --color-lux-soft: #6e5c4f;
+  --color-espresso: #514238;
+
   /* Type */
   --font-serif: 'Instrument Serif', 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Jost Variable', 'Jost', system-ui, sans-serif;
   --font-script: 'Pinyon Script', cursive;
+  --font-display: 'Cormorant Garamond', 'Cormorant', Georgia, serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
 
   --text-display: clamp(2.9rem, 1.6rem + 5.2vw, 6.4rem);
   --text-display--line-height: 0.98;
@@ -89,6 +107,22 @@
   .tag-label { @apply border-mocha bg-mocha text-paper; }
   .tag-promo { @apply border-ink bg-ink text-paper; }
 
+  /* Quiet-luxury pieces (homepage, header, footer) */
+  .lux-label { font-family: var(--font-body); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.34em; text-transform: uppercase; color: var(--color-lux-label); }
+  @media (min-width: 64rem) { .lux-label { letter-spacing: 0.42em; } }
+  .lux-nav { font-family: var(--font-body); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.26em; text-transform: uppercase; color: var(--color-espresso); }
+  .lux-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: 0 2.75rem; font-family: var(--font-body);
+             font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; border-radius: 0;
+             transition: background-color var(--duration-base) var(--ease-soft), color var(--duration-base) var(--ease-soft), border-color var(--duration-base) var(--ease-soft); }
+  .lux-btn-solid { background: var(--color-espresso); color: var(--color-lux-ivory); }
+  .lux-btn-solid:hover { background: #6a5749; }
+  .lux-btn-line { border: 1px solid var(--color-espresso); color: var(--color-espresso); }
+  .lux-btn-line:hover { background: var(--color-espresso); color: var(--color-lux-ivory); }
+  .lux-row .lux-row-name { transition: color var(--duration-base) var(--ease-soft), letter-spacing var(--duration-slow) var(--ease-soft); }
+  .lux-row .lux-row-arrow { transition: transform var(--duration-base) var(--ease-soft); }
+  .lux-row:hover .lux-row-name, .lux-row:focus-visible .lux-row-name { color: #8a7462; letter-spacing: 0.01em; }
+  .lux-row:hover .lux-row-arrow, .lux-row:focus-visible .lux-row-arrow { transform: translateX(6px); }
+
   .field { @apply w-full border border-line bg-paper px-4 py-3 text-sm text-ink placeholder:text-taupe focus:border-mocha focus:outline-none; border-radius: 1px; }
 }
 
@@ -124,6 +158,11 @@
 .hero-seq > *:nth-child(1) { animation-delay: .1s } .hero-seq > *:nth-child(2) { animation-delay: .25s }
 .hero-seq > *:nth-child(3) { animation-delay: .4s } .hero-seq > *:nth-child(4) { animation-delay: .55s } .hero-seq > *:nth-child(5) { animation-delay: .7s }
 @keyframes heroIn { to { opacity: 1; transform: none } }
+/* Homepage ribbon: draws itself in once, then drifts very slowly. */
+.ribbon-draw { stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: ribbonDraw 3.2s var(--ease-editorial) .3s forwards; }
+@keyframes ribbonDraw { to { stroke-dashoffset: 0 } }
+.ribbon-drift { animation: ribbonDrift 14s ease-in-out 3.5s infinite alternate; }
+@keyframes ribbonDrift { from { transform: translateY(0) } to { transform: translateY(-10px) } }
 .page-enter { animation: pageIn .7s var(--ease-soft) both; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
 .fade-in { animation: fadeIn .5s var(--ease-soft) both; }
@@ -137,6 +176,8 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .reveal, .reveal-img, .hero-seq > * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .ribbon-draw { stroke-dashoffset: 0 !important; animation: none !important; }
+  .ribbon-drift { animation: none !important; }
 }
 
 /* ============================================================

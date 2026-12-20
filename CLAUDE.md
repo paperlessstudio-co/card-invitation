@@ -36,6 +36,23 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   GitHub Pages — never change anything outside `catalogue/` there. Build for it with
   `BASE_PATH=/card-invitation/catalogue/ VITE_SITE_URL=https://paperlessstudio-co.github.io/card-invitation/catalogue npm run build`.
 
+## Homepage redesign: quiet luxury (owner's brief, 2026-12-20)
+
+* Owner approved the draft and all recommendations. `src/pages/Home.tsx` is typography only: **no invitation pictures,
+  previews, mockups or videos on the homepage** (customers meet designs inside the catalogue). Sections: hero
+  ("Your moments, beautifully invited."), An Invitation to Remember, Our Collections (text rows), Why Paperless Studio,
+  customer reviews (text only, `home-reviews`, hidden when none), Let's Make Your Moments Special. The product/package
+  tiles, portfolio grid, steps and price teaser are no longer on the homepage (their pages are unchanged).
+* Collection rows: Wedding → `wedding`, Engagement → `engagement`, Birthday → `birthday`, "Aqiqah & Celebrations" →
+  `baby-family`, "Other Special Occasions" → `/custom-design` until a category with slug `special-occasions` exists
+  (then it links there). Any other published category gets its own row automatically (`OCCASIONS` in Home.tsx).
+* Header and footer (`Layout.tsx`, every customer page): logo centred, Menu button (side panel / full screen on phones,
+  `#site-menu`, nav "Menu"), Collections/Products/About on desktop, Track order + Order, search (goes to the
+  catalogue's own search, `/collections?q=`). Sticky; compact 64 px when scrolled (the catalogue filter bar uses
+  `top-16`). Footer espresso, Threads only (no WhatsApp, no Instagram unless set in site.ts).
+* Palette/fonts for these parts only: tokens `lux-*` + `espresso` and `font-display` (Cormorant Garamond) /
+  `font-body` (Inter) in `index.css`; `.lux-label`, `.lux-nav`, `.lux-btn*`. Inner pages keep the original tokens.
+
 ## Studio Manager (built 2026-12-12; owner guide docs/STUDIO-MANAGER.md)
 
 * `/admin` is the **Studio Manager**: catalogue (designs, categories, uploads), prices, promotions, orders, payments,
