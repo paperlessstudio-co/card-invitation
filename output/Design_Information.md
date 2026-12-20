@@ -5,7 +5,7 @@ For the admin dashboard only. Nothing in this document appears on the invitation
 - **Design codes** are suggestions. Check them against the codes already in your dashboard before you save.
 - **Couple names and dates** on the artwork are sample content for the catalogue.
 - **Placeholders:** text in [square brackets] on the artwork is a labelled placeholder for the customer's real details. This covers parents' names, venue, address, phone numbers, the RSVP date and the location QR code.
-- **Design 6 is not included.** Its Threads post showed no image, so it is waiting for a screenshot.
+- **Design 6 was dropped at your request.** Its reference image couldn't be read.
 
 ---
 
@@ -229,7 +229,3 @@ For the admin dashboard only. Nothing in this document appears on the invitation
 14. **Design Concept:** Inspired by a bridal trousseau: satin, lace, a tied ribbon and a sealed letter, softened by white orchids. The sage palette feels calm and fresh but still luxurious.
 15. **Best Suited For:** Couples who love green, sage or olive themes and clean white florals. It suits garden, outdoor or daytime receptions, and brides who want an elegant, polished look.
 
----
-
-## Design 6 — pending
-The Threads link for this reference (post by @nurfatinazilimy) showed only its caption, with no image, so I could not see the design. Send a screenshot of it and I'll make Design 6 and its information. Music clip 6 is reserved for it.
