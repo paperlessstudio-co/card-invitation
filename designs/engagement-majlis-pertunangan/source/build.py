@@ -55,6 +55,7 @@ html,body{width:1240px;height:1754px;overflow:hidden;background:#f3f2ee}
 .paper{position:absolute;inset:0;width:1240px;height:1754px}
 .ink{position:absolute;inset:0;mix-blend-mode:multiply}
 .ink svg{position:absolute;left:0;top:0}
+.lay{position:absolute;left:0;top:0}
 .t{position:absolute;white-space:nowrap;text-align:center;line-height:1}
 """
 
@@ -70,17 +71,28 @@ document.fonts.ready.then(()=>{{document.querySelectorAll('.fit').forEach(e=>{{
 }});document.body.dataset.ready=1;}});
 </script></body></html>"""
 
-def ctext(cx, y, text, css, w=None, cls="t"):
+def ctext(cx, y, text, css, w=None, cls="t", id=""):
     """Centred text at x=cx, top=y. With w, the element shrinks to fit."""
+    i = f' id="{id}"' if id else ""
     if w:
-        return (f'<div class="{cls} fit" data-w="{w}" data-cx="{cx}" style="left:{cx}px;top:{y}px;{css}">'
+        return (f'<div{i} class="{cls} fit" data-w="{w}" data-cx="{cx}" style="left:{cx}px;top:{y}px;{css}">'
                 f'{text}</div>')
-    return (f'<div class="{cls}" style="left:{cx - 600}px;width:1200px;top:{y}px;{css}">{text}</div>')
+    return (f'<div{i} class="{cls}" style="left:{cx - 600}px;width:1200px;top:{y}px;{css}">{text}</div>')
+
+def layer(id, inner, fill=None):
+    """One full-page SVG layer, so the video can animate it on its own."""
+    f = f' fill="{fill}"' if fill else ""
+    return (f'<svg id="{id}" class="lay" width="1240" height="1754" viewBox="0 0 1240 1754">'
+            f'<g{f}>{inner}</g></svg>')
 
 
 # ------------------------------------------------------------------ FRONT
-def front():
+def front(p="f_"):
+    return page(front_body(p))
+
+def front_body(p="f_"):
     tile = orn.damask_tile()
+    L = []
     g = []
     for k in range(-1, 7):
         cy = 150 + 290 * k
@@ -91,40 +103,45 @@ def front():
                        for a in (0, 90, 180, 270))
         g.append(f'<g transform="translate(372,{cy + 145}) rotate(45)">{star}</g>')
         g.append(f'<g transform="translate(18,{cy + 145}) rotate(45)">{star}</g>')
+    L.append(layer(p + "damask", "".join(g), ORN))
+    g = []
     # rules + dotted line + lace strip
     g.append('<rect x="418" y="0" width="4.6" height="1754"/>')
     g.append("".join(f'<circle cx="432" cy="{y}" r="2.4"/>' for y in range(4, 1754, 11)))
     g.append('<rect x="441.5" y="0" width="2.6" height="1754"/>')
+    L.append(layer(p + "rules", "".join(g), ORN))
+    g = []
     lace = orn.lace_unit()
     g.append("".join(f'<path transform="translate(449,{y}) scale(1.2)" d="{lace}"/>'
                      for y in range(-40, 1754, 86)))
     # dividers
+    L.append(layer(p + "lace", "".join(g), ORN))
     half = orn.divider_half()
-    for y in (1306, 1566):
-        g.append(f'<g transform="translate(870,{y})">{orn.mirror2(half)}</g>')
+    for i, y in enumerate((1306, 1566)):
+        L.append(layer(f"{p}div{i + 1}", f'<g transform="translate(870,{y})">{orn.mirror2(half)}</g>', ORN))
     # date block rules
-    g.append('<rect x="789" y="1350" width="2.6" height="148"/>')
-    g.append('<rect x="1012" y="1350" width="2.6" height="148"/>')
-    svg_orn = (f'<svg width="1240" height="1754" viewBox="0 0 1240 1754"><g fill="{ORN}">{"".join(g)}</g>'
-               f'<defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">'
+    L.append(layer(p + "drules", '<rect x="789" y="1350" width="2.6" height="148"/>'
+                   '<rect x="1012" y="1350" width="2.6" height="148"/>', ORN))
+    L.append(layer(p + "mono", f'<defs><linearGradient id="{p}mg" x1="0" y1="0" x2="1" y2="1">'
                f'<stop offset="0" stop-color="#aaa58f"/><stop offset="0.5" stop-color="{MONO}"/>'
                f'<stop offset="1" stop-color="#99947d"/></linearGradient></defs>'
-               f'<g transform="translate(872,835) skewX(-7) scale(1.04)" fill="url(#mg)">'
-               f'<path d="{orn.monogram()}"/></g></svg>')
+               f'<g transform="translate(872,835) skewX(-7) scale(1.04)" fill="url(#{p}mg)">'
+               f'<path d="{orn.monogram()}"/></g>'))
+    svg_orn = "".join(L)
     t = []
     title_css = f"font-family:CinzelDeco;font-weight:700;font-size:92px;color:{TITLE};letter-spacing:1px"
-    t.append(ctext(872, 205, D["title_1"], title_css, w=640))
-    t.append(ctext(872, 315, D["title_2"], title_css, w=640))
+    t.append(ctext(872, 205, D["title_1"], title_css, w=640, id=p + "title1"))
+    t.append(ctext(872, 315, D["title_2"], title_css, w=640, id=p + "title2"))
     names = f'{D["short_1"]} &amp; {D["short_2"]}'
     t.append(ctext(870, 1180, names,
                    f"font-family:CinzelDeco;font-weight:400;font-size:58px;letter-spacing:7px;color:{DATE}",
-                   w=640))
+                   w=640, id=p + "names"))
     dcss = f"font-family:Cinzel;font-weight:700;color:{DATE}"
-    t.append(ctext(686, 1404, D["day"], dcss + ";font-size:40px", w=190))
-    t.append(ctext(901, 1354, D["month"], dcss + ";font-size:27px;letter-spacing:1px", w=200))
-    t.append(ctext(901, 1388, D["date"], dcss + ";font-size:104px", w=200))
-    t.append(ctext(1106, 1402, D["year"], dcss + ";font-size:44px", w=170))
-    return page(svg_orn + "".join(t))
+    t.append(ctext(686, 1404, D["day"], dcss + ";font-size:40px", w=190, id=p + "day"))
+    t.append(ctext(901, 1354, D["month"], dcss + ";font-size:27px;letter-spacing:1px", w=200, id=p + "month"))
+    t.append(ctext(901, 1388, D["date"], dcss + ";font-size:104px", w=200, id=p + "date"))
+    t.append(ctext(1106, 1402, D["year"], dcss + ";font-size:44px", w=170, id=p + "year"))
+    return svg_orn + "".join(t)
 
 
 # ------------------------------------------------------------------ BACK
@@ -144,19 +161,22 @@ def qr_frame(cx, cy, s):
                    f'dominant-baseline="central" style="{lab}" fill="{INK}">SCAN ME</text>')
     return "".join(p) + "".join(txt)
 
-def back():
+def back(p="b_"):
+    return page(back_body(p))
+
+def back_body(p="b_"):
     c, cd = orn.corner()
     cg = f'<path d="{c}"/><path transform="matrix(0,1,1,0,0,0)" d="{c}"/><path d="{cd}"/>'
-    g = []
-    for tf in ("translate(34,34)", "translate(1206,34) scale(-1,1)",
-               "translate(34,1720) scale(1,-1)", "translate(1206,1720) scale(-1,-1)"):
-        g.append(f'<g transform="{tf} scale(0.94)">{cg}</g>')
-    box = (f'<rect x="108" y="968" width="1024" height="300" rx="44" fill="{BOX}"/>'
-           f'<rect x="508" y="992" width="2" height="252" fill="#9a9283"/>'
-           f'<rect x="508" y="1104" width="520" height="2" fill="#9a9283"/>'
-           f'<rect x="255" y="648" width="760" height="2" fill="#b9b1a5"/>')
-    svg = (f'<svg width="1240" height="1754" viewBox="0 0 1240 1754"><g fill="{ORN}">{"".join(g)}</g>'
-           f'{box}{qr_frame(620, 1424, 168)}</svg>')
+    L = []
+    for i, tf in enumerate(("translate(34,34)", "translate(1206,34) scale(-1,1)",
+                            "translate(34,1720) scale(1,-1)", "translate(1206,1720) scale(-1,-1)")):
+        L.append(layer(f"{p}c{i}", f'<g transform="{tf} scale(0.94)">{cg}</g>', ORN))
+    L.append(layer(p + "rule", '<rect x="255" y="648" width="760" height="2" fill="#b9b1a5"/>'))
+    L.append(layer(p + "box", f'<rect x="108" y="968" width="1024" height="300" rx="44" fill="{BOX}"/>'
+                   f'<rect x="508" y="992" width="2" height="252" fill="#9a9283"/>'
+                   f'<rect x="508" y="1104" width="520" height="2" fill="#9a9283"/>'))
+    L.append(layer(p + "qr", qr_frame(620, 1424, 168)))
+    svg = "".join(L)
     body = f"font-family:Tinos;color:{INK};font-size:30px;letter-spacing:1.6px"
     bold = f"font-family:Tinos;font-weight:700;color:{INK};font-size:36px;letter-spacing:0.5px"
     cin = f"font-family:Cinzel;font-weight:700;color:{INK};font-size:40px;letter-spacing:1px"
@@ -195,7 +215,8 @@ def back():
     for i, (n, ph) in enumerate(D["contacts"]):
         t.append(ctext(620, 1574 + i * 40, f"{n} : {ph}", f"font-family:Tinos;color:{INK};font-size:25px;"
                        "letter-spacing:0.6px"))
-    return page(svg + "".join(t))
+    t = [x.replace("<div", f'<div id="{p}t{i}"', 1) for i, x in enumerate(t)]
+    return svg + "".join(t)
 
 
 if __name__ == "__main__":
