@@ -17,7 +17,7 @@ Image.open('$TMP/b.png').convert('RGB').save('$OUT/Design1_Back.png', dpi=(300,3
 THEME=$TH python3 video.py tiktok
 node render.js video_tiktok.html "$TMP/frames" 30 55.5 "" 1080 1920
 ffmpeg -y -loglevel error -framerate 30 -i "$TMP/frames/%05d.jpg" -i "$SND" -map 0:v -map 1:a \
-  -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k \
+  -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -c:a aac -b:a 128k \
   -af "afade=t=out:st=54.8:d=0.7" -t 55.5 -movflags +faststart "$OUT/Design1_Video_TikTok.mp4"
 rm -rf "$TMP"
 echo "done $TH"
