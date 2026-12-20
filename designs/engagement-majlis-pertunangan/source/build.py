@@ -79,6 +79,13 @@ def ctext(cx, y, text, css, w=None, cls="t", id=""):
                 f'{text}</div>')
     return (f'<div{i} class="{cls}" style="left:{cx - 600}px;width:1200px;top:{y}px;{css}">{text}</div>')
 
+def layer_h(svg, H):
+    """Stretch a full-page layer's canvas to height H (content keeps its coordinates)."""
+    return svg.replace('height="1754" viewBox="0 0 1240 1754"', f'height="{H}" viewBox="0 0 1240 {H}"', 1)
+
+def shifted(oy, inner):
+    return f'<div class="a4" style="position:absolute;left:0;top:{oy}px;width:1240px;height:1754px">{inner}</div>'
+
 def layer(id, inner, fill=None):
     """One full-page SVG layer, so the video can animate it on its own."""
     f = f' fill="{fill}"' if fill else ""
@@ -90,11 +97,12 @@ def layer(id, inner, fill=None):
 def front(p="f_"):
     return page(front_body(p))
 
-def front_body(p="f_"):
+def front_body(p="f_", H=1754, oy=0):
+    """H: canvas height; oy: vertical offset of the A4 content (taller canvases, e.g. TikTok)."""
     tile = orn.damask_tile()
     L = []
     g = []
-    for k in range(-1, 7):
+    for k in range(-1, H // 290 + 2):
         cy = 150 + 290 * k
         g.append(f'<g transform="translate(195,{cy})">{tile}</g>')
         g.append(f'<path d="{orn.lozenge(195, cy + 145, 36, 12)}"/>')
@@ -106,16 +114,18 @@ def front_body(p="f_"):
     L.append(layer(p + "damask", "".join(g), ORN))
     g = []
     # rules + dotted line + lace strip
-    g.append('<rect x="418" y="0" width="4.6" height="1754"/>')
-    g.append("".join(f'<circle cx="432" cy="{y}" r="2.4"/>' for y in range(4, 1754, 11)))
-    g.append('<rect x="441.5" y="0" width="2.6" height="1754"/>')
+    g.append(f'<rect x="418" y="0" width="4.6" height="{H}"/>')
+    g.append("".join(f'<circle cx="432" cy="{y}" r="2.4"/>' for y in range(4, H, 11)))
+    g.append(f'<rect x="441.5" y="0" width="2.6" height="{H}"/>')
     L.append(layer(p + "rules", "".join(g), ORN))
     g = []
     lace = orn.lace_unit()
     g.append("".join(f'<path transform="translate(449,{y}) scale(1.2)" d="{lace}"/>'
-                     for y in range(-40, 1754, 86)))
-    # dividers
+                     for y in range(-40, H, 86)))
     L.append(layer(p + "lace", "".join(g), ORN))
+    full = [layer_h(x, H) for x in L]
+    L = []
+    # dividers
     half = orn.divider_half()
     for i, y in enumerate((1306, 1566)):
         L.append(layer(f"{p}div{i + 1}", f'<g transform="translate(870,{y})">{orn.mirror2(half)}</g>', ORN))
@@ -128,6 +138,9 @@ def front_body(p="f_"):
                f'<g transform="translate(872,835) skewX(-7) scale(1.04)" fill="url(#{p}mg)">'
                f'<path d="{orn.monogram()}"/></g>'))
     svg_orn = "".join(L)
+    return "".join(full) + shifted(oy, svg_orn + "".join(front_text(p)))
+
+def front_text(p):
     t = []
     title_css = f"font-family:CinzelDeco;font-weight:700;font-size:92px;color:{TITLE};letter-spacing:1px"
     t.append(ctext(872, 205, D["title_1"], title_css, w=640, id=p + "title1"))
@@ -141,7 +154,7 @@ def front_body(p="f_"):
     t.append(ctext(901, 1354, D["month"], dcss + ";font-size:27px;letter-spacing:1px", w=200, id=p + "month"))
     t.append(ctext(901, 1388, D["date"], dcss + ";font-size:104px", w=200, id=p + "date"))
     t.append(ctext(1106, 1402, D["year"], dcss + ";font-size:44px", w=170, id=p + "year"))
-    return svg_orn + "".join(t)
+    return t
 
 
 # ------------------------------------------------------------------ BACK
@@ -164,13 +177,15 @@ def qr_frame(cx, cy, s):
 def back(p="b_"):
     return page(back_body(p))
 
-def back_body(p="b_"):
+def back_body(p="b_", H=1754, oy=0):
     c, cd = orn.corner()
     cg = f'<path d="{c}"/><path transform="matrix(0,1,1,0,0,0)" d="{c}"/><path d="{cd}"/>'
     L = []
     for i, tf in enumerate(("translate(34,34)", "translate(1206,34) scale(-1,1)",
-                            "translate(34,1720) scale(1,-1)", "translate(1206,1720) scale(-1,-1)")):
-        L.append(layer(f"{p}c{i}", f'<g transform="{tf} scale(0.94)">{cg}</g>', ORN))
+                            f"translate(34,{H - 34}) scale(1,-1)", f"translate(1206,{H - 34}) scale(-1,-1)")):
+        L.append(layer_h(layer(f"{p}c{i}", f'<g transform="{tf} scale(0.94)">{cg}</g>', ORN), H))
+    full = L
+    L = []
     L.append(layer(p + "rule", '<rect x="255" y="648" width="760" height="2" fill="#b9b1a5"/>'))
     L.append(layer(p + "box", f'<rect x="108" y="968" width="1024" height="300" rx="44" fill="{BOX}"/>'
                    f'<rect x="508" y="992" width="2" height="252" fill="#9a9283"/>'
@@ -216,7 +231,7 @@ def back_body(p="b_"):
         t.append(ctext(620, 1574 + i * 40, f"{n} : {ph}", f"font-family:Tinos;color:{INK};font-size:25px;"
                        "letter-spacing:0.6px"))
     t = [x.replace("<div", f'<div id="{p}t{i}"', 1) for i, x in enumerate(t)]
-    return svg + "".join(t)
+    return "".join(full) + shifted(oy, svg + "".join(t))
 
 
 if __name__ == "__main__":

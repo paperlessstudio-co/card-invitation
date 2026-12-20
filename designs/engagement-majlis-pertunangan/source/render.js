@@ -2,10 +2,10 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
-  const [,, inp, out, fps, dur, only] = process.argv;
+  const [,, inp, out, fps, dur, only, vw = 1080, vh = 1528] = process.argv;
   fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1080, height: 1528 }, deviceScaleFactor: 1 });
+  const p = await b.newPage({ viewport: { width: +vw, height: +vh }, deviceScaleFactor: 1 });
   await p.goto('file://' + require('path').resolve(inp));
   await p.waitForFunction(() => document.body.dataset.ready);
   await p.waitForTimeout(300);

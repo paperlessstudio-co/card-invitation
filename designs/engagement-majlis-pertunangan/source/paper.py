@@ -1,7 +1,9 @@
 # Procedural cold-press watercolour paper with diagonal fibrous relief
 import numpy as np
 from PIL import Image, ImageFilter
-W,H=2480,3508
+import sys
+W,H=2480,(int(sys.argv[1]) if len(sys.argv)>1 else 3508)
+OUT=sys.argv[2] if len(sys.argv)>2 else 'paper.jpg'
 rng=np.random.default_rng(7)
 def blur(a,r):
     im=Image.fromarray(((a-a.min())/(a.max()-a.min())*255).astype(np.uint8))
@@ -29,4 +31,4 @@ shade=shade/ (np.abs(shade).std()*3.2)
 base=np.array([244,243,239],dtype=np.float32)
 out=base[None,None,:]+shade[...,None]*np.array([12,12,13])[None,None,:]
 out+= (rng.random((H,W,1))-0.5)*3
-Image.fromarray(out.clip(0,255).astype(np.uint8)).save(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'paper.jpg'),quality=93)
+Image.fromarray(out.clip(0,255).astype(np.uint8)).save(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),OUT),quality=93)

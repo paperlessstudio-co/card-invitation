@@ -1,7 +1,8 @@
 # Majlis Pertunangan — A4 invitation (front + back)
 
 Output: `../Design1_Front.png`, `../Design1_Back.png` (A4, 2480 x 3508 px, 300 DPI) and
-`../Design1_Video.mp4` (1080 x 1528, 30 fps, 36 s, no audio).
+`../Design1_Video.mp4` (1080 x 1528, 30 fps, 36 s, no audio) and
+`../Design1_Video_TikTok.mp4` (1080 x 1920, 9:16, 30 fps, 55.5 s, with the customer's sound).
 
 All names, dates, venue, programme and phone numbers are SAMPLE details. Edit the `D` dictionary
 at the top of `build.py`, then re-render:
@@ -16,6 +17,14 @@ Video (uses the same artwork and details):
     python3 video.py           # writes video.html (timeline is in its JS)
     node render.js video.html frames 30 36
     ffmpeg -framerate 30 -i frames/%05d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart ../Design1_Video.mp4
+
+TikTok version (timeline is stretched to the 55 s sound; change REMAP in video.py for other sounds):
+
+    python3 paper.py 4410 paper_tall.jpg
+    python3 video.py tiktok    # writes video_tiktok.html
+    node render.js video_tiktok.html frames_tt 30 55.5 "" 1080 1920
+    ffmpeg -framerate 30 -i frames_tt/%05d.jpg -i sound.wav -map 0:v -map 1:a -c:v libx264 -crf 18 -pix_fmt yuv420p \
+      -c:a aac -b:a 192k -af afade=t=out:st=54.8:d=0.7 -t 55.5 -movflags +faststart ../Design1_Video_TikTok.mp4
 
 Needs Python 3 with Pillow + numpy, and Node with Playwright (Chromium).
 All ornaments (damask, lace border, dividers, corner flourishes, monogram) are drawn in `orn.py`.
