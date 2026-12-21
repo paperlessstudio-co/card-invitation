@@ -101,7 +101,7 @@ export function ProductionCard({ ref_, onOrderChanged }: { ref_: string; onOrder
               <Input label="Event (video)" value={card.event_label} onChange={(v) => set('event_label', v)} />
               <Input label="“… ___ kami”" value={card.child} onChange={(v) => set('child', v)} />
             </Two>
-            <Two label="Hosts (video invitation page)" warn={flagged.has('hosts')}>
+            <Two label="Hosts (Animated Video Invitation page)" warn={flagged.has('hosts')}>
               <Input label="Host 1" value={card.hosts[0]} onChange={(v) => set('hosts', [v, card.hosts[1]])} />
               <Input label="Host 2" value={card.hosts[1]} onChange={(v) => set('hosts', [card.hosts[0], v])} />
               <Input label="Grandparent 1 (optional)" value={card.grandparents[0]} onChange={(v) => set('grandparents', [v, card.grandparents[1]])} />
@@ -155,7 +155,7 @@ export function ProductionCard({ ref_, onOrderChanged }: { ref_: string; onOrder
               <li key={j.id} className="rounded-xl border border-line p-3 text-[0.84rem]" data-job={j.id} data-status={j.status}>
                 <div className="flex flex-wrap items-center gap-2">
                   <b className="font-medium">{j.mode === 'draft' ? 'Draft' : 'Final'}</b>
-                  <span className="text-ink-soft">rev {j.rev} · {j.products.map((p) => (p === 'card' ? 'Card' : 'Video')).join(' + ')} · {when(j.created_at)}</span>
+                  <span className="text-ink-soft">rev {j.rev} · {j.products.map((p) => (p === 'card' ? 'Digital E-Card' : 'Animated Video')).join(' + ')} · {when(j.created_at)}</span>
                   <Pill tone={j.published_at ? 'good' : STATUS[j.status][1]}>{j.published_at ? (j.mode === 'draft' ? 'Sent to customer' : 'Approved') : STATUS[j.status][0]}</Pill>
                 </div>
                 {j.error && <p className="mt-1 text-[0.8rem] text-[#8a3a1e]">{j.error}</p>}
@@ -238,7 +238,7 @@ function Preview({ code, card, video }: { code: string; card: CardData; video: b
   useEffect(() => { const t = setTimeout(() => setHash(encodeURIComponent(b64(JSON.stringify({ card })))), 500); return () => clearTimeout(t); }, [card]);
   return (
     <div>
-      {video && <Tabs value={tab} onChange={setTab} items={[['card', 'Card'], ['video', 'Video']]} />}
+      {video && <Tabs value={tab} onChange={setTab} items={[['card', 'Digital E-Card'], ['video', 'Animated Video']]} />}
       <div className="mt-2 flex justify-center">
         {hash && (tab === 'card' ? <Frame key={'c' + hash} src={`/api/admin/studio-tpl/${code}/static#${hash}`} w={1080} h={1920} />
           : <VideoFrame key={'v' + hash} src={`/api/admin/studio-tpl/${code}/video#${hash}`} />)}

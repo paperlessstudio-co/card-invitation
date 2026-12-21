@@ -36,6 +36,17 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   GitHub Pages — never change anything outside `catalogue/` there. Build for it with
   `BASE_PATH=/card-invitation/catalogue/ VITE_SITE_URL=https://paperlessstudio-co.github.io/card-invitation/catalogue npm run build`.
 
+## Product names (owner, 2026-12-21; terminology only, not a redesign)
+
+* Customer- and admin-facing names: package `image` = **Digital E-Card**, `video` = **Animated Video Invitation**,
+  `video-image` = **Digital Invitation Bundle** (was Static Image Invitation / Video Invitation / Combo Package).
+  PDF add-on = "PDF of Animated Video Invitation"; the RM10 promotion is "Bundle Special" (id still `combo-special`).
+  Never use the old names in new text. Ids, prices, code identifiers (`combo`, `PROMO_COMBO`), draft/final file
+  names (`production.ts` LABEL, owner's format) and stored orders are unchanged.
+* Live texts are in D1, so `ensureProductNames` (catalogue.ts, meta `package_names_2026_12`: price list + promotion)
+  and `ensureProductNames` (products.ts, meta `product_texts_2026_12`: division/product texts) rename them once,
+  only where the value is still the exact old starting text. Test: `npm run test:names`.
+
 ## Homepage redesign: quiet luxury (owner's brief, 2026-12-20)
 
 * Owner approved the draft and all recommendations. `src/pages/Home.tsx` is typography only: **no invitation pictures,

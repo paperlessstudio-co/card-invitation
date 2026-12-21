@@ -107,7 +107,7 @@ function RecordCustom({ onClose, onSaved }: { onClose: () => void; onSaved: (ref
       </div>
       <h3 className="mb-2 mt-6 font-serif text-[1.2rem]">Order</h3>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Select label="What they ordered" value={pkg} onChange={setPkg} options={[['image', 'Static Image Invitation'], ['video', 'Video Invitation'], ['video-image', 'Combo Package (Video + Static Image)']]} />
+        <Select label="What they ordered" value={pkg} onChange={setPkg} options={[['image', 'Digital E-Card'], ['video', 'Animated Video Invitation'], ['video-image', 'Digital Invitation Bundle']]} />
         <Input label="Agreed price (RM)" value={price} onChange={(v) => setPrice(v.replace(/[^\d.]/g, ''))} inputMode="decimal" help="Empty = not agreed yet (set a quotation later)." />
         <Input label="Needed by" type="date" value={needBy} onChange={setNeedBy} />
         <TextArea label="What they want (design idea)" value={desc} onChange={setDesc} rows={3} className="sm:col-span-2" />

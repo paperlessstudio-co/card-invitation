@@ -69,6 +69,7 @@ async function ensureSeeded(env: Env) {
   await ensureSubCategories(env);
   await ensureExpressAddon(env);
   await ensureFrontBackTexts(env);
+  await ensureProductNames(env);
   seeded = true;
 }
 
@@ -120,6 +121,64 @@ async function ensureFrontBackTexts(env: Env) {
     }
   }
   await env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('package_texts_front_back', ?)`).bind(nowIso()).run();
+}
+
+/**
+ * Product names before the owner's naming update (2026-12-21): Static Image Invitation → Digital E-Card, Video
+ * Invitation → Animated Video Invitation, Combo (Video + Static Image) → Digital Invitation Bundle. Only a value that
+ * is still exactly the old starting text is replaced; anything the studio wrote itself is left as it is. Package
+ * ids, prices and existing orders are never touched.
+ */
+const OLD_PACKAGE_NAMES: Record<string, { label: string; short: string; text?: string }> = {
+  image: { label: 'Static Image Invitation', short: 'Static Image' },
+  video: { label: 'Video Invitation', short: 'Video' },
+  'video-image': { label: 'Combo Package (Video + Static Image)', short: 'Combo · Video + Image', text: 'The animated video plus the static image cards (front and back) — share them with your guests.' },
+};
+const OLD_PDF_ADDON = { label: 'PDF of Video Invitation', text: 'Every page of your video invitation as one PDF file, easy to share and print. With the Video or Combo package.' };
+const OLD_PROMO = { name: 'Combo Special', description: 'Video Invitation + Static Image Combo at a special price.', banner: 'Promo: Combo Package (Video + Static Image) only RM10 for every design' };
+
+async function ensureProductNames(env: Env) {
+  if (await env.DB.prepare(`SELECT 1 FROM meta WHERE key = 'package_names_2026_12'`).first()) return;
+  const seed = seedCatalogue(), promoSeed = comboSpecialSeed(), now = nowIso();
+  const done: string[] = [];
+  const row = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'pricing'`).first<Row>();
+  if (row) {
+    const pricing = JSON.parse(row.value) as Pricing;
+    let n = 0;
+    for (const p of pricing.packages) {
+      const old = OLD_PACKAGE_NAMES[p.id], fresh = seed.pricing.packages.find((s) => s.id === p.id);
+      if (!old || !fresh) continue;
+      if (p.label === old.label) { p.label = fresh.label; n++; }
+      if (p.short === old.short) { p.short = fresh.short; n++; }
+      if (old.text && p.text === old.text) { p.text = fresh.text; n++; }
+    }
+    const pdf = pricing.addons.find((a) => a.id === 'pdf'), pdfSeed = seed.pricing.addons.find((a) => a.id === 'pdf');
+    if (pdf && pdfSeed) {
+      if (pdf.label === OLD_PDF_ADDON.label) { pdf.label = pdfSeed.label; n++; }
+      if (pdf.text === OLD_PDF_ADDON.text) { pdf.text = pdfSeed.text; n++; }
+    }
+    if (n) {
+      await env.DB.prepare(`UPDATE settings SET value = ?, updated_at = ? WHERE key = 'pricing'`).bind(JSON.stringify(pricing), now).run();
+      done.push('price list');
+    }
+  }
+  const promo = await env.DB.prepare(`SELECT data FROM promotions WHERE id = ?`).bind(promoSeed.id).first<Row>();
+  if (promo) {
+    const p = JSON.parse(promo.data) as Promotion;
+    let n = 0;
+    if (p.name === OLD_PROMO.name) { p.name = promoSeed.name; n++; }
+    if (p.description === OLD_PROMO.description) { p.description = promoSeed.description; n++; }
+    if (p.banner === OLD_PROMO.banner) { p.banner = promoSeed.banner; n++; }
+    if (n) {
+      await env.DB.prepare(`UPDATE promotions SET data = ?, updated_at = ? WHERE id = ?`).bind(JSON.stringify(p), now, promoSeed.id).run();
+      done.push(`promotion “${p.name}”`);
+    }
+  }
+  if (done.length) {
+    await logActivity(env, 'prices', `Product names updated (${done.join(', ')}): Digital E-Card, Animated Video Invitation, Digital Invitation Bundle. Prices unchanged.`);
+    await changed(env);
+  }
+  await env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('package_names_2026_12', ?)`).bind(now).run();
 }
 
 /**

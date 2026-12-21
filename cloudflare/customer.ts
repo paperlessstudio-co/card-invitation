@@ -20,7 +20,7 @@ type Row = Record<string, any>;
 const DRAFT_LINK_MINUTES = 120;
 const REPLY_HOURS = 24;
 const DONE = ['Completed', 'Delivered', 'Cancelled'];
-const LINK_LABELS: [string, string][] = [['drive', 'Google Drive folder (all files)'], ['image', 'Static image'], ['video', 'Video invitation'], ['pdf', 'PDF'], ['site', 'Invitation link (website / RSVP)']];
+const LINK_LABELS: [string, string][] = [['drive', 'Google Drive folder (all files)'], ['image', 'Digital E-Card'], ['video', 'Animated Video Invitation'], ['pdf', 'PDF'], ['site', 'Invitation link (website / RSVP)']];
 
 const json = (o: string | null | undefined, fallback: any) => { try { return o ? JSON.parse(o) : fallback; } catch { return fallback; } };
 export const waitingForCustomer = (o: Row) => o.approval_status === 'Awaiting approval' && !DONE.includes(o.progress);

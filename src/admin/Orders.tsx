@@ -383,7 +383,7 @@ function QuoteCard({ d, act, hello }: { d: OrderDetail; act: Act; hello: string 
       {!approved && (
         <form className="mt-3 grid gap-3" onSubmit={(e) => { e.preventDefault(); act('quote', { amount: Number(amount), note }, `Quotation RM${amount} saved. Now send it to the customer (copy the message below).`); }}>
           <Input label="Quotation amount (RM)" inputMode="numeric" value={amount} onChange={(v) => setAmount(v.replace(/\D/g, ''))} />
-          <TextArea label="What’s included (shown to the customer)" value={note} onChange={setNote} rows={3} placeholder="e.g. Custom combo with 2 illustrated pages + RSVP" />
+          <TextArea label="What’s included (shown to the customer)" value={note} onChange={setNote} rows={3} placeholder="e.g. Custom Digital Invitation Bundle with 2 illustrated pages + RSVP" />
           <button type="submit" disabled={!amount} className="sm-btn sm-btn-primary w-full">{o.quote_status ? 'Update quotation' : 'Set quotation'}</button>
           <p className="text-[0.78rem] text-ink-soft">Valid 3 days from when you save it. The customer approves it on Track Order.</p>
         </form>

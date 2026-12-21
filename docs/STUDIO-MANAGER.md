@@ -97,8 +97,8 @@ They start **Hidden**. They appear on the website with the other products (same 
   blocks it. No sample designs needed. The orange line says what's missing. If a product inside stops being Available, the website shows
   the package as Coming Soon (marked **Shown as Coming Soon** here).
 * **Edit:** letter (Package A…), name, short line, description, price (the same for every design), a promotion with
-  start and end dates, picture, what's inside (+ Add a product; for invitations choose Static, Video or Static +
-  Video; ✕ removes), extras suggested with it, labels. The box under the price shows what the items are worth
+  start and end dates, picture, what's inside (+ Add a product; for invitations choose Digital E-Card, Animated Video
+  Invitation or Digital Invitation Bundle; ✕ removes), extras suggested with it, labels. The box under the price shows what the items are worth
   bought separately and the saving as you type.
 * **Saving:** worked out from today's prices (each item's cheapest design or option, promotions included). Customers
   only see "you save RMx" when every item has a price and the package really costs less; otherwise nothing is said.
@@ -199,16 +199,16 @@ bar shows at the top). Only you can see this, because you're signed in.
 - Orders already placed are never changed.
 
 ### Change prices
-- **Prices** holds the standard price list (Static Image, Video, Combo), the add-ons (RSVP, PDF) and the custom
+- **Prices** holds the standard price list (Digital E-Card, Animated Video Invitation, Digital Invitation Bundle), the add-ons (RSVP, PDF) and the custom
   design starting prices.
 - Before anything changes, the system lists every price change and asks you to confirm.
 - A design's own prices are changed inside the design (Catalogue Management → Edit → Prices).
 
-### Turn ON the RM10 Combo promotion
-**Promotions & Discounts → Combo Special → tap the switch to ON.**
-- The website shows the normal Combo price crossed out next to **RM10**, with a "Combo Special" badge.
+### Turn ON the RM10 Digital Invitation Bundle promotion
+**Promotions & Discounts → Bundle Special (was Combo Special) → tap the switch to ON.**
+- The website shows the normal Digital Invitation Bundle price crossed out next to **RM10**, with a "Promo" badge.
 - The order form charges RM10.
-- To use a different promo price, type it in **Combo promo price** and tap **Save price**.
+- To use a different promo price, type it in **Bundle promo price** and tap **Save price**.
 
 ### Turn a promotion OFF
 Tap the same switch to **OFF**. Normal prices come back on the website straight away. The normal prices were

@@ -11,7 +11,7 @@ export function orderMessage(d: Design, opts: { pkg?: string; addons?: string[];
   const colour = colourOptions(d).find((c) => c.name === opts.colour) ?? colourOptions(d)[0];
   const pkg = designPackages(d).find((p) => p.id === opts.pkg) ?? designPackages(d)[0] ?? packages[0];
   const price = totalPrice(d, pkg.id, opts.addons);
-  // "Combo Package (Video + Static Image) + RSVP add-on (+RM15) + PDF of Video Invitation add-on (+RM2)"
+  // "Digital Invitation Bundle + RSVP add-on (+RM15) + PDF of Animated Video Invitation add-on (+RM2)"
   const extras = fittingAddons(pkg.id, opts.addons, d).map((id) => {
     const add = addonPrice(d, id);
     return ` + ${addons.find((a) => a.id === id)!.label} add-on${add !== null ? ` (+${money(add)})` : ''}`;

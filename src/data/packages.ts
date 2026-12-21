@@ -14,7 +14,7 @@ import { designsIn, designsInSub, packagePrice } from './catalogue';
 import { afterPromo, designPricesApply, productPrices, promoRunning, sellableInPackage, type Bundle, type BundleItem, type LibraryDesign, type Product } from './products';
 
 /** Names of the invitation parts a package can include. */
-export const INVITATION_PARTS: Record<string, string> = { image: 'Static Image', video: 'Video', 'video-image': 'Static + Video' };
+export const INVITATION_PARTS: Record<string, string> = { image: 'Digital E-Card', video: 'Animated Video Invitation', 'video-image': 'Digital Invitation Bundle' };
 
 export const bundleLabel = (b: Pick<Bundle, 'code' | 'name'>) => (b.code ? `Package ${b.code} · ${b.name}` : b.name);
 
@@ -24,7 +24,7 @@ export function bundlePrice(b: Bundle, at = Date.now()): { regular: number; pric
   return { regular: b.price, price: promoRunning(b.promo, at) ? afterPromo(b.promo!, b.price) : b.price };
 }
 
-/** "Wedding Invitation (Static + Video)", "Photo Slideshow (60 seconds)", "Save the Date". */
+/** "Wedding Invitation (Digital Invitation Bundle)", "Photo Slideshow (60 seconds)", "Save the Date". */
 export function itemName(i: BundleItem, products: Product[]) {
   const p = products.find((x) => x.slug === i.product);
   if (!p) return i.product;

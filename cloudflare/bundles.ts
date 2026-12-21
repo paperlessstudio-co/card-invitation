@@ -79,7 +79,7 @@ function cleanBundle(r: Row, prev: Bundle | null, all: Bundle[], a: All, errors:
     const item: BundleItem = { product: p.slug };
     if (p.kind === 'invitation') {
       const pkg = str(v.pkg, 20) || 'video-image';
-      if (!invitationPackages.some((x) => x.id === pkg)) errors[`items.${i}`] = 'Choose Static, Video or Static + Video.';
+      if (!invitationPackages.some((x) => x.id === pkg)) errors[`items.${i}`] = 'Choose Digital E-Card, Animated Video Invitation or Digital Invitation Bundle.';
       item.pkg = pkg;
     } else if (v.variation) {
       if (!p.variations.some((x) => x.id === v.variation)) errors[`items.${i}`] = `${p.name} has no option “${v.variation}”.`;

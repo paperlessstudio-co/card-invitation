@@ -386,9 +386,9 @@ try {
   ok(bd.bundles.map((x) => `${x.code}:${x.name}:${x.price}`).join(' | ') === 'A:Engagement Essentials:49 | B:Wedding Essentials:69 | C:Complete Wedding Kit:99 | D:Premium Wedding Experience:149 | E:Birthday Celebration Kit:49', 'packages A–E with the brief’s prices (A and E kept at RM49)');
   ok(bd.bundles.every((x) => x.status === 'hidden'), 'they all start Hidden (the studio publishes them)');
   const itemsOf = (x) => x.items.map((i) => i.product + (i.pkg ? `(${i.pkg})` : '')).join(',');
-  ok(itemsOf(bd.bundles[0]) === 'engagement-invitation(video-image),save-the-date,thank-you-card,rsvp-card,direction-card', 'A = Static + Video engagement invitation, Save the Date, Thank You, RSVP Card, Direction Card');
-  ok(itemsOf(bd.bundles[4]) === 'birthday-invitation(video-image),animated-poster,thank-you-card,save-the-date', 'E = Static + Video birthday invitation, Animated Poster, Thank You, Save the Date');
-  ok(itemsOf(bd.bundles[1]) === 'wedding-invitation(video-image),save-the-date,rsvp-card,thank-you-card,welcome-screen', 'B = Static + Video wedding invitation, Save the Date, RSVP Card, Thank You, Welcome Screen');
+  ok(itemsOf(bd.bundles[0]) === 'engagement-invitation(video-image),save-the-date,thank-you-card,rsvp-card,direction-card', 'A = Digital Invitation Bundle engagement invitation, Save the Date, Thank You, RSVP Card, Direction Card');
+  ok(itemsOf(bd.bundles[4]) === 'birthday-invitation(video-image),animated-poster,thank-you-card,save-the-date', 'E = Digital Invitation Bundle birthday invitation, Animated Poster, Thank You, Save the Date');
+  ok(itemsOf(bd.bundles[1]) === 'wedding-invitation(video-image),save-the-date,rsvp-card,thank-you-card,welcome-screen', 'B = Digital Invitation Bundle wedding invitation, Save the Date, RSVP Card, Thank You, Welcome Screen');
   ok(itemsOf(bd.bundles[2]) === itemsOf(bd.bundles[1]) + ',wedding-menu,programme-card,qr-guestbook' && itemsOf(bd.bundles[3]) === itemsOf(bd.bundles[2]) + ',seating-chart,direction-card,countdown-video', 'C = B + Menu, Programme, QR Guestbook; D = C + Seating Chart, Direction Card, Countdown Video');
   ok(/Not ready yet: Save the Date is Hidden/.test(bd.bundles[0].problems.join(' ')) && !/Direction Card/.test(bd.bundles[0].problems.join(' ')), `A lists only what really blocks it: the Hidden Save the Date, not the Coming Soon Direction Card (D1) (${bd.bundles[0].problems.join(' ')})`);
   ok(bd.bundles.every((x) => x.recommends.every((s) => !x.items.some((i) => i.product === s))), 'no package suggests what it already includes');
@@ -488,13 +488,13 @@ try {
   await shot(cp, 'packages-desktop');
   await cp.goto(BASE + '/packages/test-trio', { waitUntil: 'networkidle' });
   ok((await cp.getByTestId('bundle-items').locator('li').count()) === 3, 'its page lists what’s inside');
-  ok(/Wedding Invitation \(Static \+ Video\)/.test(await cp.getByTestId('bundle-items').innerText()), 'with the invitation part');
+  ok(/Wedding Invitation \(Digital Invitation Bundle\)/.test(await cp.getByTestId('bundle-items').innerText()), 'with the invitation part');
   ok(new RegExp(`Worth RM${String(value).replace('.', '\\.')}`).test(await cp.getByTestId('bundle-worth').innerText()), 'and what it’s worth bought separately');
   ok(/until/.test(await cp.getByTestId('bundle-price').innerText()), 'the promotion’s end date is shown');
   const [pop3] = await Promise.all([cp.waitForEvent('popup'), cp.getByTestId('bundle-actions').getByRole('link', { name: /^Order .* via Threads/ }).click()]);
   await pop3.close();
   const bmsg = await cp.locator('[data-order-dialog] textarea').inputValue();
-  ok(/Package: Package T · Test Trio/.test(bmsg) && /Price: RM25 \(Promo\)/.test(bmsg) && /Includes: Wedding Invitation \(Static \+ Video\), Digital Thank You Card, Digital RSVP Card/.test(bmsg), 'Order via Threads copies the package, price and what it includes');
+  ok(/Package: Package T · Test Trio/.test(bmsg) && /Price: RM25 \(Promo\)/.test(bmsg) && /Includes: Wedding Invitation \(Digital Invitation Bundle\), Digital Thank You Card, Digital RSVP Card/.test(bmsg), 'Order via Threads copies the package, price and what it includes');
   await cp.keyboard.press('Escape');
   const ex = cp.getByTestId('suggestions');
   ok(await ex.locator('[data-product="wedding-templates"]').isVisible() && !(await ex.locator('[data-product="wedding-menu"]').count()) && !(await ex.locator('[data-product="rsvp-card"]').count()), 'extras: only Available products that aren’t inside (skippable, no pop-up)');

@@ -18,7 +18,7 @@ export function AllCollections() {
       <section className="container-x pt-10 pb-14 lg:pt-16">
         <p className="eyebrow">The catalogue</p>
         <h1 className="mt-5 text-display max-w-4xl">All <em>collections</em></h1>
-        <p className="mt-6 max-w-xl text-[1.05rem] text-ink-soft">{designs.length} original designs across {collections.length} occasions. Every design comes as a static card or an animated video, and can be personalised.</p>
+        <p className="mt-6 max-w-xl text-[1.05rem] text-ink-soft">{designs.length} original designs across {collections.length} occasions. Every design comes as a Digital E-Card or an Animated Video Invitation, and can be personalised.</p>
       </section>
       <section className="container-x pb-16">
         <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
@@ -43,7 +43,7 @@ export function CollectionPage() {
   const { slug = '' } = useParams();
   const c = collectionBySlug(slug);
   const list = designsIn(slug);
-  useSeo({ title: c ? `${c.name} Invitations` : 'Not found', description: c ? `${c.intro} ${list.length} digital ${c.name.toLowerCase()} invitation designs, available as static cards and animated videos.` : 'Collection not found', path: `/collections/${slug}`, image: (() => { const cv = list.find((d) => d.code === c?.cover); return cv ? coverImage(cv) : undefined; })() });
+  useSeo({ title: c ? `${c.name} Invitations` : 'Not found', description: c ? `${c.intro} ${list.length} digital ${c.name.toLowerCase()} invitation designs, available as Digital E-Cards and Animated Video Invitations.` : 'Collection not found', path: `/collections/${slug}`, image: (() => { const cv = list.find((d) => d.code === c?.cover); return cv ? coverImage(cv) : undefined; })() });
   if (!c) return <NotFound />;
   const idx = collections.indexOf(c);
   const next = collections[(idx + 1) % collections.length];
@@ -103,7 +103,7 @@ export function SubCategoryPage() {
   const list = sub ? designsInSub(slug, sub.slug) : [];
   useSeo({
     title: c && sub ? `${sub.name} ${c.name} Invitations` : 'Not found',
-    description: c && sub ? `${sub.intro ? sub.intro + ' ' : ''}${list.length} digital ${c.name.toLowerCase()} invitation design${list.length === 1 ? '' : 's'} in ${sub.name}, available as static cards and animated videos.` : 'Collection not found',
+    description: c && sub ? `${sub.intro ? sub.intro + ' ' : ''}${list.length} digital ${c.name.toLowerCase()} invitation design${list.length === 1 ? '' : 's'} in ${sub.name}, available as Digital E-Cards and Animated Video Invitations.` : 'Collection not found',
     path: `/collections/${slug}/${subSlug}`, image: list[0] ? coverImage(list[0]) : undefined,
   });
   if (!c || !sub) return <NotFound />;

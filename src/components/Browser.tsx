@@ -90,8 +90,8 @@ export default function Browser({ fixedCollection, fixedSub, grouped }: { fixedC
         <button type="button" className="chip" aria-pressed={type === 'sample'} onClick={() => setOne('type', type === 'sample' ? '' : 'sample')}>Catalogue samples</button>
       </Group>}
       <Group title="Format">
-        <button type="button" className="chip" aria-pressed={format === 'video'} onClick={() => setOne('format', format === 'video' ? '' : 'video')}><Icon.film />Video invitation</button>
-        <button type="button" className="chip" aria-pressed={format === 'static'} onClick={() => setOne('format', format === 'static' ? '' : 'static')}>Static card</button>
+        <button type="button" className="chip" aria-pressed={format === 'video'} onClick={() => setOne('format', format === 'video' ? '' : 'video')}><Icon.film />Animated Video Invitation</button>
+        <button type="button" className="chip" aria-pressed={format === 'static'} onClick={() => setOne('format', format === 'static' ? '' : 'static')}>Digital E-Card</button>
       </Group>
       {pricesOn && (
         <Group title="Price">

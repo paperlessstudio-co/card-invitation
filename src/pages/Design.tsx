@@ -10,7 +10,7 @@ import { ProductCard } from '../components/Cards';
 import { VideoPreview, Watermark } from '../components/Media';
 import { PriceList } from '../components/Sections';
 import { ColourThemePicker, CopyCodeButton, ShareButton } from '../components/DesignModal';
-import { DesignNotes, Icon, PackagePrice, PromoNote, PromoTag, Reveal } from '../components/ui';
+import { DesignNotes, Icon, KeepWords, PackagePrice, PromoNote, PromoTag, Reveal } from '../components/ui';
 import NotFound from './NotFound';
 
 type Slide = { kind: 'image'; src: string; thumb: string; alt: string } | { kind: 'video'; src: string; poster: string };
@@ -28,7 +28,7 @@ export default function DesignPage() {
   useEffect(() => { setCw(0); setSlide(0); setPkg(packages[0].id); setExtras([]); setColourName(d ? colourOptions(d)[0].name : ''); }, [param]);
   useSeo({
     title: d ? `${d.name} (${d.code}) — ${d.occasion}` : 'Design not found',
-    description: d ? `${d.description ? d.description + ' ' : ''}Digital ${d.occasion.toLowerCase()} invitation, available as a static card or animated video. Design code ${d.code}.` : 'Design not found',
+    description: d ? `${d.description ? d.description + ' ' : ''}Digital ${d.occasion.toLowerCase()} invitation, available as a Digital E-Card or Animated Video Invitation. Design code ${d.code}.` : 'Design not found',
     image: d ? coverImage(d) : undefined,
     path: d ? designPath(d) : '',
   });
@@ -152,7 +152,7 @@ export default function DesignPage() {
                   return (
                     <button key={p.id} type="button" role="radio" aria-checked={pkg === p.id} onClick={() => choosePkg(p.id)}
                       className={cx('flex items-center justify-between gap-2 border px-3.5 py-3 text-left transition last:odd:col-span-2', pkg === p.id ? 'border-ink bg-ink text-paper' : 'border-line hover:border-ink/50')}>
-                      <span className="text-[0.72rem] uppercase leading-snug tracking-[0.12em]">{p.short}{onPromo(d, p.id) && <PromoTag d={d} id={p.id} />}</span>
+                      <span className="text-[0.72rem] uppercase leading-snug tracking-[0.12em]"><KeepWords text={p.short} />{onPromo(d, p.id) && <PromoTag d={d} id={p.id} />}</span>
                       {pr !== null && <PackagePrice d={d} id={p.id} className="font-serif text-[1.25rem] leading-none" />}
                     </button>
                   );

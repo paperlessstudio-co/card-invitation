@@ -15,7 +15,7 @@ The website takes orders at **/order**. Customers track them at **/order/track**
 7. You save the delivery links: the customer sees them on Track Order, and can then write a **review**, which
    goes on the home page only after you publish it (Studio Manager → Reviews).
 
-Add-ons: RSVP +RM15, PDF of the video +RM2 (Video / Combo only), **⚡ Express +RM5** (first draft within 24 hours).
+Add-ons: RSVP +RM15, PDF of the Animated Video Invitation +RM2 (Animated Video Invitation / Digital Invitation Bundle only), **⚡ Express +RM5** (first draft within 24 hours).
 
 **Custom request:**
 1. The customer sends a free request.

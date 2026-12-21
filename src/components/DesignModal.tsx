@@ -5,7 +5,7 @@ import { addonFits, addonPrice, addons, byCode, designPackages, onPromo, colourO
 import { collectionBySlug } from '../data/collections';
 import { asset, copyText, cx, lockScroll, orderMessage, orderLink, customOrderLink } from '../lib/util';
 import { OrderButton } from './Order';
-import { DesignNotes, Icon, PackagePrice, PromoNote, PromoTag } from './ui';
+import { DesignNotes, Icon, KeepWords, PackagePrice, PromoNote, PromoTag } from './ui';
 import { Watermark } from './Media';
 
 /*
@@ -187,7 +187,7 @@ function Preview({ d, colour }: { d: Design; colour?: ColourOption }) {
   const pages = colourPages(d, colour);
   const current = pages[page] ?? pages[0];
   const recoloured = !!colour && !colour.asShown && !!colour.image;
-  const tabs = [{ key: 'static' as const, label: 'Static Preview' }, { key: 'video' as const, label: 'Video Preview' }];
+  const tabs = [{ key: 'static' as const, label: 'E-Card Preview' }, { key: 'video' as const, label: 'Video Preview' }];
   const onTabKey = (e: ReactKeyboardEvent) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
@@ -381,7 +381,7 @@ function DesignDetails({ d, onSelect }: { d: Design; onSelect: (d: Design) => vo
                     <input type="radio" name={`pkg-${d.code}`} value={p.id} checked={pkg === p.id} onChange={() => choose(p.id)} className="sr-only" />
                     <span className="flex items-center gap-3">
                       <span aria-hidden className={cx('grid size-4 shrink-0 place-items-center rounded-full border', pkg === p.id ? 'border-paper' : 'border-ink/40')}>{pkg === p.id && <span className="size-2 rounded-full bg-paper" />}</span>
-                      <span className="text-[0.74rem] uppercase leading-snug tracking-[0.12em]">{p.label}{onPromo(d, p.id) && <PromoTag d={d} id={p.id} />}</span>
+                      <span className="text-[0.74rem] uppercase leading-snug tracking-[0.12em]"><KeepWords text={p.label} />{onPromo(d, p.id) && <PromoTag d={d} id={p.id} />}</span>
                     </span>
                     {pr !== null && <PackagePrice d={d} id={p.id} className="font-serif text-[1.3rem] leading-none" />}
                   </label>

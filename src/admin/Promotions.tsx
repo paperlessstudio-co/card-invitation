@@ -1,4 +1,4 @@
-// Promotions & Discounts: the one-tap Combo Special switch, and every other promotion with dates and rules.
+// Promotions & Discounts: the one-tap Bundle Special switch (id combo-special), and every other promotion with dates and rules.
 // Original prices are never changed here: a promotion only works out a lower price on top of them.
 import { useRef, useState } from 'react';
 import type { Design } from '../data/catalogue';
@@ -69,12 +69,12 @@ function ComboCard({ data, p, reload, onEdit }: { data: AdminCatalogue; p: Admin
         <div className="min-w-0">
           <p className="text-[0.74rem] uppercase tracking-[0.16em] text-ink-soft">Quick promotion</p>
           <h2 className="mt-1 font-serif text-[1.7rem] leading-tight">{p.name}</h2>
-          <p className="mt-1 text-[0.92rem] text-ink-soft">{p.description || 'Combo Package (Video + Static Image) for one fixed price.'}</p>
+          <p className="mt-1 text-[0.92rem] text-ink-soft">{p.description || 'Digital Invitation Bundle (Animated Video Invitation + Digital E-Card) for one fixed price.'}</p>
         </div>
         <div className="w-full sm:w-64" data-testid="combo-toggle"><Toggle big on={on} disabled={busy || p.archived} onChange={toggle} label={on ? (p.state === 'scheduled' ? 'ON · starts later' : p.state === 'expired' ? 'Ended' : 'ON · on the website') : 'OFF'} sub={p.endAt ? `Ends ${when(p.endAt)}` : 'No end date'} /></div>
       </div>
       <div className="mt-4 flex flex-wrap items-end gap-3">
-        <Input label="Combo promo price" prefix="RM" inputMode="decimal" value={value} onChange={setValue} className="w-40" />
+        <Input label="Bundle promo price" prefix="RM" inputMode="decimal" value={value} onChange={setValue} className="w-40" />
         <button type="button" className="sm-btn sm-btn-line" disabled={busy || value === String(p.value) || !(Number(value) > 0)} onClick={savePrice}>Save price</button>
         <button type="button" className="sm-btn sm-btn-soft" onClick={onEdit}>More settings (dates, banner…)</button>
       </div>
@@ -148,7 +148,7 @@ function PromoEditor({ data, p, onClose, onSaved }: { data: AdminCatalogue; p: A
         <Input label="Promotion name" value={f.name} onChange={(v) => set('name', v)} required placeholder="e.g. Raya Special" />
         <Input label="Badge (short, on cards)" value={f.badge} onChange={(v) => set('badge', v)} placeholder="e.g. Raya Promo" />
         <TextArea label="Description (shown in design details)" value={f.description} onChange={(v) => set('description', v)} rows={2} className="sm:col-span-2" />
-        <Input label="Banner line at the top of the website (optional)" value={f.banner} onChange={(v) => set('banner', v)} className="sm:col-span-2" placeholder="e.g. Raya promo: every Combo RM10 this week ✿" />
+        <Input label="Banner line at the top of the website (optional)" value={f.banner} onChange={(v) => set('banner', v)} className="sm:col-span-2" placeholder="e.g. Raya promo: every Digital Invitation Bundle RM10 this week ✿" />
       </div>
       <h3 className="mb-2 mt-6 font-serif text-[1.2rem]">Discount</h3>
       <div className="grid gap-4 sm:grid-cols-2">

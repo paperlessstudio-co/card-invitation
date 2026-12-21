@@ -141,7 +141,7 @@ try {
   const coverRes = await fetch(BASE + coverSrc);
   ok(coverRes.ok && /image\/(webp|jpeg)/.test(coverRes.headers.get('content-type')), `uploaded picture is served (${coverRes.headers.get('content-type')})`);
   await dlg.getByText('Custom prices for this design').click();
-  await dlg.getByRole('textbox', { name: 'Combo · Video + Image' }).fill('18');
+  await dlg.getByRole('textbox', { name: 'Digital Invitation Bundle' }).fill('18');
   await dlg.getByRole('button', { name: 'Save as draft' }).click();
   await toast('Saved as a draft');
   ok(!(await publicCat()).designs.some((d) => d.code === 'AQ01'), 'a draft is not on the website');
@@ -263,7 +263,7 @@ try {
     ev: { type: 'Kahwin / Wedding', bride: 'Ana', groom: 'Ali', date: inDays(50), time: '12 pm', venue: 'Dewan Seri Melati, Shah Alam', need: inDays(30) } } });
   ok(d2.data.total === 15 && d2.data.discount === 0, 'with the promotion OFF the order form charges RM15');
   const kept = await api(`/api/admin/orders/${d1.data.ref}`);
-  ok(kept.data.order.total === 25 && kept.data.order.original_total === 30 && kept.data.order.promotions[0]?.name === 'Combo Special', 'the order placed during the promo keeps RM25 and its promotion');
+  ok(kept.data.order.total === 25 && kept.data.order.original_total === 30 && kept.data.order.promotions[0]?.name === 'Bundle Special', 'the order placed during the promo keeps RM25 and its promotion');
 
   await sw.click();
   await toast('promo price now');
@@ -304,7 +304,7 @@ try {
 
   /* ---------- the studio’s log ---------- */
   const all = (await api('/api/admin/activity')).data.activity.map((a) => a.message).join('\n');
-  ok(/Design AQ01 .*created/.test(all) && /Standard prices changed/.test(all) && /Combo Special.*OFF/.test(all), 'design, price and promotion changes are in the activity log');
+  ok(/Design AQ01 .*created/.test(all) && /Standard prices changed/.test(all) && /Bundle Special.*OFF/.test(all), 'design, price and promotion changes are in the activity log');
 
   /* ---------- daily helpers ---------- */
   console.log('Sub-categories');

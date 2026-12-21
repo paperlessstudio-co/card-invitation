@@ -462,7 +462,7 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
 }
 
 /**
- * The invitation package (Static / Video / Combo) and its add-ons. In Build Your Own (design-first ordering) it can
+ * The invitation package (Digital E-Card / Animated Video Invitation / Digital Invitation Bundle) and its add-ons. In Build Your Own (design-first ordering) it can
  * also offer "No invitation" (decision D2): only the products, custom-designed to match the chosen design.
  */
 function StepPackage({ s, d, edit, noInvite = false, legend }: { s: State; d?: Design; edit: (fn: (o: OrderInput) => OrderInput) => void; noInvite?: boolean; legend?: string }) {
@@ -491,7 +491,7 @@ function StepPackage({ s, d, edit, noInvite = false, legend }: { s: State; d?: D
             const fits = addonFits(a.id, o.pkg, custom ? undefined : d);
             const price = custom ? a.price : d ? addonPrice(d, a.id) : null;
             return <Choice key={a.id} kind="checkbox" name={`addon-${a.id}`} checked={fits && o.addons.includes(a.id)} disabled={!fits} onSelect={() => toggle(a.id)}
-              title={`Add ${a.label}`} text={fits ? a.text : 'Available with the Video or Combo package.'} price={price != null ? `+${money(price)}` : null} />;
+              title={`Add ${a.label}`} text={fits ? a.text : 'Available with the Animated Video Invitation or the Digital Invitation Bundle.'} price={price != null ? `+${money(price)}` : null} />;
           })}
         </div>
       </fieldset>}
@@ -604,7 +604,7 @@ function StepDetails({ s, field, addFiles, removeFile, upErr, errors, edit, setE
       <Field label="Venue & full address" required area rows={3} {...field('ev', 'venue')} />
       <Field label="Additional wording / information" area rows={5} placeholder="Special message, doa, atur cara, RSVP contact…" {...field('ev', 'wording')} />
       <Field label="Colour theme notes" placeholder={s.order.type === 'custom' ? 'Anything to add about colours' : 'Your colour theme from step 2 is already noted'} {...field('ev', 'colours')} />
-      <Field label="Music preference" help="For video invitations. Song requests are subject to suitability and availability." {...field('ev', 'music')} />
+      <Field label="Music preference" help="For Animated Video Invitations. Song requests are subject to suitability and availability." {...field('ev', 'music')} />
       {s.order.type === 'catalogue' && uploader(asksPhotos(s.order) ? 'Design references and photos' : 'Design references')}
       <Field label="When do you need your invitation?" required type="date" min={today}
         help={`Usually ready ${site.processingTime} after your details are complete and payment is confirmed. Urgent dates can’t be guaranteed; we’ll confirm with you.`} {...field('ev', 'need')} />

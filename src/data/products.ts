@@ -107,7 +107,7 @@ export const BUNDLE_STATUSES: BundleStatus[] = ['coming_soon', 'available', 'hid
 
 /**
  * One thing inside a package: a product (any of its designs), with the invitation package for invitation products
- * (image / video / video-image = Static + Video) or one of the product's options.
+ * (image = Digital E-Card / video = Animated Video Invitation / video-image = Digital Invitation Bundle) or one of the product's options.
  */
 export interface BundleItem { product: string; pkg?: string; variation?: string }
 
@@ -245,7 +245,7 @@ export const shownStatus = (p: Product, problems: string[]): ProductStatus =>
 /* ================= starting data ================= */
 
 export const seedDivisions = (): Division[] => [
-  { slug: 'invitations', name: 'Digital Invitations', short: 'Static and video invitations for every celebration', intro: 'Personalised digital invitations, as a picture, a video or both.', status: 'published', sort: 10 },
+  { slug: 'invitations', name: 'Digital Invitations', short: 'Digital E-Cards and Animated Video Invitations for every celebration', intro: 'Personalised digital invitations: a Digital E-Card, an Animated Video Invitation or the Digital Invitation Bundle.', status: 'published', sort: 10 },
   { slug: 'stationery', name: 'Digital Stationery', short: 'Save the date, RSVP, thank you cards and more', intro: 'Matching digital stationery for before, during and after your event.', status: 'published', sort: 20 },
   { slug: 'event-essentials', name: 'Wedding & Event Essentials', short: 'Welcome screens, seating charts, signage', intro: 'Screens, signs and cards that guide your guests on the day.', status: 'published', sort: 30 },
   { slug: 'templates', name: 'Editable Digital Templates', short: 'Canva templates you edit yourself', intro: 'Editable templates you personalise in Canva, at your own pace.', status: 'published', sort: 40 },
@@ -258,14 +258,14 @@ const base = (s: Seed, sort: number): Product => ({
   promo: null, variations: [], fields: [], recommends: [], labels: [], featured: false, cover: null, link: null, ...s, sort,
 });
 
-const INVITATION_RECEIVE = 'A personalised invitation as a picture, a video, or both (Combo).';
+const INVITATION_RECEIVE = 'A personalised invitation as a Digital E-Card, an Animated Video Invitation, or both (Digital Invitation Bundle).';
 const VIDEO_NOTE = 'Starting price. Longer or more detailed videos are quoted before you pay.';
 const CANVA_RECEIVE = 'A Canva template link with step-by-step instructions, shown on Track Order once your payment is confirmed. You edit it yourself in Canva (a Canva account is needed).';
 
 export function seedProducts(): Product[] {
   const list: Seed[] = [
     // Digital Invitations: the existing categories, unchanged.
-    { slug: 'wedding-invitation', division: 'invitations', name: 'Wedding Invitation', short: 'Static, video or combo wedding invitations', receive: INVITATION_RECEIVE, kind: 'invitation', status: 'available', link: { category: 'wedding' }, recommends: ['save-the-date', 'rsvp-card', 'welcome-screen', 'wedding-menu', 'qr-guestbook'] },
+    { slug: 'wedding-invitation', division: 'invitations', name: 'Wedding Invitation', short: 'Digital E-Card, Animated Video Invitation or Digital Invitation Bundle', receive: INVITATION_RECEIVE, kind: 'invitation', status: 'available', link: { category: 'wedding' }, recommends: ['save-the-date', 'rsvp-card', 'welcome-screen', 'wedding-menu', 'qr-guestbook'] },
     { slug: 'engagement-invitation', division: 'invitations', name: 'Engagement Invitation', short: 'Invitations for your tunang', receive: INVITATION_RECEIVE, kind: 'invitation', status: 'available', link: { category: 'engagement' }, recommends: ['save-the-date', 'thank-you-card', 'welcome-screen'] },
     { slug: 'birthday-invitation', division: 'invitations', name: 'Birthday Invitation', short: 'Fun, sweet birthday invitations', receive: INVITATION_RECEIVE, kind: 'invitation', status: 'available', link: { category: 'birthday' }, recommends: ['animated-poster', 'photo-slideshow', 'thank-you-card'] },
     { slug: 'aqiqah-invitation', division: 'invitations', name: 'Aqiqah Invitation', short: 'Aqiqah and cukur jambul invitations', receive: INVITATION_RECEIVE, kind: 'invitation', status: 'available', link: { category: 'baby-family', sub: 'aqiqah' }, recommends: ['welcome-screen', 'thank-you-card', 'programme-card'] },

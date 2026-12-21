@@ -106,7 +106,7 @@ export interface Promotion {
   id: string;
   name: string;
   description?: string;
-  /** Short badge text shown on cards and next to prices, e.g. "Combo Special". */
+  /** Short badge text shown on cards and next to prices, e.g. "Bundle Special". */
   badge: string;
   scope: 'all' | 'categories' | 'designs';
   categories: string[];
@@ -149,11 +149,11 @@ export interface PublicReview { id: number; name: string; rating: number; text: 
 
 /* ================= starting data ================= */
 
-/** The original promotion from site.ts, as a promotion record ("Combo Special"). */
+/** The original promotion from site.ts, as a promotion record ("Bundle Special"; id kept as combo-special). */
 export const comboSpecialSeed = (): Promotion & { enabled: boolean } => ({
   id: 'combo-special',
-  name: 'Combo Special',
-  description: 'Video Invitation + Static Image Combo at a special price.',
+  name: 'Bundle Special',
+  description: 'Digital Invitation Bundle (Animated Video Invitation + Digital E-Card) at a special price.',
   badge: 'Promo',
   scope: 'all', categories: [], designs: [],
   packages: ['video-image'],
@@ -289,7 +289,7 @@ export type PackageId = string;
 /** The packages this design is offered in. */
 export const designPackages = (d: Design) => packages.filter((p) => !d.disabledPackages?.includes(p.id));
 
-/** True when an add-on can be put on this package (e.g. the PDF of the video needs the Video or Combo package). */
+/** True when an add-on can be put on this package (e.g. the PDF of the video needs the Animated Video Invitation or the Digital Invitation Bundle). */
 export const addonFits = (id: string, pkg: string, d?: Design) => {
   const a = addons.find((x) => x.id === id);
   if (!a || (a.packages && a.packages.length && !a.packages.includes(pkg))) return false;
@@ -397,7 +397,7 @@ export const money = (n: number) => `${site.pricing.currency}${Number.isInteger(
 /** True when a design has prices of its own (different from the standard list). */
 export const hasOwnPrices = (d: Design) => !!d.price && Object.keys(d.price).length > 0;
 
-/** "Combo Package (Video + Static Image) + RSVP add-on + PDF of Video Invitation add-on" */
+/** "Digital Invitation Bundle + RSVP add-on + PDF of Animated Video Invitation add-on" */
 export const selectionLabel = (pkg: string, chosen: string[] = [], d?: Design) =>
   [packages.find((p) => p.id === pkg)?.label ?? pkg, ...fittingAddons(pkg, chosen, d).map((id) => `${addons.find((a) => a.id === id)!.label} add-on`)].join(' + ');
 
@@ -422,7 +422,7 @@ export const colourPages = (d: Design, o?: ColourOption): Mockup[] => {
 };
 
 /** Formats offered, as words. */
-export const formatNames = (d: Design) => d.formats.map((f) => (f === 'video' ? 'Video invitation' : 'Static image')).join(' · ');
+export const formatNames = (d: Design) => d.formats.map((f) => (f === 'video' ? 'Animated Video Invitation' : 'Digital E-Card')).join(' · ');
 
 const STOP = new Set(['with', 'from', 'that', 'this', 'their', 'into', 'over', 'under', 'layout', 'invitation', 'design', 'name', 'names', 'details', 'soft', 'classic', 'delicate']);
 const words = (s = '') => new Set((s.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !STOP.has(w)));

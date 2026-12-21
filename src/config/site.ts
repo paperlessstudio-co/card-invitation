@@ -13,7 +13,7 @@ const revisions = 'Up to 2 minor revisions are included. Major design changes or
 /** RSVP add-on price (RM), for any package and for custom designs. */
 const rsvpPrice = 15;
 
-/** PDF add-on price (RM): a PDF of the video invitation's pages, for the Video and Combo packages. */
+/** PDF add-on price (RM): a PDF of the Animated Video Invitation's pages, for the Animated Video Invitation and the Digital Invitation Bundle. */
 const pdfPrice = 2;
 
 /** An add-on. `packages` limits it to those package ids (leave it out = every package). */
@@ -82,7 +82,7 @@ export const site = {
       /** Promo price per package id, for every catalogue design. */
       prices: { 'video-image': 10 } as Record<string, number>,
       /** Line in the banner at the top of every page. */
-      banner: 'Promo: Combo Package (Video + Static Image) only RM10 for every design',
+      banner: 'Promo: Digital Invitation Bundle (Animated Video Invitation + Digital E-Card) only RM10 for every design',
     },
     currency: 'RM',
     /** Small print under the price list. */
@@ -91,9 +91,9 @@ export const site = {
     standardNote: 'Standard prices. Some designs have their own prices, shown on each design.',
     // Owner, 2026-12-19: the static image is two images, front and back, like a printed card in digital form.
     packages: [
-      { id: 'image', label: 'Static Image Invitation', short: 'Static Image', price: 8, text: 'Two personalised image cards, a front and a back, like a printed card in digital form.' },
-      { id: 'video', label: 'Video Invitation', short: 'Video', price: 12, text: 'An animated invitation video with motion graphics and transitions.' },
-      { id: 'video-image', label: 'Combo Package (Video + Static Image)', short: 'Combo · Video + Image', price: 15, text: 'The animated video plus the static image cards (front and back) — share them with your guests.' },
+      { id: 'image', label: 'Digital E-Card', short: 'Digital E-Card', price: 8, text: 'Two personalised image cards, a front and a back, like a printed card in digital form.' },
+      { id: 'video', label: 'Animated Video Invitation', short: 'Animated Video Invitation', price: 12, text: 'An animated invitation video with motion graphics and transitions.' },
+      { id: 'video-image', label: 'Digital Invitation Bundle', short: 'Digital Invitation Bundle', price: 15, text: 'The Animated Video Invitation plus the Digital E-Card (front and back) — share them with your guests.' },
     ],
     /**
      * Add-ons a customer can put on a package (the price is added to the package price). `packages` limits an
@@ -102,7 +102,7 @@ export const site = {
      */
     addons: [
       { id: 'rsvp', label: 'RSVP', price: rsvpPrice, text: 'Add RSVP for your guests to any package.' },
-      { id: 'pdf', label: 'PDF of Video Invitation', price: pdfPrice, text: 'Every page of your video invitation as one PDF file, easy to share and print. With the Video or Combo package.', packages: ['video', 'video-image'] },
+      { id: 'pdf', label: 'PDF of Animated Video Invitation', price: pdfPrice, text: 'Every page of your Animated Video Invitation as one PDF file, easy to share and print. With the Animated Video Invitation or the Digital Invitation Bundle.', packages: ['video', 'video-image'] },
       // Owner, 2026-12-17: Express +RM5, first draft within 24 hours after the payment is confirmed.
       { id: 'express', label: 'Express (draft in 24 hours)', price: 5, text: 'Your first draft within 24 hours after your payment is confirmed. Perfect when your event is close.' },
     ] as Addon[],
@@ -141,7 +141,7 @@ export const site = {
     title: 'Choose a colour theme · song can be changed',
     items: [
       { label: 'Colour theme', text: 'Choose one of the colour themes shown for this design (birthday designs come in the colours shown). Other colours are only available as a Custom Design.' },
-      { label: 'Song', text: 'For video invitations, the music can be changed to a song of your choice, on every design.' },
+      { label: 'Song', text: 'For Animated Video Invitations, the music can be changed to a song of your choice, on every design.' },
     ],
     note: 'Your chosen colour theme appears in your first draft · mention your song in the enquiry message.',
   },
@@ -161,7 +161,7 @@ export const site = {
   whatToPrepare: [
     { title: 'Event details', items: ['Type of event (wedding / engagement / birthday etc.)', 'Full names', 'Date & day of event', 'Time', 'Venue & full address'] },
     { title: 'Additional information', items: ['RSVP contact number (if any)', 'RSVP deadline (if any)', 'Event itinerary (if any)', 'Special message or wording'] },
-    { title: 'Design preference', items: ['Colour theme (from the design’s options; any colour for a custom design)', 'Reference design (if any)', 'Preferred font / style', 'Photos (if any)', 'Music choice (if any) — for video invitations'] },
+    { title: 'Design preference', items: ['Colour theme (from the design’s options; any colour for a custom design)', 'Reference design (if any)', 'Preferred font / style', 'Photos (if any)', 'Music choice (if any) — for Animated Video Invitations'] },
     { title: 'Other requests', items: ['Any special requests or additional details you’d like to include'] },
   ],
 

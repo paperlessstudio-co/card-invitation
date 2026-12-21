@@ -6,7 +6,7 @@ import { asset, customMessage, customOrderLink, helloMessage } from '../lib/util
 import { OrderButton } from '../components/Order';
 import { useSeo } from '../lib/seo';
 import { PriceList, Steps, TermsList, WhatToPrepare } from '../components/Sections';
-import { Icon, Reveal, SectionHeading } from '../components/ui';
+import { Icon, KeepWords, Reveal, SectionHeading } from '../components/ui';
 import { Watermark } from '../components/Media';
 
 const byCode = (c: string) => designs.find((d) => d.code === c);
@@ -22,7 +22,7 @@ function PageHead({ eyebrow, title, intro }: { eyebrow: string; title: React.Rea
 }
 
 export function About() {
-  useSeo({ title: 'About the studio', description: `${site.name} is a small Malaysian design studio creating original digital invitations — static cards and animated videos — for weddings, engagements, birthdays and every special moment.`, path: '/about' });
+  useSeo({ title: 'About the studio', description: `${site.name} is a small Malaysian design studio creating original digital invitations — Digital E-Cards and Animated Video Invitations — for weddings, engagements, birthdays and every special moment.`, path: '/about' });
   const a = pick('W02', 'E04', 'W01'), kids = pick('A01', 'B02', 'A02'), c = byCode('FST-002');
   return (
     <>
@@ -59,12 +59,12 @@ export function About() {
 }
 
 export function HowToOrder() {
-  useSeo({ title: 'How to order', description: `How to order a digital invitation from ${site.name}: choose a design, pick a package, share your details, approve your preview and receive your final image or video invitation.`, path: '/how-to-order' });
+  useSeo({ title: 'How to order', description: `How to order a digital invitation from ${site.name}: choose a design, pick a package, share your details, approve your preview and receive your final Digital E-Card or Animated Video Invitation.`, path: '/how-to-order' });
   const faqs = [
     ['How do I pay?', 'Place your order with the Order Now form. At the end you’ll see the exact amount and our DuitNow QR code: scan it with your banking or e-wallet app, pay, then upload your receipt. Your order is confirmed once we verify the payment. Full payment is required before the design process begins.'],
     ['How do I track my order?', 'Open Track Order (link at the bottom of every page) and enter your order number (PS-XXXXXX) and the phone number you used.'],
     ['What do I need to send?', 'The order form asks for everything: design, package, colour theme and your event details. See “What to prepare” above to have it ready.'],
-    ['How much is a custom design?', `Custom designs start from ${money(customPricing.packages.image)} (Static), ${money(customPricing.packages.video)} (Video) or ${money(customPricing.packages['video-image'])} (Combo). ${site.pricing.custom.rsvpNote} RSVP can be added for +${money(rsvpAddon.price)}. Send a free request and we reply with a quotation; you pay only after you approve it.`],
+    ['How much is a custom design?', `Custom designs start from ${money(customPricing.packages.image)} (Digital E-Card), ${money(customPricing.packages.video)} (Animated Video Invitation) or ${money(customPricing.packages['video-image'])} (Digital Invitation Bundle). ${site.pricing.custom.rsvpNote} RSVP can be added for +${money(rsvpAddon.price)}. Send a free request and we reply with a quotation; you pay only after you approve it.`],
     ['How long does it take?', `Estimated completion is ${site.processingTime}.`],
     ['Can I change the wording or language?', 'Yes. Designs can be written in Bahasa Melayu, English or a mix of both, and the wording is fully customisable.'],
     ['How many revisions are included?', site.revisions],
@@ -103,7 +103,7 @@ export function HowToOrder() {
 export function CustomDesign() {
   useSeo({ title: 'Custom invitation design', description: `Request a fully personalised digital invitation from ${site.name}. Share your references, colours and ideas and we will design something uniquely yours.`, path: '/custom-design' });
   const art = pick('W02', 'E01', 'E02');
-  const bring = ['Your occasion, date and venue', 'Names and the wording you have in mind', 'Colours, flowers or motifs you love', 'Screenshots or photos for reference', 'Static card, video, or both', 'Any deadline we should know about'];
+  const bring = ['Your occasion, date and venue', 'Names and the wording you have in mind', 'Colours, flowers or motifs you love', 'Screenshots or photos for reference', 'Digital E-Card, Animated Video Invitation, or both (Digital Invitation Bundle)', 'Any deadline we should know about'];
   return (
     <>
       <PageHead eyebrow="Custom design" title={<>Something a little <em>more personal</em>?</>} intro="Feel free to request a custom design! You can also share your reference — whether it’s a theme, colour palette, or sample design you love." />
@@ -122,8 +122,8 @@ export function CustomDesign() {
               {site.pricing.custom.features.map((f) => <li key={f} className="flex gap-2.5"><span className="mt-[0.65em] size-1 shrink-0 rounded-full bg-rose" />{f}</li>)}
             </ul>
             <dl className="mt-5 grid grid-cols-3 gap-px border border-line bg-line text-center">
-              {[['Static', 'image'], ['Video', 'video'], ['Combo', 'video-image']].map(([label, id]) => (
-                <div key={id} className="bg-paper px-2 py-3"><dt className="text-[0.66rem] uppercase tracking-[0.16em] text-ink-soft">{label}</dt><dd className="mt-1 font-serif text-[1.4rem] leading-none">from {money(customPricing.packages[id])}</dd></div>
+              {[['Digital E-Card', 'image'], ['Animated Video Invitation', 'video'], ['Digital Invitation Bundle', 'video-image']].map(([label, id]) => (
+                <div key={id} className="bg-paper px-2 py-3"><dt className="text-[0.66rem] uppercase tracking-[0.16em] text-ink-soft"><KeepWords text={label} /></dt><dd className="mt-1 font-serif text-[1.4rem] leading-none">from {money(customPricing.packages[id])}</dd></div>
               ))}
             </dl>
             <p className="mt-5 border-l-2 border-rose pl-4 text-[0.9rem] text-ink-soft"><strong className="font-medium text-ink">{site.pricing.custom.rsvpNote}</strong> {`RSVP can be added for +${money(rsvpAddon.price)}.`}</p>

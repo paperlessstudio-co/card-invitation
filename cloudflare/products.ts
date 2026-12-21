@@ -37,7 +37,42 @@ export async function ensureProductsSeeded(env: Env) {
     const fresh = prods.filter((p) => p.kind === 'product');
     await logActivity(env, 'products', `Products added: ${divs.length} divisions, ${prods.length} products. The ${fresh.length} new products are Coming Soon (not on the website until you switch them on); invitations are unchanged.`);
   }
+  await ensureProductNames(env);
   seeded = true;
+}
+
+/** Starting texts before the owner's naming update (2026-12-21: Digital E-Card, Animated Video Invitation, Digital Invitation Bundle). */
+const OLD_TEXTS = {
+  divisionShort: 'Static and video invitations for every celebration',
+  divisionIntro: 'Personalised digital invitations, as a picture, a video or both.',
+  receive: 'A personalised invitation as a picture, a video, or both (Combo).',
+  weddingShort: 'Static, video or combo wedding invitations',
+};
+
+/** Once: the starting texts that named the old packages get the new names; texts the studio wrote are kept. */
+async function ensureProductNames(env: Env) {
+  if (await env.DB.prepare(`SELECT 1 FROM meta WHERE key = 'product_texts_2026_12'`).first()) return;
+  const now = nowIso(), divSeed = seedDivisions().find((d) => d.slug === 'invitations')!, prodSeed = seedProducts();
+  const [divs, prods] = await env.DB.batch([env.DB.prepare(`SELECT slug, data FROM divisions`), env.DB.prepare(`SELECT slug, data FROM products`)]);
+  const stmts: D1PreparedStatement[] = [];
+  for (const r of divs.results as Row[]) {
+    const d = parse<Row>(r.data, {});
+    let n = 0;
+    if (d.short === OLD_TEXTS.divisionShort) { d.short = divSeed.short; n++; }
+    if (d.intro === OLD_TEXTS.divisionIntro) { d.intro = divSeed.intro; n++; }
+    if (n) stmts.push(env.DB.prepare(`UPDATE divisions SET data = ?, updated_at = ? WHERE slug = ?`).bind(JSON.stringify(d), now, r.slug));
+  }
+  const receive = prodSeed[0].receive, weddingShort = prodSeed.find((p) => p.slug === 'wedding-invitation')!.short;
+  for (const r of prods.results as Row[]) {
+    const p = parse<Row>(r.data, {});
+    let n = 0;
+    if (p.receive === OLD_TEXTS.receive) { p.receive = receive; n++; }
+    if (r.slug === 'wedding-invitation' && p.short === OLD_TEXTS.weddingShort) { p.short = weddingShort; n++; }
+    if (n) stmts.push(env.DB.prepare(`UPDATE products SET data = ?, updated_at = ? WHERE slug = ?`).bind(JSON.stringify(p), now, r.slug));
+  }
+  stmts.push(env.DB.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('product_texts_2026_12', ?)`).bind(now));
+  await env.DB.batch(stmts);
+  if (stmts.length > 1) await logActivity(env, 'products', `Product names updated in ${stmts.length - 1} product and division texts: Digital E-Card, Animated Video Invitation, Digital Invitation Bundle.`);
 }
 
 /** Columns stored outside the product's JSON. */

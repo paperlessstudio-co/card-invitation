@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type ElementType } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode, type ElementType } from 'react';
 import { cx } from '../lib/util';
 import { money, onPromo, packagePrice, promoFor, promoUntil, regularPrice, type Design } from '../data/catalogue';
 import { asset } from '../lib/util';
@@ -16,7 +16,11 @@ export function PackagePrice({ d, id, className = '' }: { d: Design; id: string;
   );
 }
 
-/** Small promotion tag next to a package on promotion (the promotion's own badge text, e.g. "Combo Special"). */
+/** Small promotion tag next to a package on promotion (the promotion's own badge text, e.g. "Bundle Special"). */
+/** A product name that never breaks at its hyphen ("Digital E-Card" stays "E-Card" on narrow tiles). */
+export const KeepWords = ({ text }: { text: string }) =>
+  <>{text.split(' ').map((w, i) => <Fragment key={i}>{i > 0 && ' '}{w.includes('-') ? <span className="whitespace-nowrap">{w}</span> : w}</Fragment>)}</>;
+
 export const PromoTag = ({ className = '', d, id, children }: { className?: string; d?: Design; id?: string; children?: ReactNode }) =>
   <span className={cx('tag tag-promo ml-2 align-middle', className)}>{children || (d && id && promoFor(d, id)?.badge) || 'Promo'}</span>;
 
