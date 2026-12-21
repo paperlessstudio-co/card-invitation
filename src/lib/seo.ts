@@ -18,11 +18,11 @@ const fullTitle = (title?: string) => (title ? `${title} — ${site.name}` : `${
 
 /** Sets the page title, description and social-sharing tags. */
 export function useSeo({ title, description, image, path = '', noindex = false }: { title?: string; description: string; image?: string; path?: string; noindex?: boolean }) {
-  if (typeof document === 'undefined') Object.assign(ssrHead, { title: fullTitle(title), description, image: image ?? 'og-image.jpg', path, noindex });
+  if (typeof document === 'undefined') Object.assign(ssrHead, { title: fullTitle(title), description, image: image ?? 'share.jpg', path, noindex });
   useEffect(() => {
     const full = fullTitle(title);
     document.title = full;
-    const img = new URL(asset(image ?? 'og-image.jpg'), window.location.origin).href;
+    const img = new URL(asset(image ?? 'share.jpg'), window.location.origin).href;
     setMeta('name', 'description', description);
     setMeta('property', 'og:title', full);
     setMeta('property', 'og:description', description);
