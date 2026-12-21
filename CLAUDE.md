@@ -50,6 +50,8 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   `#site-menu`, nav "Menu"), Collections/Products/About on desktop, Track order + Order, search (goes to the
   catalogue's own search, `/collections?q=`). Sticky; compact 64 px when scrolled (the catalogue filter bar uses
   `top-16`). Footer espresso, Threads only (no WhatsApp, no Instagram unless set in site.ts).
+* Link preview (og:image) is `public/share.jpg` (typography only, no card pictures; `og-image.jpg` = same picture for
+  old links). Design pages still share their own design picture.
 * Palette/fonts for these parts only: tokens `lux-*` + `espresso` and `font-display` (Cormorant Garamond) /
   `font-body` (Inter) in `index.css`; `.lux-label`, `.lux-nav`, `.lux-btn*`. Inner pages keep the original tokens.
 
