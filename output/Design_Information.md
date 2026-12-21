@@ -36,7 +36,7 @@ For the admin dashboard only. Nothing in this document appears on the invitation
 7. **Short Description (on cards):** A rich chocolate cartouche framed in pearl-scalloped lace, crowned with moody dahlias and trailing greenery.
 8. **Full Description:**
    Cocoa Lace Cartouche brings vintage romance to a modern Malay wedding. The names sit inside a deep chocolate cartouche with a gently arched crest, finished with a pearl-scalloped ivory edge and a fine dotted inner border, like a keepsake from an heirloom box. The background is a soft pearl-grey, with embossed lace motifs of rosettes and curling scrolls over delicate tulle. Two hand-composed floral sprays frame the card from opposite corners: dusty-mauve dahlias, cocoa roses, creamy plumeria, scabiosa pods, eucalyptus and trailing amaranthus strands. Small starlight glints and a layered monogram add a quiet sense of occasion. The animated version opens with the lace and frame unveiling, the florals growing in with a gentle sway, and soft golden dust drifting through each scene.
-9. **Tags:** walimatulurus, wedding, brown, chocolate, lace, vintage, elegant, monogram, dahlia, floral, cartouche, classic, kad kahwin digital, nude
+9. **Tags:** wedding, walimatulurus, majlis perkahwinan, kad kahwin digital, digital wedding invitation, e-invitation, elegant, vintage, classic, islamic, bismillah, chocolate, brown, cocoa, nude, ivory, pearl grey, dusty mauve, lace, embossed lace, tulle, cartouche, pearl scallop, monogram, dahlia, rose, plumeria, eucalyptus, floral, moody florals, mocha & earth, video invitation, animated invitation
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
 ### B. Colours
@@ -76,7 +76,7 @@ For the admin dashboard only. Nothing in this document appears on the invitation
 7. **Short Description (on cards):** An espresso arch window edged in eyelet lace, set against a dreamy blue-and-olive chintz garden.
 8. **Full Description:**
    Vintage Chintz Arch feels like a love letter tucked into a vintage botanical scrapbook. The background is an all-over chintz print of dusk-blue blooms, tiny cream blossoms and trailing olive and sage leaves on warm linen cream, with a soft painted texture. At the centre is a tall arch window in espresso brown, trimmed with a wide band of eyelet lace: netted tulle, embroidered rosette motifs, a scalloped picot edge and a stitched dotted border. A small brown satin bow with a single pearl sits at the top of the arch. Inside, the couple's names are set in a flowing calligraphic script with a hand-drawn leafy sprig divider. The animated version gently drifts the garden print behind the arch, ties on the bow with a soft bounce, and lets small blue and olive petals float down.
-9. **Tags:** walimatulurus, wedding, vintage, chintz, floral pattern, lace, arch, brown, dusty blue, olive, bow, pearl, classic, romantic, kad kahwin digital
+9. **Tags:** wedding, walimatulurus, majlis perkahwinan, kad kahwin digital, digital wedding invitation, e-invitation, vintage, floral, romantic, classic, islamic, bismillah, chintz, floral pattern, botanical print, cottage garden, arch, arch window, eyelet lace, lace, satin bow, pearl, brown, espresso, dusty blue, slate blue, olive, sage, cream, calligraphy, mocha & earth, video invitation, animated invitation
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
 ### B. Colours
@@ -116,7 +116,7 @@ For the admin dashboard only. Nothing in this document appears on the invitation
 7. **Short Description (on cards):** Glittering gold line-art blooms on rich espresso, with a scalloped ivory card and soft taupe peonies.
 8. **Full Description:**
    Espresso Gold Bloom pairs a dark espresso backdrop with shimmering gold. Fan-shaped line-art blooms and dotted golden twigs rise from opposite corners, with a fine glitter texture that catches the light. The text sits on a tall ivory card with concave corners, a chocolate border band, a pearl-scalloped outer edge and a stitched dotted inner line. Watercolour-style taupe peonies with gilded petal edges sit on the card corners. The couple's initials are set in calligraphy inside a delicate gold ring monogram. Their names appear in spaced capitals, and a modern date block (day / month | date | year) completes the look. In the animated version the gold line art draws itself stroke by stroke, the card glides up, the peonies bloom open and golden glitter rises through the frame.
-9. **Tags:** majlis kesyukuran, walimatulurus, wedding, brown, espresso, gold, line art, luxury, glitter, peony, monogram, modern elegant, kad kahwin digital
+9. **Tags:** majlis kesyukuran, kesyukuran perkahwinan, wedding, walimatulurus, majlis perkahwinan, kad kahwin digital, digital wedding invitation, e-invitation, luxe, luxury, elegant, modern, islamic, bismillah, espresso, brown, coffee, gold, champagne gold, glitter, gold line art, art deco, peony, taupe, ivory card, scalloped, monogram, ballroom, hotel, evening reception, mocha & earth, video invitation, animated invitation
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
 ### B. Colours
@@ -155,7 +155,7 @@ For the admin dashboard only. Nothing in this document appears on the invitation
 7. **Short Description (on cards):** Airy linen texture with a cascade of caramel, cream and coffee blooms and a fluttering chocolate butterfly.
 8. **Full Description:**
    Linen Butterfly Cascade is soft, airy and quietly romantic. The background has a woven linen texture in warm beige, with slubbed threads and a gentle vignette. A full-length cascade of blooms runs down the left edge: cream lilies with speckled throats, ivory and caramel roses, coffee dahlias, white anemones with dark centres, and small star flowers among dried-tone leaves. A small matching bouquet sits in the top-right corner. A chocolate-brown butterfly with cream spots rests near the bottom of the card. The typography is airy: a flowing "Walimatulurus" title, the couple's names in large brush calligraphy, and a spaced date line. The animated version slides the flower cascade in, has the butterfly flutter across the screen, and lets cream and caramel petals drift down while the text fades in softly.
-9. **Tags:** walimatulurus, wedding, nude, beige, linen, cream, brown, caramel, floral cascade, butterfly, lily, minimalist, soft, romantic, kad kahwin digital
+9. **Tags:** wedding, walimatulurus, majlis perkahwinan, kad kahwin digital, digital wedding invitation, e-invitation, floral, botanical, minimal, romantic, islamic, bismillah, nude, beige, linen, cream, caramel, coffee, brown, earthy, neutral, floral cascade, lily, rose, dahlia, anemone, dried flowers, butterfly, brush calligraphy, garden, daytime, mocha & earth, video invitation, animated invitation
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
 ### B. Colours
@@ -194,7 +194,7 @@ For the admin dashboard only. Nothing in this document appears on the invitation
 7. **Short Description (on cards):** A playful blush postage-stamp card on an olive meadow of hand-painted wildflowers, sealed with a sparkling ring.
 8. **Full Description:**
    Wildflower Love Stamp is cheerful and cute, made for the moment the ring goes on. The card is a blush-pink postage stamp with perforated edges and a double inner border, tilted slightly as if just placed on the table. It sits on an olive-green background with hand-painted wildflowers in a gouache style: poppy reds, marigold stars, cornflower blues, cosmos pinks, buttercup yellows and lavender spikes. They grow up from the bottom and trail down from the top. At the centre is a gold ring with a pale-blue diamond, tucked into a tiny wildflower posy. The couple's names are set in a relaxed handwritten script. In the animated version the flowers grow up from the ground, the stamp drops into place with a gentle bounce, the ring sways, and colourful petals float across the screen.
-9. **Tags:** pertunangan, engagement, sarung cincin, merisik, cute, whimsical, wildflower, colourful, olive green, pink, postage stamp, ring, garden, playful, kad digital
+9. **Tags:** engagement, pertunangan, majlis pertunangan, merisik, sarung cincin, tunang, kad tunang digital, digital engagement invitation, e-invitation, playful, floral, illustrated, botanical, islamic, bismillah, cute, whimsical, colourful, wildflower, meadow, gouache, hand-painted, poppy, cornflower, marigold, cosmos, lavender, postage stamp, love letter, ring, diamond ring, olive green, blush pink, pink, sage & green, video invitation, animated invitation
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
 ### B. Colours
@@ -236,7 +236,7 @@ For the admin dashboard only. Nothing in this document appears on the invitation
 7. **Short Description (on cards):** An ivory lace-trimmed card on flowing sage satin, finished with a satin bow, white orchids and a wax seal.
 8. **Full Description:**
    Sage Satin Orchid is fresh, graceful and luxurious. The background is sage green with a fine tulle net and soft drapes of light-catching satin sweeping across it. The text sits on an ivory card with a broad eyelet-lace border: netted lace, embroidered flower eyelets, a scalloped picot edge and a stitched dotted line. An ivory satin bow is tied at the top. Cascades of white phalaenopsis orchids, calla lilies and trailing greenery frame opposite corners. A sage-green wax seal pressed with the couple's initials sits beneath the date. The names are set in an elegant italic serif, and small starlight glints finish the look. The animated version glides the card in, opens the orchids, ties on the bow, stamps the wax seal into place and lets soft sparkles twinkle in each scene.
-9. **Tags:** walimatulurus, wedding, sage green, olive, ivory, lace, satin, bow, orchid, calla lily, wax seal, elegant, fresh, garden, luxury, kad kahwin digital
+9. **Tags:** wedding, walimatulurus, majlis perkahwinan, kad kahwin digital, digital wedding invitation, e-invitation, elegant, floral, romantic, luxe, islamic, bismillah, sage green, sage, olive, ivory, white, satin, satin drape, lace, eyelet lace, tulle, satin bow, orchid, phalaenopsis, calla lily, white florals, wax seal, monogram, garden, fresh, sage & green, video invitation, animated invitation
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
 ### B. Colours
