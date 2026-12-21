@@ -2,25 +2,40 @@
 
 For the admin dashboard only. Nothing in this document appears on the invitation artwork.
 
-- **Design codes** are suggestions. Check them against the codes already in your dashboard before you save.
+- **Design codes:** W01–W06 and E01–E06 are already used on the website, so these designs take the next free codes: W07–W11 and E07. If you have added other designs in the admin since, check that these codes are still free before you save.
+- **Category, sub-category, styles and colour palette** use the same lists as the website (Admin → Catalogue → Categories, and the Design style / Colour palette filters).
 - **Couple names and dates** on the artwork are sample content for the catalogue.
 - **Placeholders:** text in [square brackets] on the artwork is a labelled placeholder for the customer's real details. This covers parents' names, venue, address, phone numbers, the RSVP date and the location QR code.
 - **Design 6 was dropped at your request.** Its reference image couldn't be read.
 
+## Summary
+
+| Files | Code | Design Name | Category | Sub-category | Colour (customer) |
+|---|---|---|---|---|---|
+| Design1_* | W07 | Wedding Cocoa Lace Cartouche | Wedding | Elegant | Chocolate |
+| Design2_* | W08 | Wedding Vintage Chintz Arch | Wedding | Floral | Brown & Dusty Blue |
+| Design3_* | W09 | Wedding Espresso Gold Bloom | Wedding | Elegant | Brown & Gold |
+| Design4_* | W10 | Wedding Linen Butterfly Cascade | Wedding | Floral | Nude / Beige |
+| Design5_* | E07 | Engagement Wildflower Love Stamp | Engagement | Whimsical Floral (new) | Olive & Pink |
+| Design7_* | W11 | Wedding Sage Satin Orchid | Wedding | Elegant | Sage Green |
+
 ---
 
-## Design 1 — Renda Koko
+## Design 1 — Wedding Cocoa Lace Cartouche (W07)
 
 ### A. Design Details
-1. **Category:** Wedding (W)
-2. **Sub-category:** Elegant / Vintage Lace
-3. **Suggested Design Code:** W05 *(suggestion: confirm it is the next free W code before adding)*
-4. **Design Name:** Renda Koko
+1. **Category:** Wedding (W) — `wedding`
+2. **Sub-category:** Elegant — `elegant`
+3. **Suggested Design Code:** W07
+4. **Design Name:** Wedding Cocoa Lace Cartouche
+   - **Slug (page address):** `cocoa-lace-cartouche`
+   - **Design Style (filter):** Elegant, Vintage, Classic, Floral, Islamic
+   - **Colour Palette (filter):** Mocha & Earth
 5. **Event Type:** Walimatulurus
 6. **Theme:** Chocolate cartouche on ivory lace with moody garden blooms
 7. **Short Description (on cards):** A rich chocolate cartouche framed in pearl-scalloped lace, crowned with moody dahlias and trailing greenery.
 8. **Full Description:**
-   Renda Koko brings vintage romance to a modern Malay wedding. The names sit inside a deep chocolate cartouche with a gently arched crest, finished with a pearl-scalloped ivory edge and a fine dotted inner border, like a keepsake from an heirloom box. The background is a soft pearl-grey, with embossed lace motifs of rosettes and curling scrolls over delicate tulle. Two hand-composed floral sprays frame the card from opposite corners: dusty-mauve dahlias, cocoa roses, creamy plumeria, scabiosa pods, eucalyptus and trailing amaranthus strands. Small starlight glints and a layered monogram add a quiet sense of occasion. The animated version opens with the lace and frame unveiling, the florals growing in with a gentle sway, and soft golden dust drifting through each scene.
+   Cocoa Lace Cartouche brings vintage romance to a modern Malay wedding. The names sit inside a deep chocolate cartouche with a gently arched crest, finished with a pearl-scalloped ivory edge and a fine dotted inner border, like a keepsake from an heirloom box. The background is a soft pearl-grey, with embossed lace motifs of rosettes and curling scrolls over delicate tulle. Two hand-composed floral sprays frame the card from opposite corners: dusty-mauve dahlias, cocoa roses, creamy plumeria, scabiosa pods, eucalyptus and trailing amaranthus strands. Small starlight glints and a layered monogram add a quiet sense of occasion. The animated version opens with the lace and frame unveiling, the florals growing in with a gentle sway, and soft golden dust drifting through each scene.
 9. **Tags:** walimatulurus, wedding, brown, chocolate, lace, vintage, elegant, monogram, dahlia, floral, cartouche, classic, kad kahwin digital, nude
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
@@ -46,18 +61,21 @@ For the admin dashboard only. Nothing in this document appears on the invitation
 
 ---
 
-## Design 2 — Taman Renda
+## Design 2 — Wedding Vintage Chintz Arch (W08)
 
 ### A. Design Details
-1. **Category:** Wedding (W)
-2. **Sub-category:** Vintage Floral / Classic
-3. **Suggested Design Code:** W06 *(suggestion: confirm before adding)*
-4. **Design Name:** Taman Renda
+1. **Category:** Wedding (W) — `wedding`
+2. **Sub-category:** Floral — `floral`
+3. **Suggested Design Code:** W08
+4. **Design Name:** Wedding Vintage Chintz Arch
+   - **Slug (page address):** `vintage-chintz-arch`
+   - **Design Style (filter):** Vintage, Floral, Romantic, Classic, Islamic
+   - **Colour Palette (filter):** Mocha & Earth
 5. **Event Type:** Walimatulurus
 6. **Theme:** Muted chintz garden print with a lace-trimmed arch window
 7. **Short Description (on cards):** An espresso arch window edged in eyelet lace, set against a dreamy blue-and-olive chintz garden.
 8. **Full Description:**
-   Taman Renda feels like a love letter tucked into a vintage botanical scrapbook. The background is an all-over chintz print of dusk-blue blooms, tiny cream blossoms and trailing olive and sage leaves on warm linen cream, with a soft painted texture. At the centre is a tall arch window in espresso brown, trimmed with a wide band of eyelet lace: netted tulle, embroidered rosette motifs, a scalloped picot edge and a stitched dotted border. A small brown satin bow with a single pearl sits at the top of the arch. Inside, the couple's names are set in a flowing calligraphic script with a hand-drawn leafy sprig divider. The animated version gently drifts the garden print behind the arch, ties on the bow with a soft bounce, and lets small blue and olive petals float down.
+   Vintage Chintz Arch feels like a love letter tucked into a vintage botanical scrapbook. The background is an all-over chintz print of dusk-blue blooms, tiny cream blossoms and trailing olive and sage leaves on warm linen cream, with a soft painted texture. At the centre is a tall arch window in espresso brown, trimmed with a wide band of eyelet lace: netted tulle, embroidered rosette motifs, a scalloped picot edge and a stitched dotted border. A small brown satin bow with a single pearl sits at the top of the arch. Inside, the couple's names are set in a flowing calligraphic script with a hand-drawn leafy sprig divider. The animated version gently drifts the garden print behind the arch, ties on the bow with a soft bounce, and lets small blue and olive petals float down.
 9. **Tags:** walimatulurus, wedding, vintage, chintz, floral pattern, lace, arch, brown, dusty blue, olive, bow, pearl, classic, romantic, kad kahwin digital
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
@@ -83,18 +101,21 @@ For the admin dashboard only. Nothing in this document appears on the invitation
 
 ---
 
-## Design 3 — Kopi Emas
+## Design 3 — Wedding Espresso Gold Bloom (W09)
 
 ### A. Design Details
-1. **Category:** Wedding (W)
-2. **Sub-category:** Luxury / Elegant
-3. **Suggested Design Code:** W07 *(suggestion: confirm before adding)*
-4. **Design Name:** Kopi Emas
+1. **Category:** Wedding (W) — `wedding`
+2. **Sub-category:** Elegant — `elegant`
+3. **Suggested Design Code:** W09
+4. **Design Name:** Wedding Espresso Gold Bloom
+   - **Slug (page address):** `espresso-gold-bloom`
+   - **Design Style (filter):** Luxe, Elegant, Floral, Modern, Islamic
+   - **Colour Palette (filter):** Mocha & Earth
 5. **Event Type:** Majlis Kesyukuran Perkahwinan (also suitable for Walimatulurus)
 6. **Theme:** Espresso ground with glittering gold line-art blooms and taupe peonies
 7. **Short Description (on cards):** Glittering gold line-art blooms on rich espresso, with a scalloped ivory card and soft taupe peonies.
 8. **Full Description:**
-   Kopi Emas pairs a dark espresso backdrop with shimmering gold. Fan-shaped line-art blooms and dotted golden twigs rise from opposite corners, with a fine glitter texture that catches the light. The text sits on a tall ivory card with concave corners, a chocolate border band, a pearl-scalloped outer edge and a stitched dotted inner line. Watercolour-style taupe peonies with gilded petal edges sit on the card corners. The couple's initials are set in calligraphy inside a delicate gold ring monogram. Their names appear in spaced capitals, and a modern date block (day / month | date | year) completes the look. In the animated version the gold line art draws itself stroke by stroke, the card glides up, the peonies bloom open and golden glitter rises through the frame.
+   Espresso Gold Bloom pairs a dark espresso backdrop with shimmering gold. Fan-shaped line-art blooms and dotted golden twigs rise from opposite corners, with a fine glitter texture that catches the light. The text sits on a tall ivory card with concave corners, a chocolate border band, a pearl-scalloped outer edge and a stitched dotted inner line. Watercolour-style taupe peonies with gilded petal edges sit on the card corners. The couple's initials are set in calligraphy inside a delicate gold ring monogram. Their names appear in spaced capitals, and a modern date block (day / month | date | year) completes the look. In the animated version the gold line art draws itself stroke by stroke, the card glides up, the peonies bloom open and golden glitter rises through the frame.
 9. **Tags:** majlis kesyukuran, walimatulurus, wedding, brown, espresso, gold, line art, luxury, glitter, peony, monogram, modern elegant, kad kahwin digital
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
@@ -119,18 +140,21 @@ For the admin dashboard only. Nothing in this document appears on the invitation
 
 ---
 
-## Design 4 — Linen Senja
+## Design 4 — Wedding Linen Butterfly Cascade (W10)
 
 ### A. Design Details
-1. **Category:** Wedding (W)
-2. **Sub-category:** Floral / Minimalist
-3. **Suggested Design Code:** W08 *(suggestion: confirm before adding)*
-4. **Design Name:** Linen Senja
+1. **Category:** Wedding (W) — `wedding`
+2. **Sub-category:** Floral — `floral`
+3. **Suggested Design Code:** W10
+4. **Design Name:** Wedding Linen Butterfly Cascade
+   - **Slug (page address):** `linen-butterfly-cascade`
+   - **Design Style (filter):** Floral, Botanical, Minimal, Romantic, Islamic
+   - **Colour Palette (filter):** Mocha & Earth
 5. **Event Type:** Walimatulurus
 6. **Theme:** Warm linen with cascading caramel-and-cream blooms and a butterfly
 7. **Short Description (on cards):** Airy linen texture with a cascade of caramel, cream and coffee blooms and a fluttering chocolate butterfly.
 8. **Full Description:**
-   Linen Senja is soft, airy and quietly romantic. The background has a woven linen texture in warm beige, with slubbed threads and a gentle vignette. A full-length cascade of blooms runs down the left edge: cream lilies with speckled throats, ivory and caramel roses, coffee dahlias, white anemones with dark centres, and small star flowers among dried-tone leaves. A small matching bouquet sits in the top-right corner. A chocolate-brown butterfly with cream spots rests near the bottom of the card. The typography is airy: a flowing "Walimatulurus" title, the couple's names in large brush calligraphy, and a spaced date line. The animated version slides the flower cascade in, has the butterfly flutter across the screen, and lets cream and caramel petals drift down while the text fades in softly.
+   Linen Butterfly Cascade is soft, airy and quietly romantic. The background has a woven linen texture in warm beige, with slubbed threads and a gentle vignette. A full-length cascade of blooms runs down the left edge: cream lilies with speckled throats, ivory and caramel roses, coffee dahlias, white anemones with dark centres, and small star flowers among dried-tone leaves. A small matching bouquet sits in the top-right corner. A chocolate-brown butterfly with cream spots rests near the bottom of the card. The typography is airy: a flowing "Walimatulurus" title, the couple's names in large brush calligraphy, and a spaced date line. The animated version slides the flower cascade in, has the butterfly flutter across the screen, and lets cream and caramel petals drift down while the text fades in softly.
 9. **Tags:** walimatulurus, wedding, nude, beige, linen, cream, brown, caramel, floral cascade, butterfly, lily, minimalist, soft, romantic, kad kahwin digital
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
@@ -155,18 +179,21 @@ For the admin dashboard only. Nothing in this document appears on the invitation
 
 ---
 
-## Design 5 — Setem Kasih
+## Design 5 — Engagement Wildflower Love Stamp (E07)
 
 ### A. Design Details
-1. **Category:** Engagement (E)
-2. **Sub-category:** Cute / Whimsical Floral
-3. **Suggested Design Code:** E01 *(suggestion: use the next free E code if you already have engagement designs)*
-4. **Design Name:** Setem Kasih
+1. **Category:** Engagement (E) — `engagement`
+2. **Sub-category:** **New: Whimsical Floral** — `whimsical-floral` *(neither existing engagement sub-category, Floral Arch or Satin & Ribbon, fits this design. Create it in Admin → Catalogue → Categories, or use Floral Arch if you'd rather not add one)*
+3. **Suggested Design Code:** E07
+4. **Design Name:** Engagement Wildflower Love Stamp
+   - **Slug (page address):** `wildflower-love-stamp`
+   - **Design Style (filter):** Playful, Floral, Illustrated, Botanical, Islamic
+   - **Colour Palette (filter):** Sage & Green
 5. **Event Type:** Pertunangan (Majlis Pertunangan / Sarung Cincin)
 6. **Theme:** Painted wildflower meadow with a blush postage-stamp card and ring motif
 7. **Short Description (on cards):** A playful blush postage-stamp card on an olive meadow of hand-painted wildflowers, sealed with a sparkling ring.
 8. **Full Description:**
-   Setem Kasih is cheerful and cute, made for the moment the ring goes on. The card is a blush-pink postage stamp with perforated edges and a double inner border, tilted slightly as if just placed on the table. It sits on an olive-green background with hand-painted wildflowers in a gouache style: poppy reds, marigold stars, cornflower blues, cosmos pinks, buttercup yellows and lavender spikes. They grow up from the bottom and trail down from the top. At the centre is a gold ring with a pale-blue diamond, tucked into a tiny wildflower posy. The couple's names are set in a relaxed handwritten script. In the animated version the flowers grow up from the ground, the stamp drops into place with a gentle bounce, the ring sways, and colourful petals float across the screen.
+   Wildflower Love Stamp is cheerful and cute, made for the moment the ring goes on. The card is a blush-pink postage stamp with perforated edges and a double inner border, tilted slightly as if just placed on the table. It sits on an olive-green background with hand-painted wildflowers in a gouache style: poppy reds, marigold stars, cornflower blues, cosmos pinks, buttercup yellows and lavender spikes. They grow up from the bottom and trail down from the top. At the centre is a gold ring with a pale-blue diamond, tucked into a tiny wildflower posy. The couple's names are set in a relaxed handwritten script. In the animated version the flowers grow up from the ground, the stamp drops into place with a gentle bounce, the ring sways, and colourful petals float across the screen.
 9. **Tags:** pertunangan, engagement, sarung cincin, merisik, cute, whimsical, wildflower, colourful, olive green, pink, postage stamp, ring, garden, playful, kad digital
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
@@ -194,18 +221,21 @@ For the admin dashboard only. Nothing in this document appears on the invitation
 
 ---
 
-## Design 7 — Satin Sage
+## Design 7 — Wedding Sage Satin Orchid (W11)
 
 ### A. Design Details
-1. **Category:** Wedding (W)
-2. **Sub-category:** Elegant / Floral
-3. **Suggested Design Code:** W09 *(suggestion: confirm before adding)*
-4. **Design Name:** Satin Sage
+1. **Category:** Wedding (W) — `wedding`
+2. **Sub-category:** Elegant — `elegant`
+3. **Suggested Design Code:** W11
+4. **Design Name:** Wedding Sage Satin Orchid
+   - **Slug (page address):** `sage-satin-orchid`
+   - **Design Style (filter):** Elegant, Floral, Romantic, Luxe, Islamic
+   - **Colour Palette (filter):** Sage & Green
 5. **Event Type:** Walimatulurus
 6. **Theme:** Sage satin drape with a lace-trimmed ivory card, satin bow and white orchids
 7. **Short Description (on cards):** An ivory lace-trimmed card on flowing sage satin, finished with a satin bow, white orchids and a wax seal.
 8. **Full Description:**
-   Satin Sage is fresh, graceful and luxurious. The background is sage green with a fine tulle net and soft drapes of light-catching satin sweeping across it. The text sits on an ivory card with a broad eyelet-lace border: netted lace, embroidered flower eyelets, a scalloped picot edge and a stitched dotted line. An ivory satin bow is tied at the top. Cascades of white phalaenopsis orchids, calla lilies and trailing greenery frame opposite corners. A sage-green wax seal pressed with the couple's initials sits beneath the date. The names are set in an elegant italic serif, and small starlight glints finish the look. The animated version glides the card in, opens the orchids, ties on the bow, stamps the wax seal into place and lets soft sparkles twinkle in each scene.
+   Sage Satin Orchid is fresh, graceful and luxurious. The background is sage green with a fine tulle net and soft drapes of light-catching satin sweeping across it. The text sits on an ivory card with a broad eyelet-lace border: netted lace, embroidered flower eyelets, a scalloped picot edge and a stitched dotted line. An ivory satin bow is tied at the top. Cascades of white phalaenopsis orchids, calla lilies and trailing greenery frame opposite corners. A sage-green wax seal pressed with the couple's initials sits beneath the date. The names are set in an elegant italic serif, and small starlight glints finish the look. The animated version glides the card in, opens the orchids, ties on the bow, stamps the wax seal into place and lets soft sparkles twinkle in each scene.
 9. **Tags:** walimatulurus, wedding, sage green, olive, ivory, lace, satin, bow, orchid, calla lily, wax seal, elegant, fresh, garden, luxury, kad kahwin digital
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
