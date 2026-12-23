@@ -34,7 +34,7 @@ html, body { background: #222; }
 #frame { position: absolute; inset: 0; border-radius: 68px; background: linear-gradient(145deg, #4a3a31, #1e1612 40%, #2b211c); box-shadow: 0 50px 90px rgba(51,37,29,.28), 0 18px 30px rgba(51,37,29,.18), inset 0 0 0 2px rgba(255,255,255,.08); }
 #frame::after { content: ''; position: absolute; inset: 5px; border-radius: 63px; background: #0d0a08; }
 .btn-side { position: absolute; width: 4px; border-radius: 2px; background: #2a201b; }
-#screen { position: absolute; left: 14px; top: 14px; width: 390px; height: 844px; border-radius: 54px; overflow: hidden; background: var(--paper); }
+#screen { position: absolute; left: 14px; top: 14px; width: 390px; height: 844px; border-radius: 54px; overflow: hidden; background: var(--paper); clip-path: inset(0 round 54px); will-change: transform; }
 #island { position: absolute; left: 133px; top: 11px; width: 124px; height: 35px; border-radius: 20px; background: #000; z-index: 60; }
 #status { position: absolute; left: 0; top: 0; width: 390px; height: 47px; background: var(--paper); z-index: 50; font-weight: 600; font-size: 16px; }
 #status .time { position: absolute; left: 52px; top: 15px; letter-spacing: .01em; }
@@ -477,7 +477,7 @@ function render(t) {
     ev.el.style.opacity = 1 - clamp((t - ev.hide0) / (ev.hide1 - ev.hide0));
     const caretOn = focused && (Math.floor((t - ev.focus0) * 1.8) % 2 === 0 || (t > ev.t0 && t < ev.t1 + .1));
     ev.el.style.background = n > 0 ? 'var(--paper)' : 'transparent';
-    ev.el.innerHTML = escapeHtml(ev.chars.slice(0, n).join('')) + (caretOn ? '<span class="caret"></span>' : '');
+    ev.el.innerHTML = '<div>' + escapeHtml(ev.chars.slice(0, n).join('')) + (caretOn ? '<span class="caret"></span>' : '') + '</div>';
   }
   // url pill
   const pill = T.pill.at(t), pillUp = T.pillUp.at(t), kb = T.kb.at(t), mode = T.kbMode.at(t);

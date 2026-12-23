@@ -44,7 +44,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/pn
   const out = path.join(ROOT, args.out || 'output/video-only.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', '-',
     '-vf', `scale=${Math.round(1080 * scale / 2) * 2}:${Math.round(1920 * scale / 2) * 2}:flags=lanczos,format=yuv420p`,
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-r', String(fps), '-threads', args.threads || '0', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-c:v', 'libx264', '-preset', 'fast', '-crf', args.crf || '17', '-r', String(fps), '-threads', args.threads || '0', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const n = Math.round((to - from) * fps); const t0 = Date.now();
   for (let i = 0; i < n; i++) {
     await page.evaluate(t => window.seek(t), from + i / fps);
