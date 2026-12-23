@@ -92,10 +92,16 @@ html, body { background: #222; }
 #sheet .grid { position: absolute; left: 0; top: 92px; width: 390px; }
 #sheet .ph { position: absolute; width: 128px; height: 128px; overflow: hidden; }
 
-/* finger */
-#finger { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 90; pointer-events: none; }
-
-.ripple { position: absolute; border-radius: 50%; border: 2.5px solid rgba(51,37,29,.45); background: rgba(196,148,139,.18); z-index: 89; display: none; }
+/* taps */
+.ripple { position: absolute; border-radius: 50%; border: 2px solid rgba(196,148,139,.9); z-index: 89; display: none; }
+.dot { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: radial-gradient(circle at 38% 32%, rgba(255,246,243,.95), rgba(226,170,160,.75) 60%, rgba(196,130,120,.7)); border: 2px solid rgba(255,255,255,.95); box-shadow: 0 5px 14px rgba(120,70,60,.35); z-index: 90; display: none; }
+.glow { position: absolute; border-radius: 8px; z-index: 30; display: none; background: rgba(226,170,160,.2); box-shadow: 0 0 0 1.5px rgba(196,148,139,.65), 0 0 18px rgba(226,170,160,.45); }
+.glow.press { background: rgba(255,240,235,.28); box-shadow: none; border-radius: 2px; }
+/* the browser's own yes/no box (generic) */
+#dlgDim { position: absolute; inset: 0; background: rgba(30,20,15,.32); z-index: 48; display: none; }
+#dlg { position: absolute; left: 58px; top: 340px; width: 274px; z-index: 49; background: rgba(250,248,246,.98); border-radius: 16px; overflow: hidden; display: none; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+#dlg p { padding: 22px 20px 20px; font-size: 16.5px; line-height: 1.38; color: #111; }
+#dlg div { display: flex; border-top: 1px solid #ddd8d3; } #dlg div span { flex: 1; padding: 12px 0; font-size: 17px; color: #2d6ff0; } #dlg div span + span { border-left: 1px solid #ddd8d3; font-weight: 600; }
 
 /* overlays on the stage */
 #captop { position: absolute; left: 0; top: 0; width: 1080px; height: 445px; background: linear-gradient(var(--paper) 0%, var(--paper) 86%, rgba(251,248,243,0)); z-index: 100; }
@@ -108,7 +114,7 @@ html, body { background: #222; }
 #chips { position: absolute; left: 0; width: 1080px; top: 350px; text-align: center; z-index: 111; opacity: 0; }
 .chip { display: inline-block; font-size: 27px; padding: 11px 22px; margin: 0 5px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink-soft); letter-spacing: .04em; }
 .chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-#veil { position: absolute; inset: 0; background: rgba(251,248,243,.82); backdrop-filter: blur(5px); z-index: 120; opacity: 0; display: none; }
+#veil { position: absolute; inset: 0; background: rgba(251,248,243,.84); z-index: 120; opacity: 0; display: none; }
 #badge { position: absolute; left: 540px; top: 800px; width: 0; height: 0; z-index: 121; }
 #badge .c { position: absolute; left: -125px; top: -125px; width: 250px; height: 250px; border-radius: 50%; background: var(--ink); box-shadow: 0 30px 60px rgba(51,37,29,.25); }
 #badge .ring { position: absolute; border-radius: 50%; border: 3px solid var(--rose); }
@@ -120,8 +126,6 @@ html, body { background: #222; }
 #urlpill { position: absolute; left: 0; width: 1080px; text-align: center; z-index: 112; top: 1680px; opacity: 0; }
 #urlpill .u { display: inline-block; background: var(--ink); color: var(--paper); font-size: 31px; letter-spacing: .03em; padding: 22px 38px; border-radius: 999px; box-shadow: 0 20px 40px rgba(51,37,29,.25); }
 #urlpill .h { margin-top: 18px; font-size: 29px; color: var(--ink-soft); letter-spacing: .06em; background: rgba(251,248,243,.92); display: inline-block; padding: 8px 22px; border-radius: 999px; }
-/* 3D hand sprite */
-#finger .hand img { position: absolute; display: none; filter: drop-shadow(0 16px 22px rgba(51,37,29,.28)); }
 /* floating 3D decorations */
 .decor { position: absolute; width: 0; height: 0; display: none; }
 .decor img { position: absolute; transform: translate(-50%, -50%); filter: drop-shadow(0 18px 24px rgba(51,37,29,.18)); }
@@ -231,6 +235,8 @@ html, body { background: #222; }
         <div class="tp post"><div class="pa"><img src="../assets/threads-avatar.jpg"></div><div class="pb"><b>paperlessstudio.co</b><u>12/01/26</u><br>looking for a beautiful digital invitation tanpa perlu spend banyak? &#9825;<br><br>Sesuai untuk wedding, engagement, birthday or any special occasion.<br>Your invitations will be delivered melalui Google Drive for easy access.</div></div>
         <div class="tp nav"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d1d1d" stroke-width="2"><path d="M4 10l8-6 8 6v10H4z"/></svg><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9a948d" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9a948d" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9a948d" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9a948d" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
       </div>
+      <div id="glows"></div>
+      <div id="dlgDim"></div><div id="dlg"><p></p><div><span>Cancel</span><span>OK</span></div></div>
       <div id="menu"></div>
       <div id="sheetDim"></div>
       <div id="sheet"><div class="hd"><span>Cancel</span><b>Photos</b></div><div class="rec">Recents</div><div class="grid" id="grid"></div></div>
@@ -238,7 +244,6 @@ html, body { background: #222; }
       <div class="homeind"></div>
     </div>
     <div id="ripples"></div>
-    <div id="finger"><div class="hand" id="handImgs"></div></div>
   </div>
 
   <div id="decorFront"></div>
@@ -294,19 +299,19 @@ const T = {}; // tracks
 const mk = (name, v) => (T[name] = new Track(v));
 ['pageA', 'pageB'].forEach(n => mk(n, ''));
 mk('mix', 0); mk('dip', 0); mk('scrollA', 0); mk('scrollB', 0); mk('bar', ''); mk('prog', 0); mk('progO', 0);
-mk('fx', 470); mk('fy', 980); mk('fo', 0); mk('fp', 0);
+mk('dlg', 0);
 mk('cz', 1); mk('cfx', CX); mk('cfy', CY); mk('cax', 540); mk('cay', BASE_AY); mk('po', 1);
 mk('kb', 0); mk('kbMode', 'abc'); mk('pill', 0); mk('pillUp', 0); mk('compact', 1); mk('newtab', 0);
 mk('menu', 0); mk('menuHl', -1); mk('sheet', 0);
 mk('veil', 0); mk('badge', 0); mk('tick', 0); mk('chat', 0); mk('bbarO', 1); mk('tprof', 0); mk('tlink', 0);
 mk('chips', 0); mk('chipIdx', 0); mk('logoO', 0); mk('logoY', 900); mk('logoS', 1); mk('urlO', 0); mk('bgO', 0);
-const RIPPLES = [], TYPES = [], CAPS = [], SFX = [], BURSTS = [], DECOR = [], STK = [], CHAT = [];
+const RIPPLES = [], TYPES = [], CAPS = [], SFX = [], BURSTS = [], DECOR = [], STK = [], CHAT = [], GLOWS = [];
 const sfx = (t, type, gain = 1) => SFX.push({ t: +t.toFixed(3), type, gain });
 
 // ---------------- builder helpers (used by timeline.js) ----------------
-const ST = { page: '', scroll: 0, fx: 470, fy: 980, fon: false };
+const ST = { page: '', scroll: 0 };
 const box = (page, key) => { const b = META.screens[page].boxes[key]; if (!b) throw new Error('no box ' + page + '.' + key); return b; };
-const pt = (page, key, fx = .5, fy = .5, scroll = ST.scroll) => { const b = box(page, key); return { x: b.x + b.w*fx, y: VPY + b.y + b.h*fy - scroll }; };
+const pt = (page, key, fx = .5, fy = .5, scroll = ST.scroll) => { const b = box(page, key); return { x: b.x + b.w*fx, y: VPY + b.y + b.h*fy - scroll, box: { x: b.x, y: VPY + b.y - scroll, w: b.w, h: b.h } }; };
 const barPt = (page, x = 285) => ({ x, y: VPY + VPH - META.screens[page].bar.h/2 });
 
 function show(t, page, scroll = 0) { T.pageA.set(t, page); T.scrollA.set(t, scroll); T.mix.set(t, 0); ST.page = page; ST.scroll = scroll; }
@@ -323,47 +328,36 @@ function nav(t, page, scroll = 0, opts = {}) {
 // in-page state change (same scroll), e.g. a selected package
 function swap(t, page, dur = .3, dy = 0) { return nav(t, page, ST.scroll + dy, { dur, progress: false }); }
 function scrollTo(t0, t1, y, e = 'out') { T.scrollA.to(t0, t1, y, e); ST.scroll = y; return t1; }
-function fingerIn(t, x, y) {
-  T.fx.set(t, x + 150); T.fy.set(t, y + 300); T.fo.to(t, t + .2, 1, 'linear');
-  T.fx.to(t, t + .5, x, 'out'); T.fy.to(t, t + .5, y, 'out'); ST.fx = x; ST.fy = y; ST.fon = true; return t + .5;
-}
-function fingerOut(t) { T.fo.to(t + .1, t + .4, 0, 'linear'); T.fx.to(t, t + .45, ST.fx + 150, 'in'); T.fy.to(t, t + .45, ST.fy + 320, 'in'); ST.fon = false; return t + .45; }
-function fingerTo(t0, t1, x, y, e = 'io') { if (!ST.fon) return fingerIn(t1 - .5, x, y); T.fx.to(t0, t1, x, e); T.fy.to(t0, t1, y, e); ST.fx = x; ST.fy = y; return t1; }
-function tap(t, p, { travel = .55, sound = 'tap' } = {}) {
-  if (!ST.fon) fingerIn(t - .62, p.x, p.y); else fingerTo(t - travel, t - .08, p.x, p.y);
-  T.fp.to(t - .08, t, 1, 'out'); T.fp.to(t + .04, t + .22, 0, 'out');
-  RIPPLES.push({ t, x: p.x, y: p.y }); if (sound) sfx(t, sound); return t + .22;
-}
-function swipe(t, toY, dur = 1.0, { x = 250, y0 = 590, drag = 230 } = {}) {
-  const down = toY > ST.scroll;
-  const a = down ? y0 : y0 - drag, b = down ? y0 - drag : y0;
-  fingerTo(t - .45, t - .06, x, a);
-  T.fp.to(t - .06, t, .6, 'out'); T.fx.to(t, t + .3, x - 10, 'io'); T.fy.to(t, t + .3, b, 'io'); T.fp.to(t + .3, t + .4, 0, 'out');
-  ST.fx = x - 10; ST.fy = b;
-  scrollTo(t + .03, t + dur, toY, 'out'); sfx(t, 'swipe'); return t + dur;
-}
+// Taps have no hand or finger: a soft rose dot appears, presses in, and a ring blooms outwards.
+// `p` from pt() carries the button's box, which darkens slightly for a moment, like a real press.
+// Sound only where the timeline asks for it (sound: 'tap').
+function tap(t, p, { sound = null } = {}) { RIPPLES.push({ t, x: p.x, y: p.y }); if (p.box && p.box.h < 140) glow(t - .04, t + .22, p.box, 'press'); if (sound) sfx(t, sound); return t + .22; }
+// A soft highlight over a page element (box in screen coordinates)
+function glow(t0, t1, b, cls = '') { GLOWS.push({ t0, t1, b, cls }); }
+const boxAt = (page, key, scroll = ST.scroll) => { const b = box(page, key); return { x: b.x, y: VPY + b.y - scroll, w: b.w, h: b.h }; };
+// The page scrolls by itself, gently
+function swipe(t, toY, dur = 1.0) { return scrollTo(t, t + dur * 1.15, toY, 'io'); }
 let lastType = null;
 function typeText(t0, target, text, cps = 18) {
   if (lastType && lastType.focus1 > 1e8) lastType.focus1 = t0 - .12;
   const chars = Array.from(text);
   const ev = { t0, text, chars, cps, t1: t0 + chars.length / cps, target, hide0: 1e9, hide1: 1e9 + 1, focus0: t0 - .3, focus1: 1e9 };
   TYPES.push(ev); lastType = ev;
-  for (let i = 0; i < chars.length; i++) sfx(t0 + i / cps, 'key', .8);
   return ev.t1;
 }
 function kbUp(t, mode = 'abc') { T.kbMode.set(t, mode); T.kb.to(t, t + .32, 1, 'out'); return t + .32; }
 function kbMode(t, mode) { T.kbMode.set(t, mode); }
 function kbDown(t) { if (lastType && lastType.focus1 > 1e8) lastType.focus1 = t; T.kb.to(t, t + .28, 0, 'in'); return t + .28; }
-function cap(t0, t1, html, { top = 150, cls = '' } = {}) { CAPS.push({ t0, t1, html, top, cls }); sfx(t0, 'whoosh', .5); }
+function cap(t0, t1, html, { top = 150, cls = '' } = {}) { CAPS.push({ t0, t1, html, top, cls }); }
 function zoom(t0, t1, z, fx, fy, ax = 540, ay = 1110, e = 'io') { T.cz.to(t0, t1, z, e); T.cfx.to(t0, t1, fx, e); T.cfy.to(t0, t1, fy, e); T.cax.to(t0, t1, ax, e); T.cay.to(t0, t1, ay, e); return t1; }
 function unzoom(t0, t1, ay = BASE_AY) { return zoom(t0, t1, 1, CX, CY, 540, ay); }
 function setBar(t, name) { T.bar.set(t, name); }
 // floating 3D decoration: sprite name, stage x/y, size(px)
-function decor(t0, t1, sprite, x, y, size = 170, { front = false, rot = 0, sound = true } = {}) { DECOR.push({ t0, t1, sprite, x, y, size, front, rot, ph: DECOR.length * 1.7 }); if (sound) sfx(t0, 'bubble', .35); }
+function decor(t0, t1, sprite, x, y, size = 170, { front = false, rot = 0 } = {}) { DECOR.push({ t0, t1, sprite, x, y, size, front, rot, ph: DECOR.length * 1.7 }); }
 // sticker callout: text, optional 3D icon, stage x/y (centre)
-function sticker(t0, t1, text, x, y, { icon = null, rot = -2.5, dark = false } = {}) { STK.push({ t0, t1, text, x, y, icon, rot, dark }); sfx(t0, 'sparkle', .45); }
+function sticker(t0, t1, text, x, y, { icon = null, rot = -2.5, dark = false } = {}) { STK.push({ t0, t1, text, x, y, icon, rot, dark }); }
 // chat message (generic messaging illustration); typing dots before studio messages
-function chatMsg(t, who, html, { pic = null, typing = who === 'studio' } = {}) { CHAT.push({ t, who, html, pic, typing }); sfx(t, who === 'me' ? 'msgOut' : 'msgIn', .6); }
+function chatMsg(t, who, html, { pic = null, typing = who === 'studio' } = {}) { CHAT.push({ t, who, html, pic, typing }); }
 </script>
 <script src="../assets/screens/meta.js"></script>
 <script src="../assets/sprites/sprites.js"></script>
@@ -387,13 +381,9 @@ for (const ev of TYPES) {
   if (ev.target === 'url' || ev.target === 'chat') continue;
   const b = box(ev.target.page, ev.target.key);
   const d = document.createElement('div'); d.className = 'tf' + (ev.target.multi ? ' multi' : '');
-  Object.assign(d.style, { left: b.x + 1 + 'px', width: b.w - 2 + 'px', height: b.h - 2 + 'px' });
+  Object.assign(d.style, { left: b.x + 1 + 'px', width: b.w - 2 + 'px', height: b.h - 3 + 'px' });
   $('types').appendChild(d); ev.el = d; ev.top = b.y + 1;
 }
-// 3D hand frames
-const HS = window.SPRITES.hand, HK = .52;
-const HANDS = HS.frames.map((tip, i) => { const im = document.createElement('img'); im.src = `../assets/sprites/hand_${i}.png`;
-  Object.assign(im.style, { width: HS.size[0] * HK + 'px', left: -tip.x * HK + 'px', top: -tip.y * HK + 'px' }); $('handImgs').appendChild(im); return im; });
 for (const d of DECOR) { const w = document.createElement('div'); w.className = 'decor'; w.innerHTML = `<img src="../assets/sprites/${d.sprite}.png" style="width:${d.size}px">`;
   (d.front ? $('decorFront') : $('decorBack')).appendChild(w); d.el = w; }
 for (const k of STK) { const w = document.createElement('div'); w.className = 'stk';
@@ -403,7 +393,9 @@ for (const m of CHAT) { const w = document.createElement('div'); w.className = '
   $('chatList').appendChild(w); m.el = w;
   if (m.typing) { const d = document.createElement('div'); d.className = 'msg studio'; d.innerHTML = '<div class="dots"><u></u><u></u><u></u></div>'; $('chatList').insertBefore(d, w); m.dots = d; } }
 // ripples
-for (const r of RIPPLES) { const d = document.createElement('div'); d.className = 'ripple'; $('ripples').appendChild(d); r.el = d; }
+for (const r of RIPPLES) { const d = document.createElement('div'); d.className = 'ripple'; $('ripples').appendChild(d); r.el = d; const o = document.createElement('div'); o.className = 'dot'; $('ripples').appendChild(o); r.dot = o; }
+for (const g of GLOWS) { const d = document.createElement('div'); d.className = 'glow ' + g.cls; Object.assign(d.style, { left: g.b.x + 'px', top: g.b.y + 'px', width: g.b.w + 'px', height: g.b.h + 'px' }); $('glows').appendChild(d); g.el = d; }
+$('dlg').querySelector('p').textContent = META.confirmText || '';
 // captions
 for (const c of CAPS) { const d = document.createElement('div'); d.className = 'cap ' + c.cls; d.innerHTML = c.html; d.style.top = c.top + 'px'; $('caps').appendChild(d); c.el = d; }
 // chips
@@ -454,7 +446,7 @@ function render(t) {
   // phone + camera
   const z = T.cz.at(t), s = PS * z, fx = T.cfx.at(t), fy = T.cfy.at(t), ax = T.cax.at(t), ay = T.cay.at(t);
   $('phone').style.transform = `translate(${ax - (fx + 14) * s}px, ${ay - (fy + 14) * s}px) scale(${s})`;
-  $('phone').style.opacity = T.po.at(t);
+  $('phone').style.opacity = T.po.at(t); { const vb = T.veil.at(t); $('phone').style.filter = vb > 0 ? `blur(${vb * 3.2}px)` : 'none'; }
 
   // pages
   const A = T.pageA.at(t), B = T.pageB.at(t), mix = T.mix.at(t), sA = T.scrollA.at(t), sB = T.scrollB.at(t), dip = T.dip.at(t);
@@ -518,15 +510,15 @@ function render(t) {
   const sh = T.sheet.at(t); $('sheet').style.top = (844 - sh * 560) + 'px';
   $('sheetDim').style.display = sh > 0 ? 'block' : 'none'; $('sheetDim').style.opacity = sh;
 
-  // finger + ripples
-  const fp = T.fp.at(t), fi = Math.round(clamp(fp) * (HANDS.length - 1));
-  $('finger').style.transform = `translate(${T.fx.at(t) + 14}px, ${T.fy.at(t) + 14 + fp * 2}px)`;
-  $('finger').style.opacity = T.fo.at(t);
-  HANDS.forEach((im, i) => { im.style.display = i === fi ? 'block' : 'none'; });
-  HANDS[fi].style.filter = `drop-shadow(0 ${16 - fp * 9}px ${22 - fp * 9}px rgba(51,37,29,${.28 - fp * .08}))`;
-  for (const r of RIPPLES) { const u = (t - r.t) / .55;
+  // taps: dot in, press, bloom
+  for (const r of RIPPLES) { const v = t - r.t, u = v / .6;
+    if (v < -.4 || v > .3) r.dot.style.display = 'none';
+    else { const i = clamp((v + .4) / .25), o = clamp((.3 - v) / .22), press = v < 0 ? clamp((v + .12) / .12) : 1 - clamp(v / .14);
+      Object.assign(r.dot.style, { display: 'block', left: r.x + 14 + 'px', top: r.y + 14 + 'px', opacity: Math.min(i, o), transform: `scale(${(.6 + .4 * EASE.back(i)) * (1 - .28 * press)})` }); }
     if (u < 0 || u > 1) { r.el.style.display = 'none'; continue; }
-    const rad = 10 + 26 * EASE.out(u); Object.assign(r.el.style, { display: 'block', left: (r.x + 14 - rad) + 'px', top: (r.y + 14 - rad) + 'px', width: rad * 2 + 'px', height: rad * 2 + 'px', opacity: 1 - u }); }
+    const rad = 14 + 28 * EASE.out(u); Object.assign(r.el.style, { display: 'block', left: (r.x + 14 - rad) + 'px', top: (r.y + 14 - rad) + 'px', width: rad * 2 + 'px', height: rad * 2 + 'px', opacity: (1 - u) * .9 }); }
+  for (const g of GLOWS) { const o = Math.min(clamp((t - g.t0) / (g.cls ? .06 : .25)), clamp((g.t1 - t) / (g.cls ? .15 : .25))); g.el.style.display = o > 0 ? 'block' : 'none'; g.el.style.opacity = o; }
+  const dg = T.dlg.at(t); $('dlg').style.display = $('dlgDim').style.display = dg > 0 ? 'block' : 'none'; $('dlg').style.opacity = $('dlgDim').style.opacity = dg; $('dlg').style.transform = `scale(${1.08 - .08 * dg})`;
 
   // decorations
   for (const d of DECOR) { const ui = clamp((t - d.t0) / .55), uo = clamp((d.t1 - t) / .35), o = Math.min(ui, uo);

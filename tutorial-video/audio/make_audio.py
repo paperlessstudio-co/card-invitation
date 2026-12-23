@@ -20,53 +20,22 @@ def lp(x, f, order=2): return sosfilt(butter(order, f, 'lowpass', fs=SR, output=
 def hp(x, f, order=2): return sosfilt(butter(order, f, 'highpass', fs=SR, output='sos'), x)
 def tone(f, n, ph=0): return np.sin(2 * np.pi * f * np.arange(n) / SR + ph)
 
-def s_tap():
-    n = int(.09 * SR); x = bp(rng.standard_normal(n), 1800, 5200) * env(n, .0008, .012) * .9
-    return x + tone(1150, n) * env(n, .0005, .018) * .35
-def s_key():
-    n = int(.05 * SR); return bp(rng.standard_normal(n), 2500, 7000) * env(n, .0005, .007) * .45
-def s_swipe():
-    n = int(.32 * SR); t = np.arange(n) / SR; x = rng.standard_normal(n)
-    sweep = bp(x, 600, 3200) * np.sin(np.pi * np.minimum(1, t / .32)) ** 2
-    return sweep * .22
-def s_whoosh():
-    n = int(.6 * SR); t = np.arange(n) / SR; x = lp(rng.standard_normal(n), 2200)
-    return hp(x, 250) * np.sin(np.pi * t / .6) ** 3 * .25
-def s_rise():
-    n = int(1.3 * SR); t = np.arange(n) / SR; x = lp(rng.standard_normal(n), 1600)
-    return hp(x, 200) * (t / 1.3) ** 2 * np.exp(-np.maximum(0, t - 1.1) * 20) * .3
-def bell(f, n, dec=.9, amp=1):
-    return sum(tone(f * m, n) * env(n, .002, dec / (1 + i * .8)) * g for i, (m, g) in enumerate([(1, 1), (2.0, .35), (3.01, .18), (4.2, .08)])) * amp
-def s_chime():
-    n = int(2.2 * SR); x = np.zeros(n)
-    for i, f in enumerate([783.99, 987.77, 1174.66, 1567.98]):   # G5 B5 D6 G6
-        o = int(i * .085 * SR); x[o:] += bell(f, n - o, 1.1, .32)
+# Owner, 2026-12-23: far fewer and softer effects ("cute and aesthetic", not noisy). Only these exist:
+# a music-box note per step (climbing), a tiny soft tap, a two-note "ding", and a little chime.
+def box_note(f, n, dec=.7, amp=1):   # music box: pure tone with a faint, quickly fading sparkle
+    t = np.arange(n) / SR
+    return (tone(f, n) + .22 * tone(2 * f, n) * np.exp(-t * 5) + .07 * tone(4.02 * f, n) * np.exp(-t * 16)) * env(n, .004, dec) * amp
+def seq(notes, gap, dec=.7, amp=.2):
+    n = int((gap * len(notes) + dec * 4) * SR); x = np.zeros(n)
+    for i, f in enumerate(notes): o = int(i * gap * SR); x[o:] += box_note(f, n - o, dec, amp)
     return x
-def s_select():
-    n = int(.35 * SR); return bell(1318.5, n, .18, .28) + bell(1760, n, .14, .12)
-def s_pop():
-    n = int(.12 * SR); t = np.arange(n) / SR; f = 500 + 900 * t / .12
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, .002, .03) * .35
-def s_upload():
-    n = int(.5 * SR); x = np.zeros(n); x += bell(1046.5, n, .2, .2); o = int(.09 * SR); x[o:] += bell(1396.9, n - o, .25, .2); return x
-def s_load():
-    n = int(.25 * SR); return bell(880, n, .12, .12)
-def s_bubble():   # soft "bloop" when a 3D decoration pops in
-    n = int(.22 * SR); t = np.arange(n) / SR; f = 380 + 520 * (1 - np.exp(-t / .03))
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, .003, .05) * .32
-def s_sparkle():  # twinkle for stickers
-    n = int(.7 * SR); x = np.zeros(n)
-    for i, f in enumerate([2093, 2637, 3136, 3951]):
-        o = int(i * .045 * SR); x[o:] += tone(f, n - o) * env(n - o, .001, .12) * .07
-    return x + hp(rng.standard_normal(n), 7000) * env(n, .002, .06) * .04
-def s_msgIn():
-    n = int(.4 * SR); x = bell(987.77, n, .16, .22); o = int(.07 * SR); x[o:] += bell(1318.5, n - o, .2, .2); return x
-def s_msgOut():
-    n = int(.25 * SR); t = np.arange(n) / SR; f = 700 + 700 * t / .25
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, .002, .05) * .25 + bp(rng.standard_normal(n), 2000, 6000) * env(n, .001, .01) * .2
-def s_coin():
-    n = int(.6 * SR); x = bell(1975.5, n, .1, .16); o = int(.08 * SR); x[o:] += bell(2637, n - o, .3, .18); return x
-SYN = dict(bubble=s_bubble, sparkle=s_sparkle, msgIn=s_msgIn, msgOut=s_msgOut, coin=s_coin, tap=s_tap, key=s_key, swipe=s_swipe, whoosh=s_whoosh, rise=s_rise, chime=s_chime, select=s_select, pop=s_pop, upload=s_upload, load=s_load)
+C5, D5, E5, G5, A5, C6, D6, E6, G6 = 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98
+def s_tap():
+    n = int(.16 * SR); t = np.arange(n) / SR; f = 520 + 160 * np.exp(-t / .012)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, .003, .028) * .11
+SYN = dict(tap=s_tap, ding=lambda: seq([E5, A5], .13, .55, .15), ding2=lambda: seq([A5, C6, E6], .11, .6, .15), chime=lambda: seq([C5, E5, G5, C6], .12, .9, .17))
+for i, pair in enumerate([(C5, G5), (D5, A5), (E5, G5), (G5, C6), (A5, D6), (C6, E6), (D6, G6)]):
+    SYN[f'step{i + 1}'] = lambda p=pair: seq(p, .15, .6, .13)
 
 fx = np.zeros(N)
 for cue in json.load(open('output/sfx.json')):
@@ -75,6 +44,11 @@ for cue in json.load(open('output/sfx.json')):
     x = SYN[cue['type']]() * cue.get('gain', 1); o = int(st * SR)
     if o < 0: x = x[-o:]; o = 0
     e = min(N, o + len(x)); fx[o:e] += x[:e - o]
+
+# a soft room around the notes
+rn = int(1.1 * SR); ir = lp(rng.standard_normal(rn), 3800) * np.exp(-np.arange(rn) / SR / .28); ir /= np.sqrt((ir ** 2).sum())
+fx *= .7
+m = 1 << int(np.ceil(np.log2(N + rn))); fx = lp(fx + .22 * np.fft.irfft(np.fft.rfft(fx, m) * np.fft.rfft(ir, m), m)[:N], 6500)
 
 # ---- music: soft electric-piano chords, plucked arpeggio, warm bass, light shaker (F major, 84 bpm)
 music = np.zeros(N)
@@ -128,12 +102,13 @@ if not a.no_music:
     tt = (np.arange(N) / SR) + T0
     music *= np.clip(tt / 1.5, 0, 1) * np.clip((dur - tt) / 2.5, 0, 1)
     music *= 10 ** (-3 / 20)
+    fx *= .8
 
 mix = fx + music
 L = mix; R = mix.copy()
 if not a.no_music:  # slight width
     k = int(.012 * SR); R = fx + np.concatenate([np.zeros(k), music[:-k]])
 st = np.stack([L, R], 1)
-st /= max(1e-9, np.abs(st).max()) / 0.89
+st *= min(1, .89 / max(1e-9, np.abs(st).max()))   # levels are set by hand: never pushed louder
 wavfile.write(a.out, SR, (st[: int((t1 - T0) * SR)] * 32767).astype(np.int16))
 print('wrote', a.out, f'{t1 - T0:.2f}s', 'cues:', len(json.load(open('output/sfx.json'))))
