@@ -2,8 +2,8 @@
 // Admin side of the order system (Studio Manager). Every route here checks the admin session first (see requireAdmin
 // in worker.ts). Catalogue, prices and promotions are in catalogue.ts.
 import { orderItems } from './items';
-import { EVENT_TYPES, INCLUDED_REVISIONS, PAYMENT, isExpress, PROGRESS, REF_PATTERN, REQUEST_STATUSES, isCoupleEvent, normalisePhone, packageLabel, todayInMalaysia } from '../src/order/shared';
-import { DEFAULT_TEMPLATES, PREVIOUS_DEFAULTS, type Template } from '../src/order/templates';
+import { DRAFT_REPLY_DAYS, EVENT_TYPES, INCLUDED_REVISIONS, PAYMENT, isExpress, PROGRESS, REF_PATTERN, REQUEST_STATUSES, isCoupleEvent, normalisePhone, packageLabel, todayInMalaysia } from '../src/order/shared';
+import { DEFAULT_TEMPLATES, PREVIOUS_DEFAULTS, draftReplyDays, type Template } from '../src/order/templates';
 import { addOrderTask, openTaskCount, syncFileDeletionTask } from './checklist';
 import { ensureReceiptNo, quotationPdf, receiptPdf } from './documents';
 import { pendingReviewCount } from './reviews';
@@ -348,9 +348,9 @@ export async function setDetails(req: Request, env: Env, ref: string) {
   return orderDetail(env, ref);
 }
 
-/** Records that the studio sent the (updated) draft: the customer's 24 hours to reply on Track Order start now. */
+/** Records that the studio sent the (updated) draft: the customer's 3 days to reply on Track Order start now. */
 export async function markDraftSent(env: Env, o: Row, now = nowIso()) {
-  // draft_round_at: when this draft was sent (the customer's 24 hours to reply on Track Order start then).
+  // draft_round_at: when this draft was sent (the customer's 3 days to reply on Track Order start then).
   await env.DB.prepare(`UPDATE orders SET draft_sent_at = ?, draft_round_at = ?, approval_status = 'Awaiting approval', final_approved_at = NULL, progress = CASE WHEN progress IN ('Payment Confirmed', 'In Design', 'Revision', 'Draft Sent') THEN 'Awaiting Customer Approval' ELSE progress END, updated_at = ? WHERE ref = ?`)
     .bind(o.draft_sent_at ?? now, now, now, o.ref).run();
   return o.draft_sent_at ? 'Updated draft sent to the customer' : 'First draft sent to the customer';
@@ -749,9 +749,9 @@ async function notifications(env: Env, orders: Row[]) {
     if (open && due && due < today) out.push({ kind: 'overdue', tone: 'urgent', text: `Overdue · ${o.name} needed it by ${due}`, ref: o.ref, at: due + 'T00:00:00.000Z' });
     else if (open && due && due <= soon) out.push({ kind: 'deadline', tone: 'warn', text: `Deadline ${due === today ? 'today' : due} · ${o.name}`, ref: o.ref, at: due + 'T00:00:00.000Z' });
     if (open && o.draft_due && o.draft_due <= today && !o.draft_sent_at && o.progress !== 'Quotation Pending') out.push({ kind: 'draft', tone: 'warn', text: `Draft due ${o.draft_due} · ${o.name}`, ref: o.ref, at: o.draft_due + 'T00:00:00.000Z' });
-    // Studio rule (owner, 2026-12-14): no reply within 24 hours of the draft = approved, prepare the final.
-    const sentAt = o.draft_round_at || o.draft_sent_at; // the latest draft (an updated draft starts a new 24 hours)
-    if (o.progress === 'Awaiting Customer Approval' && sentAt && Date.now() - Date.parse(sentAt) > 86400_000) out.push({ kind: 'approval', tone: 'warn', text: `No reply from ${o.name} 24h after the draft · take it as approved, prepare the final`, ref: o.ref, at: sentAt });
+    // Studio rule (owner, 2026-12-23; was 24 hours): no reply within 3 days of the draft = approved, prepare the final.
+    const sentAt = o.draft_round_at || o.draft_sent_at; // the latest draft (an updated draft starts a new 3 days)
+    if (o.progress === 'Awaiting Customer Approval' && sentAt && Date.now() - Date.parse(sentAt) > DRAFT_REPLY_DAYS * 86400_000) out.push({ kind: 'approval', tone: 'warn', text: `No reply from ${o.name} ${DRAFT_REPLY_DAYS} days after the draft · take it as approved, prepare the final`, ref: o.ref, at: sentAt });
     if (o.type === 'custom' && o.progress === 'Quotation Approved' && o.payment_status === PAYMENT.awaiting) out.push({ kind: 'approval', tone: 'info', text: `${o.name} approved the quotation · waiting for payment`, ref: o.ref, at: o.updated_at });
     const dl = JSON.parse(o.delivery || '{}');
     if (dl.status === 'Delivered' && dl.downloadBy && dl.downloadBy <= today && o.progress !== 'Cancelled') out.push({ kind: 'files', tone: dl.downloadBy < today ? 'urgent' : 'warn', text: `${dl.downloadBy === today ? 'Day 7 today' : `7 days ended ${dl.downloadBy}`} · delete ${o.name}’s files from Google Drive`, ref: o.ref, at: dl.downloadBy + 'T00:00:00.000Z' });
@@ -945,7 +945,7 @@ export async function getTemplates(env: Env) {
   const row = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'templates'`).first<Row>();
   const saved: Template[] = row ? JSON.parse(row.value) : [];
   // A saved text that is an earlier default (never edited by the studio) follows the current default.
-  const text = (t: Template) => { const own = saved.find((s) => s.id === t.id)?.text; return own && !PREVIOUS_DEFAULTS[t.id]?.includes(own) ? own : t.text; };
+  const text = (t: Template) => { const own = saved.find((s) => s.id === t.id)?.text; return own && !PREVIOUS_DEFAULTS[t.id]?.includes(own) ? draftReplyDays(t.id, own) : t.text; };
   return json({ templates: DEFAULT_TEMPLATES.map((t) => ({ ...t, text: text(t) })), defaults: DEFAULT_TEMPLATES });
 }
 

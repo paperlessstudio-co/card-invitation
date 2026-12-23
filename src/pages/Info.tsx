@@ -67,6 +67,7 @@ export function HowToOrder() {
     ['How much is a custom design?', `Custom designs start from ${money(customPricing.packages.image)} (Digital E-Card), ${money(customPricing.packages.video)} (Animated Video Invitation) or ${money(customPricing.packages['video-image'])} (Digital Invitation Bundle). ${site.pricing.custom.rsvpNote} RSVP can be added for +${money(rsvpAddon.price)}. Send a free request and we reply with a quotation; you pay only after you approve it.`],
     ['How long does it take?', `Estimated completion is ${site.processingTime}.`],
     ['Can I change the wording or language?', 'Yes. Designs can be written in Bahasa Melayu, English or a mix of both, and the wording is fully customisable.'],
+    ['How long do I have to check my draft?', 'You have 3 days after we send your draft to check every detail, then approve it or tell us what you’d like changed. If we don’t hear from you within 3 days, the draft is taken as approved and we prepare your final files.'],
     ['How many revisions are included?', site.revisions],
     ['How will I receive my files?', 'All invitations are delivered through Google Drive as high-quality image (JPG/PNG) and MP4 video files. Files are available for 7 days from the delivery date, so please download and save them within this period.'],
     ['Are the names on the designs real?', 'No — the names, dates and venues on our designs are sample details. Yours will be personalised with your own.'],

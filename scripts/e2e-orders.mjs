@@ -319,14 +319,16 @@ try {
   await post(`/api/admin/orders/${ref}/delivery`, { status: 'Files removed', deliveredOn: mytDay(-7), links: { drive: 'https://drive.google.com/drive/folders/e2e' } });
   const cl = await page.evaluate(async () => (await fetch('/api/admin/checklist')).json());
   ok(cl.done.some((t) => t.ref === ref && t.kind === 'files') && !cl.later.some((t) => t.kind === 'files'), '"Files removed" in the order ticks the task');
-  // Draft messages: reply within 24 hours, no reply = approved (owner, 2026-12-14). A saved copy of the old wording follows the new one.
+  // Draft messages: reply within 3 days, no reply = approved (owner, 2026-12-23). A saved copy of the old wording follows the new one.
   const tplText = async () => (await page.evaluate(async () => (await fetch('/api/admin/templates')).json())).templates.find((t) => t.id === 'draft-ready').text;
-  ok((await tplText()).includes('reply within 24 hours') && (await tplText()).includes('take the draft as approved'), 'draft message asks for a reply within 24 hours, else approved');
+  ok((await tplText()).includes('reply within 3 days') && !(await tplText()).includes('24 hours') && (await tplText()).includes('take the draft as approved'), 'draft message asks for a reply within 3 days, else approved');
   const OLD_DRAFT = 'Hi {firstName}! Your draft for order {ref} is ready. Please check every detail (names, date, time, venue) and let us know if it’s approved or what you’d like changed. You have {revisionsLeft} minor revision(s) included.';
   await post('/api/admin/templates', { templates: [{ id: 'draft-ready', text: OLD_DRAFT }] });
-  ok((await tplText()).includes('reply within 24 hours'), 'an unchanged saved copy of the old draft message shows the new wording');
+  ok((await tplText()).includes('reply within 3 days'), 'an unchanged saved copy of the old draft message shows the new wording');
   await post('/api/admin/templates', { templates: [{ id: 'draft-ready', text: 'My own draft wording {ref}' }] });
   ok((await tplText()) === 'My own draft wording {ref}', 'the studio’s own edited wording is kept');
+  await post('/api/admin/templates', { templates: [{ id: 'draft-ready', text: 'Sila balas dalam 24 jam / within 24 hours {ref}' }] });
+  ok((await tplText()) === 'Sila balas dalam 3 hari / within 3 days {ref}', 'a 24-hour limit in the studio’s own wording becomes 3 days');
   await post('/api/admin/templates', { templates: [] });
 
   /* ---------- custom request ---------- */
@@ -460,6 +462,8 @@ try {
   };
   await track();
   ok(await seen(xp.getByTestId('draft-section')), 'Track Order shows “Please check your draft”');
+  const dv = await (await fetch(BASE + '/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: xref, phone: '0135556666' }) })).json();
+  ok(Date.parse(dv.draft.replyBy) - Date.parse(dv.draft.sentAt) === 3 * 86400_000 && await xp.getByText('If we don’t hear from you within 3 days').isVisible(), 'the customer has 3 days to reply');
   const dimg = xp.getByTestId('draft-section').locator('img').first();
   ok(await dimg.evaluate((el) => el.complete ? el.naturalWidth > 0 : new Promise((r) => { el.onload = () => r(el.naturalWidth > 0); el.onerror = () => r(false); })), 'the draft picture loads');
   ok(await xp.locator('.draft-mark').first().isVisible(), 'with a DRAFT mark over it');

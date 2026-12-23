@@ -6,7 +6,7 @@
 //  • Final files: once the order is delivered, the delivery links and the "save files by" day.
 //  • Review: after delivery the customer can write a review. It stays private until the studio publishes it.
 // Nothing here messages the customer: the studio still sends its own messages on Threads.
-import { INCLUDED_REVISIONS, todayInMalaysia } from '../src/order/shared';
+import { DRAFT_REPLY_DAYS, INCLUDED_REVISIONS, todayInMalaysia } from '../src/order/shared';
 import { signLink, verifyLink } from './documents';
 import { HttpError, addEvent, logActivity, nowIso, readJson, type Env } from './lib';
 import { findForCustomer, publicView } from './orders';
@@ -18,7 +18,6 @@ import { trackItems } from './items';
 type Row = Record<string, any>;
 
 const DRAFT_LINK_MINUTES = 120;
-const REPLY_HOURS = 24;
 const DONE = ['Completed', 'Delivered', 'Cancelled'];
 const LINK_LABELS: [string, string][] = [['drive', 'Google Drive folder (all files)'], ['image', 'Digital E-Card'], ['video', 'Animated Video Invitation'], ['pdf', 'PDF'], ['site', 'Invitation link (website / RSVP)']];
 
@@ -40,7 +39,7 @@ export async function customerExtras(env: Env, o: Row) {
         const { exp, sig } = await signLink(env, `file|${f.id}`, DRAFT_LINK_MINUTES);
         return { name: f.name, mime: f.mime, at: f.created_at, url: `/api/track/file/${f.id}/${exp}/${sig}` };
       })),
-      sentAt, replyBy: new Date(Date.parse(sentAt) + REPLY_HOURS * 3600_000).toISOString(),
+      sentAt, replyBy: new Date(Date.parse(sentAt) + DRAFT_REPLY_DAYS * 86400_000).toISOString(),
       revisionsUsed: o.revisions_used ?? revisions.length, revisionsIncluded: INCLUDED_REVISIONS,
     };
   }

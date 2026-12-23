@@ -473,7 +473,7 @@ stills from the video (parents card 22 s, couple names 30.5 s, date/time/venue 4
   in `documents.ts`), `delivery` (links + downloadBy once Delivered) and `review` to the Track Order view.
   `POST /api/track/draft {action approve|changes, text}` (only while `approval_status` = Awaiting approval):
   approve = Approved/Completed, changes = revision `{by:'customer'}` + progress Revision; push to the studio, nothing
-  sent to customers. `draft_round_at` (schema v4) = when the latest draft was sent; the 24 h reply and the
+  sent to customers. `draft_round_at` (schema v4) = when the latest draft was sent; the 3-day reply and the
   "take it as approved" notification count from it. UI `src/order/TrackExtras.tsx` (`.draft-mark` overlay).
 * **Reviews** (owner: "Customer tulis + you approve"): D1 `reviews` (one per order, `pending` until the studio
   publishes; `source` customer|studio). `POST /api/track/review` (after delivery, consent required),
@@ -496,13 +496,18 @@ stills from the video (parents card 22 s, couple names 30.5 s, date/time/venue 4
 * Templates draft-ready / updated-draft / revision-done / thank-you now point to Track Order (old texts in
   `PREVIOUS_DEFAULTS`). Tests in `scripts/e2e-orders.mjs` (set `SHOTS=dir` for screenshots).
 
-## Draft reply within 24 hours (owner, 2026-12-14)
+## Draft reply within 3 days (owner, 2026-12-23; was 24 hours)
+
+* Owner: 24 hours was too short, some customers missed it → **3 days** everywhere a draft reply is mentioned
+  (`DRAFT_REPLY_DAYS` in `shared.ts`; texts in `site.ts` terms, FAQ, Track Order, draft templates, admin). `draftReplyDays`
+  turns "24 hours/24 jam" into 3 days/3 hari in draft messages the studio reworded itself. **Express stays 24 hours**
+  (that is the studio's time to make the first draft), so does the unpaid-order follow-up. History of the rule:
 
 * Owner: "copy messages untuk hantar draft tu ubah sikit ayat mesti reply nk ubah apa in 24 hours selepas hntr draft,
   after 24 hours kita anggap approve dan prepare final terus". Templates `draft-ready`, `updated-draft`,
-  `revision-done` (`src/order/templates.ts`) ask the customer to reply within 24 hours and say no reply = approved,
+  `revision-done` (`src/order/templates.ts`) ask the customer to reply within 3 days and say no reply = approved,
   final files go ahead. The admin stores every template's text when Messages is saved, so `PREVIOUS_DEFAULTS` lists
   old default wordings: a saved text equal to one of them is served as the current default (`getTemplates`). When you
-  change a default again, add its old text there. Notification (kind `approval`): 24h after `draft_sent_at` with the
+  change a default again, add its old text there. Notification (kind `approval`): 3 days after `draft_round_at` with the
   order still Awaiting Customer Approval → "take it as approved, prepare the final" (was 2 days).
 

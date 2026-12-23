@@ -172,14 +172,14 @@ export const site = {
     { title: 'File storage & download', text: 'All files will be available for 7 days from the delivery date. Please download and save your videos and images within this period.' },
     { title: 'Design & revision', text: revisions },
     { title: 'Digital delivery', text: 'All invitations will be delivered through Google Drive.' },
-    // Owner, 2026-12-14: reply within 24 hours of the draft; no reply = approved, the final goes ahead.
-    { title: 'Final approval', text: 'A draft is provided for your approval before final delivery. Please double-check all details and reply within 24 hours of receiving your draft to approve it or tell us what you’d like changed. If we don’t hear from you within 24 hours, the draft is taken as approved and we will proceed with your final files. One approval; further changes may incur charges.' },
+    // Owner, 2026-12-23 (was 24 hours): reply within 3 days of the draft; no reply = approved, the final goes ahead.
+    { title: 'Final approval', text: 'A draft is provided for your approval before final delivery. Please double-check all details and reply within 3 days of receiving your draft to approve it or tell us what you’d like changed. If we don’t hear from you within 3 days, the draft is taken as approved and we will proceed with your final files. One approval; further changes may incur charges.' },
     { title: 'Custom designs', text: 'Custom design pricing starts from RM25 and depends on your requirements. RSVP is not included in the custom starting price. Custom work begins after you approve the quotation and pay in full.' },
   ],
   termsImportant: [
     'Files may be removed from Google Drive after 7 days from the delivery date.',
     'Please download and save your videos and images within this period.',
-    'Please reply within 24 hours after we send your draft. No reply within 24 hours means the draft is approved and we will prepare your final files.',
+    'Please check your draft and reply within 3 days after we send it. No reply within 3 days means the draft is approved and we will prepare your final files.',
     'paperless.co will not be responsible for lost files after the stated storage period.',
   ],
 } as const;

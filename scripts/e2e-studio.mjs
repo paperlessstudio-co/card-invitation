@@ -421,6 +421,15 @@ try {
   ov = (await api('/api/admin/overview')).data;
   const un = ov.unpaid.find((u) => u.ref === d6.data.ref);
   ok(un && un.hours >= 95 && un.amount > 0, 'unpaid order listed after 24 hours, with its amount');
+  // Draft reply: 3 days (owner, 2026-12-23), then the studio is told to take the draft as approved.
+  const d6Progress = (await api(`/api/admin/orders/${d6.data.ref}`)).data.order.progress;
+  const noReply = async (days) => {
+    await sql(`UPDATE orders SET progress = 'Awaiting Customer Approval', draft_sent_at = '${ago(days)}', draft_round_at = '${ago(days)}' WHERE ref = '${d6.data.ref}'`);
+    return JSON.stringify((await api('/api/admin/overview')).data.notifications).includes('No reply from Unpaid Buyer 3 days after the draft');
+  };
+  ok(!(await noReply(2)), 'draft sent 2 days ago: the customer still has time, no notification');
+  ok(await noReply(4), 'draft sent 4 days ago with no reply: take it as approved');
+  await sql(`UPDATE orders SET progress = '${d6Progress}', draft_sent_at = NULL, draft_round_at = NULL WHERE ref = '${d6.data.ref}'`);
   await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
   ok(await page.getByTestId('unpaid').getByText('Unpaid Buyer').isVisible() && await page.getByTestId('today').getByText('Promo Buyer').isVisible(), 'Overview shows the unpaid order and the receipt to verify');
   await shot(page, 'overview-today');

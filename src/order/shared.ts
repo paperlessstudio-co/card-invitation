@@ -63,6 +63,8 @@ export const REQUEST_STATUSES = ['New Request', 'Under Review', 'Quotation Prepa
 
 /** Included minor revisions per order (studio policy: draft first, approval, 2 minor revisions, final delivery). */
 export const INCLUDED_REVISIONS = 2;
+/** Days the customer has to check a draft and reply; no reply = approved (owner, 2026-12-23; was 24 hours). */
+export const DRAFT_REPLY_DAYS = 3;
 
 export const LIMITS = {
   fileBytes: 10 * 1024 * 1024,

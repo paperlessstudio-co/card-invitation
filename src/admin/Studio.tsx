@@ -16,7 +16,7 @@ const LANES: { id: string; title: string; hint: string; stages: string[] }[] = [
   { id: 'generating', title: 'Generating now', hint: 'Drafts being made from the template (waiting for the renderer, or rendering).', stages: ['Generating Draft'] },
   { id: 'review', title: 'Drafts waiting for your review', hint: 'Check the draft, then Approve & send draft (generated) or Mark draft sent (uploaded by hand).', stages: ['Draft Ready'] },
   { id: 'revision', title: 'Revisions to make', hint: 'The customer asked for changes. Upload the revised draft, then Sent an updated draft.', stages: ['Revision Requested'] },
-  { id: 'customer', title: 'With the customer', hint: 'Waiting for the customer’s reply (24 hours).', stages: ['Draft Sent to Customer', 'Revised Draft Sent'] },
+  { id: 'customer', title: 'With the customer', hint: 'Waiting for the customer’s reply (3 days; no reply = approved).', stages: ['Draft Sent to Customer', 'Revised Draft Sent'] },
   { id: 'final', title: 'Final files waiting', hint: 'The customer approved. Generate final (no watermark) and Approve final, or upload the final files under Files → + Final.', stages: ['Customer Approved Draft'] },
   { id: 'deliver', title: 'Ready to deliver', hint: 'Final files are in. Add the Google Drive link and deliver (Delivery Management).', stages: ['Final Files Generated', 'Google Drive Link Added'] },
 ];

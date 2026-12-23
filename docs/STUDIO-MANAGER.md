@@ -253,7 +253,7 @@ Tap an order to see everything:
   - upload the draft picture (or video / PDF) under **Files → Drafts**, then mark the draft as sent. The customer
     sees it on **Track Order** with a DRAFT mark over it and taps **Approve draft** or **Request changes** (what they
     write appears under Revisions as "from Track Order", and you get a phone notification). Approving there marks
-    the order Approved / Completed. They have 24 hours; no answer = approved, as before;
+    the order Approved / Completed. They have 3 days; no answer = approved;
   - add each revision the customer asks for (2 minor revisions are included);
   - record the customer's approval.
   - Extra revisions are only shown, never charged automatically.

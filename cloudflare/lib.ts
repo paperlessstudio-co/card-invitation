@@ -179,7 +179,7 @@ async function migrateV3(env: Env) {
 }
 
 /**
- * Schema version 4: when the latest draft was sent (customers reply on Track Order within 24 hours of it) and the
+ * Schema version 4: when the latest draft was sent (customers reply on Track Order within 3 days of it) and the
  * follow-up of orders started but never submitted ('messaged' or 'dismissed').
  */
 async function migrateV4(env: Env) {
