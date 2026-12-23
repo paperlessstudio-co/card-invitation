@@ -150,9 +150,12 @@ export const site = {
   orderSteps: [
     { title: 'Place your order', text: 'Choose a design and package, then fill in our order form. Pay by DuitNow QR, upload your receipt and save your order number.' },
     { title: 'Share your details', text: 'Your event details, wording and any special requests go in the same form. We start once your payment is verified.' },
-    { title: 'Get your design preview', text: 'Your draft appears on Track Order, not in chat. Check it there within 3 days, then approve it or request changes.' },
+    { title: 'Get your design preview', text: 'Your draft is usually ready within 1–2 working days after your payment is confirmed. It appears on Track Order, not in chat. Check it there within 3 days, then approve it or request changes.' },
     { title: 'Confirm & receive', text: 'Once approved, your final design in high quality is ready to download from Track Order.' },
   ],
+
+  /** When the first draft is ready (keep in step with DRAFT_WORKING_DAYS in src/order/shared.ts). */
+  draftTime: '1–2 working days',
 
   /** Estimated completion time. */
   processingTime: '2–4 working days',
@@ -168,7 +171,7 @@ export const site = {
   /** Terms & conditions. */
   terms: [
     { title: 'Payment', text: 'Full payment is required before the design process begins. Pay by DuitNow QR and upload your receipt; your order is confirmed only after we verify the payment.' },
-    { title: 'Processing time', text: 'Estimated completion: 2–4 working days.' },
+    { title: 'Processing time', text: 'Your first draft is usually ready within 1–2 working days after your payment is confirmed (24 hours with Express). Estimated completion: 2–4 working days.' },
     { title: 'File storage & download', text: 'All files will be available for 7 days from the delivery date. Please download and save your videos and images within this period.' },
     { title: 'Design & revision', text: revisions },
     { title: 'Digital delivery', text: 'All invitations will be delivered through Google Drive. Your download link appears on Track Order.' },

@@ -505,6 +505,10 @@ stills from the video (parents card 22 s, couple names 30.5 s, date/time/venue 4
   `track-reminder`), TrackExtras, templates (old wordings in `PREVIOUS_DEFAULTS`). The studio must upload the draft
   before tapping Mark draft sent: the customer sees it nowhere else and the 3 days start then.
 
+* Expected draft date: approving a payment sets `draft_due` (2 working days Mon–Fri, `DRAFT_WORKING_DAYS`; Express 24
+  hours; not for carts of only Canva templates; a date the studio set stays). Track Order shows it (`draftBy`) until
+  the draft is sent, and a "taking a little longer" note when it has passed. Public texts: `site.draftTime`.
+
 ## Draft reply within 3 days (owner, 2026-12-23; was 24 hours)
 
 * Owner: 24 hours was too short, some customers missed it → **3 days** everywhere a draft reply is mentioned

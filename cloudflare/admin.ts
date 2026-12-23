@@ -1,8 +1,8 @@
 /// <reference types="@cloudflare/workers-types" />
 // Admin side of the order system (Studio Manager). Every route here checks the admin session first (see requireAdmin
 // in worker.ts). Catalogue, prices and promotions are in catalogue.ts.
-import { orderItems } from './items';
-import { DRAFT_REPLY_DAYS, EVENT_TYPES, INCLUDED_REVISIONS, PAYMENT, isExpress, PROGRESS, REF_PATTERN, REQUEST_STATUSES, isCoupleEvent, normalisePhone, packageLabel, todayInMalaysia } from '../src/order/shared';
+import { needsDraft, orderItems } from './items';
+import { DRAFT_REPLY_DAYS, DRAFT_WORKING_DAYS, workingDaysAfter, EVENT_TYPES, INCLUDED_REVISIONS, PAYMENT, isExpress, PROGRESS, REF_PATTERN, REQUEST_STATUSES, isCoupleEvent, normalisePhone, packageLabel, todayInMalaysia } from '../src/order/shared';
 import { DEFAULT_TEMPLATES, PREVIOUS_DEFAULTS, draftReplyDays, type Template } from '../src/order/templates';
 import { addOrderTask, openTaskCount, syncFileDeletionTask } from './checklist';
 import { ensureReceiptNo, quotationPdf, receiptPdf } from './documents';
@@ -275,6 +275,11 @@ export async function setPayment(req: Request, env: Env, ref: string) {
         env.DB.prepare(`UPDATE tasks SET note = ? WHERE ref = ? AND kind = 'draft' AND done_at IS NULL`).bind(`⚡ Express: send the draft by ${byText}`, ref),
       ]);
       await addEvent(env, ref, 'system', 'progress', `⚡ Express: first draft due by ${byText}`);
+    } else if (!o.draft_sent_at && !o.draft_due && await needsDraft(env, o)) {
+      // Other orders: 2 working days. The customer sees this day on Track Order; the studio can change it (Edit).
+      const by = workingDaysAfter(todayInMalaysia(), DRAFT_WORKING_DAYS);
+      await env.DB.prepare('UPDATE orders SET draft_due = ? WHERE ref = ? AND draft_due IS NULL').bind(by, ref).run();
+      await addEvent(env, ref, 'system', 'progress', `First draft due by ${by} (shown on Track Order)`);
     }
   }
   return orderDetail(env, ref);

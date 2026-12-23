@@ -59,7 +59,10 @@ export async function customerExtras(env: Env, o: Row) {
   const review = { canWrite: delivered(o) && !mine, mine: mine ? { rating: mine.rating, text: mine.text, status: mine.status === 'published' ? 'published' : 'received' } : null };
 
   const items = await trackItems(env, o);
-  return { draft, delivery, review, items, approved: !!o.final_approved_at };
+  // The day the first draft is expected, once the payment is confirmed and until the draft is sent.
+  const draftBy = o.draft_due && !o.draft_sent_at && ['Payment Confirmed', 'In Design'].includes(o.progress) && (o.package !== 'products' || items.some((i) => !i.canva))
+    ? { day: o.draft_due as string, late: o.draft_due < todayInMalaysia() } : null;
+  return { draft, draftBy, delivery, review, items, approved: !!o.final_approved_at };
 }
 
 /* ---------------- draft reply ---------------- */

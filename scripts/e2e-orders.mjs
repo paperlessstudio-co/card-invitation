@@ -189,6 +189,13 @@ try {
   await page.getByRole('button', { name: 'Approve payment' }).click();
   await page.getByText('Payment approved.', { exact: true }).waitFor();
   ok(true, 'payment confirmed by the admin');
+  // First draft: 2 working days (Mon–Fri) after the payment, shown to the customer on Track Order.
+  const wd = new Date(new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10) + 'T00:00:00Z');
+  for (let n = 2; n > 0;) { wd.setUTCDate(wd.getUTCDate() + 1); if (![0, 6].includes(wd.getUTCDay())) n--; }
+  const dueDay = wd.toISOString().slice(0, 10);
+  const dueOrder = await page.evaluate(async (u) => (await fetch(u)).json(), `/api/admin/orders/${ref}`);
+  const dueView = await (await fetch(BASE + '/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref, phone: dueOrder.order.phone }) })).json();
+  ok(dueOrder.order.draft_due === dueDay && dueView.draftBy?.day === dueDay && !dueView.draftBy.late, `draft expected by ${dueDay}, also on Track Order`);
 
   // Receipt (PDF): numbered when the payment is confirmed, for the admin and on Track Order for the customer.
   const year = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 4);
@@ -468,6 +475,7 @@ try {
   await track();
   ok(await seen(xp.getByTestId('draft-section')), 'Track Order shows “Please check your draft”');
   const dv = await (await fetch(BASE + '/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: xref, phone: '0135556666' }) })).json();
+  ok(!dv.draftBy, 'the expected date goes once the draft is up');
   ok(Date.parse(dv.draft.replyBy) - Date.parse(dv.draft.sentAt) === 3 * 86400_000 && await xp.getByText('If we don’t hear from you within 3 days').isVisible(), 'the customer has 3 days to reply');
   const dimg = xp.getByTestId('draft-section').locator('img').first();
   ok(await dimg.evaluate((el) => el.complete ? el.naturalWidth > 0 : new Promise((r) => { el.onload = () => r(el.naturalWidth > 0); el.onerror = () => r(false); })), 'the draft picture loads');

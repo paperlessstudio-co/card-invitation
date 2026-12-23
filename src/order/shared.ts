@@ -65,6 +65,14 @@ export const REQUEST_STATUSES = ['New Request', 'Under Review', 'Quotation Prepa
 export const INCLUDED_REVISIONS = 2;
 /** Days the customer has to check a draft and reply; no reply = approved (owner, 2026-12-23; was 24 hours). */
 export const DRAFT_REPLY_DAYS = 3;
+/** First draft: at most this many working days (Mon–Fri) after the payment is confirmed; Express = 24 hours. */
+export const DRAFT_WORKING_DAYS = 2;
+/** The day n working days (Mon–Fri) after a day (YYYY-MM-DD). Public holidays are not known here. */
+export const workingDaysAfter = (day: string, n: number) => {
+  const d = new Date(day + 'T00:00:00Z');
+  while (n > 0) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() % 6) n--; }
+  return d.toISOString().slice(0, 10);
+};
 
 export const LIMITS = {
   fileBytes: 10 * 1024 * 1024,

@@ -18,6 +18,7 @@ interface View {
   canApprove: boolean; canUpload: boolean; amountDue: number | null;
   documents?: { receipt: boolean; receiptNo: string | null; quotation: boolean };
   firstName?: string;
+  draftBy?: { day: string; late: boolean } | null;
   draft?: DraftView | null; delivery?: DeliveryView | null; review?: ReviewView; approved?: boolean; items?: ItemView[];
 }
 
@@ -176,6 +177,15 @@ function Result({ view: v, phone, onChange, onBack }: { view: View; phone: strin
       )}
       {err && <Alert>{err}</Alert>}
 
+      {v.draftBy && (
+        <section className="mt-6 border border-ink bg-white p-5" data-testid="draft-by">
+          <p className="eyebrow !text-[0.62rem]">Your draft</p>
+          {v.draftBy.late
+            ? <p className="mt-2 text-[0.98rem]">Your draft is taking a little longer than expected. It will appear on this page as soon as it’s ready. Thank you for waiting!</p>
+            : <><p className="mt-1 font-serif text-[1.7rem] leading-tight">Expected by {niceDate(v.draftBy.day)}</p>
+              <p className="mt-2 text-[0.94rem] text-ink-soft">It may be ready earlier. Please check this page on or before that day.</p></>}
+        </section>
+      )}
       {!cancelled && !v.draft && !v.delivery && <p className="mt-6 border border-line bg-ivory px-4 py-3 text-[0.92rem]" data-testid="track-reminder">Your draft and every update appear on this page, not in chat. Please keep your order number and check back here often. Once a draft is up, you have 3 days to reply.</p>}
 
       <section className="mt-8" aria-labelledby="tl-title">

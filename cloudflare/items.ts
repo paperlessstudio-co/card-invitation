@@ -33,6 +33,13 @@ export async function setItem(req: Request, env: Env, ref: string, id: string) {
   else if (link !== (it.link ?? '')) await addEvent(env, ref, 'admin', 'item', `${what}: link ${link ? 'saved' : 'removed'}`);
 }
 
+/** Whether the order has anything to draft: not for a cart of only Canva templates (their link is the product). */
+export async function needsDraft(env: Env, o: Row) {
+  if (o.package !== 'products') return true;
+  const items = await trackItems(env, o);
+  return !items.length || items.some((i) => !i.canva);
+}
+
 /**
  * The products for Track Order. The Canva template link and the after-purchase steps only once the payment is
  * confirmed (and the order isn't cancelled); a product's own link only once it is Delivered.

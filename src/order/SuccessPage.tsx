@@ -41,12 +41,12 @@ export default function SuccessPage() {
           <>
             <p>We’ve received your order.</p>
             <p><strong className="font-medium">Please upload your payment receipt on Track Order with your order number {last.ref}.</strong></p>
-            <p>We start your invitation after your payment is verified; it’s usually ready in {site.processingTime}.</p>
+            <p>We start your invitation after your payment is verified. Your draft is usually ready within {site.draftTime} (24 hours with Express), and Track Order shows the expected date. The finished invitation is usually ready in {site.processingTime}.</p>
           </>
         ) : (
           <>
             <p>We’ve received your order and payment receipt. Your payment status is <strong className="font-medium">Pending Verification</strong> until we check it.</p>
-            <p>Once your payment is confirmed, your invitation is usually ready in {site.processingTime}.</p>
+            <p>Once your payment is confirmed, your draft is usually ready within {site.draftTime} (24 hours with Express), and Track Order shows the expected date. The finished invitation is usually ready in {site.processingTime}.</p>
           </>
         )}
         <p data-testid="success-track"><strong className="font-medium">Everything happens on Track Order:</strong> {custom ? 'your quotation, ' : ''}your draft, changes, approval and final files. We don’t send drafts by chat, so please check Track Order often. Once your draft is up, you have 3 days to reply.</p>

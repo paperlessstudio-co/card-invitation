@@ -626,7 +626,7 @@ function EditDetails({ d, onClose, act }: { d: OrderDetail; onClose: () => void;
       <h3 className="mb-2 mt-6 font-serif text-[1.2rem]">Studio dates</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <Input label="Delivery deadline" type="date" value={deadline} onChange={setDeadline} help={`Customer needs it by ${day(o.need_by)}.`} />
-        <Input label="Draft due" type="date" value={draftDue} onChange={setDraftDue} />
+        <Input label="Draft due (the customer sees this date)" type="date" value={draftDue} onChange={setDraftDue} />
       </div>
     </Sheet>
   );
