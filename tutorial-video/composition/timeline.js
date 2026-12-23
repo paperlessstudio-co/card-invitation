@@ -173,12 +173,12 @@ const s6 = t + .2;
 cap(s6, 0, step('05', 'Complete Your <em>Payment</em>', 'Scan the DuitNow QR · upload your receipt')); note(s6, 5);
 const cap6 = CAPS[CAPS.length - 1];
 t = swipe(s6 + .35, 640, .85) + .4;                 // review summary
-t = swipe(t, 2110, 1.05) + .1;                      // terms
+t = swipe(t, box('s5', 'terms').y - 321, 1.05) + .1; // terms
 t = tap(t + .6, pt('s5', 'terms', .5, .5));
 swap(t - .1, 's5_terms', .25); setBar(t, 's5_terms');
-t = swipe(t + .45, 2690, .85) + .4;                 // amount to pay
-t = swipe(t, 2960, .8);                             // DuitNow QR
-zoom(t - .2, t + .5, 1.28, 195, 47 + 3059 - 2960 + 205, 540, 1120);
+t = swipe(t + .45, box('s5', 'amount').y - 88, .85) + .4; // amount to pay
+t = swipe(t, box('s5', 'qr').y - 99, .8);           // DuitNow QR
+zoom(t - .2, t + .5, 1.28, 195, 47 + 99 + 205, 540, 1120);
 sticker(t + .3, t + 2.6, `Use <b>${REF}</b> as payment reference`, 540, STK_Y, { icon: 'coin' });
 t = unzoom(t + 2.1, t + 2.7);
 t = tap(t + .15, barPt('s5_terms'));
@@ -205,7 +205,7 @@ T.veil.to(c7, c7 + .4, 1, 'out');
 T.badge.to(c7 + .1, c7 + .7, 1, 'back');
 BURSTS.push({ t: c7 + .45, x: 540, y: 800, seed: 11 });
 sfx(c7 + .4, 'chime');
-cap(c7 + .7, c7 + 3.6, `<div class="big">You’re all <em>set!</em></div><div class="sub" style="font-size:40px;margin-top:26px">Once your payment is verified, we’ll start preparing your invitation.</div>`, { top: 1040 });
+cap(c7 + .7, c7 + 3.6, `<div class="big">You’re all <em>set!</em></div><div class="sub" style="font-size:40px;margin-top:26px">Your draft is usually ready within<br>1–2 working days after we verify your payment.</div>`, { top: 1040 });
 T.badge.to(c7 + 3.3, c7 + 3.7, 0, 'in');
 T.veil.to(c7 + 3.4, c7 + 3.9, 0, 'io');
 t = c7 + 3.9;
@@ -217,20 +217,28 @@ const cap8 = CAPS[CAPS.length - 1];
 zoom(s8 + .2, s8 + .9, 1.3, 195, 47 + 370, 540, 1120);     // the order number
 sticker(s8 + .7, s8 + 2.8, 'Save your order number!', 540, STK_Y, { icon: 'heart', dark: true });
 t = unzoom(s8 + 2.4, s8 + 3.0);
-t = swipe(t - .2, 330, .85);
+t = swipe(t - .2, box('success', 'track').y - 479, .85);
 t = tap(t + .5, pt('success', 'track', .5, .5), SOFT);
 t = nav(t + .05, 'track_filled', 0);
-zoom(t + .2, t + .8, 1.3, 195, 47 + 400, 540, 1100);
+zoom(t + .2, t + .8, 1.3, 195, 47 + box('track_filled', 'phone').y - 40, 540, 1100);
 sticker(t + .5, t + 2.4, 'Order number + phone number', 540, STK_Y, { icon: 'magnifier' });
 t = unzoom(t + 2.0, t + 2.6);
 t = tap(t + .2, pt('track_filled', 'go', .5, .5), SOFT);
 t = nav(t + .1, 'track_verify', 0, { dur: .35, progress: false });
 zoom(t + .3, t + .9, 1.25, 195, 47 + 370, 540, 1120);
 t = unzoom(t + 1.7, t + 2.3);
-t = swipe(t - .2, 330, .85);                        // progress timeline
-zoom(t - .1, t + .5, 1.25, 195, 47 + 636 - 330 + 190, 540, 1110);
+t = swipe(t - .2, box('track_verify', 'steps').y - 306, .85); // progress timeline
+zoom(t - .1, t + .5, 1.25, 195, 47 + 306 + 190, 540, 1110);
 sticker(t + .2, t + 2.7, 'Keep checking here for updates', 540, STK_Y + 60, { icon: 'magnifier' });
 t = unzoom(t + 2.5, t + 3.1);
+// payment confirmed: the page now says when the draft is expected (owner, 2026-12-23)
+t = nav(t, 'track_paid', 0);
+const byY = box('track_paid', 'by').y - 200;
+t = swipe(t + .5, byY, .7);
+zoom(t - .2, t + .5, 1.3, 195, 47 + 200 + 130, 540, 1040);
+glow(t + .6, t + 1.8, boxAt('track_paid', 'by'));
+sticker(t + .4, t + 3.3, 'Draft ready in <b>1–2 working days</b>', 540, STK_Y + 40, { icon: 'heart', dark: true });
+t = unzoom(t + 3.1, t + 3.7);
 cap8.t1 = t;
 decor(s8 + .2, t, 'magnifier', R, 660, 170, { rot: 8 });
 decor(s8 + .4, t, 'pearl', L, 680, 90);

@@ -6,7 +6,7 @@ https://card-invitation.paperlessstudioco.workers.dev.
 ## Layout
 | Folder | What it is |
 |---|---|
-| `capture/capture.js` | Captures every screen from the live site at iPhone size (3×). **All `/api/*` calls are answered inside the browser with mock data**, so no draft, upload, order or payment ever reaches the server. Writes `assets/screens/*.png` and `meta.json`/`meta.js` (element positions for the taps). `--only order` refreshes just the order form. |
+| `capture/capture.js` | Captures every screen from the live site at iPhone size (3×). **All `/api/*` calls are answered inside the browser with mock data**, so no draft, upload, order or payment ever reaches the server. Writes `assets/screens/*.png` and `meta.json`/`meta.js` (element positions for the taps). `--only order` refreshes just the order form, `--only drafts` just the draft stages. |
 | `sprites3d/` | three.js scene that renders the 3D decorations (bow, envelope, heart, gift, coin…) to transparent PNGs in `assets/sprites/`. It also made the 3D hand, which the video no longer uses (owner, 2026-12-23). Run `npm install` here once, then `node sprites3d/make_sprites.js`. |
 | `draft-card/` | The two sample drafts in Step 07 (W01 with the tutorial's sample names; draft 2 has the changed time): `node draft-card/make.js` → `assets/draft-1.jpg`, `draft-2.jpg`. |
 | `composition/index.html` | The animation engine (phone, browser UI, keyboard, taps, captions, stickers, decorations, confirmation, background). |
@@ -31,6 +31,9 @@ Live preview in a browser: `python3 -m http.server`, then open
 `http://localhost:8000/composition/?t=20` (a still at 20 s) or `?play` (real time).
 
 Sample customer data and order number `PS-7K2M4Q` are fictional (see `capture/capture.js`).
+
+Step 06 also shows the expected draft date on Track Order (1–2 working days after the payment is confirmed; website
+update 2026-12-23).
 
 Step 07 (Approve Your Draft) shows the real Track Order page with mocked stages: the draft appears there, the
 customer taps *Request changes* or *Approve draft* there, within 3 days (no reply = approved, up to 2 minor

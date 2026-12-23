@@ -34,7 +34,9 @@ const SAMPLE = {
 // Track Order, one mock per stage of the story (labels from the site's own stage list, src/order/shared.ts).
 const at = (day, time) => new Date(`${day}T${time}:00+08:00`).toISOString();
 const ORDERED = at('2026-12-23', '10:26'), PAID = at('2026-12-23', '15:10'), DESIGN = at('2026-12-24', '09:30');
-const SENT1 = at('2026-12-26', '11:05'), CHANGE = at('2026-12-26', '20:15'), SENT2 = at('2026-12-27', '10:40'), OKAY = at('2026-12-27', '21:05'), DONE = at('2026-12-28', '12:00');
+// Paid Wed 23 Dec → draft expected within 2 working days (Fri 25 Dec), and it arrives a little earlier.
+const EXPECTED = '2026-12-25';
+const SENT1 = at('2026-12-24', '16:30'), CHANGE = at('2026-12-24', '20:15'), SENT2 = at('2026-12-26', '10:40'), OKAY = at('2026-12-26', '21:05'), DONE = at('2026-12-28', '12:00');
 const DAYS3 = iso => new Date(Date.parse(iso) + 3 * 86400_000).toISOString();
 const STEPS = ['Order Received', 'Payment Verification', 'Payment Confirmed', 'In Design', 'Draft Sent', 'Awaiting Approval', 'Completed', 'Delivered'];
 const STEPS_REV = ['Order Received', 'Payment Verification', 'Payment Confirmed', 'In Design', 'Draft Sent', 'Awaiting Approval', 'Revision', 'Completed', 'Delivered'];
@@ -42,7 +44,7 @@ const base = {
   ref: REF, type: 'catalogue', submittedAt: ORDERED, firstName: 'Nur',
   design: { code: 'W01', name: 'Wedding Blush Rose Garden', colour: 'Blush & Ivory' },
   package: 'Digital Invitation Bundle', addons: [], total: 15, estimate: null, quote: null, canApprove: false, canUpload: false, amountDue: 15,
-  documents: { receipt: false, receiptNo: null, quotation: false }, draft: null, delivery: null, review: { canWrite: false, mine: null }, items: [], approved: false,
+  documents: { receipt: false, receiptNo: null, quotation: false }, draft: null, draftBy: null, delivery: null, review: { canWrite: false, mine: null }, items: [], approved: false,
 };
 const w1 = { 'Order Received': ORDERED, 'Payment Verification': ORDERED };
 const w2 = { ...w1, 'Payment Confirmed': PAID, 'In Design': DESIGN, 'Draft Sent': SENT1, 'Awaiting Approval': SENT1 };
@@ -50,6 +52,7 @@ const pic = n => ({ name: `draft-${n}.jpg`, mime: 'image/jpeg', at: n === 1 ? SE
 const paid = { ...base, payment: 'Payment Confirmed' };
 const VIEWS = {
   verify: { ...base, payment: 'Pending Verification', stage: 'Payment Verification', steps: STEPS, when: w1 },
+  paid: { ...paid, stage: 'In Design', steps: STEPS, when: { ...w1, 'Payment Confirmed': PAID, 'In Design': DESIGN }, draftBy: { day: EXPECTED, late: false } },
   draft1: { ...paid, stage: 'Awaiting Approval', steps: STEPS, when: w2, draft: { files: [pic(1)], sentAt: SENT1, replyBy: DAYS3(SENT1), revisionsUsed: 0, revisionsIncluded: 2 } },
   revision: { ...paid, stage: 'Revision', steps: STEPS_REV, when: { ...w2, Revision: CHANGE } },
   draft2: { ...paid, stage: 'Awaiting Approval', steps: STEPS, when: { ...w2, 'Draft Sent': SENT2, 'Awaiting Approval': SENT2 }, draft: { files: [pic(2)], sentAt: SENT2, replyBy: DAYS3(SENT2), revisionsUsed: 1, revisionsIncluded: 2 } },
@@ -112,6 +115,10 @@ let blocked = 0;
       rec.bar = { h: bb.height };
       await barLoc.screenshot({ path: path.join(OUT, `${name}__bar.png`) });
     }
+    // The DRAFT mark is cut off on phones on the live site: show it whole, as in the website fix (2026-12-23).
+    // Remove this once that fix is live.
+    await p.evaluate(() => document.querySelectorAll('.draft-mark').forEach(e => { e.innerHTML = 'Draft<br>paperlessstudio.co';
+      Object.assign(e.style, { fontSize: '20.1px', lineHeight: '1.35', letterSpacing: '.14em', textAlign: 'center' }); }));
     // hide the fixed bottom bar and un-stick the header (it is drawn as a separate overlay in the video)
     await p.evaluate(() => { document.querySelectorAll('.fixed.bottom-0.z-30').forEach(e => { e.style.display = 'none'; });
       const h = document.querySelector('header'); if (h) h.style.position = 'relative'; });
@@ -157,6 +164,7 @@ let blocked = 0;
       if (v === 'verify') await shoot('track_filled', { boxes: { ref: p.locator('#t-ref'), phone: p.locator('#t-phone'), go } });
       await go.click(); await p.getByTestId('track-ref').waitFor(); await settle(1500);
       const tb = () => ({ ref: p.getByTestId('track-ref'), stage: p.getByTestId('track-stage'), steps: p.locator('main ol'), now: p.locator('main li[aria-current=step]'),
+        ...(v === 'paid' ? { by: p.getByTestId('draft-by'), remind: p.getByTestId('track-reminder') } : {}),
         ...(v.startsWith('draft') ? { sec: p.getByTestId('draft-section'), pic: p.getByTestId('draft-section').locator('figure').first(), reply: p.getByText('Please reply by'), approve: p.getByRole('button', { name: 'Approve draft' }), changes: p.getByRole('button', { name: 'Request changes' }) } : {}),
         ...(v === 'delivered' ? { del: p.getByTestId('delivery-section'), drive: p.getByRole('link', { name: /google drive folder/i }), save: p.getByText('Please download and save') } : {}) });
       if (v === 'revision' || v === 'approved') return; // shown below as the answer to a tap, with the thank-you note
@@ -255,10 +263,10 @@ let blocked = 0;
   await shoot('success', { boxes: { ref: p.getByTestId('success-ref'), track: p.getByRole('link', { name: /track your order/i }) } });
 
   };
-  // --only order: just the order form (keeps the other screens)
+  // --only order / --only drafts: just the order form / just the Track Order draft stages (keeps the other screens)
   const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : '';
   if (only) { const old = JSON.parse(fs.readFileSync(path.join(OUT, 'meta.json'))); meta.screens = old.screens; meta.confirmText = old.confirmText; }
-  await Promise.all((only === 'order' ? [order] : [...statics, order]).map(flow));
+  await Promise.all((only === 'order' ? [order] : only === 'drafts' ? statics.slice(2).filter((_, i) => Object.keys(VIEWS)[i].startsWith('draft')) : [...statics, order]).map(flow));
 
   fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify(meta, null, 2));
   fs.writeFileSync(path.join(OUT, 'meta.js'), 'window.META = ' + JSON.stringify(meta) + ';\n');
