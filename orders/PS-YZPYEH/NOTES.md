@@ -5,7 +5,7 @@ Animated Video Invitation only (no card). Tunang / Engagement. Needed by 26 Dec 
 | Stage | File |
 |---|---|
 | Draft (watermarked "PREVIEW • paperlessstudio.co") | `draft/DRAFT_PS-YZPYEH_Video.mp4` |
-| Final (after approval, no watermark) | `final/PS-YZPYEH_Video_FINAL.mp4` (not made yet) |
+| Final (after approval, no watermark) | `final/PS-YZPYEH_Video_FINAL.mp4` (rev 1, rendered 2026-12-23) |
 
 1080×1920, 30 fps, 50 s, with the E02 design's own music (from its catalogue preview), faded out at the end.
 
