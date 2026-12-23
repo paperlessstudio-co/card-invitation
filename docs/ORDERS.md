@@ -19,7 +19,7 @@ Add-ons: RSVP +RM15, PDF of the Animated Video Invitation +RM2 (Animated Video I
 
 **Custom request:**
 1. The customer sends a free request.
-2. You set a quotation in /admin and send it to them on Threads (there's a copy button). The quotation is valid for 3 days. The customer can also download it as a **quotation (PDF)** on Track Order.
+2. You set a quotation in /admin; the customer sees it on Track Order (there's also a copy button for a message, optional). The quotation is valid for 3 days. The customer can also download it as a **quotation (PDF)** on Track Order.
 3. The customer approves it on Track Order, pays by QR and uploads the receipt.
 4. You confirm the payment, and the **receipt (PDF)** is on Track Order for them.
 
@@ -28,7 +28,7 @@ Add-ons: RSVP +RM15, PDF of the Animated Video Invitation +RM2 (Animated Video I
 **What the website never does:**
 - It never confirms a payment by itself. A receipt only means **Pending Verification**. You can also confirm an order with no receipt in the system (for example, one sent on Threads) after checking your account.
 - It never shows receipts or customer details to anyone but you, signed in at /admin.
-- It never sends messages to customers. You send updates on Threads with the **Copy … message** buttons.
+- It never sends messages to customers. Customers follow everything on Track Order; the **Copy … message** buttons are optional, for Threads.
 
 ## Where the data lives (all in your Cloudflare account)
 
@@ -87,7 +87,7 @@ The full guide to the Studio Manager (catalogue, prices, promotions, payments, r
 - **Progress:** pick the new status and tap **Update progress**. Every change is saved in History. The customer sees a simpler name for it on Track Order.
 - **Custom requests:**
   1. Enter the amount and what's included, then tap **Set quotation**.
-  2. Tap **Copy quotation message** and send it on Threads.
+  2. The customer sees it on Track Order. Optional: tap **Copy quotation message** and send it on Threads.
   3. If the customer approves on Threads instead of on the website, tap **Customer approved on Threads**.
 - **Private notes** are never shown to customers.
 - **Export CSV** downloads every order, to keep your own records.

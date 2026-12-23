@@ -352,7 +352,7 @@ function RevisionCard({ d, act }: { d: OrderDetail; act: Act }) {
       </ol>
       {used > inc && <p className="mt-2 rounded-xl bg-[#f7ebd2] px-3 py-2 text-[0.82rem] text-[#5f4510]">{used - inc} revision(s) beyond the included {inc}. Nothing is charged automatically; agree any extra with the customer yourself.</p>}
       {o.revisions.length > 0 && <ul className="mt-2 grid gap-1 text-[0.84rem] text-ink-soft">{o.revisions.map((r, i) => <li key={i}>#{i + 1} · {when(r.at)}{r.by === 'customer' ? ' · from Track Order' : ''} · {r.text}</li>)}</ul>}
-      <p className="mt-2 rounded-xl bg-ivory px-3 py-2 text-[0.8rem] text-ink-soft">On Track Order the customer sees the pictures under <b className="font-medium">Files → Drafts</b> (with a DRAFT mark) once you tap <b className="font-medium">{o.draft_sent_at ? 'Sent an updated draft' : 'Mark first draft sent'}</b>, and can tap Approve or Request changes. Their answer shows here and on your phone. They have <b className="font-medium">3 days</b> to check and reply; no reply = approved.</p>
+      <p className="mt-2 rounded-xl bg-ivory px-3 py-2 text-[0.8rem] text-ink-soft">On Track Order the customer sees the pictures under <b className="font-medium">Files → Drafts</b> (with a DRAFT mark) once you tap <b className="font-medium">{o.draft_sent_at ? 'Sent an updated draft' : 'Mark first draft sent'}</b>, and can tap Approve or Request changes. Their answer shows here and on your phone. They have <b className="font-medium">3 days</b> to check and reply; no reply = approved. Upload the draft <b className="font-medium">before</b> you tap: customers only see drafts on Track Order.</p>
       <div className="mt-3 grid gap-2">
         <button type="button" className="sm-btn sm-btn-line" onClick={() => act('revision', { action: 'draft-sent' }, o.draft_sent_at ? 'Updated draft recorded.' : 'First draft recorded as sent.')}>{o.draft_sent_at ? 'Sent an updated draft' : 'Mark first draft sent'}</button>
         <TextArea label="Customer asked to change…" value={text} onChange={setText} rows={2} />
@@ -544,7 +544,7 @@ function MessagesCard({ d, act }: { d: OrderDetail; act: Act }) {
   }) : '';
   return (
     <Card title="Message the customer">
-      <p className="mb-2 text-[0.8rem] text-ink-soft">Copy, paste in Threads and send it yourself. Nothing is sent automatically.</p>
+      <p className="mb-2 text-[0.8rem] text-ink-soft">Optional: customers follow their order on Track Order. To message someone anyway, copy, paste in Threads and send it yourself. Nothing is sent automatically.</p>
       <Select label="Template" value={id} onChange={setId} options={(data?.templates ?? []).map((x) => [x.id, x.title] as [string, string])} />
       {guest && couple && <div className="mt-3"><p className="sm-label">Which family is hosting?</p><Tabs value={side} onChange={setSide} items={[['bride', 'Bride’s family'], ['groom', 'Groom’s family']]} /></div>}
       {guest && <p className="mt-2 text-[0.8rem] text-ink-soft">Fill in the [brackets] below before copying. The wording itself is in Malay, for the guests.{!o.delivery?.links?.site && id === 'guest-rsvp' ? ' Add the invitation link in Delivery → “Invitation link (website / RSVP)” for the 🔗 line.' : ''}</p>}

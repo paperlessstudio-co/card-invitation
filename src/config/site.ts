@@ -143,15 +143,15 @@ export const site = {
       { label: 'Colour theme', text: 'Choose one of the colour themes shown for this design (birthday designs come in the colours shown). Other colours are only available as a Custom Design.' },
       { label: 'Song', text: 'For Animated Video Invitations, the music can be changed to a song of your choice, on every design.' },
     ],
-    note: 'Your chosen colour theme appears in your first draft · mention your song in the enquiry message.',
+    note: 'Your chosen colour theme appears in your first draft · write your song in the order form.',
   },
 
   /** Ordering steps shown on the homepage and How to Order page. */
   orderSteps: [
-    { title: 'Place your order', text: 'Choose a design and package, then fill in our order form. Pay by DuitNow QR and upload your receipt.' },
+    { title: 'Place your order', text: 'Choose a design and package, then fill in our order form. Pay by DuitNow QR, upload your receipt and save your order number.' },
     { title: 'Share your details', text: 'Your event details, wording and any special requests go in the same form. We start once your payment is verified.' },
-    { title: 'Get your design preview', text: 'We’ll prepare a draft based on your details for your approval.' },
-    { title: 'Confirm & receive', text: 'Once approved, we’ll send you your final design in high quality.' },
+    { title: 'Get your design preview', text: 'Your draft appears on Track Order, not in chat. Check it there within 3 days, then approve it or request changes.' },
+    { title: 'Confirm & receive', text: 'Once approved, your final design in high quality is ready to download from Track Order.' },
   ],
 
   /** Estimated completion time. */
@@ -171,15 +171,16 @@ export const site = {
     { title: 'Processing time', text: 'Estimated completion: 2–4 working days.' },
     { title: 'File storage & download', text: 'All files will be available for 7 days from the delivery date. Please download and save your videos and images within this period.' },
     { title: 'Design & revision', text: revisions },
-    { title: 'Digital delivery', text: 'All invitations will be delivered through Google Drive.' },
+    { title: 'Digital delivery', text: 'All invitations will be delivered through Google Drive. Your download link appears on Track Order.' },
     // Owner, 2026-12-23 (was 24 hours): reply within 3 days of the draft; no reply = approved, the final goes ahead.
-    { title: 'Final approval', text: 'A draft is provided for your approval before final delivery. Please double-check all details and reply within 3 days of receiving your draft to approve it or tell us what you’d like changed. If we don’t hear from you within 3 days, the draft is taken as approved and we will proceed with your final files. One approval; further changes may incur charges.' },
+    { title: 'Final approval', text: 'Your draft is placed on Track Order for your approval before final delivery; drafts are not sent by chat. Please double-check all details and reply on Track Order within 3 days of your draft appearing there, to approve it or tell us what you’d like changed. If we don’t hear from you within 3 days, the draft is taken as approved and we will proceed with your final files. One approval; further changes may incur charges.' },
     { title: 'Custom designs', text: 'Custom design pricing starts from RM25 and depends on your requirements. RSVP is not included in the custom starting price. Custom work begins after you approve the quotation and pay in full.' },
   ],
   termsImportant: [
     'Files may be removed from Google Drive after 7 days from the delivery date.',
     'Please download and save your videos and images within this period.',
-    'Please check your draft and reply within 3 days after we send it. No reply within 3 days means the draft is approved and we will prepare your final files.',
+    'Please save your order number and check Track Order often. Your draft and all updates appear there, not in chat.',
+    'Please check your draft and reply on Track Order within 3 days after it appears there. No reply within 3 days means the draft is approved and we will prepare your final files.',
     'paperless.co will not be responsible for lost files after the stated storage period.',
   ],
 } as const;

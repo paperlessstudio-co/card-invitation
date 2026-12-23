@@ -38,8 +38,8 @@ On the order page, **Card production** shows the card filled from the order form
 card and video. Lines marked **Missing** or **Check** need your eye (e.g. bin/binti, no contact numbers, only the
 groom's parents). Edit the text, **Save as new revision** (every version is kept), upload the customer's song if they
 chose one, then **Generate draft**. When it says *Ready to review*, open the card and video, then **Approve & send
-draft**: the draft appears on the customer's Track Order and is recorded as sent. Send them the Threads message
-yourself (Messages). After they approve, **Generate final** (no watermark) and **Approve final**.
+draft**: the draft appears on the customer's Track Order and is recorded as sent. The customer checks it there;
+no need to send it by chat. After they approve, **Generate final** (no watermark) and **Approve final**.
 The renderer is connected once on the AI Studio page (see docs/AI-STUDIO-PLAN.md → Connect the renderer).
 
 ### Approve or reject a payment
@@ -260,7 +260,7 @@ Tap an order to see everything:
 - **Delivery:** Google Drive and file links, the delivery date, and "save files by" (7 days later). Once you save
   it as Delivered, the links and the save-by date are on the customer's **Track Order** too, with a review form.
 - **Files:** upload drafts and final files. They are private.
-- **Message the customer:** pick a template, **Copy message**, paste it in Threads and send it yourself. Then
+- **Message the customer (optional;** customers follow everything on Track Order**):** pick a template, **Copy message**, paste it in Threads and send it yourself. Then
   tap **I sent it** to keep a record. The system never sends messages by itself.
 - **Edit details** fixes a name, phone or event detail. The change is written into the history.
 

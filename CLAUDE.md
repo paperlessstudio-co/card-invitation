@@ -496,6 +496,15 @@ stills from the video (parents card 22 s, couple names 30.5 s, date/time/venue 4
 * Templates draft-ready / updated-draft / revision-done / thank-you now point to Track Order (old texts in
   `PREVIOUS_DEFAULTS`). Tests in `scripts/e2e-orders.mjs` (set `SHOTS=dir` for screenshots).
 
+## Track Order is the only place for updates (owner, 2026-12-23)
+
+* Owner no longer chats drafts or updates to customers. Quotation, receipt upload, draft, changes, approval and final
+  files are all on Track Order; customers save their order number and keep checking it. Threads is only for questions
+  or problems (and pre-order enquiries). Never write "we'll send/message you your draft" in customer texts.
+* Texts: `site.ts` (steps, terms), Info.tsx (FAQ), OrderPage, SuccessPage (`success-track`), TrackPage (`track-intro`,
+  `track-reminder`), TrackExtras, templates (old wordings in `PREVIOUS_DEFAULTS`). The studio must upload the draft
+  before tapping Mark draft sent: the customer sees it nowhere else and the 3 days start then.
+
 ## Draft reply within 3 days (owner, 2026-12-23; was 24 hours)
 
 * Owner: 24 hours was too short, some customers missed it → **3 days** everywhere a draft reply is mentioned

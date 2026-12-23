@@ -166,7 +166,7 @@ export function ProductionCard({ ref_, onOrderChanged }: { ref_: string; onOrder
                 )}
                 {j.status === 'done' && !j.published_at && (
                   <button type="button" className="sm-btn sm-btn-primary mt-2" data-testid={j.mode === 'draft' ? 'approve-send-draft' : 'approve-final'} disabled={!!busy}
-                    onClick={() => window.confirm(j.mode === 'draft' ? 'Approve this draft? It appears on the customer’s Track Order and the draft is recorded as sent. Send them the Threads message yourself (Messages).' : 'Approve these final files? They become the order’s final files (no watermark).')
+                    onClick={() => window.confirm(j.mode === 'draft' ? 'Approve this draft? It appears on the customer’s Track Order and the draft is recorded as sent. The customer checks it there; no need to send it by chat.' : 'Approve these final files? They become the order’s final files (no watermark).')
                       && act({ action: 'publish', job: j.id }, j.mode === 'draft' ? 'Draft approved and shown on Track Order.' : 'Final files approved.', true)}>
                     {j.mode === 'draft' ? 'Approve & send draft' : 'Approve final'}</button>
                 )}

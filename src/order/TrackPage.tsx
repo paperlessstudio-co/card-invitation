@@ -56,6 +56,7 @@ export default function TrackPage() {
       {!view ? (
         <form onSubmit={find} noValidate className="mt-2">
           <p className="mt-4 text-ink-soft">Enter your order number and the phone number you used when ordering.</p>
+          <p className="mt-4 border border-line bg-ivory px-4 py-3 text-[0.92rem]" data-testid="track-intro">Everything about your order is on this page: payment, your draft, changes and final files. We don’t send drafts by chat, so please keep your order number and check back here often.</p>
           <Field id="t-ref" label="Order number" required placeholder="PS-XXXXXX" value={ref} onChange={(v) => setRef(v.toUpperCase())} error={errors.ref} />
           <Field id="t-phone" label="Phone number" required type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={setPhone} error={errors.phone} />
           {msg && <Alert>{msg}</Alert>}
@@ -64,7 +65,7 @@ export default function TrackPage() {
       ) : (
         <Result view={view} phone={phone} onChange={setView} onBack={() => { setView(null); setMsg(''); }} />
       )}
-      <p className="mt-10 text-[0.9rem] text-ink-soft">Need help? Message us on Threads <a href={site.ordering.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{site.ordering.handle}</a> with your order number.</p>
+      <p className="mt-10 text-[0.9rem] text-ink-soft">Something not right, or a question we haven’t answered here? Message us on Threads <a href={site.ordering.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{site.ordering.handle}</a> with your order number.</p>
     </div>
   );
 }
@@ -129,7 +130,7 @@ function Result({ view: v, phone, onChange, onBack }: { view: View; phone: strin
           <p className="eyebrow !text-[0.62rem]">Payment confirmed</p>
           <h2 id="rc-title" className="mt-1 font-serif text-[1.7rem] leading-tight">Your receipt is ready</h2>
           <p className="mt-2 text-[0.94rem] text-ink-soft">Download your official receipt{v.documents.receiptNo ? ` (${v.documents.receiptNo})` : ''} as a PDF and keep it for your records.</p>
-          <p className="mt-1 text-[0.84rem] text-ink-soft">Can’t open it? Message us on Threads {site.ordering.handle} and we’ll send it to you.</p>
+          <p className="mt-1 text-[0.84rem] text-ink-soft">Can’t open it? Message us on Threads {site.ordering.handle} with your order number.</p>
           <button type="button" onClick={() => download('receipt')} disabled={!!getting} className="btn btn-solid mt-4 w-full" data-testid="download-receipt">{getting === 'receipt' ? 'Preparing…' : 'Download receipt (PDF)'}</button>
         </section>
       )}
@@ -150,8 +151,8 @@ function Result({ view: v, phone, onChange, onBack }: { view: View; phone: strin
         </section>
       )}
 
-      {v.draft && <DraftSection<View> d={v.draft} orderRef={v.ref} phone={phone} onChange={(x) => { onChange(x); setDone(x.approved ? 'Thank you for approving your draft! We’re preparing your final files.' : 'Thank you! We’ve received your changes and will send you an updated draft.'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
-      {!v.draft && v.approved && !v.delivery && !cancelled && <p className="mt-6 border border-line bg-white px-4 py-3 text-[0.94rem]" data-testid="approved-note">You approved your design. We’re preparing your final files.</p>}
+      {v.draft && <DraftSection<View> d={v.draft} orderRef={v.ref} phone={phone} onChange={(x) => { onChange(x); setDone(x.approved ? 'Thank you for approving your draft! We’re preparing your final files. They will appear on this page.' : 'Thank you! We’ve received your changes. Your updated draft will appear on this page, so please check back here.'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
+      {!v.draft && v.approved && !v.delivery && !cancelled && <p className="mt-6 border border-line bg-white px-4 py-3 text-[0.94rem]" data-testid="approved-note">You approved your design. We’re preparing your final files. They will appear on this page.</p>}
       {v.items && v.items.length > 0 && <ItemsSection items={v.items} />}
       {v.delivery && <DeliverySection d={v.delivery} />}
       {v.review && <ReviewSection<View> r={v.review} orderRef={v.ref} phone={phone} firstName={v.firstName ?? ''} onChange={onChange} />}
@@ -162,8 +163,8 @@ function Result({ view: v, phone, onChange, onBack }: { view: View; phone: strin
 
       {v.canUpload && v.amountDue != null && (
         <>
-          {v.payment === 'Payment Issue' && <Alert>There was a problem with your payment. Please check our message on Threads, then upload a new receipt here.</Alert>}
-          {v.payment === 'Awaiting Payment' && v.type === 'catalogue' && <p className="mt-6 text-ink-soft">We haven’t received your payment receipt yet. Upload it here, or send it to us on Threads {site.ordering.handle} with your order number.</p>}
+          {v.payment === 'Payment Issue' && <Alert>We couldn’t verify your payment. Please check the amount below and upload a clear receipt here. Not sure what’s wrong? Message us on Threads {site.ordering.handle} with your order number.</Alert>}
+          {v.payment === 'Awaiting Payment' && v.type === 'catalogue' && <p className="mt-6 text-ink-soft">We haven’t received your payment receipt yet. Please upload it here so we can start on your order.</p>}
           <PaymentBox amount={v.amountDue} orderRef={v.ref} />
           <section className="mt-8" aria-labelledby="r-title">
             <h2 id="r-title" className="font-serif text-[1.7rem]">Upload payment receipt</h2>
@@ -174,6 +175,8 @@ function Result({ view: v, phone, onChange, onBack }: { view: View; phone: strin
         </>
       )}
       {err && <Alert>{err}</Alert>}
+
+      {!cancelled && !v.draft && !v.delivery && <p className="mt-6 border border-line bg-ivory px-4 py-3 text-[0.92rem]" data-testid="track-reminder">Your draft and every update appear on this page, not in chat. Please keep your order number and check back here often. Once a draft is up, you have 3 days to reply.</p>}
 
       <section className="mt-8" aria-labelledby="tl-title">
         <h2 id="tl-title" className="font-serif text-[1.7rem]">Progress</h2>

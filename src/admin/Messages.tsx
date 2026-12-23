@@ -19,7 +19,7 @@ function Editor({ data, onSaved }: { data: { templates: Template[]; defaults: Te
   const save = async () => { const r = await send<typeof data>('/api/admin/templates', { templates: list.map(({ id, text }) => ({ id, text })) }, 'Templates saved ✓'); if (r) onSaved(r); };
   return (
     <>
-      <PageHead title="Message Templates" sub="These are copied from each order page, filled in with the customer’s details. Paste them in Threads and send them yourself; nothing is sent automatically."
+      <PageHead title="Message Templates" sub="Optional: customers follow their order on Track Order. These are copied from each order page, filled in with the customer’s details. Paste them in Threads and send them yourself; nothing is sent automatically."
         actions={<button type="button" className="sm-btn sm-btn-primary" disabled={!dirty} onClick={save}>Save templates</button>} />
       <p className="mb-4 rounded-xl bg-ivory p-3 text-[0.82rem] text-ink-soft">Words in {'{braces}'} are filled in for you: {PLACEHOLDERS}.<br />Guest wording also has: {GUEST_PLACEHOLDERS}. Words in [square brackets] are for you to fill in on the order page before copying.</p>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

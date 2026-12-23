@@ -10,7 +10,7 @@ import type { OrderRow } from './types';
 const GROUPS: { id: string; title: string; hint: string; stages: string[] }[] = [
   { id: 'final', title: 'Final files to prepare', hint: 'The customer approved the draft. Upload the final files (no watermark) on the order: Files → + Final.', stages: ['Customer Approved Draft'] },
   { id: 'link', title: 'Add the Google Drive link', hint: 'Final files are ready. Upload them to a Google Drive folder named after the order number, share it as “Anyone with the link → Viewer”, paste the link here.', stages: ['Final Files Generated', 'Final Files Ready'] },
-  { id: 'deliver', title: 'Link added: deliver', hint: 'Send the link on Threads (Message the customer → template), then mark it Delivered.', stages: ['Google Drive Link Added'] },
+  { id: 'deliver', title: 'Link added: deliver', hint: 'Mark it Delivered: the link then appears on the customer’s Track Order. No need to send it by chat.', stages: ['Google Drive Link Added'] },
   { id: 'done', title: 'Delivered', hint: 'Delete the Drive files after the save-by date (it is on My Checklist that day).', stages: ['Delivered / Completed'] },
 ];
 

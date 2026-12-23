@@ -29,27 +29,28 @@ export default function SuccessPage() {
         <p className="text-[0.78rem] uppercase tracking-[0.18em] text-ink-soft">Your order number</p>
         <p className="mt-2 font-serif text-[2.6rem] leading-none tracking-wide" data-testid="success-ref">{last.ref}</p>
         <CopyButton text={last.ref} label="Copy order number" className="mt-4" />
-        <p className="mt-4 text-[0.88rem] text-ink-soft">Save this number. You’ll need it with your phone number to track your order.</p>
+        <p className="mt-4 text-[0.88rem] text-ink-soft"><strong className="font-medium text-ink">Please save this number.</strong> You’ll need it with your phone number to follow your order on Track Order.</p>
       </div>
       <div className="mx-auto mt-8 max-w-[480px] space-y-3 text-left text-[0.98rem] leading-relaxed">
         {custom ? (
           <>
-            <p>We’ve received your custom design request. We’ll review it and send your <strong className="font-medium">quotation</strong>, usually within 1–2 working days.</p>
-            <p>When it’s ready, open <strong className="font-medium">Track Order</strong> to see the price and approve it. You only pay after you approve. The quotation is valid for {site.pricing.custom.quoteValidDays} days.</p>
+            <p>We’ve received your custom design request. We’ll review it and put your <strong className="font-medium">quotation</strong> on Track Order, usually within 1–2 working days.</p>
+            <p>Check <strong className="font-medium">Track Order</strong> to see the price and approve it. You only pay after you approve. The quotation is valid for {site.pricing.custom.quoteValidDays} days.</p>
           </>
         ) : last.payment === 'Awaiting Payment' ? (
           <>
             <p>We’ve received your order.</p>
-            <p><strong className="font-medium">Please send your payment receipt to us on Threads <a href={site.ordering.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{site.ordering.handle}</a> with your order number {last.ref}.</strong> You can also upload it on Track Order.</p>
+            <p><strong className="font-medium">Please upload your payment receipt on Track Order with your order number {last.ref}.</strong></p>
             <p>We start your invitation after your payment is verified; it’s usually ready in {site.processingTime}.</p>
           </>
         ) : (
           <>
             <p>We’ve received your order and payment receipt. Your payment status is <strong className="font-medium">Pending Verification</strong> until we check it.</p>
-            <p>Once your payment is confirmed, your invitation is usually ready in {site.processingTime}. We’ll contact you if anything else is needed.</p>
+            <p>Once your payment is confirmed, your invitation is usually ready in {site.processingTime}.</p>
           </>
         )}
-        <p>Questions? Message us on Threads <a href={site.ordering.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{site.ordering.handle}</a> with your order number.</p>
+        <p data-testid="success-track"><strong className="font-medium">Everything happens on Track Order:</strong> {custom ? 'your quotation, ' : ''}your draft, changes, approval and final files. We don’t send drafts by chat, so please check Track Order often. Once your draft is up, you have 3 days to reply.</p>
+        <p>Something not right? Message us on Threads <a href={site.ordering.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{site.ordering.handle}</a> with your order number.</p>
       </div>
       <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
         <Link to={track} className="btn btn-solid w-full sm:w-auto">Track your order</Link>

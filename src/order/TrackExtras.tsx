@@ -34,7 +34,7 @@ export function DraftSection<V>({ d, orderRef, phone, onChange }: { d: DraftView
     <section className="mt-6 border border-ink bg-white p-5" aria-labelledby="dr-title" data-testid="draft-section">
       <p className="eyebrow !text-[0.62rem]">Draft ready</p>
       <h2 id="dr-title" className="mt-1 font-serif text-[1.9rem] leading-tight">Please check your draft</h2>
-      <p className="mt-2 text-[0.94rem] text-ink-soft">Check every detail: names, date, time and venue. You have 3 days to approve it or request minor changes.</p>
+      <p className="mt-2 text-[0.94rem] text-ink-soft">Check every detail: names, date, time and venue. You have 3 days to approve it or request minor changes, using the buttons below.</p>
       {d.files.length > 0 ? (
         <div className="mt-4 grid gap-3">
           {d.files.map((f, i) => (
@@ -47,7 +47,7 @@ export function DraftSection<V>({ d, orderRef, phone, onChange }: { d: DraftView
             </figure>
           ))}
         </div>
-      ) : <p className="mt-4 border border-line bg-ivory px-4 py-3 text-[0.94rem]">We’ve sent your draft to you on Threads {site.ordering.handle}.</p>}
+      ) : <p className="mt-4 border border-line bg-ivory px-4 py-3 text-[0.94rem]">Your draft is being added to this page. Please check back shortly. Still can’t see it? Message us on Threads {site.ordering.handle} with your order number.</p>}
       <p className={cx('mt-4 text-[0.9rem]', late ? 'text-[#a5552f]' : 'text-ink-soft')}>
         Please reply by <strong className="font-medium text-ink">{niceTime(d.replyBy)}</strong>. If we don’t hear from you within 3 days, we’ll take the draft as approved and prepare your final files.
       </p>
@@ -88,7 +88,7 @@ export function DeliverySection({ d }: { d: DeliveryView }) {
         <div className="mt-4 grid gap-2">
           {d.links.map((l, i) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className={cx('btn w-full', i === 0 ? 'btn-solid' : 'btn-outline')}>{l.label}</a>)}
         </div>
-      ) : <p className="mt-3 text-[0.94rem]">We’ve sent your files to you on Threads {site.ordering.handle}.</p>}
+      ) : <p className="mt-3 text-[0.94rem]">Your download link is being added to this page. Please check back shortly. Still can’t see it? Message us on Threads {site.ordering.handle} with your order number.</p>}
       {d.downloadBy && (
         <p className={cx('mt-4 text-[0.92rem]', d.past ? 'text-[#a5552f]' : 'text-ink-soft')}>
           {d.past ? <>The download period ended on <strong className="font-medium">{niceDate(d.downloadBy)}</strong>. If the files are gone, message us on Threads.</>

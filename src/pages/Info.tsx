@@ -62,19 +62,20 @@ export function HowToOrder() {
   useSeo({ title: 'How to order', description: `How to order a digital invitation from ${site.name}: choose a design, pick a package, share your details, approve your preview and receive your final Digital E-Card or Animated Video Invitation.`, path: '/how-to-order' });
   const faqs = [
     ['How do I pay?', 'Place your order with the Order Now form. At the end you’ll see the exact amount and our DuitNow QR code: scan it with your banking or e-wallet app, pay, then upload your receipt. Your order is confirmed once we verify the payment. Full payment is required before the design process begins.'],
-    ['How do I track my order?', 'Open Track Order (link at the bottom of every page) and enter your order number (PS-XXXXXX) and the phone number you used.'],
+    ['How do I track my order?', 'Open Track Order (link at the bottom of every page) and enter your order number (PS-XXXXXX) and the phone number you used. Please save your order number and check back often: your draft, changes, approval and final files are all there.'],
+    ['Will you send my draft by chat?', 'No. Your draft and every update appear on Track Order, and you approve or ask for changes there too. If something isn’t right or you’re stuck, message us on Threads with your order number.'],
     ['What do I need to send?', 'The order form asks for everything: design, package, colour theme and your event details. See “What to prepare” above to have it ready.'],
-    ['How much is a custom design?', `Custom designs start from ${money(customPricing.packages.image)} (Digital E-Card), ${money(customPricing.packages.video)} (Animated Video Invitation) or ${money(customPricing.packages['video-image'])} (Digital Invitation Bundle). ${site.pricing.custom.rsvpNote} RSVP can be added for +${money(rsvpAddon.price)}. Send a free request and we reply with a quotation; you pay only after you approve it.`],
+    ['How much is a custom design?', `Custom designs start from ${money(customPricing.packages.image)} (Digital E-Card), ${money(customPricing.packages.video)} (Animated Video Invitation) or ${money(customPricing.packages['video-image'])} (Digital Invitation Bundle). ${site.pricing.custom.rsvpNote} RSVP can be added for +${money(rsvpAddon.price)}. Send a free request and your quotation appears on Track Order; you pay only after you approve it.`],
     ['How long does it take?', `Estimated completion is ${site.processingTime}.`],
     ['Can I change the wording or language?', 'Yes. Designs can be written in Bahasa Melayu, English or a mix of both, and the wording is fully customisable.'],
-    ['How long do I have to check my draft?', 'You have 3 days after we send your draft to check every detail, then approve it or tell us what you’d like changed. If we don’t hear from you within 3 days, the draft is taken as approved and we prepare your final files.'],
+    ['How long do I have to check my draft?', 'You have 3 days from when your draft appears on Track Order to check every detail, then tap Approve draft or Request changes there. If we don’t hear from you within 3 days, the draft is taken as approved and we prepare your final files.'],
     ['How many revisions are included?', site.revisions],
-    ['How will I receive my files?', 'All invitations are delivered through Google Drive as high-quality image (JPG/PNG) and MP4 video files. Files are available for 7 days from the delivery date, so please download and save them within this period.'],
+    ['How will I receive my files?', 'Your download link appears on Track Order. Files are kept on Google Drive as high-quality image (JPG/PNG) and MP4 video files. Files are available for 7 days from the delivery date, so please download and save them within this period.'],
     ['Are the names on the designs real?', 'No — the names, dates and venues on our designs are sample details. Yours will be personalised with your own.'],
   ];
   return (
     <>
-      <PageHead eyebrow="How to order" title={<>From browsing to <em>sending</em>, in four steps.</>} intro="Order online in a few minutes, or message us on Threads first. Either way, you talk to a real person from your order to your final files." />
+      <PageHead eyebrow="How to order" title={<>From browsing to <em>sending</em>, in four steps.</>} intro="Order online in a few minutes, then follow everything on Track Order: your draft, changes and final files. Need help? Message us on Threads." />
       <section className="container-x"><Steps /></section>
       <section className="bg-ivory py-24 mt-24">
         <div className="container-x">
@@ -131,7 +132,7 @@ export function CustomDesign() {
           </Reveal>
           <Reveal className="mt-8 border-l-2 border-rose pl-5 text-ink-soft">Have a design reference? Feel free to share it with us. We also welcome personalised design requests.</Reveal>
           <Reveal className="mt-9 flex flex-col gap-3 sm:flex-row"><Link to={customOrderLink()} className="btn btn-solid w-full sm:w-auto">Request Custom Design</Link><OrderButton title="Ask about a custom design" message={customMessage()} className="btn btn-outline w-full sm:w-auto"><Icon.threads />Ask on Threads</OrderButton></Reveal>
-          <p className="mt-4 text-[0.82rem] text-ink-soft">The request is free. We send you a quotation (valid {site.pricing.custom.quoteValidDays} days); after you approve it you pay by DuitNow QR, and work starts once your payment is verified. Estimated completion: {site.processingTime} after your details are confirmed and payment is verified. Prefer to talk first? Ask on Threads ({site.ordering.handle}).</p>
+          <p className="mt-4 text-[0.82rem] text-ink-soft">The request is free. Your quotation appears on Track Order (valid {site.pricing.custom.quoteValidDays} days); after you approve it you pay by DuitNow QR, and work starts once your payment is verified. Estimated completion: {site.processingTime} after your details are confirmed and payment is verified. Prefer to talk first? Ask on Threads ({site.ordering.handle}).</p>
         </div>
       </section>
     </>
@@ -139,12 +140,12 @@ export function CustomDesign() {
 }
 
 export function Contact() {
-  useSeo({ title: 'Contact', description: `Contact ${site.name} on Threads to order a digital invitation or request a custom design.`, path: '/contact' });
+  useSeo({ title: 'Contact', description: `Contact ${site.name} on Threads for questions about our digital invitations, or track your order online.`, path: '/contact' });
   const { contact, social } = site;
   const art = pick('E04', 'W01', 'E03');
   return (
     <>
-      <PageHead eyebrow="Contact" title={<>Let’s make something <em>lovely</em>.</>} intro="The quickest way to reach us is a direct message on Threads. Tell us the design code you love, or simply say hello." />
+      <PageHead eyebrow="Contact" title={<>Let’s make something <em>lovely</em>.</>} intro="Already ordered? Your draft and every update are on Track Order. For questions, or if something isn’t right, message us on Threads with your order number." />
       <section className="container-x grid gap-14 md:grid-cols-12">
         <div className="md:col-span-6 space-y-px bg-line">
           <a href={site.ordering.url} target="_blank" rel="noopener" className="group flex items-center justify-between bg-paper py-8 pr-2">

@@ -264,7 +264,7 @@ export function validateOrder(o: OrderInput, today: string, part?: OrderPart): R
     if (o.you.name.length < 2) e['you.name'] = 'Please enter your full name.';
     if (!normalisePhone(o.you.phone)) e['you.phone'] = 'Please enter a Malaysian mobile number, e.g. 012-345 6789.';
     if (o.you.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.you.email)) e['you.email'] = 'This email address doesn’t look right.';
-    if (!o.you.threads) e['you.threads'] = 'Please enter your Threads username, so we can message you about your order.';
+    if (!o.you.threads) e['you.threads'] = 'Please enter your Threads username, so we can reach you if there’s a problem with your order.';
     else if (!isThreadsName(normaliseThreads(o.you.threads))) e['you.threads'] = 'Please enter your Threads username, e.g. @yourname (letters, numbers, . and _ only).';
   }
   if (all || part === 'design') {

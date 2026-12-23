@@ -192,7 +192,7 @@ function FinalCall() {
 }
 
 export default function Home() {
-  useSeo({ description: `${site.name} — curated digital wedding, engagement, birthday, aqiqah and baby invitations. Digital E-Cards and Animated Video Invitations, personalised and ordered by message.`, path: '/' });
+  useSeo({ description: `${site.name} — curated digital wedding, engagement, birthday, aqiqah and baby invitations. Digital E-Cards and Animated Video Invitations, personalised and ordered online.`, path: '/' });
   return (
     <div className="bg-lux-ivory font-body text-espresso">
       <Hero />

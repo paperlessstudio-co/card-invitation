@@ -262,13 +262,13 @@ export default function OrderPage() {
             {cur === 'receipt' && s.draft && (
               <>
                 <p className="mt-6 text-ink-soft">Upload the receipt or screenshot of your <strong className="font-medium text-ink">RM{s.draft.total}</strong> payment for order <strong className="font-medium text-ink">{s.draft.ref}</strong>.</p>
-                <p className="mt-2 text-[0.92rem] text-ink-soft">Can’t upload your receipt? You can still submit your order, then send the receipt to us on Threads <strong className="font-medium text-ink">{site.ordering.handle}</strong> with your order number.</p>
+                <p className="mt-2 text-[0.92rem] text-ink-soft">Can’t upload your receipt now? You can still submit your order, then upload the receipt on <strong className="font-medium text-ink">Track Order</strong> with your order number.</p>
                 <div className="mt-5" data-error={errors.receipt ? 'true' : undefined} tabIndex={-1}>
                   <Uploader kind="receipt" label="Tap to choose your receipt" items={s.receipt ? [s.receipt] : []} onAdd={(f) => addFiles('receipt', f)} onRemove={(k) => removeFile('receipt', k)} error={errors.receipt || upErr.receipt} />
                 </div>
                 <Note>{s.receipt?.id
                   ? <>Your payment status will be <strong className="font-medium text-ink">Pending Verification</strong> until we check it. Uploading a receipt doesn’t confirm the payment by itself.</>
-                  : <>Without a receipt here, please send it to us on Threads with your order number. We start your invitation after your payment is verified.</>}</Note>
+                  : <>Without a receipt here, please upload it later on Track Order with your order number. We start your invitation after your payment is verified.</>}</Note>
               </>
             )}
             {s.reviewed && stepN < reviewN && (
@@ -319,7 +319,7 @@ function StepYou({ s, field }: { s: State; field: FieldFn }) {
       <Field label="Full name" required autoComplete="name" {...field('you', 'name')} />
       <Field label="Contact number" required type="tel" inputMode="tel" autoComplete="tel" placeholder="012-345 6789" help="You’ll use this with your order number to track your order." {...field('you', 'phone')} />
       <Field label="Email address" type="email" inputMode="email" autoComplete="email" {...field('you', 'email')} />
-      <Field label="Threads username" required placeholder="@yourname" help="We’ll message you on Threads about your order (drafts, changes and delivery). You can also paste your profile link." {...field('you', 'threads')} />
+      <Field label="Threads username" required placeholder="@yourname" help="Only used if we need to reach you about a problem. Your draft, changes and final files are all on Track Order. You can also paste your profile link." {...field('you', 'threads')} />
       <p className="mt-6 text-[0.84rem] text-ink-soft">Privacy: your details, pictures and receipt are kept privately and used only to make and deliver your invitation.</p>
     </>
   );
@@ -447,7 +447,7 @@ function StepDesign({ s, set, errors, field, addFiles, removeFile, upErr }: {
 
       {o.type === 'custom' && (
         <>
-          <Note>Custom invitations start from <strong className="font-medium text-ink">{money(customPricing.from)}</strong>. <strong className="font-medium text-ink">{site.pricing.custom.rsvpNote}</strong> We send you a quotation first; you pay only after you approve it.</Note>
+          <Note>Custom invitations start from <strong className="font-medium text-ink">{money(customPricing.from)}</strong>. <strong className="font-medium text-ink">{site.pricing.custom.rsvpNote}</strong> Your quotation appears on Track Order first; you pay only after you approve it.</Note>
           <Field label="Describe the design you’d like" required area rows={5} placeholder="e.g. a soft garden arch with roses, our photo in the middle…" {...field('custom', 'desc')} />
           <Field label="Preferred theme" placeholder="e.g. garden, songket, fairytale" {...field('custom', 'theme')} />
           <Field label="Colour palette" placeholder="e.g. sage green, ivory and gold" {...field('custom', 'palette')} />
@@ -665,7 +665,7 @@ function StepReview({ s, d, goto, setTerms, error }: { s: State; d?: Design; got
         )}
         <p className="mt-3 flex items-baseline justify-between gap-4 border-t border-line pt-3"><span>{custom ? 'Price' : 'Total to pay'}</span>
           <span className={cx('font-serif leading-none', custom ? 'text-[1.8rem]' : 'text-[2.6rem]')} data-testid="review-total">{custom ? 'Quotation Pending' : money(draft.total)}</span></p>
-        {custom && <p className="mt-2 text-[0.86rem] text-ink-soft">Starting from {money(draft.total)} for what you chose. We’ll send your quotation; you pay only after you approve it.</p>}
+        {custom && <p className="mt-2 text-[0.86rem] text-ink-soft">Starting from {money(draft.total)} for what you chose. Your quotation will be on Track Order; you pay only after you approve it.</p>}
         <p className="mt-2 text-[0.84rem] text-ink-soft">Order number <strong className="font-medium text-ink">{draft.ref}</strong> (saved as a draft until you submit)</p>
       </div>
 

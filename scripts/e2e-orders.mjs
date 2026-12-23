@@ -129,7 +129,7 @@ try {
   const leaked = ['name', 'phone', 'email', 'venue', 'event', 'notes', 'files'].filter((k) => k in pub);
   ok(leaked.length === 0 && !JSON.stringify(pub).includes('Dewan Seri'), 'tracking shows no private details');
 
-  /* ---------- order without a receipt: sent on Threads or uploaded later on Track Order ---------- */
+  /* ---------- order without a receipt: uploaded later on Track Order ---------- */
   console.log('Submit without receipt');
   await page.goto(BASE + '/order?code=W01&package=image', { waitUntil: 'networkidle' });
   await page.fill('#o-you-name', 'Nurul Later'); await page.fill('#o-you-phone', '0172223333'); await page.fill('#o-you-threads', '@nurul.later');
@@ -145,7 +145,8 @@ try {
   await page.getByRole('button', { name: 'Submit without receipt' }).click();
   await page.waitForURL('**/order/success');
   const lref = (await page.getByTestId('success-ref').textContent()).trim();
-  ok(await page.getByText('Please send your payment receipt to us on Threads').isVisible(), `order ${lref} submitted without a receipt: asked to send it on Threads`);
+  ok(await page.getByText('Please upload your payment receipt on Track Order').isVisible(), `order ${lref} submitted without a receipt: asked to upload it on Track Order`);
+  ok(/We don’t send drafts by chat/.test(await page.getByTestId('success-track').innerText()), 'the order page says drafts are on Track Order, not in chat');
   await page.getByRole('link', { name: 'Track your order' }).click();
   await page.waitForURL('**/order/track**');
   await page.getByRole('button', { name: 'Track order' }).click();
@@ -325,6 +326,10 @@ try {
   const OLD_DRAFT = 'Hi {firstName}! Your draft for order {ref} is ready. Please check every detail (names, date, time, venue) and let us know if it’s approved or what you’d like changed. You have {revisionsLeft} minor revision(s) included.';
   await post('/api/admin/templates', { templates: [{ id: 'draft-ready', text: OLD_DRAFT }] });
   ok((await tplText()).includes('reply within 3 days'), 'an unchanged saved copy of the old draft message shows the new wording');
+  // Drafts and updates are on Track Order only (owner, 2026-12-23): the wording saved before that follows the new one.
+  await post('/api/admin/templates', { templates: [{ id: 'received', text: 'Hi {firstName}! Thank you for your order {ref} ({design} · {package}). We’ve received your receipt and will verify the payment shortly. Track your order anytime: {track}' }] });
+  const tpls = (await page.evaluate(async () => (await fetch('/api/admin/templates')).json())).templates;
+  ok(/not in chat/.test(tpls.find((t) => t.id === 'received').text) && /on Track Order by \{draftDue\}/.test(tpls.find((t) => t.id === 'payment-confirmed').text), 'messages send customers to Track Order for drafts and updates');
   await post('/api/admin/templates', { templates: [{ id: 'draft-ready', text: 'My own draft wording {ref}' }] });
   ok((await tplText()) === 'My own draft wording {ref}', 'the studio’s own edited wording is kept');
   await post('/api/admin/templates', { templates: [{ id: 'draft-ready', text: 'Sila balas dalam 24 jam / within 24 hours {ref}' }] });
