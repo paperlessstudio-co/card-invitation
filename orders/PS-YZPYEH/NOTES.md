@@ -1,0 +1,41 @@
+# PS-YZPYEH · E02 Engagement Mocha Ivory Arch · Teal Green, Cream & Purple
+
+Animated Video Invitation only (no card). Tunang / Engagement. Needed by 26 Dec 2026.
+
+| Stage | File |
+|---|---|
+| Draft (watermarked "PREVIEW • paperlessstudio.co") | `draft/DRAFT_PS-YZPYEH_Video.mp4` |
+| Final (after approval, no watermark) | `final/PS-YZPYEH_Video_FINAL.mp4` (not made yet) |
+
+1080×1920, 30 fps, 50 s, with the E02 design's own music (from its catalogue preview), faded out at the end.
+
+## Running order (follows the E02 video)
+0:00 teal leather gatefold with gold seal "A&F", *Majlis Pertunangan*, Aina & Firdaus, 10 · 01 · 2027 →
+0:05 gatefold opens → 0:07 Simpan Tarikh cover (names, Ahad 10 Januari 2027, An-Naba' 78:8) →
+0:15 invitation wording → 0:23 January 2027 calendar (10 circled), time and venue →
+0:31 the customer's doa → 0:39 monogram, "Kehadiran dan doa restu anda amat bermakna buat kami" →
+0:44 gatefold closes → 0:45 *Terima Kasih*, "Jumpa anda pada 10 · 01 · 2027".
+
+## Colours
+Same E02 artwork with only its colours changed: chocolate leather → deep teal green, terracotta and blush roses → purple / lilac,
+ivory arch and white blooms kept cream. Text in deep teal and plum; thin champagne-gold lines and seal kept.
+
+## Please confirm with the customer
+1. **Date:** 10 January 2027 is a **Sunday (Ahad)**. The video says *Ahad · 10 Januari 2027*.
+2. **Language:** the E02 sample is in English, but the doa was given in Malay, so all the headings are in Malay
+   (Simpan Tarikh, Majlis Pertunangan, Tandakan Tarikh, Masa, Tempat, Doa Buat Mereka, Terima Kasih).
+3. **Name order:** bride first, as in the order form: **Aina & Firdaus**, monogram **A&F**.
+4. **No hosts/parents** were given, so the wording page reads *"Dengan penuh kesyukuran ke hadrat Ilahi, kami dengan hormatnya
+   menjemput Dato' | Datin | Tuan | Puan | Encik | Cik ke majlis pertunangan Nur Aina Adlina & Muhammad Nor Firdaus"*.
+   Parents' names can be added if the customer wants them.
+5. **Time** written as *2.00 petang – 4.30 petang* (given as 2:00 PM - 4:30 PM).
+6. **Venue** written as *Arca Homestay, Kulim Hi-Tech* (given as "Kulim Hi-tech").
+7. **Doa** used word for word as given.
+8. **Verse** on the cover: *"Dan Kami ciptakan kamu berpasang-pasangan." Surah An-Naba' 78:8* (the Malay of the E02 sample's verse).
+
+## Source
+`source/`: `video.html` (the animation), `render.mjs` (Playwright + ffmpeg), `clean_arch.py` (removes the sample text from the
+website's E02 still), `recolour.py` (Mocha & Ivory → teal/cream/purple), `plates/` (artwork), `work/music.m4a`.
+
+    node source/render.mjs draft "draft/DRAFT_PS-YZPYEH_Video.mp4"
+    node source/render.mjs final "final/PS-YZPYEH_Video_FINAL.mp4"
