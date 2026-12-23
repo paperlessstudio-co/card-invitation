@@ -38,11 +38,11 @@ export function DraftSection<V>({ d, orderRef, phone, onChange }: { d: DraftView
       {d.files.length > 0 ? (
         <div className="mt-4 grid gap-3">
           {d.files.map((f, i) => (
-            <figure key={f.url} className="relative overflow-hidden border border-line bg-ivory" onContextMenu={(e) => e.preventDefault()}>
+            <figure key={f.url} className="draft-figure relative overflow-hidden border border-line bg-ivory" onContextMenu={(e) => e.preventDefault()}>
               {f.mime.startsWith('image/') ? <img src={f.url} alt={`Draft ${i + 1}`} className="block w-full select-none" draggable={false} style={{ WebkitTouchCallout: 'none' }} />
                 : f.mime === 'video/mp4' ? <video src={f.url} controls playsInline preload="metadata" controlsList="nodownload" className="block w-full" />
                 : <a href={f.url} target="_blank" rel="noopener" className="block p-5 underline underline-offset-4">Open the draft (PDF)</a>}
-              {f.mime !== 'application/pdf' && <span aria-hidden className="draft-mark">DRAFT · {site.ordering.handle.replace(/^@/, '')}</span>}
+              {f.mime !== 'application/pdf' && <span aria-hidden className="draft-mark">Draft<br />{site.ordering.handle.replace(/^@/, '')}</span>}
               {i === 0 && d.files.length > 1 && <figcaption className="absolute left-2 top-2 bg-ink px-2 py-0.5 text-[0.7rem] uppercase tracking-[0.12em] text-paper">Latest</figcaption>}
             </figure>
           ))}

@@ -145,10 +145,12 @@
 /* No "Save image" on long-press (iPhone) for watermarked pictures. */
 :has(> .wm) img, :has(> .wm) video { -webkit-touch-callout: none; }
 /* "DRAFT" across a customer's draft on Track Order (on screen only; the studio's file is unchanged). */
+/* Sized by the draft itself (cqw), so the whole mark always fits, also on phones. */
+.draft-figure { container-type: inline-size; }
 .draft-mark {
   position: absolute; left: 50%; top: 50%; z-index: 5; transform: translate(-50%, -50%) rotate(-28deg);
   pointer-events: none; user-select: none; -webkit-user-select: none; white-space: nowrap;
-  font-family: var(--font-sans); font-weight: 600; font-size: clamp(18px, 7vw, 34px); letter-spacing: .2em;
+  font-family: var(--font-sans); font-weight: 600; font-size: 18px; font-size: min(6.4cqw, 34px); line-height: 1.35; letter-spacing: .14em; text-align: center;
   color: rgba(255, 255, 255, .55); text-shadow: 0 0 6px rgba(40, 28, 20, .45); text-transform: uppercase;
 }
 

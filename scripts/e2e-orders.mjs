@@ -480,6 +480,7 @@ try {
   const dimg = xp.getByTestId('draft-section').locator('img').first();
   ok(await dimg.evaluate((el) => el.complete ? el.naturalWidth > 0 : new Promise((r) => { el.onload = () => r(el.naturalWidth > 0); el.onerror = () => r(false); })), 'the draft picture loads');
   ok(await xp.locator('.draft-mark').first().isVisible(), 'with a DRAFT mark over it');
+  ok(await xp.locator('.draft-mark').first().evaluate((e) => { const m = e.getBoundingClientRect(), f = e.parentElement.getBoundingClientRect(); return m.left >= f.left && m.right <= f.right; }), 'the whole DRAFT mark fits inside the draft');
   if (process.env.SHOTS) await xp.getByTestId('draft-section').screenshot({ path: process.env.SHOTS + '/track-draft.png' });
   const dsrc = await dimg.getAttribute('src');
   ok((await fetch(BASE + dsrc.replace(/\/[\w-]+$/, '/' + 'x'.repeat(43)))).status === 410, 'a changed draft link is refused');
