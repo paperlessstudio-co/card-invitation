@@ -1,0 +1,210 @@
+@import 'tailwindcss';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource-variable/jost';
+@import '@fontsource/pinyon-script/400.css';
+/* Homepage, header and footer (2026-12-20 redesign): editorial serif + clean sans. */
+@import '@fontsource/cormorant-garamond/300.css';
+@import '@fontsource/cormorant-garamond/300-italic.css';
+@import '@fontsource/cormorant-garamond/400.css';
+@import '@fontsource/cormorant-garamond/400-italic.css';
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource-variable/inter';
+
+/* ============================================================
+   paperless.co — design tokens
+   ============================================================ */
+@theme {
+  /* Colour: warm paper neutrals + muted romantic accents */
+  --color-paper: #fbf8f3;
+  --color-ivory: #f6f0e7;
+  --color-cream: #efe6d8;
+  --color-beige: #e3d5c2;
+  --color-sand: #d6c3a8;
+  --color-blush: #ead2c9;
+  --color-rose: #c4948b;
+  --color-sage: #a7b098;
+  --color-sage-deep: #6e7a60;
+  --color-taupe: #a8998a;
+  --color-champagne: #cdb48c;
+  --color-mocha: #8a6a56;
+  --color-ink: #33251d;
+  --color-ink-soft: #6b5a4e;
+  --color-line: #e2d7c8;
+
+  /* Quiet-luxury palette (homepage, header, footer — 2026-12-20 redesign) */
+  --color-lux-ivory: #f7f2ea;
+  --color-lux-champagne: #e9ded0;
+  --color-lux-nude: #d5c2af;
+  --color-lux-taupe: #a18c7a;
+  --color-lux-label: #7a6656;
+  --color-lux-soft: #6e5c4f;
+  --color-espresso: #514238;
+
+  /* Type */
+  --font-serif: 'Instrument Serif', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Jost Variable', 'Jost', system-ui, sans-serif;
+  --font-script: 'Pinyon Script', cursive;
+  --font-display: 'Cormorant Garamond', 'Cormorant', Georgia, serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+
+  --text-display: clamp(2.9rem, 1.6rem + 5.2vw, 6.4rem);
+  --text-display--line-height: 0.98;
+  --text-h1: clamp(2.4rem, 1.6rem + 3.2vw, 4.4rem);
+  --text-h1--line-height: 1.02;
+  --text-h2: clamp(2rem, 1.5rem + 2vw, 3.2rem);
+  --text-h2--line-height: 1.06;
+  --text-h3: clamp(1.5rem, 1.3rem + .8vw, 2rem);
+  --text-h3--line-height: 1.12;
+  --text-eyebrow: 0.72rem;
+
+  /* Motion */
+  --ease-soft: cubic-bezier(.2, .7, .2, 1);
+  --ease-editorial: cubic-bezier(.65, 0, .25, 1);
+  --duration-quick: 250ms;
+  --duration-base: 600ms;
+  --duration-slow: 1100ms;
+
+  --breakpoint-xs: 30rem;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-weight: 380;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  ::selection { background: var(--color-blush); color: var(--color-ink); }
+  img, video { max-width: 100%; display: block; }
+  :focus-visible { outline: 1.5px solid var(--color-mocha); outline-offset: 3px; }
+  h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.01em; }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10; }
+  .eyebrow { @apply font-sans uppercase text-ink-soft; font-size: var(--text-eyebrow); letter-spacing: .32em; font-weight: 450; }
+  .rule { @apply h-px w-full bg-line; }
+  .paper-grain { background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0 0.1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* Buttons — squared, quiet, editorial */
+  .btn { @apply inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-[0.78rem] uppercase tracking-[0.22em] transition-all select-none;
+         font-weight: 500; border-radius: 1px; transition-duration: var(--duration-quick); transition-timing-function: var(--ease-soft); }
+  .btn-solid { @apply bg-ink text-paper hover:bg-mocha; }
+  .btn-outline { @apply border border-ink/70 text-ink hover:bg-ink hover:text-paper; }
+  .btn-ghost { @apply text-ink px-0 py-1 border-b border-ink/40 hover:border-ink; }
+  .btn-light { @apply bg-paper text-ink hover:bg-cream; }
+  .link-u { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--duration-base) var(--ease-soft); }
+  .link-u:hover, .link-u[aria-current='page'] { background-size: 100% 1px; }
+  /* Bigger invisible touch area for small text links (looks identical; fills the gap to the next link). */
+  .tap-area { position: relative; }
+  .tap-area::after { content: ''; position: absolute; inset: -4px -6px; }
+
+  .chip { @apply inline-flex items-center gap-1.5 border border-line px-3 py-1.5 text-[0.72rem] uppercase tracking-[0.16em] text-ink-soft transition-colors; border-radius: 1px; }
+  .chip[aria-pressed='true'] { @apply border-ink bg-ink text-paper; }
+  .tag { @apply inline-block text-[0.62rem] uppercase tracking-[0.2em] text-ink-soft border border-line/90 px-2 py-0.5 bg-paper/80 backdrop-blur-sm; }
+  .tag-label { @apply border-mocha bg-mocha text-paper; }
+  .tag-promo { @apply border-ink bg-ink text-paper; }
+
+  /* Quiet-luxury pieces (homepage, header, footer) */
+  .lux-label { font-family: var(--font-body); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.34em; text-transform: uppercase; color: var(--color-lux-label); }
+  @media (min-width: 64rem) { .lux-label { letter-spacing: 0.42em; } }
+  .lux-nav { font-family: var(--font-body); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.26em; text-transform: uppercase; color: var(--color-espresso); }
+  .lux-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: 0 2.75rem; font-family: var(--font-body);
+             font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; border-radius: 0;
+             transition: background-color var(--duration-base) var(--ease-soft), color var(--duration-base) var(--ease-soft), border-color var(--duration-base) var(--ease-soft); }
+  .lux-btn-solid { background: var(--color-espresso); color: var(--color-lux-ivory); }
+  .lux-btn-solid:hover { background: #6a5749; }
+  .lux-btn-line { border: 1px solid var(--color-espresso); color: var(--color-espresso); }
+  .lux-btn-line:hover { background: var(--color-espresso); color: var(--color-lux-ivory); }
+  .lux-row .lux-row-name { transition: color var(--duration-base) var(--ease-soft), letter-spacing var(--duration-slow) var(--ease-soft); }
+  .lux-row .lux-row-arrow { transition: transform var(--duration-base) var(--ease-soft); }
+  .lux-row:hover .lux-row-name, .lux-row:focus-visible .lux-row-name { color: #8a7462; letter-spacing: 0.01em; }
+  .lux-row:hover .lux-row-arrow, .lux-row:focus-visible .lux-row-arrow { transform: translateX(6px); }
+
+  .field { @apply w-full border border-line bg-paper px-4 py-3 text-sm text-ink placeholder:text-taupe focus:border-mocha focus:outline-none; border-radius: 1px; }
+}
+
+/* ---------- Motion ---------- */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity var(--duration-slow) var(--ease-soft), transform var(--duration-slow) var(--ease-soft); }
+.reveal.in { opacity: 1; transform: none; }
+/* "PREVIEW • paperlessstudio.co" over every design picture and video (Watermark in components/Media.tsx).
+   Small, centred on the artwork, readable on light and dark designs; taps and clicks go through it. */
+.wm {
+  position: absolute; left: 50%; top: 50%; z-index: 5; transform: translate(-50%, -50%);
+  pointer-events: none; user-select: none; -webkit-user-select: none; white-space: nowrap;
+  font-family: var(--font-sans); font-weight: 500; font-size: 7.5px; line-height: 1; letter-spacing: .12em;
+  color: rgba(255, 255, 255, .95); background: rgba(52, 36, 26, .38); padding: .5em .95em .45em; border-radius: 999px;
+  text-shadow: 0 0 2px rgba(0, 0, 0, .25);
+}
+.wm-md { font-size: 11px; }
+/* Package showcases: bottom-right, so the watermark doesn't sit on the sample names and dates. */
+.wm-corner { left: auto; top: auto; right: 10px; bottom: 10px; transform: none; }
+@media (min-width: 640px) { .wm { font-size: 9.5px; } .wm-md { font-size: 12.5px; } }
+/* No "Save image" on long-press (iPhone) for watermarked pictures. */
+:has(> .wm) img, :has(> .wm) video { -webkit-touch-callout: none; }
+/* "DRAFT" across a customer's draft on Track Order (on screen only; the studio's file is unchanged). */
+/* Sized by the draft itself (cqw), so the whole mark always fits, also on phones. */
+.draft-figure { container-type: inline-size; }
+.draft-mark {
+  position: absolute; left: 50%; top: 50%; z-index: 5; transform: translate(-50%, -50%) rotate(-28deg);
+  pointer-events: none; user-select: none; -webkit-user-select: none; white-space: nowrap;
+  font-family: var(--font-sans); font-weight: 600; font-size: 18px; font-size: min(6.4cqw, 34px); line-height: 1.35; letter-spacing: .14em; text-align: center;
+  color: rgba(255, 255, 255, .55); text-shadow: 0 0 6px rgba(40, 28, 20, .45); text-transform: uppercase;
+}
+
+.reveal-img { clip-path: inset(0 0 100% 0); transition: clip-path 1.4s var(--ease-editorial); }
+.reveal-img.in { clip-path: inset(0 0 0 0); }
+.hero-seq > * { opacity: 0; transform: translateY(18px); animation: heroIn 1.1s var(--ease-soft) forwards; }
+.hero-seq > *:nth-child(1) { animation-delay: .1s } .hero-seq > *:nth-child(2) { animation-delay: .25s }
+.hero-seq > *:nth-child(3) { animation-delay: .4s } .hero-seq > *:nth-child(4) { animation-delay: .55s } .hero-seq > *:nth-child(5) { animation-delay: .7s }
+@keyframes heroIn { to { opacity: 1; transform: none } }
+/* Homepage ribbon: draws itself in once, then drifts very slowly. */
+.ribbon-draw { stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: ribbonDraw 3.2s var(--ease-editorial) .3s forwards; }
+@keyframes ribbonDraw { to { stroke-dashoffset: 0 } }
+.ribbon-drift { animation: ribbonDrift 14s ease-in-out 3.5s infinite alternate; }
+@keyframes ribbonDrift { from { transform: translateY(0) } to { transform: translateY(-10px) } }
+.page-enter { animation: pageIn .7s var(--ease-soft) both; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+.fade-in { animation: fadeIn .5s var(--ease-soft) both; }
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+/* Design details modal: rises from the bottom on phones, settles in place on larger screens. */
+.modal-enter { animation: modalUp .45s var(--ease-soft) both; }
+@keyframes modalUp { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }
+@media (min-width: 40rem) { .modal-enter { animation-name: modalIn; } }
+@keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(.985) } to { opacity: 1; transform: none } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .reveal, .reveal-img, .hero-seq > * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .ribbon-draw { stroke-dashoffset: 0 !important; animation: none !important; }
+  .ribbon-drift { animation: none !important; }
+}
+
+/* ============================================================
+   Studio Manager (/admin) — soft, practical, a little cute
+   ============================================================ */
+@layer components {
+  .sm-card { @apply rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(51,37,29,.04),0_8px_24px_-18px_rgba(51,37,29,.25)]; }
+  .sm-btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-[0.9rem] font-medium transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50; }
+  .sm-btn-sm { @apply min-h-9 rounded-lg px-3 text-[0.82rem]; }
+  .sm-btn-primary { @apply bg-ink text-paper hover:bg-mocha; }
+  .sm-btn-soft { @apply bg-ivory text-ink hover:bg-cream; }
+  .sm-btn-line { @apply border border-line bg-white text-ink hover:border-taupe; }
+  .sm-btn-danger { @apply border border-[#ecd0c5] bg-[#fbf1ec] text-[#8a3a1e] hover:bg-[#f6e1d8]; }
+  .sm-input { @apply min-h-11 w-full rounded-xl border border-line bg-white px-3 text-base text-ink placeholder:text-taupe focus:border-mocha focus:outline-none; }
+  textarea.sm-input { @apply py-2.5 leading-relaxed; }
+  .sm-label { @apply mb-1 block text-[0.82rem] text-ink-soft; }
+  .sm-pill { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.72rem] font-medium; }
+  .sm-tone-good { @apply bg-[#e7eee0] text-[#44583a]; }
+  .sm-tone-warn { @apply bg-[#f7ebd2] text-[#765512]; }
+  .sm-tone-bad { @apply bg-[#f5e0d7] text-[#8a3a1e]; }
+  .sm-tone-info { @apply bg-[#e8e9f2] text-[#3f4868]; }
+  .sm-tone-plain { @apply bg-ivory text-ink-soft; }
+  .sm-tone-dark { @apply bg-ink text-paper; }
+  .sm-h1 { @apply font-serif text-[2rem] leading-none sm:text-[2.4rem]; }
+  .sm-h2 { @apply font-serif text-[1.35rem] leading-tight; }
+  .sm-tab { @apply min-h-10 rounded-lg px-3 text-[0.86rem] text-ink-soft; }
+  .sm-tab[aria-pressed='true'] { @apply bg-white text-ink shadow-[0_1px_3px_rgba(51,37,29,.12)]; }
+}

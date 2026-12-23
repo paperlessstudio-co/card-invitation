@@ -1,0 +1,1612 @@
+[
+  {
+    "code": "W01",
+    "colourThemes": [
+      {
+        "name": "Sage & Ivory",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#fbf6ec",
+          "#e3e6d6",
+          "#a9b393",
+          "#5f6b4a"
+        ],
+        "image": "portfolio/W01/themes/sage-and-ivory/invitation.webp",
+        "thumb": "portfolio/W01/themes/sage-and-ivory/invitation-sm.webp"
+      },
+      {
+        "name": "Dusty Blue & Ivory",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#fbf6ee",
+          "#e1e7ee",
+          "#9fb2c6",
+          "#4f6378"
+        ],
+        "image": "portfolio/W01/themes/dusty-blue-and-ivory/invitation.webp",
+        "thumb": "portfolio/W01/themes/dusty-blue-and-ivory/invitation-sm.webp"
+      }
+    ],
+    "catalogueCode": "W01",
+    "category": "W",
+    "kind": "portfolio",
+    "slug": "blush-rose-garden",
+    "name": "Wedding Blush Rose Garden",
+    "collection": "wedding",
+    "sub": "floral",
+    "occasion": "Majlis Raja Sehari (Walimatulurus)",
+    "theme": "Watercolour rose garden",
+    "description": "Soft watercolour garden roses in blush, ivory and mocha frame a classic Raja Sehari layout, with Bismillah calligraphy, Jawi name accents and a delicate wedding-rings motif.",
+    "styles": [
+      "Floral",
+      "Romantic",
+      "Islamic",
+      "Classic"
+    ],
+    "palette": "Blush & Rose",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 100,
+    "colourways": [
+      {
+        "name": "Blush & Ivory",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#fbf3e9",
+          "#f2e1d3",
+          "#d5b8a6",
+          "#8b5a45"
+        ],
+        "image": "portfolio/W01/invitation.webp",
+        "thumb": "portfolio/W01/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/W01/preview.mp4",
+      "poster": "portfolio/W01/invitation.webp",
+      "aspect": "9/16",
+      "duration": 27.5,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6311.PNG",
+          "driveId": "1fopTmR2vstboV_EeZzOjI2LDzqN2fwZ4",
+          "sha256": "0a1c2f5c8b2001a5467bcf378f3e89e014245f141b2b2dd6d3565ef43dac479a",
+          "bytes": 7105367
+        },
+        {
+          "name": "01_Wedding_Invitation_Video.mp4",
+          "driveId": "1eRhRqq4PBSls1xOOasPmmihYKqwLKmd3",
+          "sha256": "47ff96a5a697631872a5dd9eed70771db9ce7a1031a8365a13627c574fc8d6d0",
+          "bytes": 24534125
+        }
+      ]
+    }
+  },
+  {
+    "code": "W02",
+    "colourThemes": [
+      {
+        "name": "Lilac & Gold",
+        "palette": "Lilac & Lavender",
+        "swatches": [
+          "#f4eef6",
+          "#ddd0e8",
+          "#b9a6cf",
+          "#b9a084"
+        ],
+        "image": "portfolio/W02/themes/lilac-and-gold/invitation.webp",
+        "thumb": "portfolio/W02/themes/lilac-and-gold/invitation-sm.webp"
+      },
+      {
+        "name": "Blush Pink & Gold",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#fbecee",
+          "#f3cfd4",
+          "#e2a8b2",
+          "#b9a084"
+        ],
+        "image": "portfolio/W02/themes/blush-pink-and-gold/invitation.webp",
+        "thumb": "portfolio/W02/themes/blush-pink-and-gold/invitation-sm.webp"
+      }
+    ],
+    "price": {
+      "image": 10,
+      "video": 15,
+      "video-image": 20
+    },
+    "catalogueCode": "W02",
+    "category": "W",
+    "kind": "portfolio",
+    "slug": "fairytale-castle",
+    "name": "Wedding Fairytale Castle",
+    "collection": "wedding",
+    "sub": "fairy-tale",
+    "occasion": "Majlis Raja Sehari (Walimatulurus)",
+    "theme": "Storybook palace garden",
+    "description": "A storybook Raja Sehari: a gilded crown arch opens onto a pastel sky, a fairytale castle and a rose-filled palace garden, with a frosted-glass panel holding the date and venue.",
+    "styles": [
+      "Illustrated",
+      "Romantic",
+      "Luxe",
+      "Islamic"
+    ],
+    "palette": "Soft Pastel",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 101,
+    "colourways": [
+      {
+        "name": "Pastel Sky & Gold",
+        "palette": "Soft Pastel",
+        "swatches": [
+          "#f3e3e2",
+          "#f4cabc",
+          "#cac8cf",
+          "#b9a084"
+        ],
+        "image": "portfolio/W02/invitation.webp",
+        "thumb": "portfolio/W02/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/W02/preview.mp4",
+      "poster": "portfolio/W02/invitation.webp",
+      "aspect": "9/16",
+      "duration": 30,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6338.PNG",
+          "driveId": "1qqSDRRDBBNTrQ4DMPS63fdVEO3dvJ6Q2",
+          "sha256": "40f0e2692f735e0f81eac3165d95a83e5190f41a8acf33865e2e1ba8b7e72551",
+          "bytes": 9164914
+        },
+        {
+          "name": "01_Wedding_Invitation_Video.mp4",
+          "driveId": "1ft8rFkF-q8TFvCMJqpPylAB4M8wHZcGO",
+          "sha256": "aa8f2495c9c7209009dd37ee7dd0c0b2862292e5432512ed9ab322a418d62bba",
+          "bytes": 26757252
+        }
+      ]
+    }
+  },
+  {
+    "code": "E01",
+    "colourThemes": [
+      {
+        "name": "Soft Yellow, Pink & Champagne",
+        "palette": "Soft Pastel",
+        "swatches": [
+          "#ecdca8",
+          "#e2aab4",
+          "#f2e7d1",
+          "#dbc8ae"
+        ],
+        "image": "portfolio/E01/themes/soft-yellow-pink-and-champagne/invitation.webp",
+        "thumb": "portfolio/E01/themes/soft-yellow-pink-and-champagne/invitation-sm.webp"
+      },
+      {
+        "name": "Brown, Champagne & White",
+        "palette": "Mocha & Earth",
+        "swatches": [
+          "#3d2417",
+          "#f6f1e7",
+          "#f2e7d1",
+          "#dbc8ae"
+        ],
+        "image": "portfolio/E01/themes/brown-champagne-and-white/invitation.webp",
+        "thumb": "portfolio/E01/themes/brown-champagne-and-white/invitation-sm.webp"
+      }
+    ],
+    "catalogueCode": "E01",
+    "category": "E",
+    "kind": "portfolio",
+    "slug": "burgundy-rose-arch",
+    "name": "Engagement Burgundy Rose Arch",
+    "collection": "engagement",
+    "sub": "floral-arch",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Arched window with crimson roses",
+    "description": "A cream arch set on deep burgundy damask, crowned with crimson and ivory roses and fine gold detailing. The video moves through the invitation, an October calendar, a doa page and a monogram finale, set to music.",
+    "styles": [
+      "Classic",
+      "Floral",
+      "Islamic",
+      "Elegant"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 102,
+    "colourways": [
+      {
+        "name": "Burgundy & Cream",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#4b0e18",
+          "#8a4b4c",
+          "#f2e7d1",
+          "#dbc8ae"
+        ],
+        "image": "portfolio/E01/invitation.webp",
+        "thumb": "portfolio/E01/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/E01/preview.mp4",
+      "poster": "portfolio/E01/invitation.webp",
+      "aspect": "9/16",
+      "duration": 32.5,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6249.JPG",
+          "driveId": "1yNn5Vc4u1E7BZd9Lg3GLK-I00zOy29jh",
+          "sha256": "94651694b692d82ebd782915034afc078fa668d99f1eda7d1121915bb2e28562",
+          "bytes": 225674
+        },
+        {
+          "name": "Jemputan-Amirah-Aliff-dengan-lagu.mp4",
+          "driveId": "1-Nb2DOjaXO5IJ2l4PBY34OED3QDDG6dC",
+          "sha256": "ef9a14209fe7bfb52dbaccc577d5b73bddac67ccabb6708e7c190c7ebaee09f5",
+          "bytes": 9910814
+        }
+      ]
+    }
+  },
+  {
+    "code": "E02",
+    "colourThemes": [
+      {
+        "name": "Dusty Rose & Ivory",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#6b3a3e",
+          "#c39a9a",
+          "#efdcd6",
+          "#f8eee9"
+        ],
+        "image": "portfolio/E02/themes/dusty-rose-and-ivory/invitation.webp",
+        "thumb": "portfolio/E02/themes/dusty-rose-and-ivory/invitation-sm.webp"
+      }
+    ],
+    "catalogueCode": "E02",
+    "category": "E",
+    "kind": "portfolio",
+    "slug": "mocha-ivory-arch",
+    "name": "Engagement Mocha Ivory Arch",
+    "collection": "engagement",
+    "sub": "floral-arch",
+    "occasion": "Save the Date — Engagement",
+    "theme": "Ivory arch on chocolate brown",
+    "description": "An ivory arch window on rich chocolate brown, framed by antique white and dusty-rose blooms. An English save-the-date for an engagement, with a November calendar and a prayer page in the video.",
+    "styles": [
+      "Classic",
+      "Floral",
+      "Elegant",
+      "Islamic"
+    ],
+    "palette": "Mocha & Earth",
+    "language": "English",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 103,
+    "colourways": [
+      {
+        "name": "Mocha & Ivory",
+        "palette": "Mocha & Earth",
+        "swatches": [
+          "#46220a",
+          "#ad977f",
+          "#ecdec9",
+          "#f6edde"
+        ],
+        "image": "portfolio/E02/invitation.webp",
+        "thumb": "portfolio/E02/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/E02/preview.mp4",
+      "poster": "portfolio/E02/invitation.webp",
+      "aspect": "9/16",
+      "duration": 51.5,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6251.JPG",
+          "driveId": "110be_v6Gv4XG8arnG8hCTbW-n5bxxYI6",
+          "sha256": "61b0219cbeb824216e6ae3deca2c80ab2b278b64fab163d45d21dee215bde6a7",
+          "bytes": 424555
+        },
+        {
+          "name": "SaveTheDate-Wan-Orked-full.mp4",
+          "driveId": "1Ny9fzq6PobXCoONFR_fixyCUx-FYIIar",
+          "sha256": "698cb668ab264ed6c7b80f0ab32902ae8da06faa3b818ac2bc476f95a6a287bc",
+          "bytes": 28504783
+        }
+      ]
+    }
+  },
+  {
+    "code": "E03",
+    "colourThemes": [
+      {
+        "name": "Emerald Satin & Cream",
+        "palette": "Emerald & Forest",
+        "swatches": [
+          "#123a2c",
+          "#2c5443",
+          "#e3d6bf",
+          "#a88c71"
+        ],
+        "image": "portfolio/E03/themes/emerald-satin-and-cream/invitation.webp",
+        "thumb": "portfolio/E03/themes/emerald-satin-and-cream/invitation-sm.webp"
+      },
+      {
+        "name": "Navy Satin & Cream",
+        "palette": "Navy & Midnight",
+        "swatches": [
+          "#141f3a",
+          "#2c3a5a",
+          "#e3d6bf",
+          "#a88c71"
+        ],
+        "image": "portfolio/E03/themes/navy-satin-and-cream/invitation.webp",
+        "thumb": "portfolio/E03/themes/navy-satin-and-cream/invitation-sm.webp"
+      }
+    ],
+    "catalogueCode": "E03",
+    "category": "E",
+    "kind": "portfolio",
+    "slug": "crimson-satin-rose",
+    "name": "Engagement Crimson Satin Rose",
+    "collection": "engagement",
+    "sub": "satin-and-ribbon",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Torn paper on burgundy satin",
+    "description": "Torn-edge cream paper on burgundy satin with deep red roses, sage hydrangea and a burgundy wax seal. The video unfolds into a September calendar, a doa page and an M & A monogram.",
+    "styles": [
+      "Romantic",
+      "Floral",
+      "Vintage",
+      "Traditional"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 104,
+    "colourways": [
+      {
+        "name": "Crimson & Cream",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#4c1217",
+          "#622b29",
+          "#e3d6bf",
+          "#a88c71"
+        ],
+        "image": "portfolio/E03/invitation.webp",
+        "thumb": "portfolio/E03/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/E03/preview.mp4",
+      "poster": "portfolio/E03/invitation.webp",
+      "aspect": "9/16",
+      "duration": 53,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6259.JPG",
+          "driveId": "1k5Fnq2o5gRO21jw1F6kxBz6i6-aNnMdF",
+          "sha256": "6fb1d5255c8aeb8262762c5f648c3e7b8e4c522653279b84707c058338b1ce5b",
+          "bytes": 390380
+        },
+        {
+          "name": "Pertunangan-Maleeqa-Aniq.mp4",
+          "driveId": "1OeFwO6Njc1Wx1BI2kPbXX79VaGmuZX6a",
+          "sha256": "870ece32fb285d84265e7374d06731b76c3098c60947f965d289af9e5ba30310",
+          "bytes": 21473381
+        }
+      ]
+    }
+  },
+  {
+    "code": "E04",
+    "colourThemes": [
+      {
+        "name": "Soft Pink, Sage & Champagne",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#7e8a6c",
+          "#a9b49a",
+          "#e7a59a",
+          "#edd7c2"
+        ],
+        "image": "portfolio/E04/themes/soft-pink-sage-and-champagne/invitation.webp",
+        "thumb": "portfolio/E04/themes/soft-pink-sage-and-champagne/invitation-sm.webp",
+        "pages": [
+          {
+            "image": "portfolio/E04/themes/soft-pink-sage-and-champagne/page-2.webp",
+            "thumb": "portfolio/E04/themes/soft-pink-sage-and-champagne/page-2-sm.webp",
+            "alt": "Simpan Tarikh (save the date) page"
+          },
+          {
+            "image": "portfolio/E04/themes/soft-pink-sage-and-champagne/page-3.webp",
+            "thumb": "portfolio/E04/themes/soft-pink-sage-and-champagne/page-3-sm.webp",
+            "alt": "Terima Kasih (thank you) page"
+          }
+        ]
+      },
+      {
+        "name": "Olive, Red Wine & Champagne",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#4f4a21",
+          "#7a7444",
+          "#7b1e2c",
+          "#edd7c2"
+        ],
+        "image": "portfolio/E04/themes/olive-red-wine-and-champagne/invitation.webp",
+        "thumb": "portfolio/E04/themes/olive-red-wine-and-champagne/invitation-sm.webp",
+        "pages": [
+          {
+            "image": "portfolio/E04/themes/olive-red-wine-and-champagne/page-2.webp",
+            "thumb": "portfolio/E04/themes/olive-red-wine-and-champagne/page-2-sm.webp",
+            "alt": "Simpan Tarikh (save the date) page"
+          },
+          {
+            "image": "portfolio/E04/themes/olive-red-wine-and-champagne/page-3.webp",
+            "thumb": "portfolio/E04/themes/olive-red-wine-and-champagne/page-3-sm.webp",
+            "alt": "Terima Kasih (thank you) page"
+          }
+        ]
+      }
+    ],
+    "catalogueCode": "E04",
+    "category": "E",
+    "kind": "portfolio",
+    "slug": "satin-bow-romance",
+    "name": "Engagement Satin Bow Romance",
+    "collection": "engagement",
+    "sub": "satin-and-ribbon",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Satin bows, blush roses and pearls",
+    "description": "Blush roses, satin bows and pearls gather around torn-edge paper on mocha satin, sealed with a bow wax seal. Comes with Simpan Tarikh and Terima Kasih pages and an envelope-opening video.",
+    "styles": [
+      "Romantic",
+      "Floral",
+      "Traditional"
+    ],
+    "palette": "Blush & Rose",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 105,
+    "colourways": [
+      {
+        "name": "Blush & Mocha Satin",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#653824",
+          "#b17c67",
+          "#d7a997",
+          "#edd7c2"
+        ],
+        "image": "portfolio/E04/invitation.webp",
+        "thumb": "portfolio/E04/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E04/page-2.webp",
+        "thumb": "portfolio/E04/page-2-sm.webp",
+        "alt": "Simpan Tarikh (save the date) page"
+      },
+      {
+        "image": "portfolio/E04/page-3.webp",
+        "thumb": "portfolio/E04/page-3-sm.webp",
+        "alt": "Terima Kasih (thank you) page"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E04/preview.mp4",
+      "poster": "portfolio/E04/invitation.webp",
+      "aspect": "9/16",
+      "duration": 33,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6271.PNG",
+          "driveId": "1CEdSSOHSWnRH2a2JIjJJG-jSke91Z8XX",
+          "sha256": "ef8c34e0abcb157fc511f633744c60767011f78de98d79f1211fdfdb4e086306",
+          "bytes": 3180635
+        },
+        {
+          "name": "IMG_6272.PNG",
+          "driveId": "19KUxkD35OnqU7zEy8ORKQORuI2NNaSX9",
+          "sha256": "b1f7773beb46a6781861c9de3779e37022a1aa21d8b9a3a6e0d761331ff19cf4",
+          "bytes": 3109309
+        },
+        {
+          "name": "IMG_6273.PNG",
+          "driveId": "16pG6a9jWmNP804M3P-iw2wjc-l_HfHAa",
+          "sha256": "472bc8e2b132fe28055d5c2ba6b50a3b1601b50b441e8f96d424e443d185aa7a",
+          "bytes": 3089802
+        },
+        {
+          "name": "Arien_Amir_Invitation.mp4",
+          "driveId": "1TFwnP-wwo5EM_ICDoHNnDxSsgk0PAt6P",
+          "sha256": "6e9cda6a9ae84df30ad2d240800b743197e179a795786b534e404120ac5e4d8d",
+          "bytes": 26035743
+        }
+      ]
+    }
+  },
+  {
+    "code": "W03",
+    "colourThemes": [
+      {
+        "name": "Lilac Wisteria & Blush",
+        "palette": "Lilac & Lavender",
+        "swatches": [
+          "#f9f6fb",
+          "#e1d6ee",
+          "#eedfe3",
+          "#6a4f93"
+        ],
+        "image": "portfolio/W03/themes/lilac-wisteria-and-blush/invitation.webp",
+        "thumb": "portfolio/W03/themes/lilac-wisteria-and-blush/invitation-sm.webp"
+      }
+    ],
+    "price": {
+      "image": 10,
+      "video": 15,
+      "video-image": 20
+    },
+    "catalogueCode": "W03",
+    "category": "W",
+    "kind": "portfolio",
+    "slug": "enchanted-hydrangea",
+    "name": "Wedding Enchanted Hydrangea",
+    "collection": "wedding",
+    "sub": "fairy-tale",
+    "occasion": "Walimatulurus",
+    "theme": "Fairytale castle with hydrangeas and tiara",
+    "description": "A frosted panel crowned with a jewelled tiara, set in a fairytale garden of blue hydrangeas, blush roses and wisteria beneath a soft sky and castle spires. Elegant blue script names, Bismillah calligraphy and a fountain finish the scene.",
+    "styles": [
+      "Illustrated",
+      "Romantic",
+      "Floral",
+      "Islamic"
+    ],
+    "palette": "Powder Blue",
+    "language": "English & Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 106,
+    "colourways": [
+      {
+        "name": "Hydrangea Blue & Blush",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#f8f6fb",
+          "#d2d9ec",
+          "#eedfe3",
+          "#3e5a98"
+        ],
+        "image": "portfolio/W03/invitation.webp",
+        "thumb": "portfolio/W03/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/W03/preview.mp4",
+      "poster": "portfolio/W03/invitation.webp",
+      "aspect": "9/16",
+      "duration": 30,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6347.PNG",
+          "driveId": "1P9NKAD99vIXgQCkDtyL7ql0hDZ3JvcMg",
+          "sha256": "fd29f11c7349b56b9f22602e8f755e1e0951845bd85f02dc9a8f1bf1b6a53c11",
+          "bytes": 4125546
+        },
+        {
+          "name": "01_Wedding_Invitation_Video.mp4",
+          "driveId": "19Pol-y0bKmOBKSpw6ULvVuRdTgRH5exC",
+          "sha256": "bceac539eaba851541fc1664eeada221e0d8922fdbb405ff3868dff4f8220fdb",
+          "bytes": 15361494
+        }
+      ]
+    }
+  },
+  {
+    "code": "B01",
+    "catalogueCode": "B01",
+    "category": "B",
+    "kind": "portfolio",
+    "slug": "ribbon-sweetheart",
+    "name": "Birthday Ribbon Sweetheart",
+    "collection": "birthday",
+    "sub": "girls",
+    "occasion": "Kids' Birthday Party",
+    "theme": "Pink ribbon frame with little girl, cake & teddy",
+    "description": "A sweet hand-illustrated scene of a little girl with her birthday cake and teddy bear, framed by looping pink satin ribbons and twinkles. The video adds a save-the-date calendar, a dress-code palette and a “See you there!” finale.",
+    "styles": [
+      "Illustrated",
+      "Playful",
+      "Pastel"
+    ],
+    "palette": "Blush & Rose",
+    "language": "English",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-03",
+    "order": 107,
+    "colourways": [
+      {
+        "name": "Ballet Pink & Cream",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#fdf2ec",
+          "#f0cbc4",
+          "#d9727c",
+          "#7a4a3a"
+        ],
+        "image": "portfolio/B01/invitation.webp",
+        "thumb": "portfolio/B01/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/B01/preview.mp4",
+      "poster": "portfolio/B01/invitation.webp",
+      "aspect": "9/16",
+      "duration": 46.5,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6359.PNG",
+          "driveId": "1zomdVyKSwypNSW371pbKq7OJBrF3DaJU",
+          "sha256": "102feb1c693685319b8120953daf9cab5ec97a5bde0967100f90c4463092c6bf",
+          "bytes": 319985
+        },
+        {
+          "name": "invitation_video.mp4",
+          "driveId": "19-E68hRhILSP8SFAixPEuaX-02gvwgS9",
+          "sha256": "fdf6cf943b6474a1d21f4acd719caaba9693ced17ae65cab5d7df13def86c5ab",
+          "bytes": 20574973
+        }
+      ]
+    }
+  },
+  {
+    "code": "B02",
+    "catalogueCode": "B02",
+    "category": "B",
+    "kind": "portfolio",
+    "slug": "little-adventurer",
+    "name": "Birthday Little Adventurer",
+    "collection": "birthday",
+    "sub": "boys",
+    "occasion": "Kids' Birthday Party",
+    "theme": "Toy cars, rocket, teddy and twinkling stars",
+    "description": "A dreamy storybook scene of a little boy with his teddy, toy blocks and cars, under a sky of stars, clouds and a tiny rocket — framed by a scalloped border with a golden crown. The video adds a save-the-date calendar, a dress-code palette and a “See you there!” finale.",
+    "styles": [
+      "Illustrated",
+      "Playful",
+      "Pastel"
+    ],
+    "palette": "Powder Blue",
+    "language": "English",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-04",
+    "order": 108,
+    "colourways": [
+      {
+        "name": "Sky Blue & Cream",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#fdf6ed",
+          "#d8e3f0",
+          "#4d6aa8",
+          "#e2b84f"
+        ],
+        "image": "portfolio/B02/invitation.webp",
+        "thumb": "portfolio/B02/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/B02/preview.mp4",
+      "poster": "portfolio/B02/invitation.webp",
+      "aspect": "9/16",
+      "duration": 46.5,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6371.PNG",
+          "driveId": "1pIasD8MdDwD2lJT6IDXDff9a5jMov_Kb",
+          "sha256": "af892a744c10db474a60a22ee836cacf676864df5cd61132cc23f1e9a306d5aa",
+          "bytes": 2451554
+        },
+        {
+          "name": "invitation_video.mp4",
+          "driveId": "1WRtaIPtLkFMYB9FyKRYQXErBiWWMfEMo",
+          "sha256": "a1390a7680a4e124857c122dc9a41273400aef4faf597f998cf145520ea07209",
+          "bytes": 25658218
+        }
+      ]
+    }
+  },
+  {
+    "code": "A01",
+    "colourThemes": [
+      {
+        "name": "Powder Blue & Cream",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#fbf6ee",
+          "#cddbe8",
+          "#5d7799",
+          "#c9a35a"
+        ],
+        "image": "portfolio/A01/themes/powder-blue-and-cream/invitation.webp",
+        "thumb": "portfolio/A01/themes/powder-blue-and-cream/invitation-sm.webp"
+      },
+      {
+        "name": "Blush Pink & Cream",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#fdf4ee",
+          "#efd0cc",
+          "#b97a7a",
+          "#c9a35a"
+        ],
+        "image": "portfolio/A01/themes/blush-pink-and-cream/invitation.webp",
+        "thumb": "portfolio/A01/themes/blush-pink-and-cream/invitation-sm.webp"
+      }
+    ],
+    "catalogueCode": "A01",
+    "category": "A",
+    "kind": "portfolio",
+    "slug": "crescent-dreams",
+    "name": "Aqiqah Crescent Dreams",
+    "collection": "baby-family",
+    "sub": "aqiqah",
+    "occasion": "Majlis Aqiqah & Cukur Jambul",
+    "theme": "Sleeping baby under a crescent moon",
+    "description": "A soft sage mihrab arch hung with a golden crescent moon and stars, Bismillah calligraphy, a glowing lantern and a sleeping baby with his teddy beside a mosque silhouette. The video moves through a Simpan Tarikh calendar, a Lokasi page and a Terima Kasih finale.",
+    "styles": [
+      "Islamic",
+      "Illustrated",
+      "Traditional",
+      "Pastel"
+    ],
+    "palette": "Sage & Green",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-04",
+    "order": 109,
+    "colourways": [
+      {
+        "name": "Sage & Cream",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#fcf4e6",
+          "#c6c4a7",
+          "#6f7d58",
+          "#c9a35a"
+        ],
+        "image": "portfolio/A01/invitation.webp",
+        "thumb": "portfolio/A01/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/A01/preview.mp4",
+      "poster": "portfolio/A01/invitation.webp",
+      "aspect": "9/16",
+      "duration": 47,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6373.PNG",
+          "driveId": "1gSefG5o5k8frmJsHtaozwNg9Fh-evYR6",
+          "sha256": "50c41be8f6a93cc932c34babd1f30208deedbd0d8415dc81f8d9999dbc890c36",
+          "bytes": 2550319
+        },
+        {
+          "name": "invitation_video.mp4",
+          "driveId": "1etfdOx877ToIyBMBUOK79isdl0z3ic5l",
+          "sha256": "554257925f4035efdc858ce643bf436917004b64176ebc797a685b22b3bddee4",
+          "bytes": 27828127
+        }
+      ]
+    }
+  },
+  {
+    "code": "A02",
+    "colourThemes": [
+      {
+        "name": "Lilac & Mint",
+        "palette": "Soft Pastel",
+        "swatches": [
+          "#e6d9f0",
+          "#d3ecdf",
+          "#3e4a6b",
+          "#c9a35f"
+        ],
+        "image": "portfolio/A02/themes/lilac-and-mint/invitation.webp",
+        "thumb": "portfolio/A02/themes/lilac-and-mint/invitation-sm.webp"
+      }
+    ],
+    "catalogueCode": "A02",
+    "category": "A",
+    "kind": "portfolio",
+    "slug": "balloon-duet",
+    "name": "Gender Reveal Balloon Duet",
+    "collection": "baby-family",
+    "sub": "gender-reveal",
+    "occasion": "Gender Reveal",
+    "theme": "Pink & blue split with question-mark balloons",
+    "description": "A gentle diagonal split of blush pink and powder blue with two question-mark balloons and a pair of little sneakers — he or she? The video adds a save-the-date calendar, a venue page and a confetti “See you there!” finale.",
+    "styles": [
+      "Playful",
+      "Pastel",
+      "Illustrated",
+      "Modern"
+    ],
+    "palette": "Soft Pastel",
+    "language": "English",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-04",
+    "order": 110,
+    "colourways": [
+      {
+        "name": "Pink & Powder Blue",
+        "palette": "Soft Pastel",
+        "swatches": [
+          "#fad8da",
+          "#d8e4ec",
+          "#3e4a6b",
+          "#c9a35f"
+        ],
+        "image": "portfolio/A02/invitation.webp",
+        "thumb": "portfolio/A02/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/A02/preview.mp4",
+      "poster": "portfolio/A02/invitation.webp",
+      "aspect": "9/16",
+      "duration": 44,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6375.PNG",
+          "driveId": "11KYmCPnBDOHI-PmN3pvitaGt74I69Hq0",
+          "sha256": "1241a5f68420d3cb229582bb85cfc2b82ce83629a26d18e74bc0af2948c28967",
+          "bytes": 2396468
+        },
+        {
+          "name": "invitation_video.mp4",
+          "driveId": "1iautJW256Pr7g1eKTUkeQXaCaHX9Extp",
+          "sha256": "0e5f82f72c8d3709d9a08e4bb20aaf7e4dc077fa823e650463d3a7e59706474e",
+          "bytes": 22574632
+        }
+      ]
+    }
+  },
+  {
+    "code": "A03",
+    "colourThemes": [
+      {
+        "name": "Blush Pink & Gold",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#f6dfe2",
+          "#fbf6f4",
+          "#7a4a55",
+          "#e2b864"
+        ],
+        "image": "portfolio/A03/themes/blush-pink-and-gold/invitation.webp",
+        "thumb": "portfolio/A03/themes/blush-pink-and-gold/invitation-sm.webp"
+      },
+      {
+        "name": "Sage & Gold",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#dfe6d6",
+          "#faf8f2",
+          "#4f5e42",
+          "#e2b864"
+        ],
+        "image": "portfolio/A03/themes/sage-and-gold/invitation.webp",
+        "thumb": "portfolio/A03/themes/sage-and-gold/invitation-sm.webp"
+      }
+    ],
+    "catalogueCode": "A03",
+    "category": "A",
+    "kind": "portfolio",
+    "slug": "sleepy-moon",
+    "name": "Baby Shower Sleepy Moon",
+    "collection": "baby-family",
+    "sub": "baby-shower",
+    "occasion": "Baby Shower",
+    "theme": "Sleeping crescent moon on a cloud",
+    "description": "A sleepy golden crescent moon resting on a soft cloud, with scattered gold stars across a powder-blue sky and a flowing “oh baby” script. The video adds a save-the-date calendar, a venue page and a sparkling “See you there!” finale.",
+    "styles": [
+      "Illustrated",
+      "Pastel",
+      "Playful"
+    ],
+    "palette": "Powder Blue",
+    "language": "English",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-04",
+    "order": 111,
+    "colourways": [
+      {
+        "name": "Powder Blue & Gold",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#dbe7f2",
+          "#faf7f4",
+          "#3d5677",
+          "#e2b864"
+        ],
+        "image": "portfolio/A03/invitation.webp",
+        "thumb": "portfolio/A03/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/A03/preview.mp4",
+      "poster": "portfolio/A03/invitation.webp",
+      "aspect": "9/16",
+      "duration": 44.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1womp89LiHG2jfxrIRiZf3uhrxRXqFwUS",
+      "files": [
+        {
+          "name": "IMG_6378.PNG",
+          "driveId": "1TOTaFXLJMl0AmezA3qoL4YfhY7H50kz2",
+          "sha256": "5e4f27d12edbc8a883653f2bdaa5a10808ffb87a745c112b39b43ec919f912fe",
+          "bytes": 1704735
+        },
+        {
+          "name": "invitation_video.mp4",
+          "driveId": "1VASeDgXY1zy9ZAt22C16tqpwJZ3cu6cP",
+          "sha256": "0415ca12867d796a8ceac700773895c6f1fbc78dc8cfe2ed11f470fc3002d9ee",
+          "bytes": 17203119
+        }
+      ]
+    }
+  },
+  {
+    "code": "E05",
+    "colourThemes": [
+      {
+        "name": "Blush Meadow & Cream",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#fbf0e8",
+          "#e8c7c0",
+          "#c48e88",
+          "#5b3a2e"
+        ],
+        "image": "portfolio/E05/themes/blush-meadow-and-cream/invitation.webp",
+        "thumb": "portfolio/E05/themes/blush-meadow-and-cream/invitation-sm.webp",
+        "pages": [
+          {
+            "image": "portfolio/E05/themes/blush-meadow-and-cream/page-2.webp",
+            "thumb": "portfolio/E05/themes/blush-meadow-and-cream/page-2-sm.webp",
+            "alt": "Bismillah doa page"
+          },
+          {
+            "image": "portfolio/E05/themes/blush-meadow-and-cream/page-3.webp",
+            "thumb": "portfolio/E05/themes/blush-meadow-and-cream/page-3-sm.webp",
+            "alt": "Save the Date calendar page"
+          }
+        ]
+      },
+      {
+        "name": "Autumn Gold & Cream",
+        "palette": "Mocha & Earth",
+        "swatches": [
+          "#fbf0e2",
+          "#e3c78f",
+          "#b0843f",
+          "#5b3a2e"
+        ],
+        "image": "portfolio/E05/themes/autumn-gold-and-cream/invitation.webp",
+        "thumb": "portfolio/E05/themes/autumn-gold-and-cream/invitation-sm.webp",
+        "pages": [
+          {
+            "image": "portfolio/E05/themes/autumn-gold-and-cream/page-2.webp",
+            "thumb": "portfolio/E05/themes/autumn-gold-and-cream/page-2-sm.webp",
+            "alt": "Bismillah doa page"
+          },
+          {
+            "image": "portfolio/E05/themes/autumn-gold-and-cream/page-3.webp",
+            "thumb": "portfolio/E05/themes/autumn-gold-and-cream/page-3-sm.webp",
+            "alt": "Save the Date calendar page"
+          }
+        ]
+      }
+    ],
+    "price": {
+      "image": 10,
+      "video": 15,
+      "video-image": 20
+    },
+    "labels": [
+      "new"
+    ],
+    "catalogueCode": "E05",
+    "category": "E",
+    "kind": "portfolio",
+    "slug": "sage-garden-door",
+    "name": "Engagement Sage Garden Door",
+    "collection": "engagement",
+    "sub": "floral-arch",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Watercolour garden with trees, daisies and an arched garden door",
+    "description": "Soft watercolour trees and white daisies frame a cream meadow, with flowing brown script names and sage-green labels. The video opens through an arched garden door and adds a Bismillah doa page and a Save the Date calendar.",
+    "styles": [
+      "Illustrated",
+      "Floral",
+      "Romantic",
+      "Islamic"
+    ],
+    "palette": "Sage & Green",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-05",
+    "order": 112,
+    "colourways": [
+      {
+        "name": "Sage Meadow & Cream",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#fbf0e2",
+          "#c8be9a",
+          "#8c8055",
+          "#5b3a2e"
+        ],
+        "image": "portfolio/E05/invitation.webp",
+        "thumb": "portfolio/E05/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E05/page-2.webp",
+        "thumb": "portfolio/E05/page-2-sm.webp",
+        "alt": "Bismillah doa page"
+      },
+      {
+        "image": "portfolio/E05/page-3.webp",
+        "thumb": "portfolio/E05/page-3-sm.webp",
+        "alt": "Save the Date calendar page"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E05/preview.mp4",
+      "poster": "portfolio/E05/invitation.webp",
+      "aspect": "2/3",
+      "duration": 39,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://drive.google.com/drive/folders/1Mym6VV3uoy1FC8pLKsHuCQ5GDh7PdT4x",
+      "files": [
+        {
+          "name": "Aqeelah-Daniyal_1_Invitation_Video.mp4",
+          "driveId": "1oOiulWc1ufCOG_YKwo-EghWUQfguMYyC",
+          "sha256": "ee2b9b9435a80bfc8b27ebff63f4dfb659346614534bfdc39c9e2e469db39b9a",
+          "bytes": 12776640
+        },
+        {
+          "name": "Aqeelah-Daniyal_2_Invitation_Static.png",
+          "driveId": "1Ee4HNwzLQ9tlGdEtr1byHK_PAL-HLhQr",
+          "sha256": "4561e6ba433307879d30a0338cba0c6db6092025ae3ef8805280e78d8df24a03",
+          "bytes": 7721251
+        },
+        {
+          "name": "Aqeelah-Daniyal_3_Invitation_Static.pdf",
+          "driveId": "1AMcbZMigA1fHtnRfcWc6IpxrlzimdSS3",
+          "sha256": "6f69459c634f2deaf6ee08333969bd1f335ba4e46a9d21f32d71f687cbdfd7fe",
+          "bytes": 12248183
+        },
+        {
+          "name": "Aqeelah-Daniyal_4_Invitation_Video.pdf",
+          "driveId": "1WUJTJsrDfL-iTS28l6jo_2fS4x_RWNn5",
+          "sha256": "7ca21a5cf77814ce579cf1c2f2a9533081bc8b92c161fb15ef106d4c49a7a0ba",
+          "bytes": 8095180
+        }
+      ]
+    }
+  },
+  {
+    "code": "W04",
+    "colourThemes": [
+      {
+        "name": "Navy, Dusty Blue & Cream",
+        "palette": "Navy & Midnight",
+        "swatches": [
+          "#f0e7d8",
+          "#7b8fa8",
+          "#233552",
+          "#ebd8a1"
+        ],
+        "image": "portfolio/W04/themes/navy-dusty-blue-and-cream/invitation.webp",
+        "thumb": "portfolio/W04/themes/navy-dusty-blue-and-cream/invitation-sm.webp"
+      },
+      {
+        "name": "Soft Pink, Sage & Cream",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#f0e7d8",
+          "#9fac8c",
+          "#c98590",
+          "#ebd8a1"
+        ],
+        "image": "portfolio/W04/themes/soft-pink-sage-and-cream/invitation.webp",
+        "thumb": "portfolio/W04/themes/soft-pink-sage-and-cream/invitation-sm.webp"
+      }
+    ],
+    "labels": [
+      "new"
+    ],
+    "catalogueCode": "W04",
+    "category": "W",
+    "kind": "portfolio",
+    "slug": "wine-songket-hibiscus",
+    "name": "Wedding Wine Songket Hibiscus",
+    "collection": "wedding",
+    "sub": "traditional",
+    "occasion": "Majlis Perkahwinan (Walimatulurus)",
+    "theme": "Classic wine-red songket border with hibiscus batik and a couple illustration",
+    "description": "The couple illustration can be replaced with your own photo (on request).",
+    "styles": [
+      "Classic",
+      "Traditional",
+      "Vintage",
+      "Islamic",
+      "Elegant"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-08",
+    "order": 113,
+    "colourways": [
+      {
+        "name": "Wine Red, Olive & Cream",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#f0e7d8",
+          "#6a703f",
+          "#691e2d",
+          "#ebd8a1"
+        ],
+        "image": "portfolio/W04/invitation.webp",
+        "thumb": "portfolio/W04/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/W04/preview.mp4",
+      "poster": "portfolio/W04/invitation.webp",
+      "aspect": "9/16",
+      "duration": 40,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://github.com/paperlessstudio-co/card-invitation/tree/claude/magical-cori-vgqoa4/deliverables",
+      "files": [
+        {
+          "name": "Aliah-Imeer-static-invitation.png",
+          "driveId": "",
+          "sha256": "ef6429bc6b7b16db49b298e75cc1a761c0ff9ce6276d20f2a858228aff0b4dee",
+          "bytes": 7343579
+        },
+        {
+          "name": "Aliah-Imeer-video-invitation.mp4",
+          "driveId": "",
+          "sha256": "1b5094c0f974ab2ac15283fe940e6c918cf5adc2c0fb5a20c8e209e01a56d86c",
+          "bytes": 34104714
+        }
+      ]
+    }
+  },
+  {
+    "code": "W05",
+    "colourThemes": [
+      {
+        "name": "Blush Pink & Cream",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#f1ece2",
+          "#e7c3c6",
+          "#d9a3ad",
+          "#c9a35a"
+        ],
+        "image": "portfolio/W05/themes/blush-pink-and-cream/invitation.webp",
+        "thumb": "portfolio/W05/themes/blush-pink-and-cream/invitation-sm.webp"
+      }
+    ],
+    "labels": [
+      "new"
+    ],
+    "catalogueCode": "W05",
+    "category": "W",
+    "kind": "portfolio",
+    "slug": "sage-calla-arch",
+    "name": "Wedding Sage Calla Arch",
+    "collection": "wedding",
+    "sub": "floral",
+    "occasion": "Walimatulurus",
+    "theme": "Sage and cream arch with calla lilies, pearls and a gold wax seal",
+    "description": "Sage and cream arch with calla lilies, pearls and a gold wax seal.",
+    "styles": [
+      "Elegant",
+      "Minimal",
+      "Floral",
+      "Islamic",
+      "Classic"
+    ],
+    "palette": "Sage & Green",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-08",
+    "order": 114,
+    "colourways": [
+      {
+        "name": "Sage, Cream & Gold",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#f1ece2",
+          "#9ca384",
+          "#626b47",
+          "#c9a35a"
+        ],
+        "image": "portfolio/W05/invitation.webp",
+        "thumb": "portfolio/W05/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [],
+    "video": {
+      "src": "portfolio/W05/preview.mp4",
+      "poster": "portfolio/W05/invitation.webp",
+      "aspect": "9/16",
+      "duration": 44,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://github.com/paperlessstudio-co/card-invitation/tree/claude/youthful-darwin-4740l9/v2/out",
+      "files": [
+        {
+          "name": "Kad-Statik-Fatin-Azni-2160x2700.png",
+          "driveId": "",
+          "sha256": "05050ae8dc1f42251e7a5ce2b55f0821d0fc543e5406cb46ea5580c12961cd3f",
+          "bytes": 8157682
+        },
+        {
+          "name": "Undangan-Fatin-Azni-1080x1920.mp4",
+          "driveId": "",
+          "sha256": "401afae4a1c86384956fd6f53983cce9e0ad0a0a4bb1887cb6ec3f3f853a97c3",
+          "bytes": 36552183
+        }
+      ]
+    }
+  },
+  {
+    "code": "W06",
+    "price": {
+      "image": 10,
+      "video": 15,
+      "video-image": 20
+    },
+    "labels": [
+      "new"
+    ],
+    "catalogueCode": "W06",
+    "category": "W",
+    "kind": "portfolio",
+    "slug": "champagne-royale-arch",
+    "name": "Wedding Champagne Royale",
+    "collection": "wedding",
+    "sub": "elegant",
+    "occasion": "Walimatulurus",
+    "theme": "Ivory scalloped arch with gold filigree, a K·F monogram and ivory roses on champagne linen",
+    "description": "Ivory scalloped arch with gold filigree, a gold monogram and soft ivory roses.",
+    "styles": [
+      "Elegant",
+      "Classic",
+      "Luxury",
+      "Floral",
+      "Islamic"
+    ],
+    "palette": "Champagne & Gold",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-10",
+    "order": 115,
+    "colourways": [
+      {
+        "name": "Champagne, Ivory & Gold",
+        "palette": "Champagne & Gold",
+        "swatches": [
+          "#efe7dc",
+          "#fbf8f1",
+          "#d8c9b0",
+          "#b8955a"
+        ],
+        "image": "portfolio/W06/invitation.webp",
+        "thumb": "portfolio/W06/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W06/page-2.webp",
+        "thumb": "portfolio/W06/page-2-sm.webp",
+        "alt": "Parents' invitation card"
+      },
+      {
+        "image": "portfolio/W06/page-3.webp",
+        "thumb": "portfolio/W06/page-3-sm.webp",
+        "alt": "Butiran Majlis details card"
+      },
+      {
+        "image": "portfolio/W06/page-4.webp",
+        "thumb": "portfolio/W06/page-4-sm.webp",
+        "alt": "Doa Pengantin card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W06/preview.mp4",
+      "poster": "portfolio/W06/invitation.webp",
+      "aspect": "9/16",
+      "duration": 41.6,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://github.com/paperlessstudio-co/card-invitation/tree/claude/champagne-royale-stationery-dxjwa4/output",
+      "files": [
+        {
+          "name": "champagne_royale_invitation.mp4",
+          "driveId": "",
+          "sha256": "a0f2400e1ac1329565d30d93847873e8c4cec019dd585f8ddc072293ad94d0d5",
+          "bytes": 27918904
+        }
+      ]
+    }
+  },
+  {
+    "code": "E06",
+    "price": {
+      "image": 10,
+      "video": 15,
+      "video-image": 20
+    },
+    "labels": [
+      "new"
+    ],
+    "catalogueCode": "E06",
+    "category": "E",
+    "kind": "portfolio",
+    "slug": "coquette-pink-ribbon",
+    "name": "Engagement Coquette Pink Ribbon",
+    "collection": "engagement",
+    "sub": "satin-and-ribbon",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Scalloped lace card tied with a pink satin bow and pearls, on pink satin drapes with blush and ivory roses, a bow-print envelope and a monogram wax seal",
+    "description": "Scalloped lace card with a pink satin bow, pearls, blush roses and a monogram wax seal.",
+    "styles": [
+      "Romantic",
+      "Elegant",
+      "Floral",
+      "Islamic"
+    ],
+    "palette": "Blush & Rose",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": true,
+    "added": "2026-12-12",
+    "order": 116,
+    "colourways": [
+      {
+        "name": "Blush Pink, Ivory & Pearl",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#f7e4ea",
+          "#fef6f5",
+          "#d995aa",
+          "#8e4462"
+        ],
+        "image": "portfolio/E06/invitation.webp",
+        "thumb": "portfolio/E06/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E06/page-2.webp",
+        "thumb": "portfolio/E06/page-2-sm.webp",
+        "alt": "Parents' invitation card"
+      },
+      {
+        "image": "portfolio/E06/page-3.webp",
+        "thumb": "portfolio/E06/page-3-sm.webp",
+        "alt": "Couple names card"
+      },
+      {
+        "image": "portfolio/E06/page-4.webp",
+        "thumb": "portfolio/E06/page-4-sm.webp",
+        "alt": "Date, time and venue cards"
+      },
+      {
+        "image": "portfolio/E06/page-5.webp",
+        "thumb": "portfolio/E06/page-5-sm.webp",
+        "alt": "Doa card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E06/preview.mp4",
+      "poster": "portfolio/E06/invitation.webp",
+      "aspect": "9/16",
+      "duration": 60.4,
+      "audio": true
+    },
+    "source": {
+      "folder": "https://github.com/paperlessstudio-co/card-invitation/tree/claude/gracious-franklin-uv24wf/final",
+      "files": [
+        {
+          "name": "AienFaisal-video-1080x1920.mp4",
+          "driveId": "",
+          "sha256": "601982c70d898327f5c615996fc15a35eb13ba147f983cb376b2e8e7868a485b",
+          "bytes": 18973848
+        },
+        {
+          "name": "AienFaisal-static-1080x1920.png",
+          "driveId": "",
+          "sha256": "bdbff274048d7579e99e9fea2a096a86b348e37470ea19da4f0b93f41eb67069",
+          "bytes": 2451992
+        }
+      ]
+    }
+  }
+]
