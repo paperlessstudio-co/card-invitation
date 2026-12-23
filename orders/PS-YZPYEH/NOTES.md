@@ -17,8 +17,8 @@ Animated Video Invitation only (no card). Tunang / Engagement. Needed by 26 Dec 
 0:44 gatefold closes → 0:45 *Terima Kasih*, "Jumpa anda pada 10 · 01 · 2027".
 
 ## Colours
-Same E02 artwork with only its colours changed: chocolate leather → deep teal green, terracotta and blush roses → purple / lilac,
-ivory arch and white blooms kept cream. Text in deep teal and plum; thin champagne-gold lines and seal kept.
+Same E02 artwork with only its colours changed: chocolate leather → deep teal green, top-left roses → purple / lilac,
+bottom-right roses → champagne (rev 1), ivory arch and white blooms kept cream. Text in deep teal and plum; thin champagne-gold lines and seal kept.
 
 ## Please confirm with the customer
 1. **Date:** 10 January 2027 is a **Sunday (Ahad)**. The video says *Ahad · 10 Januari 2027*.
@@ -32,6 +32,10 @@ ivory arch and white blooms kept cream. Text in deep teal and plum; thin champag
 6. **Venue** written as *Arca Homestay, Kulim Hi-Tech* (given as "Kulim Hi-tech").
 7. **Doa** used word for word as given.
 8. **Verse** on the cover: *"Dan Kami ciptakan kamu berpasang-pasangan." Surah An-Naba' 78:8* (the Malay of the E02 sample's verse).
+
+## Revisions
+- **Rev 1 (owner, 2026-12-23):** the purple on the bottom-right flowers didn't blend well, so the bottom-right rose and the
+  pink bloom on the far right are now **champagne**. The top-left purple flowers are unchanged. Text and timing unchanged.
 
 ## Source
 `source/`: `video.html` (the animation), `render.mjs` (Playwright + ffmpeg), `clean_arch.py` (removes the sample text from the
