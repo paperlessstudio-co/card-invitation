@@ -5,7 +5,7 @@ Animated Video Invitation only (no card). Tunang / Engagement. Needed by 26 Dec 
 | Stage | File |
 |---|---|
 | Draft (watermarked "PREVIEW • paperlessstudio.co") | `draft/DRAFT_PS-YZPYEH_Video.mp4` |
-| Final (after approval, no watermark) | `final/PS-YZPYEH_Video_FINAL.mp4` (rev 1, rendered 2026-12-23) |
+| Final (after approval, no watermark) | `final/PS-YZPYEH_Video_FINAL.mp4`: rendered early from rev 1, **not approved yet**; re-render if the draft changes |
 
 1080×1920, 30 fps, 50 s, with the E02 design's own music (from its catalogue preview), faded out at the end.
 
@@ -36,6 +36,11 @@ bottom-right roses → champagne (rev 1), ivory arch and white blooms kept cream
 ## Revisions
 - **Rev 1 (owner, 2026-12-23):** the purple on the bottom-right flowers didn't blend well, so the bottom-right rose and the
   pink bloom on the far right are now **champagne**. The top-left purple flowers are unchanged. Text and timing unchanged.
+
+## Status
+- **2026-12-23: still at draft stage.** Rev 1 draft (`draft/DRAFT_PS-YZPYEH_Video.mp4`) is waiting for the customer's approval.
+  The final file was rendered ahead of time from the same rev 1 source; send it only once the draft is approved, and
+  re-render it if the customer asks for changes.
 
 ## Source
 `source/`: `video.html` (the animation), `render.mjs` (Playwright + ffmpeg), `clean_arch.py` (removes the sample text from the
