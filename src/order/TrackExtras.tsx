@@ -7,6 +7,7 @@ import { ApiError, post } from './api';
 import { Alert, Field, niceDate, niceTime } from './parts';
 
 export interface DraftView {
+  link?: string | null;
   files: { name: string; mime: string; at: string; url: string }[];
   sentAt: string; replyBy: string; revisionsUsed: number; revisionsIncluded: number;
 }
@@ -35,6 +36,7 @@ export function DraftSection<V>({ d, orderRef, phone, onChange }: { d: DraftView
       <p className="eyebrow !text-[0.62rem]">Draft ready</p>
       <h2 id="dr-title" className="mt-1 font-serif text-[1.9rem] leading-tight">Please check your draft</h2>
       <p className="mt-2 text-[0.94rem] text-ink-soft">Check every detail: names, date, time and venue. You have 3 days to approve it or request minor changes, using the buttons below.</p>
+      {d.link && <a href={d.link} target="_blank" rel="noopener noreferrer" className="btn btn-solid mt-4 w-full" data-testid="draft-link">Open your draft</a>}
       {d.files.length > 0 ? (
         <div className="mt-4 grid gap-3">
           {d.files.map((f, i) => (
@@ -47,7 +49,7 @@ export function DraftSection<V>({ d, orderRef, phone, onChange }: { d: DraftView
             </figure>
           ))}
         </div>
-      ) : <p className="mt-4 border border-line bg-ivory px-4 py-3 text-[0.94rem]">Your draft is being added to this page. Please check back shortly. Still can’t see it? Message us on Threads {site.ordering.handle} with your order number.</p>}
+      ) : !d.link && <p className="mt-4 border border-line bg-ivory px-4 py-3 text-[0.94rem]">Your draft is being added to this page. Please check back shortly. Still can’t see it? Message us on Threads {site.ordering.handle} with your order number.</p>}
       <p className={cx('mt-4 text-[0.9rem]', late ? 'text-[#a5552f]' : 'text-ink-soft')}>
         Please reply by <strong className="font-medium text-ink">{niceTime(d.replyBy)}</strong>. If we don’t hear from you within 3 days, we’ll take the draft as approved and prepare your final files.
       </p>

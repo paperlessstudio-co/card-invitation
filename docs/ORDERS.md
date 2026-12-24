@@ -10,7 +10,7 @@ The website takes orders at **/order**. Customers track them at **/order/track**
 3. They pay and upload the receipt. Or they submit without a receipt: the order is saved as **Awaiting Payment**, and they pay and upload the receipt later on Track Order. The **Copy payment reminder** button in /admin helps you follow up.
 4. You check that the money arrived, then tap **Confirm payment**.
 5. The order gets a receipt number and the customer can download the **receipt (PDF)** on Track Order.
-6. You upload the draft (Files → Drafts) and mark it sent: the customer sees it on Track Order (with a DRAFT mark)
+6. You paste the draft link (or upload it under Files → Drafts) and tap **Send draft**: the customer opens it on Track Order
    and taps **Approve draft** or **Request changes**.
 7. You save the delivery links: the customer sees them on Track Order, and can then write a **review**, which
    goes on the home page only after you publish it (Studio Manager → Reviews).

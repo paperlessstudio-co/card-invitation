@@ -464,6 +464,10 @@ try {
   // The studio uploads the draft (Files → Drafts) and marks it sent: the customer sees it on Track Order.
   const adminPost = (u, b) => page.evaluate(async ([u, b]) => { const r = await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); return { status: r.status, body: await r.json().catch(() => null) }; }, [u, b]);
   const uploadDraft = () => page.evaluate(async ([u, bytes]) => (await fetch(u, { method: 'POST', body: new Uint8Array(bytes), headers: { 'x-file-name': 'draft.png' } })).status, [`/api/admin/orders/${xref}/files?kind=draft`, [...PNG]]);
+  const DLINK = 'https://drive.google.com/file/d/draft-e2e/view';
+  const trackApi = async () => (await fetch(BASE + '/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: xref, phone: '0135556666' }) })).json();
+  ok((await adminPost(`/api/admin/orders/${xref}/revision`, { action: 'draft-sent' })).status === 422 && !(await trackApi()).draft, 'a draft with no link and no file is refused');
+  ok((await adminPost(`/api/admin/orders/${xref}/revision`, { action: 'draft-sent', link: 'javascript:alert(1)' })).status === 422, 'a draft link must be https');
   ok((await uploadDraft()) === 200, 'draft picture uploaded');
   await adminPost(`/api/admin/orders/${xref}/revision`, { action: 'draft-sent' });
   const track = async () => {
@@ -492,8 +496,17 @@ try {
   ok((await xp.getByTestId('draft-section').count()) === 0, 'the draft waits for the update');
   xd = await page.evaluate(async (r) => (await fetch(`/api/admin/orders/${r}`)).json(), xref);
   ok(xd.order.progress === 'Revision' && xd.order.revisions.at(-1).text === 'Please change the time to 11 am' && xd.order.revisions.at(-1).by === 'customer', 'the order shows Revision with the customer’s note');
-  await adminPost(`/api/admin/orders/${xref}/revision`, { action: 'draft-sent' });
+  // The updated draft is only a link, sent from the order page.
+  await page.goto(BASE + `/admin?order=${xref}`, { waitUntil: 'networkidle' });
+  await page.getByLabel('Draft link').fill(DLINK);
+  await page.getByRole('button', { name: 'Send updated draft' }).click();
+  await page.getByText('Draft is on the customer’s Track Order.').waitFor();
+  if (process.env.SHOTS) await page.getByRole('button', { name: 'Send updated draft' }).locator('xpath=../..').screenshot({ path: process.env.SHOTS + '/admin-draft-link.png' });
+  await adminPost(`/api/admin/orders/${xref}/delivery`, { status: 'Not started', links: {} });
+  ok((await trackApi()).draft?.link === DLINK, 'saving Delivery keeps the draft link');
   await track();
+  ok(await xp.getByTestId('draft-link').getAttribute('href') === DLINK && await xp.getByTestId('draft-link').isVisible(), 'the customer gets the draft link on Track Order');
+  if (process.env.SHOTS) await xp.getByTestId('draft-section').screenshot({ path: process.env.SHOTS + '/track-draft-link.png' });
   ok(await seen(xp.getByTestId('draft-section')) && await xp.getByText('1 of 2 left').isVisible(), 'updated draft: 1 of 2 revisions left');
   await xp.getByRole('button', { name: 'Approve draft' }).click();
   ok(await seen(xp.getByText('Thank you for approving your draft!')), 'customer approves the draft');
@@ -502,6 +515,10 @@ try {
   ok(xd.order.approval_status === 'Approved' && xd.order.progress === 'Completed', 'order marked Approved / Completed');
   const again = await fetch(BASE + '/api/track/draft', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: xref, phone: '0135556666', action: 'changes', text: 'one more' }) });
   ok(again.status === 409, 'no more answers once approved');
+  ok(!(await trackApi()).draft, 'the draft link goes once approved');
+  await adminPost(`/api/admin/orders/${xref}/revision`, { action: 'draft-sent' });
+  ok((await trackApi()).draft?.link === DLINK, 'a draft sent after approval shows again');
+  await adminPost(`/api/admin/orders/${xref}/revision`, { action: 'approved' });
 
   // Delivered: final links on Track Order, then the review form.
   ok((await fetch(BASE + '/api/track/review', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: xref, phone: '0135556666', rating: 5, text: 'Too early to review', name: 'Farah', consent: true }) })).status === 409, 'no review before delivery');

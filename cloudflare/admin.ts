@@ -356,13 +356,13 @@ export async function setDetails(req: Request, env: Env, ref: string) {
 /** Records that the studio sent the (updated) draft: the customer's 3 days to reply on Track Order start now. */
 export async function markDraftSent(env: Env, o: Row, now = nowIso()) {
   // draft_round_at: when this draft was sent (the customer's 3 days to reply on Track Order start then).
-  await env.DB.prepare(`UPDATE orders SET draft_sent_at = ?, draft_round_at = ?, approval_status = 'Awaiting approval', final_approved_at = NULL, progress = CASE WHEN progress IN ('Payment Confirmed', 'In Design', 'Revision', 'Draft Sent') THEN 'Awaiting Customer Approval' ELSE progress END, updated_at = ? WHERE ref = ?`)
+  await env.DB.prepare(`UPDATE orders SET draft_sent_at = ?, draft_round_at = ?, approval_status = 'Awaiting approval', final_approved_at = NULL, progress = CASE WHEN progress IN ('Payment Confirmed', 'In Design', 'Revision', 'Draft Sent', 'Completed') THEN 'Awaiting Customer Approval' ELSE progress END, updated_at = ? WHERE ref = ?`)
     .bind(o.draft_sent_at ?? now, now, now, o.ref).run();
   return o.draft_sent_at ? 'Updated draft sent to the customer' : 'First draft sent to the customer';
 }
 
 /**
- * POST /api/admin/orders/:ref/revision { action, text?, on? }
+ * POST /api/admin/orders/:ref/revision { action, text?, link? }
  * Tracks the studio's process: draft first → customer approval → 2 minor revisions → final delivery.
  * Extra revisions are only counted and shown; nothing is ever charged automatically.
  */
@@ -373,9 +373,20 @@ export async function setRevision(req: Request, env: Env, ref: string) {
   const list = JSON.parse(o.revisions || '[]') as { at: string; text: string }[];
   let msg = '';
   switch (body.action) {
-    case 'draft-sent':
-      msg = await markDraftSent(env, o, now);
+    case 'draft-sent': {
+      // The draft is a link (Google Drive, Canva…; owner, 2026-12-24) and/or files under Files → Drafts. Without either
+      // the customer would see an empty draft while their 3 days run, so it is refused.
+      if (['Delivered', 'Cancelled'].includes(o.progress)) throw new HttpError(409, `This order is ${o.progress}, so the customer won’t see a draft. Change its progress first.`);
+      const dl = JSON.parse(o.delivery || '{}');
+      const link = body.link === undefined ? dl.links?.draft ?? '' : note(body.link, 500);
+      if (link && !/^https:\/\/[^\s]+$/.test(link)) throw new HttpError(422, 'The draft link must start with https://', { link: 'The link must start with https://' });
+      if (!link && !(await env.DB.prepare(`SELECT 1 AS x FROM files WHERE ref = ? AND kind = 'draft' LIMIT 1`).bind(ref).first())) {
+        throw new HttpError(422, 'Paste the draft link first, or upload the draft under Files. Otherwise the customer sees nothing.', { link: 'Paste the draft link, or upload a file.' });
+      }
+      if (link !== (dl.links?.draft ?? '')) await env.DB.prepare('UPDATE orders SET delivery = ? WHERE ref = ?').bind(JSON.stringify({ ...dl, links: { ...dl.links, draft: link } }), ref).run();
+      msg = await markDraftSent(env, o, now) + (link ? ` · ${link}` : '');
       break;
+    }
     case 'request': {
       const text = note(body.text, 1000);
       if (!text) throw new HttpError(400, 'Write what the customer asked to change.');
@@ -414,7 +425,7 @@ export async function setDelivery(req: Request, env: Env, ref: string) {
   };
   const errors: Record<string, string> = {};
   const links = {
-    drive: link(body.links?.drive, 'drive', errors), draft: link(body.links?.draft, 'draft', errors), image: link(body.links?.image, 'image', errors),
+    drive: link(body.links?.drive, 'drive', errors), draft: JSON.parse(o.delivery || '{}').links?.draft ?? '' /* set with the draft, see setRevision */, image: link(body.links?.image, 'image', errors),
     video: link(body.links?.video, 'video', errors), pdf: link(body.links?.pdf, 'pdf', errors), site: link(body.links?.site, 'site', errors),
   };
   const status = ['Not started', 'Draft shared', 'Ready to deliver', 'Delivered', 'Files removed'].includes(body.status) ? body.status : 'Not started';

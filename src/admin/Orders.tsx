@@ -342,6 +342,9 @@ function WorkflowCard({ d, act }: { d: OrderDetail; act: Act }) {
 function RevisionCard({ d, act }: { d: OrderDetail; act: Act }) {
   const o = d.order;
   const [text, setText] = useState('');
+  const [link, setLink] = useState(o.delivery?.links?.draft ?? '');
+  const hasFiles = d.files.some((f) => f.kind === 'draft');
+  const sendLabel = o.draft_sent_at ? 'Send updated draft' : 'Send draft';
   const used = o.revisions_used ?? 0, inc = o.included_revisions ?? 2, left = Math.max(0, inc - used);
   return (
     <Card title="Draft, approval & revisions">
@@ -352,9 +355,10 @@ function RevisionCard({ d, act }: { d: OrderDetail; act: Act }) {
       </ol>
       {used > inc && <p className="mt-2 rounded-xl bg-[#f7ebd2] px-3 py-2 text-[0.82rem] text-[#5f4510]">{used - inc} revision(s) beyond the included {inc}. Nothing is charged automatically; agree any extra with the customer yourself.</p>}
       {o.revisions.length > 0 && <ul className="mt-2 grid gap-1 text-[0.84rem] text-ink-soft">{o.revisions.map((r, i) => <li key={i}>#{i + 1} · {when(r.at)}{r.by === 'customer' ? ' · from Track Order' : ''} · {r.text}</li>)}</ul>}
-      <p className="mt-2 rounded-xl bg-ivory px-3 py-2 text-[0.8rem] text-ink-soft">On Track Order the customer sees the pictures under <b className="font-medium">Files → Drafts</b> (with a DRAFT mark) once you tap <b className="font-medium">{o.draft_sent_at ? 'Sent an updated draft' : 'Mark first draft sent'}</b>, and can tap Approve or Request changes. Their answer shows here and on your phone. They have <b className="font-medium">3 days</b> to check and reply; no reply = approved. Upload the draft <b className="font-medium">before</b> you tap: customers only see drafts on Track Order.</p>
+      <p className="mt-2 rounded-xl bg-ivory px-3 py-2 text-[0.8rem] text-ink-soft">Paste the draft link and tap <b className="font-medium">{sendLabel}</b>: the customer gets an <b className="font-medium">Open your draft</b> button on Track Order, with Approve and Request changes. Files under <b className="font-medium">Files → Drafts</b> show there too, if you upload any. Their answer shows here and on your phone. They have <b className="font-medium">3 days</b> to reply; no reply = approved.</p>
       <div className="mt-3 grid gap-2">
-        <button type="button" className="sm-btn sm-btn-line" onClick={() => act('revision', { action: 'draft-sent' }, o.draft_sent_at ? 'Updated draft recorded.' : 'First draft recorded as sent.')}>{o.draft_sent_at ? 'Sent an updated draft' : 'Mark first draft sent'}</button>
+        <Input label="Draft link" value={link} onChange={setLink} placeholder="https://" inputMode="text" help="Google Drive: set sharing to “Anyone with the link → Viewer”, or the customer can’t open it." />
+        <button type="button" disabled={!link.trim() && !hasFiles} className="sm-btn sm-btn-primary" onClick={() => act('revision', { action: 'draft-sent', link: link.trim() }, 'Draft is on the customer’s Track Order.')}>{sendLabel}</button>
         <TextArea label="Customer asked to change…" value={text} onChange={setText} rows={2} />
         <div className="grid grid-cols-2 gap-2">
           <button type="button" disabled={!text.trim()} className="sm-btn sm-btn-line !px-2" onClick={() => act('revision', { action: 'request', text }, 'Revision request recorded.').then((ok) => ok && setText(''))}>Add revision</button>
@@ -506,7 +510,7 @@ function DeliveryCard({ d, act }: { d: OrderDetail; act: Act }) {
   const [deliveredOn, setDeliveredOn] = useState(dl.deliveredOn ?? '');
   const [downloadBy, setDownloadBy] = useState(dl.downloadBy ?? '');
   const [reminderOn, setReminderOn] = useState(dl.reminderOn ?? '');
-  const L: [string, string][] = [['drive', 'Google Drive folder'], ['draft', 'Draft link'], ['image', 'Final image'], ['video', 'Final video'], ['pdf', 'PDF'], ['site', 'Invitation link (website / RSVP)']];
+  const L: [string, string][] = [['drive', 'Google Drive folder'], ['image', 'Final image'], ['video', 'Final video'], ['pdf', 'PDF'], ['site', 'Invitation link (website / RSVP)']];
   return (
     <Card title="Delivery">
       <div className="grid gap-3 sm:grid-cols-2">

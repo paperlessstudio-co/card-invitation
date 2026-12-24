@@ -1,7 +1,7 @@
 /// <reference types="@cloudflare/workers-types" />
 // Track Order, after payment (owner, 2026-12-17):
-//  • Draft approval: the studio uploads the draft (Files → Drafts) and taps "Mark first draft sent" / "Sent an updated
-//    draft"; the customer sees the draft pictures (DRAFT watermark on screen) and taps Approve draft or Request
+//  • Draft approval: the studio pastes the draft link and/or uploads the draft (Files → Drafts) and taps "Send draft" /
+//    "Send updated draft"; the customer sees an "Open your draft" button and the draft pictures (DRAFT watermark on screen) and taps Approve draft or Request
 //    changes. Requests count as the order's minor revisions, exactly like the ones the studio enters by hand.
 //  • Final files: once the order is delivered, the delivery links and the "save files by" day.
 //  • Review: after delivery the customer can write a review. It stays private until the studio publishes it.
@@ -35,6 +35,7 @@ export async function customerExtras(env: Env, o: Row) {
     const files = await env.DB.prepare(`SELECT id, name, mime, created_at FROM files WHERE ref = ? AND kind = 'draft' ORDER BY created_at DESC LIMIT 8`).bind(o.ref).all<Row>();
     const sentAt = o.draft_round_at || o.draft_sent_at || o.updated_at;
     draft = {
+      link: /^https:\/\//.test(dl.links?.draft ?? '') ? dl.links.draft as string : null,
       files: await Promise.all(files.results.map(async (f) => {
         const { exp, sig } = await signLink(env, `file|${f.id}`, DRAFT_LINK_MINUTES);
         return { name: f.name, mime: f.mime, at: f.created_at, url: `/api/track/file/${f.id}/${exp}/${sig}` };

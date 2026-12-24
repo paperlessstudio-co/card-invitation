@@ -250,8 +250,9 @@ Tap an order to see everything:
   Order. You can also **Open quotation (PDF)** under Quotation and send it yourself.
 - **Progress:** New Order → … → Completed / Delivered / Cancelled.
 - **Draft, approval & revisions:**
-  - upload the draft picture (or video / PDF) under **Files → Drafts**, then mark the draft as sent. The customer
-    sees it on **Track Order** with a DRAFT mark over it and taps **Approve draft** or **Request changes** (what they
+  - paste the **Draft link** (Google Drive, Canva…; in Drive share it as "Anyone with the link → Viewer") and tap
+    **Send draft**. The customer gets an **Open your draft** button on **Track Order**. You can also upload the
+    draft picture, video or PDF (up to 25 MB) under **Files → Drafts**; it shows there with a DRAFT mark. The customer taps **Approve draft** or **Request changes** (what they
     write appears under Revisions as "from Track Order", and you get a phone notification). Approving there marks
     the order Approved / Completed. They have 3 days; no answer = approved;
   - add each revision the customer asks for (2 minor revisions are included);
