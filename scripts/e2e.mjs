@@ -176,7 +176,9 @@ for (const d of designs) {
 console.log(`  ✓ card + modal prices for ${designs.length} designs (W02/W03/E05/W06/E06: RM10/15/20, others incl. W04/W05 RM8/12/15, RSVP +RM15, PDF +RM2)${PROMO_COMBO ? `; Promo: every Combo RM${PROMO_COMBO}, normal price crossed out` : ''}`);
 
 // ---------- Colour themes: as shown + 1–2 options per design, nothing else ----------
-const ORIGINAL_ONLY = new Set(['W06', 'E06']);
+// The 2026-12-24 batch (E12, W17–W31, A04–A07) also comes in its original colours only.
+const BATCH = designs.filter((d) => d.added === '2026-12-24').map((d) => d.code);
+const ORIGINAL_ONLY = new Set(['W06', 'E06', ...BATCH]);
 console.log('\ncolour themes');
 await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
 for (const d of designs) {
@@ -358,9 +360,9 @@ await page.keyboard.press('Escape');
 // labels: NEW only on E05, E06, W04, W05 and W06, no BESTSELLER
 await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
 const newCards = await page.locator('main a[href*="/designs/"]:has(.tag-label)').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-const wantNew = ['/designs/e05', '/designs/e06', '/designs/w04', '/designs/w05', '/designs/w06'];
+const wantNew = ['/designs/e05', '/designs/e06', '/designs/w04', '/designs/w05', '/designs/w06', ...BATCH.map((c) => `/designs/${c.toLowerCase()}-`)];
 if (newCards.length !== wantNew.length || !wantNew.every((w) => newCards.some((h) => h.includes(w)))) fail(`NEW label on ${newCards}`);
-if (await page.getByText('Bestseller', { exact: false }).count()) fail('unexpected BESTSELLER label'); else console.log('  ✓ NEW label only on E05, E06, W04, W05 and W06, no BESTSELLER');
+if (await page.getByText('Bestseller', { exact: false }).count()) fail('unexpected BESTSELLER label'); else console.log('  ✓ NEW label only on E05, E06, W04, W05, W06 and the 2026-12-24 batch, no BESTSELLER');
 // price filter stays hidden (all designs under the smallest threshold)
 await page.click('button:has-text("Filters")');
 if (await page.locator('legend', { hasText: 'Price' }).count()) fail('useless price filter shown'); else console.log('  ✓ price filter hidden as before');

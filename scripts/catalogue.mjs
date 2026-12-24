@@ -3,7 +3,8 @@
 //   node scripts/catalogue.mjs scan [DRIVE_FOLDER_ID]   list a (public) Google Drive folder, flag files that are
 //                                                        already catalogued (same Drive file or identical content)
 //                                                        and download only the new ones into .intake/ for analysis
-//   node scripts/catalogue.mjs next                      show the next free catalogue code per category
+//   node scripts/catalogue.mjs next                      show the next catalogue code per category (also check /api/catalogue and the admin:
+//                                                        codes made there are not in designs.json)
 //   node scripts/catalogue.mjs register                  rewrite docs/CATALOGUE.md from src/data/designs.json
 //
 // Categories: W Wedding · E Engagement · B Birthday · A Baby, Aqiqah & Children's Events ·
@@ -31,7 +32,7 @@ const portfolio = () => designs().filter((d) => d.kind === 'portfolio');
 function nextCodes() {
   const p = portfolio();
   return Object.fromEntries(Object.keys(CATEGORIES).map((c) => {
-    const n = p.filter((d) => d.category === c).length + 1;
+    const n = Math.max(0, ...p.filter((d) => d.category === c).map((d) => Number(d.code.slice(1)))) + 1;
     return [c, `${c}${String(n).padStart(2, '0')}`];
   }));
 }

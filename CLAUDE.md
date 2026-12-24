@@ -84,7 +84,9 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   starting data / pre-render data**; editing them does NOT change prices or promotions on the live site. The one
   exception: a design code in `designs.json` that isn't in the database yet is added once (published) on the next
   deploy, so the Drive cataloguing workflow below still works. Before choosing a new code, also check the codes the
-  owner created in the admin (`GET /api/admin/catalogue` → `codes`).
+  owner created in the admin (`GET /api/admin/catalogue` → `codes`). A code that is already taken is skipped
+  without an error, so check the live site after the deploy. 2026-12-24: E12, W17–W31 and A04–A07 were added this way
+  (code-drawn designs from `claude/magical-tesla-u4u56j`, original colours only, standard prices).
 * Every page is served through the Worker (`run_worker_first` is `/*` minus static images/assets), which injects
   the live catalogue as `<script id="ps-catalogue">`; `applyCatalogue()` in `src/data/catalogue.ts` makes it the
   source of every price. New designs/categories without a pre-rendered page get the app shell (200); unpublished

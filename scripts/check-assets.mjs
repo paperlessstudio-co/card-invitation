@@ -40,15 +40,12 @@ for (const d of designs) {
   }
 }
 const codes = designs.map((d) => d.code);
-// Portfolio: catalogue codes must be sequential per category, and no source file may be catalogued twice.
+// Portfolio: codes are a category letter + number (gaps are fine: the studio also makes codes in the
+// admin, which are not in this file), and no source file may be catalogued twice.
 const seen = new Map();
 for (const d of designs.filter((x) => x.kind === 'portfolio')) {
   if (!/^[WEBAMS]\d{2,}$/.test(d.code) || d.code[0] !== d.category) problems.push(`${d.code}: code must be category letter + number`);
   for (const f of d.source?.files ?? []) { if (seen.has(f.sha256)) problems.push(`${d.code}: ${f.name} already catalogued as ${seen.get(f.sha256)}`); seen.set(f.sha256, d.code); }
-}
-for (const cat of 'WEBAMS') {
-  const nums = designs.filter((x) => x.kind === 'portfolio' && x.category === cat).map((x) => Number(x.code.slice(1))).sort((a, b) => a - b);
-  nums.forEach((n, i) => { if (n !== i + 1) problems.push(`${cat}: codes are not sequential (${nums.join(', ')})`); });
 }
 const dupes = codes.filter((c, i) => codes.indexOf(c) !== i);
 if (dupes.length) problems.push(`duplicate design codes: ${dupes.join(', ')}`);
