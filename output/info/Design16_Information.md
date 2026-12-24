@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W26
+3. **Design code (as on the website):** W31
 4. **Design name:** Wedding Maroon Olive Orchid
 5. **Event type:** Walimatulurus
 6. **Theme:** Olive scallop frame with maroon orchids and a monogram

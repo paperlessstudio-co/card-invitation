@@ -4,7 +4,7 @@
 
 1. **Category:** Aqiqah & Baby (A)
 2. **Sub-category:** Aqiqah
-3. **Design code (suggestion, please confirm):** A05
+3. **Design code (as on the website):** A05
 4. **Design name:** Aqiqah Arnab Reben
 5. **Event type:** Majlis Aqiqah dan Kesyukuran
 6. **Theme:** Rabbit family with a pink polka-dot bow
@@ -13,7 +13,7 @@
 9. **Tags:** aqiqah, majlis aqiqah, kesyukuran, cukur jambul, marhaban, kad aqiqah digital, digital aqiqah invitation, digital e-card, animated video invitation, baby, newborn, baby girl, illustrated, playful, pastel, rabbit, bunny, arnab, bow, reben, polka dot, coquette, hot air balloon, hearts, pink, cream, cute, bismillah
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
-Website filters: **Design style** Illustrated, Playful, Pastel, Romantic · **Colour palette** Pink Blossom
+Website filters: **Design style** Illustrated, Playful, Pastel, Romantic · **Colour palette** Blush & Rose
 
 ### B. Colours
 

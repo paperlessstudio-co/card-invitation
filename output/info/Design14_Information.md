@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W24
+3. **Design code (as on the website):** W29
 4. **Design name:** Wedding Olive Drape Rose
 5. **Event type:** Walimatulurus
 6. **Theme:** Olive velvet curtains with maroon roses

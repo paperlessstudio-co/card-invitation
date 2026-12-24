@@ -4,7 +4,7 @@
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Floral Arch
-3. **Design code (suggestion, please confirm):** E08
+3. **Design code (as on the website):** E12
 4. **Design name:** Engagement Midnight Meadow
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Moonlit wildflower meadow around a maroon arch

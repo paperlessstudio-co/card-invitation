@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Fairy Tale
-3. **Design code (suggestion, please confirm):** W18
+3. **Design code (as on the website):** W23
 4. **Design name:** Wedding Swan Lake Blush
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Two swans under a wisteria arch

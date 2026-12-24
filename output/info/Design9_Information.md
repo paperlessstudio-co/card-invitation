@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W19
+3. **Design code (as on the website):** W24
 4. **Design name:** Wedding Lily Letter
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Handmade letter sliding from a sealed burgundy envelope

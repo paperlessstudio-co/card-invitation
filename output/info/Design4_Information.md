@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code (suggestion, please confirm):** W14
+3. **Design code (as on the website):** W19
 4. **Design name:** Wedding Pressed Petals
 5. **Event type:** Walimatulurus
 6. **Theme:** Colourful pressed flowers on cream paper

@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W12
+3. **Design code (as on the website):** W17
 4. **Design name:** Wedding Gilded Ruby Mirror
 5. **Event type:** Walimatulurus
 6. **Theme:** Gold mirror frame with a ruby rose garland

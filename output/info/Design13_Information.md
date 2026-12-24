@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W23
+3. **Design code (as on the website):** W28
 4. **Design name:** Wedding Porcelain Papercut
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Layered white Moorish arches with lanterns

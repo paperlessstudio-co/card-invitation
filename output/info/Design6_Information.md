@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W16
+3. **Design code (as on the website):** W21
 4. **Design name:** Wedding Burgundy Velvet Lily
 5. **Event type:** Majlis Walimatulurus
 6. **Theme:** White lace arch on burgundy velvet with lilies

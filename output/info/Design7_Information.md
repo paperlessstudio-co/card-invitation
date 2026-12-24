@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code (suggestion, please confirm):** W17
+3. **Design code (as on the website):** W22
 4. **Design name:** Wedding Iris Watercolour
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Pink and lilac irises on textured art paper

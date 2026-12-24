@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code (suggestion, please confirm):** W25
+3. **Design code (as on the website):** W30
 4. **Design name:** Wedding Tulip Stripe
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Pink stripes, scalloped sage frame and tulips

@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W13
+3. **Design code (as on the website):** W18
 4. **Design name:** Wedding Azure Lake
 5. **Event type:** Majlis Kesyukuran
 6. **Theme:** Blue mountain lake with a bluebird and blue roses

@@ -4,7 +4,7 @@
 
 1. **Category:** Aqiqah & Baby (A)
 2. **Sub-category:** Aqiqah
-3. **Design code (suggestion, please confirm):** A06
+3. **Design code (as on the website):** A06
 4. **Design name:** Aqiqah Langsir Lilac
 5. **Event type:** Majlis Aqiqah dan Kesyukuran
 6. **Theme:** Nursery window with lilac drapes, jasmine vines and rabbits
@@ -13,7 +13,7 @@
 9. **Tags:** aqiqah, majlis aqiqah, kesyukuran, cukur jambul, marhaban, kad aqiqah digital, digital aqiqah invitation, digital e-card, animated video invitation, baby, newborn, baby girl, illustrated, floral, pastel, playful, rabbit, bunny, arnab, lilac, langsir, drapes, jasmine, roses, baby blocks, stripes, vintage nursery, blush, bismillah
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
-Website filters: **Design style** Illustrated, Floral, Pastel, Playful · **Colour palette** Lilac & Blush
+Website filters: **Design style** Illustrated, Floral, Pastel, Playful · **Colour palette** Lilac & Lavender
 
 ### B. Colours
 

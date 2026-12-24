@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Fairy Tale
-3. **Design code (suggestion, please confirm):** W22
+3. **Design code (as on the website):** W27
 4. **Design name:** Wedding Rose Gate
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Pink garden gates opening beneath a rose arch

@@ -8,22 +8,22 @@ For the admin dashboard only. None of this appears on the invitation artwork.
 
 | Files | Suggested code | Design name | Event | Customer colour |
 |---|---|---|---|---|
-| Design1_* | E08 | Engagement Midnight Meadow | Majlis Pertunangan | Midnight Green & Maroon |
-| Design2_* | W12 | Wedding Gilded Ruby Mirror | Walimatulurus | Champagne & Ruby |
-| Design3_* | W13 | Wedding Azure Lake | Majlis Kesyukuran | Azure Blue |
-| Design4_* | W14 | Wedding Pressed Petals | Walimatulurus | Pressed Garden Mix |
-| Design5_* | W15 | Wedding Cocoa Ruby Lace | Majlis Perkahwinan | Chocolate & Ruby |
-| Design6_* | W16 | Wedding Burgundy Velvet Lily | Majlis Walimatulurus | Burgundy & White |
-| Design7_* | W17 | Wedding Iris Watercolour | Majlis Perkahwinan | Iris Pink & Lilac |
-| Design8_* | W18 | Wedding Swan Lake Blush | Majlis Perkahwinan | Blush Pink |
-| Design9_* | W19 | Wedding Lily Letter | Majlis Perkahwinan | Burgundy & Cream |
-| Design10_* | W20 | Wedding Ivory Relief | Majlis Perkahwinan | Ivory White |
-| Design11_* | W21 | Wedding Nouveau Orchid | Majlis Perkahwinan | Orchid Pink & Wine |
-| Design12_* | W22 | Wedding Rose Gate | Majlis Perkahwinan | Rose Pink |
-| Design13_* | W23 | Wedding Porcelain Papercut | Majlis Perkahwinan | Porcelain White |
-| Design14_* | W24 | Wedding Olive Drape Rose | Walimatulurus | Olive & Maroon |
-| Design15_* | W25 | Wedding Tulip Stripe | Majlis Perkahwinan | Pink & Sage |
-| Design16_* | W26 | Wedding Maroon Olive Orchid | Walimatulurus | Maroon & Olive |
+| Design1_* | E12 | Engagement Midnight Meadow | Majlis Pertunangan | Midnight Green & Maroon |
+| Design2_* | W17 | Wedding Gilded Ruby Mirror | Walimatulurus | Champagne & Ruby |
+| Design3_* | W18 | Wedding Azure Lake | Majlis Kesyukuran | Azure Blue |
+| Design4_* | W19 | Wedding Pressed Petals | Walimatulurus | Pressed Garden Mix |
+| Design5_* | W20 | Wedding Cocoa Ruby Lace | Majlis Perkahwinan | Chocolate & Ruby |
+| Design6_* | W21 | Wedding Burgundy Velvet Lily | Majlis Walimatulurus | Burgundy & White |
+| Design7_* | W22 | Wedding Iris Watercolour | Majlis Perkahwinan | Iris Pink & Lilac |
+| Design8_* | W23 | Wedding Swan Lake Blush | Majlis Perkahwinan | Blush Pink |
+| Design9_* | W24 | Wedding Lily Letter | Majlis Perkahwinan | Burgundy & Cream |
+| Design10_* | W25 | Wedding Ivory Relief | Majlis Perkahwinan | Ivory White |
+| Design11_* | W26 | Wedding Nouveau Orchid | Majlis Perkahwinan | Orchid Pink & Wine |
+| Design12_* | W27 | Wedding Rose Gate | Majlis Perkahwinan | Rose Pink |
+| Design13_* | W28 | Wedding Porcelain Papercut | Majlis Perkahwinan | Porcelain White |
+| Design14_* | W29 | Wedding Olive Drape Rose | Walimatulurus | Olive & Maroon |
+| Design15_* | W30 | Wedding Tulip Stripe | Majlis Perkahwinan | Pink & Sage |
+| Design16_* | W31 | Wedding Maroon Olive Orchid | Walimatulurus | Maroon & Olive |
 | Design17_* | A04 | Aqiqah Beruang Bulan | Majlis Aqiqah dan Kesyukuran | Teddy Brown & Baby Blue |
 | Design20_* | A05 | Aqiqah Arnab Reben | Majlis Aqiqah dan Kesyukuran | Coquette Pink & Cream |
 | Design21_* | A06 | Aqiqah Langsir Lilac | Majlis Aqiqah dan Kesyukuran | Lilac, Blush & Pastel Stripes |
@@ -37,7 +37,7 @@ For the admin dashboard only. None of this appears on the invitation artwork.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Floral Arch
-3. **Design code (suggestion, please confirm):** E08
+3. **Design code (as on the website):** E12
 4. **Design name:** Engagement Midnight Meadow
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Moonlit wildflower meadow around a maroon arch
@@ -78,7 +78,7 @@ Website filters: **Design style** Floral, Romantic, Islamic, Illustrated · **Co
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W12
+3. **Design code (as on the website):** W17
 4. **Design name:** Wedding Gilded Ruby Mirror
 5. **Event type:** Walimatulurus
 6. **Theme:** Gold mirror frame with a ruby rose garland
@@ -118,7 +118,7 @@ Website filters: **Design style** Elegant, Luxury, Classic, Floral · **Colour p
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W13
+3. **Design code (as on the website):** W18
 4. **Design name:** Wedding Azure Lake
 5. **Event type:** Majlis Kesyukuran
 6. **Theme:** Blue mountain lake with a bluebird and blue roses
@@ -158,7 +158,7 @@ Website filters: **Design style** Illustrated, Elegant, Floral, Islamic · **Col
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code (suggestion, please confirm):** W14
+3. **Design code (as on the website):** W19
 4. **Design name:** Wedding Pressed Petals
 5. **Event type:** Walimatulurus
 6. **Theme:** Colourful pressed flowers on cream paper
@@ -199,7 +199,7 @@ Website filters: **Design style** Floral, Vintage, Playful, Minimal · **Colour 
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W15
+3. **Design code (as on the website):** W20
 4. **Design name:** Wedding Cocoa Ruby Lace
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Lace table runner with ruby dahlias and hummingbirds
@@ -239,7 +239,7 @@ Website filters: **Design style** Elegant, Vintage, Classic, Floral · **Colour 
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W16
+3. **Design code (as on the website):** W21
 4. **Design name:** Wedding Burgundy Velvet Lily
 5. **Event type:** Majlis Walimatulurus
 6. **Theme:** White lace arch on burgundy velvet with lilies
@@ -279,7 +279,7 @@ Website filters: **Design style** Elegant, Luxury, Romantic, Islamic · **Colour
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code (suggestion, please confirm):** W17
+3. **Design code (as on the website):** W22
 4. **Design name:** Wedding Iris Watercolour
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Pink and lilac irises on textured art paper
@@ -319,7 +319,7 @@ Website filters: **Design style** Floral, Minimal, Romantic, Modern · **Colour 
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Fairy Tale
-3. **Design code (suggestion, please confirm):** W18
+3. **Design code (as on the website):** W23
 4. **Design name:** Wedding Swan Lake Blush
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Two swans under a wisteria arch
@@ -359,7 +359,7 @@ Website filters: **Design style** Romantic, Illustrated, Floral, Islamic · **Co
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W19
+3. **Design code (as on the website):** W24
 4. **Design name:** Wedding Lily Letter
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Handmade letter sliding from a sealed burgundy envelope
@@ -399,7 +399,7 @@ Website filters: **Design style** Elegant, Classic, Vintage, Romantic · **Colou
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W20
+3. **Design code (as on the website):** W25
 4. **Design name:** Wedding Ivory Relief
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Embossed ivory flower wreath with doves
@@ -438,7 +438,7 @@ Website filters: **Design style** Elegant, Minimal, Classic, Luxury · **Colour 
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code (suggestion, please confirm):** W21
+3. **Design code (as on the website):** W26
 4. **Design name:** Wedding Nouveau Orchid
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Art Nouveau gold frame with orchids and anthuriums
@@ -478,7 +478,7 @@ Website filters: **Design style** Floral, Vintage, Luxury, Elegant · **Colour p
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Fairy Tale
-3. **Design code (suggestion, please confirm):** W22
+3. **Design code (as on the website):** W27
 4. **Design name:** Wedding Rose Gate
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Pink garden gates opening beneath a rose arch
@@ -518,7 +518,7 @@ Website filters: **Design style** Romantic, Illustrated, Floral, Luxe · **Colou
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W23
+3. **Design code (as on the website):** W28
 4. **Design name:** Wedding Porcelain Papercut
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Layered white Moorish arches with lanterns
@@ -558,7 +558,7 @@ Website filters: **Design style** Islamic, Minimal, Elegant, Modern · **Colour 
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W24
+3. **Design code (as on the website):** W29
 4. **Design name:** Wedding Olive Drape Rose
 5. **Event type:** Walimatulurus
 6. **Theme:** Olive velvet curtains with maroon roses
@@ -598,7 +598,7 @@ Website filters: **Design style** Classic, Elegant, Luxury, Floral · **Colour p
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code (suggestion, please confirm):** W25
+3. **Design code (as on the website):** W30
 4. **Design name:** Wedding Tulip Stripe
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Pink stripes, scalloped sage frame and tulips
@@ -638,7 +638,7 @@ Website filters: **Design style** Pastel, Playful, Floral, Illustrated · **Colo
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W26
+3. **Design code (as on the website):** W31
 4. **Design name:** Wedding Maroon Olive Orchid
 5. **Event type:** Walimatulurus
 6. **Theme:** Olive scallop frame with maroon orchids and a monogram
@@ -678,7 +678,7 @@ Website filters: **Design style** Elegant, Classic, Floral, Modern · **Colour p
 
 1. **Category:** Aqiqah & Baby (A)
 2. **Sub-category:** Aqiqah
-3. **Design code (suggestion, please confirm):** A04
+3. **Design code (as on the website):** A04
 4. **Design name:** Aqiqah Beruang Bulan
 5. **Event type:** Majlis Aqiqah dan Kesyukuran
 6. **Theme:** Teddy bear on a crescent-moon swing
@@ -719,7 +719,7 @@ Website filters: **Design style** Illustrated, Playful, Pastel, Islamic · **Col
 
 1. **Category:** Aqiqah & Baby (A)
 2. **Sub-category:** Aqiqah
-3. **Design code (suggestion, please confirm):** A05
+3. **Design code (as on the website):** A05
 4. **Design name:** Aqiqah Arnab Reben
 5. **Event type:** Majlis Aqiqah dan Kesyukuran
 6. **Theme:** Rabbit family with a pink polka-dot bow
@@ -728,7 +728,7 @@ Website filters: **Design style** Illustrated, Playful, Pastel, Islamic · **Col
 9. **Tags:** aqiqah, majlis aqiqah, kesyukuran, cukur jambul, marhaban, kad aqiqah digital, digital aqiqah invitation, digital e-card, animated video invitation, baby, newborn, baby girl, illustrated, playful, pastel, rabbit, bunny, arnab, bow, reben, polka dot, coquette, hot air balloon, hearts, pink, cream, cute, bismillah
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
-Website filters: **Design style** Illustrated, Playful, Pastel, Romantic · **Colour palette** Pink Blossom
+Website filters: **Design style** Illustrated, Playful, Pastel, Romantic · **Colour palette** Blush & Rose
 
 ### B. Colours
 
@@ -760,7 +760,7 @@ Website filters: **Design style** Illustrated, Playful, Pastel, Romantic · **Co
 
 1. **Category:** Aqiqah & Baby (A)
 2. **Sub-category:** Aqiqah
-3. **Design code (suggestion, please confirm):** A06
+3. **Design code (as on the website):** A06
 4. **Design name:** Aqiqah Langsir Lilac
 5. **Event type:** Majlis Aqiqah dan Kesyukuran
 6. **Theme:** Nursery window with lilac drapes, jasmine vines and rabbits
@@ -769,7 +769,7 @@ Website filters: **Design style** Illustrated, Playful, Pastel, Romantic · **Co
 9. **Tags:** aqiqah, majlis aqiqah, kesyukuran, cukur jambul, marhaban, kad aqiqah digital, digital aqiqah invitation, digital e-card, animated video invitation, baby, newborn, baby girl, illustrated, floral, pastel, playful, rabbit, bunny, arnab, lilac, langsir, drapes, jasmine, roses, baby blocks, stripes, vintage nursery, blush, bismillah
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
-Website filters: **Design style** Illustrated, Floral, Pastel, Playful · **Colour palette** Lilac & Blush
+Website filters: **Design style** Illustrated, Floral, Pastel, Playful · **Colour palette** Lilac & Lavender
 
 ### B. Colours
 
@@ -801,7 +801,7 @@ Website filters: **Design style** Illustrated, Floral, Pastel, Playful · **Colo
 
 1. **Category:** Aqiqah & Baby (A)
 2. **Sub-category:** Aqiqah
-3. **Design code (suggestion, please confirm):** A07
+3. **Design code (as on the website):** A07
 4. **Design name:** Aqiqah Belon Pastel
 5. **Event type:** Majlis Aqiqah dan Kesyukuran
 6. **Theme:** Rabbit in a hot-air balloon with pastel balloons
@@ -810,7 +810,7 @@ Website filters: **Design style** Illustrated, Floral, Pastel, Playful · **Colo
 9. **Tags:** aqiqah, majlis aqiqah, kesyukuran, cukur jambul, marhaban, kad aqiqah digital, digital aqiqah invitation, digital e-card, animated video invitation, baby, newborn, baby boy, baby girl, unisex, illustrated, playful, pastel, rabbit, bunny, arnab, balloons, belon, hot air balloon, clouds, bunting, sky blue, rainbow, cute, bismillah
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
-Website filters: **Design style** Illustrated, Playful, Pastel · **Colour palette** Pastel Rainbow
+Website filters: **Design style** Illustrated, Playful, Pastel · **Colour palette** Soft Pastel
 
 ### B. Colours
 

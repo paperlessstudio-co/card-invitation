@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code (suggestion, please confirm):** W15
+3. **Design code (as on the website):** W20
 4. **Design name:** Wedding Cocoa Ruby Lace
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Lace table runner with ruby dahlias and hummingbirds

@@ -4,7 +4,7 @@
 
 1. **Category:** Aqiqah & Baby (A)
 2. **Sub-category:** Aqiqah
-3. **Design code (suggestion, please confirm):** A07
+3. **Design code (as on the website):** A07
 4. **Design name:** Aqiqah Belon Pastel
 5. **Event type:** Majlis Aqiqah dan Kesyukuran
 6. **Theme:** Rabbit in a hot-air balloon with pastel balloons
@@ -13,7 +13,7 @@
 9. **Tags:** aqiqah, majlis aqiqah, kesyukuran, cukur jambul, marhaban, kad aqiqah digital, digital aqiqah invitation, digital e-card, animated video invitation, baby, newborn, baby boy, baby girl, unisex, illustrated, playful, pastel, rabbit, bunny, arnab, balloons, belon, hot air balloon, clouds, bunting, sky blue, rainbow, cute, bismillah
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 
-Website filters: **Design style** Illustrated, Playful, Pastel · **Colour palette** Pastel Rainbow
+Website filters: **Design style** Illustrated, Playful, Pastel · **Colour palette** Soft Pastel
 
 ### B. Colours
 

@@ -4,7 +4,7 @@
 
 1. **Category:** Aqiqah & Baby (A)
 2. **Sub-category:** Aqiqah
-3. **Design code (suggestion, please confirm):** A04
+3. **Design code (as on the website):** A04
 4. **Design name:** Aqiqah Beruang Bulan
 5. **Event type:** Majlis Aqiqah dan Kesyukuran
 6. **Theme:** Teddy bear on a crescent-moon swing

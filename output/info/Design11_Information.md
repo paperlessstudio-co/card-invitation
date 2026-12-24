@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code (suggestion, please confirm):** W21
+3. **Design code (as on the website):** W26
 4. **Design name:** Wedding Nouveau Orchid
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Art Nouveau gold frame with orchids and anthuriums
