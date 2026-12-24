@@ -1,4 +1,4 @@
-/* The 17 designs. Each one has its own artwork, type, palette, text treatment and motion. All art is original. */
+/* The designs. Each one has its own artwork, type, palette, text treatment and motion. All art is original. */
 (function () {
   const A = Art, X = A2, { G, path, line } = X, { mix, tint, shade, f, rng, leaf } = A, P = A.P;
   const D = window.DESIGNS = {};
@@ -392,4 +392,92 @@
       if (!b) h += L(bl(74, H * .66, 32, '#c98a5a') + bl(116, H * .69, 26, '#a9cbdd'), { m: 'rise', t: 1.6, d: 2.4, loop: 'bob', amp: 12 }) + L(bl(930, H * .64, 32, '#a9cbdd') + bl(886, H * .675, 26, '#e3b773'), { m: 'rise', t: 1.8, d: 2.4, loop: 'bob', amp: 12, sp: .8 });
       return h;
     }, parts: [{ n: 26, speed: 12, sway: 20, dir: 'up', twinkle: 1.5, html: starPt('#fff3cf'), scale: [.4, .9] }] };
+
+  /* ============ 20–22. RABBIT NURSERY SET — aqiqah ============ */
+  const aq = (sol, t = '10:00 Pagi – 2:00 Petang') => ({ event: 'Majlis Aqiqah & Kesyukuran', invite: 'Alhamdulillah, dengan penuh kesyukuran,\n[Nama Penuh Bapa] & [Nama Penuh Ibu]\nmenjemput Dato’ | Datin | Tuan | Puan\nEncik | Cik seisi keluarga ke majlis\naqiqah dan kesyukuran cahaya mata kami', programme: [['10:00 Pagi', 'Ketibaan Tetamu'], ['10:30 Pagi', 'Marhaban & Bercukur'], ['12:00 Tengah Hari', 'Jamuan Makan']], time: t, doa: `Semoga anak ini membesar sebagai anak yang ${sol}, sihat dan sentiasa dalam rahmat serta perlindungan Allah SWT.` });
+  const nurs = { caps: "'Quicksand'", body: "'Quicksand'", it: "'Quicksand'", itStyle: 'normal', num: "'Quicksand'", ar: 'Aref Ruqaa' };
+  const heartPt = c => (i, r) => `<svg width="20" height="20" viewBox="-10 -10 20 20"><path d="${X.heart(8)}" fill="${c[i % c.length]}"/></svg>`;
+  const heartSprig = (L, col, st) => { let s = line(`M0 0 Q${L * .16} ${-L * .5} 0 ${-L}`, st, L * .018); [[.3, 1], [.48, -1], [.66, 1], [.82, -1]].forEach(([t, d], i) => s += G(L * .32 * t * (1 - t), -L * t, d * 52, 1, leaf(L * .24, L * .08, '#9db27c', '#cad8ae')) ); return s + [[0, -1.04, .085], [.2, -.86, .062], [-.17, -.78, .062]].map(q => line(`M0 ${-L * .66} Q${q[0] * L * .8} ${-L * .7} ${q[0] * L} ${q[1] * L * .97}`, st, L * .012) + G(q[0] * L, q[1] * L, 0, 1, path(X.heart(L * q[2]), col))).join(''); };
+
+  D[20] = { event: 'Majlis Aqiqah & Kesyukuran', kicker: 'MAJLIS AQIQAH<br>& KESYUKURAN', bg: '#fbe6e6', date: '2027-03-20', names: { a: 'Aisyah', fa: 'Nur Aisyah' }, content: aq('solehah'),
+    font: { ...nurs, name: "'Gwendolyn'" }, k: { split: 25.5, front: 176, video: 196, back: 84, vfull: 122, lh: 1.05, date: 66 }, txt: { ink: '#7d5058', accent: '#a95a6b', soft: '#a95a6b', wm: '#a95a6b', wmo: .52 }, dateStyle: 'ruled', txtIn: 'soft', music: { file: 'm7', T: 36.4 }, sep: c => path(X.heart(8), c),
+    panel: (m, H) => m === 'back' ? { x: 185, w: 630, top: 205, bot: H - 222, mid: H * .5 } : { x: 190, w: 620, top: H * (m === 'video' ? .27 : .29), bot: H * (m === 'video' ? .725 : .71), mid: H * (m === 'video' ? .485 : .52) },
+    art(M, H, p, L) {
+      const b = M === 'back', V = M === 'video', r = rng(12); let t = '';
+      for (let i = 0; i < 46; i++) { const x = r() * 1000, y = r() * H; t += G(x, y, r() * 360, .8 + r() * .9, r() < .55 ? leaf(130, 44, '#efbfc4', '#f6d3d5') : X.sprigLine(120, '#eab4bb', 2, i)); }
+      let h = L(bgRad(H, '#fff4f1', '#f9dcde', 46) + `<g opacity=".34">${t}</g>` + grain(H, .08), { m: 'fade' });
+      // soft wavy ribbon border
+      const rib = (rx, ry, cy, n, k) => { let d = ''; for (let i = 0; i <= 240; i++) { const a = i / 240 * Math.PI * 2 - Math.PI / 2, c = Math.cos(a), q = Math.sin(a); d += (i ? 'L' : 'M') + f(500 + Math.sign(c) * Math.pow(Math.abs(c), 2 / 7) * rx) + ' ' + f(cy + Math.sign(q) * Math.pow(Math.abs(q), 2 / 7) * ry); } const g = X.ptsOn(d, 8); return g.slice(0, -1).map((z, i) => { const w = k * Math.cos(z.t * n * Math.PI * 2), a = z.a * Math.PI / 180; return (i ? 'L' : 'M') + f(z.x + Math.cos(a) * w) + ' ' + f(z.y + Math.sin(a) * w); }).join('') + 'Z'; };
+      const rd = b ? rib(425, H * .455, H * .51, 24, 11) : rib(398, H * .425, H * .535, V ? 26 : 22, 16); h += L(line(rd, '#eeb0b7', b ? 27 : 37, 'opacity=".55"') + line(rd, '#f9d3d5', b ? 23 : 32) + line(rd, '#fff1ef', b ? 13 : 18, 'opacity=".6"') + line(rd, '#e9a5ae', 1.8, 'stroke-dasharray="7 8" opacity=".8"'), { m: 'bloom', t: .3, d: 2, f: 'softshadow' });
+      // hearts, hot-air balloon
+      const hs = (x, y, s, a) => G(x, y, a, s, heartSprig(200, '#ec9dab', '#a9ba86'));
+      h += L(b ? hs(918, H * .3, .55, 6) : hs(868, H * .5, .95, 8), { m: 'growY', p: [868, H * .5], t: 1.8, d: 1.8, loop: 'sway', amp: 1.4 });
+      h += L(b ? hs(80, H * .62, .55, -8) : hs(120, H * .66, .9, -8), { m: 'growY', p: [120, H * .66], t: 2, d: 1.8, loop: 'sway', amp: 1.4 });
+      const ab = X.airBalloon(100, ['#f3b7c0', '#fdf5e8', '#bcd9d0', '#f3b7c0']);
+      h += L(b ? G(88, H * .26, -3, .72, ab) : G(122, H * (V ? .32 : .35), -3, V ? .9 : .92, ab), { m: 'rise', t: 1.4, d: 3, loop: 'bob', amp: 16, sp: .8, f: 'softshadow' });
+      // bow
+      const by = b ? 92 : H * (V ? .105 : .108), bw = ['#d9808f', '#f1acb8', '#fcdde0']; h += L(G(500, by, 0, 1, X.polkaBow(b ? 84 : V ? 200 : 172, bw, '#fffaf4', { tail: V ? 1.12 : 1.3 })), { m: 'grow', p: [500, by], t: .7, d: 1.7, loop: 'sway', amp: 1.3, sp: .8, f: 'softshadow' });
+      // rabbit family
+      const k = b ? .5 : V ? 1.02 : .8, y = H - (b ? 26 : V ? 62 : 34), mum = X.bunny(470, { hold: 'baby', dress: ['#c9808d', '#efb6bf', '#fde2e5'], top: '#fffaf3', bow: bw, tilt: 3 }), sis = X.bunny(350, { hold: 'posy', crown: 1, floral: 1, dress: ['#b3a585', '#eee5cd', '#fffaf0'], print: '#f0a9b8', fur: ['#9a7a55', '#c9a57c', '#ead0ae', '#fff4e4'], tilt: -4 }), bro = X.bunny(310, { dress: ['#8fae9f', '#c3dacb', '#eaf4ec'], fur: ['#8f8279', '#bdb0a6', '#e0d7cf', '#fffaf4'], tilt: 5, top: '#fffaf3' });
+      const gl = (x, w) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w * .1}" fill="#c98a90" opacity=".22"/>`;
+      h += L(gl(b ? 118 : 190, 120 * k) + G(b ? 118 : 190, y, 0, k, mum), { m: 'rise', p: [190, y], t: 1.1, d: 1.8, loop: 'sway', amp: .7, sp: .9, f: 'softshadow' });
+      h += L(gl(b ? 246 : 412, 90 * k) + G(b ? 246 : 412, y + 4, 0, k, sis), { m: 'rise', p: [412, y], t: 1.5, d: 1.8, loop: 'sway', amp: .9, sp: 1, f: 'softshadow' });
+      h += L(gl(b ? 882 : 820, 80 * k) + G(b ? 882 : 820, y, 0, k, bro) , { m: 'rise', p: [820, y], t: 1.8, d: 1.8, loop: 'sway', amp: .9, sp: .95, f: 'softshadow' });
+      if (!b) h += L(G(880, H * .2, 20, 1, X.butterfly(28, '#e79fb0', '#fde1e6', '#fff')), { m: 'fade', t: 2.6, loop: 'fly', amp: 18 });
+      return h;
+    }, parts: [{ n: 16, speed: 22, sway: 40, spin: 14, html: heartPt(['#f3aab6', '#fbd3d7', '#ffffff']), scale: [.5, 1], start: 2.4, opacity: .8 }] };
+
+  D[21] = { event: 'Majlis Aqiqah & Kesyukuran', kicker: 'MAJLIS AQIQAH<br>& KESYUKURAN', bg: '#fbf3ee', date: '2027-04-10', names: { a: 'Medina', fa: 'Medina Sofea' }, content: aq('solehah'),
+    font: { ...nurs, name: "'Parisienne'" }, k: { split: 24, front: 122, video: 136, back: 62, vfull: 76, lh: 1.15, date: 60 }, txt: { ink: '#6f5260', accent: '#94607a', soft: '#7e8a55', wm: '#94607a', wmo: .5 }, dateStyle: 'side', txtIn: 'rise', music: { file: 'm6', T: 36.6 }, sep: c => path(X.spark(8), c),
+    panel: (m, H) => m === 'back' ? { x: 190, w: 620, top: 215, bot: H - 215, mid: H * .5 } : { x: 235, w: 530, top: H * (m === 'video' ? .275 : .31), bot: H * (m === 'video' ? .715 : .7), mid: H * (m === 'video' ? .485 : .52) },
+    art(M, H, p, L) {
+      const b = M === 'back', V = M === 'video'; let st = `<rect width="1000" height="${H}" fill="#fffaf5"/>`; const sc = [['#f7d3d3', 26], ['#dfe6c4', 9], ['#f3dfe9', 16], ['#d5e3ee', 9], ['#f9e6cf', 20]]; let x = 6, i = 0; while (x < 1000) { const q = sc[i++ % 5]; st += `<rect x="${x}" width="${q[1]}" height="${H}" fill="${q[0]}" opacity=".85"/>`; x += q[1] + 16; if (i % 2) st += line(`M${x - 8} 0V${H}`, '#d9b9b4', 1.4, 'stroke-dasharray="6 7" opacity=".7"'); }
+      let h = L(st + grain(H, .07), { m: 'fade' });
+      // pink panel with an arched, stepped top
+      const l = b ? 92 : 128, R = 1000 - l, t = b ? 150 : H * (V ? .185 : .2), bo = H - (b ? 92 : V ? 150 : 100), sh = z => `M${l + z} ${bo - 40} L${l + z} ${t + 150} Q${l + z} ${t + 90} ${l + 70 + z * .6} ${t + 84} Q${l + 150} ${t + 74 + z * .4} ${l + 176 + z * .3} ${t + 34 + z * .5} Q${340 + z * .2} ${t - 26 + z} 500 ${t - 30 + z} Q${660 - z * .2} ${t - 26 + z} ${R - 176 - z * .3} ${t + 34 + z * .5} Q${R - 150} ${t + 74 + z * .4} ${R - 70 - z * .6} ${t + 84} Q${R - z} ${t + 90} ${R - z} ${t + 150} L${R - z} ${bo - 40} Q${R - z} ${bo - z} ${R - 60 - z * .5} ${bo - z} L${l + 60 + z * .5} ${bo - z} Q${l + z} ${bo - z} ${l + z} ${bo - 40}Z`;
+      h += L(`<path d="${sh(0)}" fill="#fbe3e3"/>` + line(sh(0), '#c9b26a', 4) + line(sh(13), '#c9b26a', 1.4, 'opacity=".8"') + line(sh(20), '#fff8f2', 3, 'opacity=".9"'), { m: 'bloom', t: .3, d: 1.8, f: 'softshadow' });
+      // gold crest with a little wreath
+      const gc = '#c4a552', gl = '#e8d493', cr = s => { const vol = (x, y, R0, sx, sy) => G(x, y, 0, `${sx} ${sy}`, line(X.volute(R0, 1.5), gc, 6) + line(X.volute(R0, 1.5), gl, 2.6)); let q = ''; for (const e of [-1, 1]) q += line(`M${e * 26} 20 C${e * 90} 60 ${e * 150} 30 ${e * 178} -14`, gc, 7) + line(`M${e * 26} 20 C${e * 90} 60 ${e * 150} 30 ${e * 178} -14`, gl, 3) + vol(e * 178, -14, 34, e, 1) + vol(e * 84, 40, 24, -e, -1) + [[60, 34, 70], [120, 34, 40], [160, 6, 14]].map(z => G(e * z[0], z[1], e * z[2], 1, leaf(44, 15, '#a3ab62', '#dcdba2'))).join(''); const c = 'M0 -62 A62 62 0 1 1 -.1 -62'; q += X.garland(X.ptsOn(c, 24), 5, [() => leaf(30, 11, '#8fa365', '#cdd9a2')], [() => P.blossom(11, ['#fff6ea', '#f0c45e'], 5), null, () => P.rose(12, ['#dd8fa0', '#fbdbe0'], 4)], { nLeaf: 2, jit: 6 }); return q + G(0, 0, 0, 1, path(X.heart(20), '#e9a2b0')); };
+      h += L(G(500, t - (b ? 52 : 72), 0, b ? .66 : 1.05, cr()), { m: 'grow', p: [500, t - 70], t: 1, d: 1.6, f: 'softshadow' });
+      // lilac drapes
+      const li = ['#a98cb8', '#d5c0de', '#f5ebf7'], sw = (x0, w, dr, a) => G(x0, t + a[0], a[1], 1, X.swag(w, dr, 60, li, { folds: 3, n: 40 }));
+      const wd = 500 - l - 8, dr = b ? 46 : 74; h += L(`<g transform="translate(${l - 6} ${t + 82}) skewY(${f(-Math.atan(100 / wd) * 57.3)})">${X.swag(wd, dr, 60, li, { folds: 3 })}</g>` , { m: 'left', t: 1.2, d: 1.9, f: 'softshadow' }) + L(`<g transform="translate(${1000 - l + 6} ${t + 82}) scale(-1 1) skewY(${f(-Math.atan(100 / wd) * 57.3)})">${X.swag(wd, dr, 60, li, { folds: 3 })}</g>`, { m: 'right', t: 1.2, d: 1.9, f: 'softshadow' });
+      const th = b ? 250 : 400, tw = b ? 40 : 60; h += L(G(l + 34, t + 78, 0, `-1 1`, X.tail(tw, th, li)), { m: 'dropY', p: [l, t + 80], t: 1.6, d: 1.6, loop: 'sway', amp: .8, f: 'softshadow' }) + L(G(1000 - l - 34, t + 78, 0, 1, X.tail(tw, th, li)), { m: 'dropY', p: [1000 - l, t + 80], t: 1.6, d: 1.6, loop: 'sway', amp: .8, f: 'softshadow' });
+      // jasmine vines down the sides
+      const vine = (e, y0, y1, sd) => { const X0 = e < 0 ? l + 8 : R - 8; let d = `M${X0} ${y0}`; const n = 4; for (let j = 0; j < n; j++) d += ` Q${X0 + (j % 2 ? 1 : -1) * 34} ${y0 + (y1 - y0) * (j + .5) / n} ${X0} ${y0 + (y1 - y0) * (j + 1) / n}`; return line(d, '#a8b174', 3) + X.garland(X.ptsOn(d, b ? 30 : 36), sd, [() => leaf(b ? 27 : 36, b ? 10 : 13, '#8a9d5e', '#ccd89f')], [() => P.blossom(b ? 11 : 15, ['#fffaf0', '#f2c65e'], 5), () => P.blossom(b ? 9 : 12, ['#fbe0e4', '#f2c65e'], 3), null], { nLeaf: 2, jit: 14 }); };
+      h += L(vine(-1, t + 200, H * (b ? .82 : .72), 4), { m: 'wipeD', t: 1.9, d: 2.2, f: 'softshadow' }) + L(vine(1, t + 200, H * (b ? .82 : .72), 9), { m: 'wipeD', t: 1.9, d: 2.2, f: 'softshadow' });
+      // garland along the foot
+      h += L(X.garland(X.ptsOn(`M${l + 30} ${bo} Q500 ${bo + 34} ${R - 30} ${bo}`, b ? 30 : 38), 14, [() => leaf(b ? 32 : 46, b ? 12 : 17, '#8a9d5e', '#ccd89f')], [() => P.blossom(b ? 14 : 20, ['#fffaf0', '#f2c65e'], 5), () => P.rose(b ? 14 : 21, ['#dd8fa0', '#fbdbe0'], 4), () => P.blossom(b ? 12 : 17, ['#e3d2ea', '#f2c65e'], 3)], { nLeaf: 3, jit: 20 }), { m: 'bloom', t: 1.5, d: 1.8, f: 'softshadow' });
+      // rabbit and a tower of blocks with a baby rabbit on top
+      const k = b ? .47 : V ? 1 : .8, y = bo + (b ? 10 : 14), bx = b ? 128 : 222, tx = b ? 872 : 790, bs = (V ? 80 : 92) * k, bk = [['Y', '#c9788c', '#fcdfe5'], ['B', '#8a9d5e', '#eef2dc'], ['A', '#8f74a2', '#efe4f4'], ['B', '#7d9fb8', '#e2eef6']].slice(b ? 2 : 0);
+      h += L(G(bx, y, 0, k, X.bunny(420, { hold: 'posy', floral: 1, dress: ['#b3a585', '#f0e7d2', '#fffbf2'], print: '#e9a2b0', bow: ['#a98cb8', '#d5c0de', '#f5ebf7'], sash: '#c9afd4', fur: ['#a5794f', '#d3a877', '#f0d3ad', '#fff6e8'], tilt: 5 })), { m: 'left', p: [bx, y], t: 1.7, d: 1.9, loop: 'sway', amp: .8, sp: .9, f: 'softshadow' });
+      if (b) h += L(G(tx, y, 0, k, X.bunny(330, { dress: ['#a98cb8', '#d9c6e2', '#f6eef9'], fur: ['#8f8279', '#bdb0a6', '#e0d7cf', '#fffaf4'], tilt: -5, top: '#fffaf3' })), { f: 'softshadow' });
+      else { bk.slice(0, V ? 4 : 3).reverse(); const tower = V ? ['Y', 'B', 'A', 'B'] : ['Y', 'B', 'A', 'B'], cs = [['#c9788c', '#fcdfe5'], ['#8a9d5e', '#eef2dc'], ['#8f74a2', '#efe4f4'], ['#7d9fb8', '#e2eef6']]; tower.forEach((c, j) => h += L(G(tx + [0, 6, -5, 4][j] * k, y - j * bs, [0, 0, 0, 0][j], 1, X.block(bs, c, cs[j])), { m: 'drop', p: [tx, y], t: 1.6 + j * .35, d: 1.1, e: 'back', f: 'softshadow' })); h += L(G(tx + 12 * k, y - 4 * bs - 7 * k, 0, k, X.bunny(150, { dress: ['#c9808d', '#efb6bf', '#fde2e5'], fur: ['#8f8279', '#bdb0a6', '#e0d7cf', '#fffaf4'], top: '#fffaf3' })), { m: 'drop', p: [tx, y - 4 * bs], t: 3.2, d: 1.3, e: 'back', loop: 'sway', amp: 1.6, sp: 1.1, f: 'softshadow' }); }
+      return h;
+    }, parts: [{ n: 16, speed: 24, sway: 44, spin: 22, html: petal(['#ffffff', '#f6c6cf', '#dccbe4']), scale: [.6, 1], start: 2.6 }] };
+
+  D[22] = { event: 'Majlis Aqiqah & Kesyukuran', kicker: 'MAJLIS AQIQAH<br>& KESYUKURAN', bg: '#e6f2f4', date: '2027-05-08', names: { a: 'Rayyan', fa: 'Muhammad Rayyan' }, content: aq('soleh'),
+    font: { ...nurs, name: "'Baloo 2'", nameCss: 'letter-spacing:.01em' }, k: { split: 25.5, front: 138, video: 152, back: 58, vfull: 78, lh: 1.05, date: 66 }, txt: { ink: '#4f6470', accent: '#4c8494', soft: '#c0697c', wm: '#4c8494', wmo: .54 }, dateStyle: 'ruled', txtIn: 'drop', open: 3.2, music: { file: 'm7', T: 36.4 }, sep: c => path(X.star5(8), c),
+    panel: (m, H) => m === 'back' ? { x: 175, w: 650, top: 300, bot: H - 185, mid: H * .565 } : { x: 180, w: 640, top: H * (m === 'video' ? .415 : .455), bot: H * (m === 'video' ? .82 : .815), mid: H * (m === 'video' ? .61 : .67) },
+    art(M, H, p, L) {
+      const b = M === 'back', V = M === 'video', pc = ['#f4b6c2', '#f8dc9a', '#a9dcd4', '#a8cfea', '#d3bfe6', '#fbd0b4'];
+      let h = L(bgLin(H, [[0, '#cfe6f0'], [.42, '#eef6f3'], [.72, '#fdf4ea'], [1, '#fbe3e2']]) + grain(H, .08), { m: 'fade' });
+      const cl = (x, y, s, sd, c = ['#cfe3ee', '#ffffff']) => G(x, y, 0, 1, X.cloud(s, c, sd));
+      h += L(cl(b ? 60 : 110, b ? 250 : H * .3, b ? 210 : 330, 3), { m: 'left', t: .3, d: 2.4, loop: 'drift', amp: 20, f: 'softshadow' }) + L(cl(b ? 940 : 890, b ? 235 : H * .33, b ? 210 : 320, 7), { m: 'right', t: .4, d: 2.4, loop: 'drift', amp: 22, f: 'softshadow' });
+      // bunting across the top
+      const bun = (y0, dr, n) => { const d = `M-20 ${y0} Q500 ${y0 + dr * 2} 1020 ${y0}`; let s = line(d, '#c9a67c', 4); X.ptsOn(d, 1040 / n).slice(0, -1).forEach((q, i) => { const w = 400 / n; s += G(q.x + w, q.y + 2, q.a - 90, 1, path(`M${-w * .86} 0 L${w * .86} 0 L0 ${w * 2}Z`, pc[i % 6], 'stroke="#fff" stroke-width="2.4"') + (i % 2 ? `<circle cx="0" cy="${w * .62}" r="${w * .2}" fill="#fff" opacity=".85"/>` : G(0, w * .62, 0, 1, path(X.heart(w * .26), '#fff', 'opacity=".9"')))); }); return s; };
+      h += L(bun(b ? -8 : V ? 26 : -6, b ? 24 : 48, 13), { m: 'drop', p: [500, 0], t: .8, d: 1.6, loop: 'sway', amp: .5, f: 'softshadow' });
+      // rabbit in a hot-air balloon
+      const R = b ? 78 : V ? 168 : 158, by = b ? 108 : H * (V ? .172 : .19), rd = X.bunny(R * 1.42, { hold: 'string', dress: ['#7fa3b8', '#b9d6e4', '#eaf5fa'], top: '#fffaf3', tilt: 4, bow: b ? null : ['#d9808f', '#f1acb8', '#fcdde0'] });
+      h += L(G(500, by, 0, 1, X.airBalloon(R, ['#f4b6c2', '#fff7ea', '#a9dcd4', '#f8dc9a'], { rider: rd })), { from: { y: 760, o: 0 }, t: .9, d: 3.4, e: 'out', loop: 'bob', amp: 14, sp: .8, f: 'softshadow' });
+      if (!b) { h += L(G(150, H * .2, 0, 1, X.bird(62, ['#8fc0d8', '#a8d2e6', '#fff7ea', '#6fa8c4'])), { m: 'left', t: 2.4, d: 2.6, loop: 'fly', amp: 18, f: 'softshadow' }); }
+      // balloon bunches in the corners
+      const bun2 = (x, y, e, s) => { const q = [[0, -300, 62, 3], [-70 * e, -230, 56, 0], [66 * e, -236, 54, 1], [4 * e, -176, 60, 4], [-88 * e, -120, 50, 2], [84 * e, -128, 48, 5], [-10 * e, -70, 54, 0], [62 * e, -40, 48, 3], [-70 * e, -10, 48, 1]]; return q.map((z, i) => G(x + z[0] * s, y + z[1] * s, z[0] * .08, s, X.balloon(z[2], pc[z[3]], { string: i > 5 ? 0 : 2.4 }))).join(''); };
+      const ks = b ? .46 : V ? 1 : .8, yb = H - (b ? 10 : 20); h += L(bun2(b ? 62 : 92, yb, 1, ks), { m: 'rise', p: [90, H], t: 1.4, d: 2.2, loop: 'sway', amp: 1.2, sp: .8, f: 'softshadow' }) + L(bun2(b ? 938 : 908, yb, -1, ks), { m: 'rise', p: [910, H], t: 1.6, d: 2.2, loop: 'sway', amp: 1.2, sp: .75, f: 'softshadow' });
+      const cc = ['#f6d9d6', '#fffaf6']; h += L([[90, 10, 340, 2], [360, 34, 330, 5], [640, 34, 340, 8], [920, 8, 340, 11]].map(q => cl(q[0], H - (b ? -8 : 10) + q[1], q[2] * (b ? .72 : 1), q[3], cc)).join(''), { m: 'rise', t: .6, d: 2, loop: 'drift', amp: 10, f: 'softshadow' });
+      const kid = (x, s, o) => G(x, H - (b ? 28 : V ? 74 : 56), 0, s, X.bunny(300, o)); h += L(kid(b ? 430 : 400, b ? .42 : V ? .86 : .72, { dress: ['#c9808d', '#efb6bf', '#fde2e5'], top: '#fffaf3', crown: 1, tilt: 4, fur: ['#a5794f', '#d3a877', '#f0d3ad', '#fff6e8'] }) , { m: 'rise', p: [400, H], t: 2, d: 1.7, loop: 'sway', amp: 1.1, f: 'softshadow' }) + L(kid(b ? 562 : 588, b ? .42 : V ? .86 : .72, { dress: ['#c9a24e', '#f3d78f', '#fdf1cc'], top: '#fffaf3', tilt: -4, fur: ['#8f8279', '#bdb0a6', '#e0d7cf', '#fffaf4'] }), { m: 'rise', p: [588, H], t: 2.2, d: 1.7, loop: 'sway', amp: 1.1, sp: .8, f: 'softshadow' });
+      // opening: a crowd of balloons floats up past the camera
+      if (V) { const r = rng(21); for (let g0 = 0; g0 < 5; g0++) { let s = ''; for (let i = 0; i < 9; i++) s += G((i + .5) / 9 * 1060 - 30 + (r() - .5) * 90, H * .5 + (r() - .5) * 420, (r() - .5) * 16, 1, X.balloon(86 + r() * 46, pc[(i * 5 + g0) % 6], { string: 1.9 })); h += L(s, { from: { y: 500 + g0 * 370 }, to: { y: -1700 }, t: 0, d: 2.7 + g0 * .28, e: t => t, f: 'softshadow' }); } }
+      return h;
+    }, parts: [{ n: 9, speed: 46, sway: 26, dir: 'up', html: (i) => `<svg width="46" height="110" viewBox="-23 -28 46 110">${X.balloon(18, ['#f4b6c2', '#f8dc9a', '#a9dcd4', '#a8cfea', '#d3bfe6'][i % 5])}</svg>`, scale: [.6, 1.1], start: 4, opacity: .75 }, { n: 14, speed: 0, sway: 8, dir: 'none', twinkle: 1.4, html: starPt('#ffffff'), scale: [.4, .9], seed: 5 }] };
 })();

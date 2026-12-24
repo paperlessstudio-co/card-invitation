@@ -1,10 +1,11 @@
 # cut the song from the TikTok recording (without its end sting), start in a quiet gap, fade softly, even out loudness
-import os, subprocess as sp, json, re, wave, numpy as np
+import sys, os, subprocess as sp, json, re, wave, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 S=os.environ['WORK']  # folder with mus/s1.wav … (audio taken from the source videos); edited tracks go to music/
 # name: song, wanted start, length, last usable second, fade in, fade out
 J={'m1':(1,11.6,42,53.75,.6,1.6),'m1b':(1,0,40,53.75,.15,3.5),'m2':(2,0,33,33.1,0,2),'m3':(3,28.4,42,70.5,.6,1.2),'m3b':(3,0,42,70.5,.1,3.5),'m3c':(3,14,42,70.5,.6,3.5),
-'m4':(4,0,40,47.3,.1,3.5),'m4b':(4,7.2,40,47.3,.8,2.5),'m5':(5,.1,33.2,33.3,0,2.5),'m6':(6,.6,36.6,37.3,.3,2)}
+'m4':(4,0,40,47.3,.1,3.5),'m4b':(4,7.2,40,47.3,.8,2.5),'m5':(5,.1,33.2,33.3,0,2.5),'m6':(6,.6,36.6,37.3,.3,2),'m7':(7,.45,36.4,37.0,.3,2.2)}
+if len(sys.argv)>1: J={k:J[k] for k in sys.argv[1:]}
 def go(k):
     n,a,T,end,fi,fo=J[k]; src=f'{S}/mus/s{n}.wav'
     if a>1:

@@ -1,4 +1,4 @@
-# Paperless Studio: Design Information (Designs 1–17)
+# Paperless Studio: Design Information (Designs 1–17 and 20–22)
 
 For the admin dashboard only. None of this appears on the invitation artwork.
 
@@ -25,6 +25,9 @@ For the admin dashboard only. None of this appears on the invitation artwork.
 | Design15_* | W25 | Wedding Tulip Stripe | Majlis Perkahwinan | Pink & Sage |
 | Design16_* | W26 | Wedding Maroon Olive Orchid | Walimatulurus | Maroon & Olive |
 | Design17_* | A04 | Aqiqah Beruang Bulan | Majlis Aqiqah dan Kesyukuran | Teddy Brown & Baby Blue |
+| Design20_* | A05 | Aqiqah Arnab Reben | Majlis Aqiqah dan Kesyukuran | Coquette Pink & Cream |
+| Design21_* | A06 | Aqiqah Langsir Lilac | Majlis Aqiqah dan Kesyukuran | Lilac, Blush & Pastel Stripes |
+| Design22_* | A07 | Aqiqah Belon Pastel | Majlis Aqiqah dan Kesyukuran | Sky Blue & Pastel Rainbow |
 
 ---
 
@@ -707,3 +710,126 @@ Website filters: **Design style** Illustrated, Playful, Pastel, Islamic · **Col
 
 14. **Design concept:** A lullaby turned into a card. Rounded shapes, felt textures and slow swinging movement make it warm and safe, like a nursery.
 15. **Best suited for:** Aqiqah, cukur jambul and kesyukuran for a newborn, teddy or moon-themed parties. The blue accents suit a baby boy, and the brown base also works for a girl.
+
+---
+
+## Design 20: Aqiqah Arnab Reben
+
+### A. Design Details
+
+1. **Category:** Aqiqah & Baby (A)
+2. **Sub-category:** Aqiqah
+3. **Design code (suggestion, please confirm):** A05
+4. **Design name:** Aqiqah Arnab Reben
+5. **Event type:** Majlis Aqiqah dan Kesyukuran
+6. **Theme:** Rabbit family with a pink polka-dot bow
+7. **Short description (on cards):** A storybook rabbit family gathers under a big pink polka-dot bow and a soft wavy ribbon border.
+8. **Full description:** Arnab Reben is a sweet coquette-style card for a baby girl. A mother rabbit carries her swaddled baby while two little rabbits stand beside her in polka-dot and floral dresses. A large pink bow sits at the top of a wavy stitched ribbon border, with a striped hot-air balloon and heart sprigs at the sides. The baby’s name is written large in a flowing script. In the animated version the bow opens, the family rises into place, the balloon floats and small hearts drift down.
+9. **Tags:** aqiqah, majlis aqiqah, kesyukuran, cukur jambul, marhaban, kad aqiqah digital, digital aqiqah invitation, digital e-card, animated video invitation, baby, newborn, baby girl, illustrated, playful, pastel, rabbit, bunny, arnab, bow, reben, polka dot, coquette, hot air balloon, hearts, pink, cream, cute, bismillah
+10. **Language:** Bahasa Melayu (with Arabic Bismillah)
+
+Website filters: **Design style** Illustrated, Playful, Pastel, Romantic · **Colour palette** Pink Blossom
+
+### B. Colours
+
+11. **Colour palette:** Blush pink, ribbon pink, rose, cream, mint, rabbit brown
+12. **Colour name customers choose:** Coquette Pink & Cream
+13. **Colour swatches:**
+
+| Colour name | HEX |
+|---|---|
+| Blush Background | #F9DCDE |
+| Ribbon Pink | #F9D3D5 |
+| Bow Pink | #F1ACB8 |
+| Rose Text | #A95A6B |
+| Mauve Brown Text | #7D5058 |
+| Cream | #FFFAF3 |
+| Mint | #C3DACB |
+| Powder Blush | #FDE2E5 |
+
+### C. Design Summary
+
+14. **Design concept:** A little rabbit family under one ribbon. The wavy border and polka-dot bow give a coquette look, and the mother holding her baby tells the story of the day.
+15. **Best suited for:** Aqiqah, cukur jambul and kesyukuran for a baby girl, and families who like bow, coquette or bunny themes.
+
+---
+
+## Design 21: Aqiqah Langsir Lilac
+
+### A. Design Details
+
+1. **Category:** Aqiqah & Baby (A)
+2. **Sub-category:** Aqiqah
+3. **Design code (suggestion, please confirm):** A06
+4. **Design name:** Aqiqah Langsir Lilac
+5. **Event type:** Majlis Aqiqah dan Kesyukuran
+6. **Theme:** Nursery window with lilac drapes, jasmine vines and rabbits
+7. **Short description (on cards):** Lilac drapes and jasmine vines frame a blush panel, with a rabbit and baby blocks on striped wallpaper.
+8. **Full description:** Langsir Lilac looks like a pretty nursery window. Pastel striped wallpaper sits behind a blush panel with a gold line, topped by a small flower wreath and draped with lilac fabric. Jasmine vines climb down both sides to a garland of roses and blossoms. A rabbit in a floral dress stands at one side, and a baby rabbit sits on a tower of letter blocks at the other. In the animated version the drapes close in from both sides, the vines grow, and the blocks drop into place one by one.
+9. **Tags:** aqiqah, majlis aqiqah, kesyukuran, cukur jambul, marhaban, kad aqiqah digital, digital aqiqah invitation, digital e-card, animated video invitation, baby, newborn, baby girl, illustrated, floral, pastel, playful, rabbit, bunny, arnab, lilac, langsir, drapes, jasmine, roses, baby blocks, stripes, vintage nursery, blush, bismillah
+10. **Language:** Bahasa Melayu (with Arabic Bismillah)
+
+Website filters: **Design style** Illustrated, Floral, Pastel, Playful · **Colour palette** Lilac & Blush
+
+### B. Colours
+
+11. **Colour palette:** Lilac, blush pink, cream, antique gold, leaf green, pastel blue, plum text
+12. **Colour name customers choose:** Lilac, Blush & Pastel Stripes
+13. **Colour swatches:**
+
+| Colour name | HEX |
+|---|---|
+| Lilac Drape | #D5C0DE |
+| Deep Lilac | #A98CB8 |
+| Blush Panel | #FBE3E3 |
+| Cream Wallpaper | #FFFAF5 |
+| Antique Gold | #C9B26A |
+| Leaf Green | #8A9D5E |
+| Pastel Blue | #D5E3EE |
+| Plum Text | #94607A |
+
+### C. Design Summary
+
+14. **Design concept:** A vintage nursery corner. Fabric, wallpaper stripes and climbing flowers make it soft and dressed up, and the toy blocks keep it playful.
+15. **Best suited for:** Aqiqah and kesyukuran for a baby girl, garden or vintage-nursery themes, and families who want something cute but still elegant.
+
+---
+
+## Design 22: Aqiqah Belon Pastel
+
+### A. Design Details
+
+1. **Category:** Aqiqah & Baby (A)
+2. **Sub-category:** Aqiqah
+3. **Design code (suggestion, please confirm):** A07
+4. **Design name:** Aqiqah Belon Pastel
+5. **Event type:** Majlis Aqiqah dan Kesyukuran
+6. **Theme:** Rabbit in a hot-air balloon with pastel balloons
+7. **Short description (on cards):** A little rabbit waves from a striped hot-air balloon above pastel clouds, bunting and party balloons.
+8. **Full description:** Belon Pastel is a bright and happy card that works for a boy or a girl. A small rabbit waves from the basket of a striped hot-air balloon, with bunting across the sky, soft watercolour clouds and bunches of pastel balloons in the corners. Two rabbits stand on the clouds below. The baby’s name is set in a round, friendly font that is easy to read. In the animated version a crowd of balloons floats up to open the scene, then the hot-air balloon rises and small balloons keep drifting by.
+9. **Tags:** aqiqah, majlis aqiqah, kesyukuran, cukur jambul, marhaban, kad aqiqah digital, digital aqiqah invitation, digital e-card, animated video invitation, baby, newborn, baby boy, baby girl, unisex, illustrated, playful, pastel, rabbit, bunny, arnab, balloons, belon, hot air balloon, clouds, bunting, sky blue, rainbow, cute, bismillah
+10. **Language:** Bahasa Melayu (with Arabic Bismillah)
+
+Website filters: **Design style** Illustrated, Playful, Pastel · **Colour palette** Pastel Rainbow
+
+### B. Colours
+
+11. **Colour palette:** Sky blue, soft peach, balloon pink, butter yellow, mint, lavender, teal text
+12. **Colour name customers choose:** Sky Blue & Pastel Rainbow
+13. **Colour swatches:**
+
+| Colour name | HEX |
+|---|---|
+| Sky Blue | #CFE6F0 |
+| Peach Cream | #FDF4EA |
+| Balloon Pink | #F4B6C2 |
+| Butter Yellow | #F8DC9A |
+| Mint | #A9DCD4 |
+| Lavender | #D3BFE6 |
+| Teal Text | #4C8494 |
+| Rose Text | #C0697C |
+
+### C. Design Summary
+
+14. **Design concept:** The first big adventure. Rising balloons and an open sky stand for hope and gratitude for a new life, in colours that suit any baby.
+15. **Best suited for:** Aqiqah and kesyukuran for boys, girls or twins, balloon or sky themes, and families who prefer bright, unisex colours.

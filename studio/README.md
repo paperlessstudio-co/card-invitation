@@ -1,8 +1,9 @@
-# Invitation design studio (Designs 1–17)
+# Invitation design studio (Designs 1–17 and 20–22)
 
 All artwork is original and drawn in code. Every output has the `@paperlessstudio.co` watermark built into the page.
 
-- `lib/designs.js`: the 17 designs (artwork, colours, type, motion, music and length)
+- `lib/art3.js`: rabbits, balloons, letter blocks and polka-dot bow
+- `lib/designs.js`: the designs (artwork, colours, type, motion, music and length)
 - `lib/stage.js`: layout, video scenes and watermark; `lib/content.js`: shared wording
 - `lib/art.js`, `lib/art2.js`: flowers, frames, birds and other artwork
 - `node render.mjs <n> front|back`: 2480 × 3508 PNG in `../output`

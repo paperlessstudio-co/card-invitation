@@ -105,9 +105,27 @@ D = {
  tags='aqiqah, majlis aqiqah, kesyukuran, cukur jambul, marhaban, berendoi, kad aqiqah digital, digital aqiqah invitation, digital e-card, animated video invitation, baby, newborn, baby boy, illustrated, playful, pastel, islamic, teddy bear, beruang, moon, bulan, stars, clouds, balloons, brown, beige, baby blue, cute, bismillah',
  cols='Warm beige, caramel, teddy brown, moon gold, baby blue, cloud white', sw=[('Warm Beige','#e6d2b6'),('Caramel','#c69c6d'),('Teddy Brown','#8a6138'),('Dark Brown Text','#7a4a26'),('Moon Gold','#f6d991'),('Star Copper','#c67f4b'),('Baby Blue','#a9cbdd'),('Cloud White','#f8fcfe')],
  con='A lullaby turned into a card. Rounded shapes, felt textures and slow swinging movement make it warm and safe, like a nursery.', best='Aqiqah, cukur jambul and kesyukuran for a newborn, teddy or moon-themed parties. The blue accents suit a baby boy, and the brown base also works for a girl.'),
+20: dict(code='A05', name='Aqiqah Arnab Reben', cat='Aqiqah & Baby (A)', sub='Aqiqah', ev='Majlis Aqiqah dan Kesyukuran', theme='Rabbit family with a pink polka-dot bow', style='Illustrated, Playful, Pastel, Romantic', pal='Pink Blossom', cust='Coquette Pink & Cream',
+ short='A storybook rabbit family gathers under a big pink polka-dot bow and a soft wavy ribbon border.',
+ full='Arnab Reben is a sweet coquette-style card for a baby girl. A mother rabbit carries her swaddled baby while two little rabbits stand beside her in polka-dot and floral dresses. A large pink bow sits at the top of a wavy stitched ribbon border, with a striped hot-air balloon and heart sprigs at the sides. The baby’s name is written large in a flowing script. In the animated version the bow opens, the family rises into place, the balloon floats and small hearts drift down.',
+ tags='aqiqah, majlis aqiqah, kesyukuran, cukur jambul, marhaban, kad aqiqah digital, digital aqiqah invitation, digital e-card, animated video invitation, baby, newborn, baby girl, illustrated, playful, pastel, rabbit, bunny, arnab, bow, reben, polka dot, coquette, hot air balloon, hearts, pink, cream, cute, bismillah',
+ cols='Blush pink, ribbon pink, rose, cream, mint, rabbit brown', sw=[('Blush Background','#f9dcde'),('Ribbon Pink','#f9d3d5'),('Bow Pink','#f1acb8'),('Rose Text','#a95a6b'),('Mauve Brown Text','#7d5058'),('Cream','#fffaf3'),('Mint','#c3dacb'),('Powder Blush','#fde2e5')],
+ con='A little rabbit family under one ribbon. The wavy border and polka-dot bow give a coquette look, and the mother holding her baby tells the story of the day.', best='Aqiqah, cukur jambul and kesyukuran for a baby girl, and families who like bow, coquette or bunny themes.'),
+21: dict(code='A06', name='Aqiqah Langsir Lilac', cat='Aqiqah & Baby (A)', sub='Aqiqah', ev='Majlis Aqiqah dan Kesyukuran', theme='Nursery window with lilac drapes, jasmine vines and rabbits', style='Illustrated, Floral, Pastel, Playful', pal='Lilac & Blush', cust='Lilac, Blush & Pastel Stripes',
+ short='Lilac drapes and jasmine vines frame a blush panel, with a rabbit and baby blocks on striped wallpaper.',
+ full='Langsir Lilac looks like a pretty nursery window. Pastel striped wallpaper sits behind a blush panel with a gold line, topped by a small flower wreath and draped with lilac fabric. Jasmine vines climb down both sides to a garland of roses and blossoms. A rabbit in a floral dress stands at one side, and a baby rabbit sits on a tower of letter blocks at the other. In the animated version the drapes close in from both sides, the vines grow, and the blocks drop into place one by one.',
+ tags='aqiqah, majlis aqiqah, kesyukuran, cukur jambul, marhaban, kad aqiqah digital, digital aqiqah invitation, digital e-card, animated video invitation, baby, newborn, baby girl, illustrated, floral, pastel, playful, rabbit, bunny, arnab, lilac, langsir, drapes, jasmine, roses, baby blocks, stripes, vintage nursery, blush, bismillah',
+ cols='Lilac, blush pink, cream, antique gold, leaf green, pastel blue, plum text', sw=[('Lilac Drape','#d5c0de'),('Deep Lilac','#a98cb8'),('Blush Panel','#fbe3e3'),('Cream Wallpaper','#fffaf5'),('Antique Gold','#c9b26a'),('Leaf Green','#8a9d5e'),('Pastel Blue','#d5e3ee'),('Plum Text','#94607a')],
+ con='A vintage nursery corner. Fabric, wallpaper stripes and climbing flowers make it soft and dressed up, and the toy blocks keep it playful.', best='Aqiqah and kesyukuran for a baby girl, garden or vintage-nursery themes, and families who want something cute but still elegant.'),
+22: dict(code='A07', name='Aqiqah Belon Pastel', cat='Aqiqah & Baby (A)', sub='Aqiqah', ev='Majlis Aqiqah dan Kesyukuran', theme='Rabbit in a hot-air balloon with pastel balloons', style='Illustrated, Playful, Pastel', pal='Pastel Rainbow', cust='Sky Blue & Pastel Rainbow',
+ short='A little rabbit waves from a striped hot-air balloon above pastel clouds, bunting and party balloons.',
+ full='Belon Pastel is a bright and happy card that works for a boy or a girl. A small rabbit waves from the basket of a striped hot-air balloon, with bunting across the sky, soft watercolour clouds and bunches of pastel balloons in the corners. Two rabbits stand on the clouds below. The baby’s name is set in a round, friendly font that is easy to read. In the animated version a crowd of balloons floats up to open the scene, then the hot-air balloon rises and small balloons keep drifting by.',
+ tags='aqiqah, majlis aqiqah, kesyukuran, cukur jambul, marhaban, kad aqiqah digital, digital aqiqah invitation, digital e-card, animated video invitation, baby, newborn, baby boy, baby girl, unisex, illustrated, playful, pastel, rabbit, bunny, arnab, balloons, belon, hot air balloon, clouds, bunting, sky blue, rainbow, cute, bismillah',
+ cols='Sky blue, soft peach, balloon pink, butter yellow, mint, lavender, teal text', sw=[('Sky Blue','#cfe6f0'),('Peach Cream','#fdf4ea'),('Balloon Pink','#f4b6c2'),('Butter Yellow','#f8dc9a'),('Mint','#a9dcd4'),('Lavender','#d3bfe6'),('Teal Text','#4c8494'),('Rose Text','#c0697c')],
+ con='The first big adventure. Rising balloons and an open sky stand for hope and gratitude for a new life, in colours that suit any baby.', best='Aqiqah and kesyukuran for boys, girls or twins, balloon or sky themes, and families who prefer bright, unisex colours.'),
 }
 def one(n):
-    d = D[n]; blk = re.search(rf"^  D\[{n}\] =.*?(?=^  D\[{n+1}\] =|\Z)", src, re.S | re.M).group(0)
+    d = D[n]; blk = re.search(rf"^  D\[{n}\] =.*?(?=^  D\[\d+\] =|\Z)", src, re.S | re.M).group(0)
     miss = [h for _, h in d['sw'] if h not in blk]; assert not miss, (n, miss)
     lang = 'Bahasa Melayu (with Arabic Bismillah)'
     sw = '\n'.join(f'| {a} | {h.upper()} |' for a, h in d['sw'])
@@ -143,7 +161,7 @@ Website filters: **Design style** {d['style']} · **Colour palette** {d['pal']}
 14. **Design concept:** {d['con']}
 15. **Best suited for:** {d['best']}
 """
-head = """# Paperless Studio: Design Information (Designs 1–17)
+head = """# Paperless Studio: Design Information (Designs 1–17 and 20–22)
 
 For the admin dashboard only. None of this appears on the invitation artwork.
 
