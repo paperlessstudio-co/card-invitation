@@ -42,10 +42,14 @@ bottom-right roses → champagne (rev 1), ivory arch and white blooms kept cream
   monogram page. Cover arc "Simpan Tarikh" → **"Undangan ke"**. "Jumpa anda pada 10 · 01 · 2027" removed from the last page.
   To fit the bigger text inside the arch, long script names are on two lines (Nur Aina / Adlina, Muhammad Nor / Firdaus,
   Doa Buat / Mereka) and every page is now a centred column.
+- **Rev 3 (owner, 2026-12-24):** rev 2 was too big, so everything is **10% smaller** (seal 149 px, monogram ring 252 px), and
+  tidied so nothing is cut or awkward: *Nur Aina Adlina* back on one line, *Doa Buat Mereka* on one line, staggered names
+  read **"Aina &" / "Firdaus"** (no overlap), the "Undangan ke" arc sits right above "Majlis Pertunangan", and script
+  flourishes are never clipped by the reveal animation. *Muhammad Nor / Firdaus* stays on two lines (too long for the arch).
 
 ## Status
-- **2026-12-24: still at draft stage.** Rev 2 draft (`draft/DRAFT_PS-YZPYEH_Video.mp4`) is waiting for approval.
-  `final/PS-YZPYEH_Video_FINAL.mp4` is the old rev 1 render: do not send it; re-render the final once rev 2 is approved.
+- **2026-12-24: still at draft stage.** Rev 3 draft (`draft/DRAFT_PS-YZPYEH_Video.mp4`) is waiting for approval.
+  `final/PS-YZPYEH_Video_FINAL.mp4` is the old rev 1 render: do not send it; re-render the final once the draft is approved.
 
 ## Source
 `source/`: `video.html` (the animation), `render.mjs` (Playwright + ffmpeg), `clean_arch.py` (removes the sample text from the

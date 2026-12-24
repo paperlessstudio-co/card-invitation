@@ -24,13 +24,13 @@
   #pl { left:0; width:357px; background-position:0 0; box-shadow:6px 0 18px rgba(0,0,0,.45); }
   #pr { left:357px; width:363px; background-position:-357px 0; box-shadow:-6px 0 18px rgba(0,0,0,.45); }
   .gold-text { background:linear-gradient(180deg,#f4e7c6 0%,#dcc28e 50%,#b89660 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .seal { position:relative; width:165px; height:165px; flex:none; border-radius:50%;
+  .seal { position:relative; width:149px; height:149px; flex:none; border-radius:50%;
     background:radial-gradient(circle at 38% 32%,#f6e8c6 0%,#dcc392 38%,#b8955c 78%,#8f6f3f 100%);
     box-shadow:0 6px 16px rgba(0,0,0,.5), inset 0 -3px 6px rgba(90,60,20,.35), inset 0 3px 5px rgba(255,250,230,.6); }
   .seal::before { content:''; position:absolute; inset:10px; border-radius:50%; border:1.2px solid rgba(120,90,45,.55); }
   .seal::after { content:''; position:absolute; inset:15px; border-radius:50%; border:.8px dashed rgba(120,90,45,.35); }
-  .seal .m { position:absolute; left:0; width:165px; top:42px; text-align:center; font-family:'Pinyon Script',cursive; font-size:62px; line-height:1; color:#5e4523; text-shadow:0 1px 0 rgba(255,245,220,.6); }
-  .seal .m i { font-style:normal; font-size:36px; }
+  .seal .m { position:absolute; left:0; width:149px; top:38px; text-align:center; font-family:'Pinyon Script',cursive; font-size:56px; line-height:1; color:#5e4523; text-shadow:0 1px 0 rgba(255,245,220,.6); }
+  .seal .m i { font-style:normal; font-size:32px; }
   .dot { position:absolute; border-radius:50%; background:radial-gradient(circle,rgba(255,250,235,.85) 0%,rgba(255,250,235,0) 70%); }
   .rule { position:absolute; height:1px; background:var(--gold); }
   #shade { position:absolute; inset:0; background:#04100f; pointer-events:none; }
@@ -41,7 +41,8 @@
   .b { display:block; position:relative; }
   .stag { position:relative; width:520px; }
   .stag > .abs { text-align:center; }
-  .script.b { line-height:1.05; }
+  .script.b { line-height:1.05; padding:0 34px; }
+  .script { overflow:visible; }
 </style>
 </head>
 <body>
@@ -51,100 +52,98 @@
 
   <!-- S3 cover (6.4 – 14.4) -->
   <div id="s3" class="layer">
-    <svg id="s3-arc" class="abs fx" data-in="7.0" data-out="13.8" data-fx="fade" width="720" height="260" style="left:0;top:178px">
-      <defs><path id="arcp" d="M 170 200 A 220 220 0 0 1 550 200"/></defs>
-      <text font-family="Cormorant Garamond" font-size="35" letter-spacing="11" fill="#2a6a64" text-anchor="middle"><textPath href="#arcp" startOffset="50%">UNDANGAN KE</textPath></text>
+    <svg id="s3-arc" class="abs fx" data-in="7.0" data-out="13.8" data-fx="fade" width="720" height="260" style="left:0;top:198px">
+      <defs><path id="arcp" d="M 180 230 A 300 300 0 0 1 540 230"/></defs>
+      <text font-family="Cormorant Garamond" font-size="31.5" letter-spacing="10" fill="#2a6a64" text-anchor="middle"><textPath href="#arcp" startOffset="50%">UNDANGAN KE</textPath></text>
     </svg>
     <div class="box" style="top:372px;bottom:240px">
-      <div class="b sc fx teal" data-in="7.6" data-out="13.8" style="font-size:27px;letter-spacing:.26em">Majlis Pertunangan</div>
-      <div class="b script fx plum" data-in="8.2" data-out="13.8" data-fx="wipe" style="font-size:123px;margin-top:-4px">Aina</div>
-      <svg class="b fx" data-in="8.9" data-out="13.8" data-fx="zoom" width="91" height="52" viewBox="0 0 70 40" style="margin:-14px 0 -22px">
+      <div class="b sc fx teal" data-in="7.6" data-out="13.8" style="font-size:24.3px;letter-spacing:.26em">Majlis Pertunangan</div>
+      <div class="b script fx plum" data-in="8.2" data-out="13.8" data-fx="wipe" style="font-size:110.7px;margin-top:-4px">Aina</div>
+      <svg class="b fx" data-in="8.9" data-out="13.8" data-fx="zoom" width="82" height="47" viewBox="0 0 70 40" style="margin:-12px 0 -20px">
         <circle cx="27" cy="22" r="13" fill="none" stroke="#b89b6a" stroke-width="2.2"/><circle cx="43" cy="22" r="13" fill="none" stroke="#c9ad7c" stroke-width="2.2"/>
         <path d="M24 8 l3 -4 l3 4 l-3 3z" fill="#d9c7ec" stroke="#b89b6a" stroke-width=".8"/>
       </svg>
-      <div class="b script fx plum" data-in="9.3" data-out="13.8" data-fx="wipe" style="font-size:123px">Firdaus</div>
-      <div class="b serif fx ink" data-in="10.1" data-out="13.8" style="font-size:27px;font-style:italic;margin-top:6px">Nur Aina Adlina</div>
-      <div class="b serif fx" data-in="10.3" data-out="13.8" style="font-size:22px;font-style:italic;color:var(--purple);line-height:1.1">&amp;</div>
-      <div class="b serif fx ink" data-in="10.5" data-out="13.8" style="font-size:27px;font-style:italic">Muhammad Nor Firdaus</div>
-      <div class="b sc fx teal" data-in="11.0" data-out="13.8" style="font-size:29px;letter-spacing:.34em;margin-top:12px">Januari</div>
-      <div class="b fx" data-in="11.3" data-out="13.8" data-fx="fade" style="width:480px;height:96px;margin-top:2px">
-        <div class="rule" style="left:0;top:16px;width:160px"></div><div class="rule" style="left:0;top:76px;width:160px"></div>
-        <div class="rule" style="left:320px;top:16px;width:160px"></div><div class="rule" style="left:320px;top:76px;width:160px"></div>
-        <div class="abs sc teal" style="left:0;width:160px;top:26px;text-align:center;font-size:27px;letter-spacing:.24em">Ahad</div>
-        <div class="abs serif plum" style="left:160px;width:160px;top:-6px;text-align:center;font-size:109px;line-height:1;font-weight:500">10</div>
-        <div class="abs sc teal" style="left:320px;width:160px;top:26px;text-align:center;font-size:27px;letter-spacing:.24em">2027</div>
+      <div class="b script fx plum" data-in="9.3" data-out="13.8" data-fx="wipe" style="font-size:110.7px">Firdaus</div>
+      <div class="b serif fx ink" data-in="10.1" data-out="13.8" style="font-size:24.3px;font-style:italic;margin-top:6px">Nur Aina Adlina</div>
+      <div class="b serif fx" data-in="10.3" data-out="13.8" style="font-size:19.8px;font-style:italic;color:var(--purple);line-height:1.1">&amp;</div>
+      <div class="b serif fx ink" data-in="10.5" data-out="13.8" style="font-size:24.3px;font-style:italic">Muhammad Nor Firdaus</div>
+      <div class="b sc fx teal" data-in="11.0" data-out="13.8" style="font-size:26.1px;letter-spacing:.34em;margin-top:12px">Januari</div>
+      <div class="b fx" data-in="11.3" data-out="13.8" data-fx="fade" style="width:432px;height:86px;margin-top:2px">
+        <div class="rule" style="left:0;top:14px;width:144px"></div><div class="rule" style="left:0;top:68px;width:144px"></div>
+        <div class="rule" style="left:288px;top:14px;width:144px"></div><div class="rule" style="left:288px;top:68px;width:144px"></div>
+        <div class="abs sc teal" style="left:0;width:144px;top:23px;text-align:center;font-size:24.3px;letter-spacing:.24em">Ahad</div>
+        <div class="abs serif plum" style="left:144px;width:144px;top:-5px;text-align:center;font-size:98.1px;line-height:1;font-weight:500">10</div>
+        <div class="abs sc teal" style="left:288px;width:144px;top:23px;text-align:center;font-size:24.3px;letter-spacing:.24em">2027</div>
       </div>
-      <div class="b serif fx ink" data-in="12.0" data-out="13.8" style="font-size:25px;font-style:italic;line-height:1.3;margin-top:10px;width:470px">“Dan Kami ciptakan kamu berpasang-pasangan.”</div>
-      <div class="b sans fx" data-in="12.3" data-out="13.8" style="font-size:14px;letter-spacing:.3em;color:var(--purple);margin-top:6px">Surah An-Naba’ 78:8</div>
+      <div class="b serif fx ink" data-in="12.0" data-out="13.8" style="font-size:22.5px;font-style:italic;line-height:1.3;margin-top:10px;width:470px">“Dan Kami ciptakan kamu berpasang-pasangan.”</div>
+      <div class="b sans fx" data-in="12.3" data-out="13.8" style="font-size:12.6px;letter-spacing:.3em;color:var(--purple);margin-top:6px">Surah An-Naba’ 78:8</div>
     </div>
   </div>
 
   <!-- S4 wording (14.4 – 22.4) -->
   <div id="s4" class="layer">
     <div class="box" style="top:230px;bottom:215px">
-      <div class="b arabic fx teal" data-in="14.8" data-out="21.8" style="font-size:40px;line-height:1.4">ٱلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ ٱللَّٰهِ وَبَرَكَاتُهُ</div>
-      <div class="b serif fx ink" data-in="15.4" data-out="21.8" style="font-size:27px;line-height:1.4;margin-top:10px">Dengan penuh kesyukuran ke hadrat Ilahi,<br>kami dengan hormatnya menjemput</div>
-      <div class="b serif fx" data-in="15.8" data-out="21.8" style="font-size:22px;font-style:italic;color:var(--purple);margin-top:8px">Dato’ | Datin | Tuan | Puan | Encik | Cik</div>
-      <div class="b serif fx ink" data-in="16.2" data-out="21.8" style="font-size:27px;margin-top:6px">ke majlis pertunangan</div>
-      <div class="b script fx plum" data-in="16.8" data-out="21.8" data-fx="wipe" style="font-size:78px;margin-top:8px">Nur Aina</div>
-      <div class="b script fx plum" data-in="17.1" data-out="21.8" data-fx="wipe" style="font-size:78px;margin-top:-14px">Adlina</div>
-      <div class="b script fx" data-in="17.5" data-out="21.8" style="font-size:64px;color:var(--purple);line-height:.9">&amp;</div>
-      <div class="b script fx plum" data-in="17.9" data-out="21.8" data-fx="wipe" style="font-size:78px">Muhammad Nor</div>
-      <div class="b script fx plum" data-in="18.2" data-out="21.8" data-fx="wipe" style="font-size:78px;margin-top:-14px">Firdaus</div>
-      <svg class="b fx" data-in="18.7" data-out="21.8" data-fx="fade" width="260" height="21" viewBox="0 0 200 16" style="margin:12px 0"><line x1="0" y1="8" x2="84" y2="8" stroke="#b89b6a"/><line x1="116" y1="8" x2="200" y2="8" stroke="#b89b6a"/><path d="M100 2 l6 6 l-6 6 l-6 -6z" fill="#7b5a9e"/></svg>
-      <div class="b sans fx teal" data-in="19.0" data-out="21.8" style="font-size:16px;letter-spacing:.36em">Pada</div>
-      <div class="b sc fx teal" data-in="19.3" data-out="21.8" style="font-size:31px;letter-spacing:.08em;margin-top:2px">Ahad · 10 Januari 2027</div>
-      <div class="b serif fx ink" data-in="19.6" data-out="21.8" style="font-size:26px;font-style:italic;margin-top:2px">2.00 petang – 4.30 petang</div>
+      <div class="b arabic fx teal" data-in="14.8" data-out="21.8" style="font-size:36px;line-height:1.4">ٱلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ ٱللَّٰهِ وَبَرَكَاتُهُ</div>
+      <div class="b serif fx ink" data-in="15.4" data-out="21.8" style="font-size:24.3px;line-height:1.4;margin-top:10px">Dengan penuh kesyukuran ke hadrat Ilahi,<br>kami dengan hormatnya menjemput</div>
+      <div class="b serif fx" data-in="15.8" data-out="21.8" style="font-size:19.8px;font-style:italic;color:var(--purple);margin-top:8px">Dato’ | Datin | Tuan | Puan | Encik | Cik</div>
+      <div class="b serif fx ink" data-in="16.2" data-out="21.8" style="font-size:24.3px;margin-top:6px">ke majlis pertunangan</div>
+      <div class="b script fx plum" data-in="16.8" data-out="21.8" data-fx="wipe" style="font-size:70.2px;margin-top:8px">Nur Aina Adlina</div>
+      <div class="b script fx" data-in="17.5" data-out="21.8" style="font-size:57.6px;color:var(--purple);line-height:.9">&amp;</div>
+      <div class="b script fx plum" data-in="17.9" data-out="21.8" data-fx="wipe" style="font-size:70.2px">Muhammad Nor</div>
+      <div class="b script fx plum" data-in="18.2" data-out="21.8" data-fx="wipe" style="font-size:70.2px;margin-top:-14px">Firdaus</div>
+      <svg class="b fx" data-in="18.7" data-out="21.8" data-fx="fade" width="234" height="19" viewBox="0 0 200 16" style="margin:12px 0"><line x1="0" y1="8" x2="84" y2="8" stroke="#b89b6a"/><line x1="116" y1="8" x2="200" y2="8" stroke="#b89b6a"/><path d="M100 2 l6 6 l-6 6 l-6 -6z" fill="#7b5a9e"/></svg>
+      <div class="b sans fx teal" data-in="19.0" data-out="21.8" style="font-size:14.4px;letter-spacing:.36em">Pada</div>
+      <div class="b sc fx teal" data-in="19.3" data-out="21.8" style="font-size:27.9px;letter-spacing:.08em;margin-top:2px">Ahad · 10 Januari 2027</div>
+      <div class="b serif fx ink" data-in="19.6" data-out="21.8" style="font-size:23.4px;font-style:italic;margin-top:2px">2.00 petang – 4.30 petang</div>
     </div>
   </div>
 
   <!-- S5 calendar, time & venue (22.4 – 30.4) -->
   <div id="s5" class="layer">
     <div class="box" style="top:250px;bottom:230px">
-      <div class="b sans fx teal" data-in="22.8" data-out="29.8" style="font-size:16px;letter-spacing:.36em">Tandakan Tarikh</div>
-      <div class="b script fx plum" data-in="23.2" data-out="29.8" data-fx="wipe" style="font-size:99px">Januari</div>
-      <div class="b sc fx teal" data-in="23.6" data-out="29.8" style="font-size:25px;letter-spacing:.3em">2027</div>
-      <div id="cal" class="b fx" data-in="24.0" data-out="29.8" data-fx="fade" style="width:473px;height:324px;margin-top:14px">
-        <div id="calin" class="abs" style="left:0;top:0;width:364px;height:250px;transform:scale(1.3);transform-origin:0 0">
+      <div class="b sans fx teal" data-in="22.8" data-out="29.8" style="font-size:14.4px;letter-spacing:.36em">Tandakan Tarikh</div>
+      <div class="b script fx plum" data-in="23.2" data-out="29.8" data-fx="wipe" style="font-size:89.1px">Januari</div>
+      <div class="b sc fx teal" data-in="23.6" data-out="29.8" style="font-size:22.5px;letter-spacing:.3em">2027</div>
+      <div id="cal" class="b fx" data-in="24.0" data-out="29.8" data-fx="fade" style="width:426px;height:292px;margin-top:12px">
+        <div id="calin" class="abs" style="left:0;top:0;width:364px;height:250px;transform:scale(1.17);transform-origin:0 0">
           <svg id="ring10" class="abs" width="50" height="50" style="left:0;top:0;opacity:0"><circle id="ring10c" cx="25" cy="25" r="19" fill="#4e2f6e" stroke="#b89b6a" stroke-width="1.4" stroke-dasharray="120" stroke-dashoffset="120"/></svg>
           <div id="ten" class="cal" style="opacity:0;color:#f4ecdc;font-weight:600">10</div>
         </div>
       </div>
-      <div class="b sans fx teal" data-in="25.8" data-out="29.8" style="font-size:16px;letter-spacing:.36em;margin-top:8px">Masa</div>
-      <div class="b serif fx ink" data-in="26.0" data-out="29.8" style="font-size:31px">2.00 petang – 4.30 petang</div>
-      <svg class="b fx" data-in="26.3" data-out="29.8" data-fx="fade" width="260" height="21" viewBox="0 0 200 16" style="margin:10px 0"><line x1="0" y1="8" x2="84" y2="8" stroke="#b89b6a"/><line x1="116" y1="8" x2="200" y2="8" stroke="#b89b6a"/><path d="M100 2 l6 6 l-6 6 l-6 -6z" fill="#7b5a9e"/></svg>
-      <div class="b sans fx teal" data-in="26.6" data-out="29.8" style="font-size:16px;letter-spacing:.36em">Tempat</div>
-      <div class="b serif fx plum" data-in="26.8" data-out="29.8" style="font-size:35px;font-weight:600">Arca Homestay</div>
-      <div class="b serif fx ink" data-in="27.0" data-out="29.8" style="font-size:27px;font-style:italic">Kulim Hi-Tech</div>
+      <div class="b sans fx teal" data-in="25.8" data-out="29.8" style="font-size:14.4px;letter-spacing:.36em;margin-top:8px">Masa</div>
+      <div class="b serif fx ink" data-in="26.0" data-out="29.8" style="font-size:27.9px">2.00 petang – 4.30 petang</div>
+      <svg class="b fx" data-in="26.3" data-out="29.8" data-fx="fade" width="234" height="19" viewBox="0 0 200 16" style="margin:10px 0"><line x1="0" y1="8" x2="84" y2="8" stroke="#b89b6a"/><line x1="116" y1="8" x2="200" y2="8" stroke="#b89b6a"/><path d="M100 2 l6 6 l-6 6 l-6 -6z" fill="#7b5a9e"/></svg>
+      <div class="b sans fx teal" data-in="26.6" data-out="29.8" style="font-size:14.4px;letter-spacing:.36em">Tempat</div>
+      <div class="b serif fx plum" data-in="26.8" data-out="29.8" style="font-size:31.5px;font-weight:600">Arca Homestay</div>
+      <div class="b serif fx ink" data-in="27.0" data-out="29.8" style="font-size:24.3px;font-style:italic">Kulim Hi-Tech</div>
     </div>
   </div>
 
   <!-- S6 doa (30.4 – 38.6) -->
   <div id="s6" class="layer">
     <div class="box" style="top:250px;bottom:230px">
-      <div class="b arabic fx teal" data-in="30.8" data-out="38.0" style="font-size:39px;line-height:1.4">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
-      <div class="b script fx plum" data-in="31.3" data-out="38.0" data-fx="wipe" style="font-size:83px">Doa Buat</div>
-      <div class="b script fx plum" data-in="31.6" data-out="38.0" data-fx="wipe" style="font-size:83px;margin-top:-16px">Mereka</div>
-      <svg class="b fx" data-in="31.9" data-out="38.0" data-fx="fade" width="260" height="21" viewBox="0 0 200 16" style="margin:10px 0"><line x1="0" y1="8" x2="84" y2="8" stroke="#b89b6a"/><line x1="116" y1="8" x2="200" y2="8" stroke="#b89b6a"/><path d="M100 2 l6 6 l-6 6 l-6 -6z" fill="#7b5a9e"/></svg>
-      <div class="b serif fx ink" data-in="32.3" data-out="38.0" style="width:490px;font-size:31px;font-style:italic;line-height:1.45">“Ya Allah, berkatilah ikatan pertunangan ini. Kurniakanlah kepada kedua-dua bakal mempelai kesabaran, keikhlasan, dan saling memahami, serta permudahkanlah urusan menuju pernikahan yang diredai-Mu.”</div>
-      <div class="b sans fx" data-in="34.0" data-out="38.0" style="font-size:16px;letter-spacing:.3em;color:var(--purple);margin-top:18px">Aamiin Ya Rabbal ‘Alamin</div>
+      <div class="b arabic fx teal" data-in="30.8" data-out="38.0" style="font-size:35.1px;line-height:1.4">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+      <div class="b script fx plum" data-in="31.3" data-out="38.0" data-fx="wipe" style="font-size:64px;margin-top:16px">Doa Buat Mereka</div>
+      <svg class="b fx" data-in="31.9" data-out="38.0" data-fx="fade" width="234" height="19" viewBox="0 0 200 16" style="margin:10px 0"><line x1="0" y1="8" x2="84" y2="8" stroke="#b89b6a"/><line x1="116" y1="8" x2="200" y2="8" stroke="#b89b6a"/><path d="M100 2 l6 6 l-6 6 l-6 -6z" fill="#7b5a9e"/></svg>
+      <div class="b serif fx ink" data-in="32.3" data-out="38.0" style="width:490px;font-size:27.9px;font-style:italic;line-height:1.45">“Ya Allah, berkatilah ikatan pertunangan ini. Kurniakanlah kepada kedua-dua bakal mempelai kesabaran, keikhlasan, dan saling memahami, serta permudahkanlah urusan menuju pernikahan yang diredai-Mu.”</div>
+      <div class="b sans fx" data-in="34.0" data-out="38.0" style="font-size:14.4px;letter-spacing:.3em;color:var(--purple);margin-top:18px">Aamiin Ya Rabbal ‘Alamin</div>
     </div>
   </div>
 
   <!-- S7 monogram (38.6 – 43.6) -->
   <div id="s7" class="layer">
     <div class="box" style="top:250px;bottom:230px">
-      <div class="b fx" data-in="38.9" data-out="43.0" data-fx="zoom" style="width:280px;height:280px">
-        <svg class="abs" width="280" height="280" viewBox="0 0 200 200" style="left:0;top:0"><circle cx="100" cy="100" r="86" fill="none" stroke="#b89b6a" stroke-width="1.4"/><circle cx="100" cy="100" r="79" fill="none" stroke="#b89b6a" stroke-width=".7" stroke-dasharray="1.5 3.5"/><path d="M100 8 l4 6 l-4 6 l-4 -6z" fill="#7b5a9e"/><path d="M100 180 l4 6 l-4 6 l-4 -6z" fill="#7b5a9e"/></svg>
-        <div class="abs script plum" style="left:0;width:280px;top:70px;text-align:center;font-size:106px;line-height:1">A<span style="font-size:62px;color:#b89b6a">&amp;</span>F</div>
+      <div class="b fx" data-in="38.9" data-out="43.0" data-fx="zoom" style="width:252px;height:252px">
+        <svg class="abs" width="252" height="252" viewBox="0 0 200 200" style="left:0;top:0"><circle cx="100" cy="100" r="86" fill="none" stroke="#b89b6a" stroke-width="1.4"/><circle cx="100" cy="100" r="79" fill="none" stroke="#b89b6a" stroke-width=".7" stroke-dasharray="1.5 3.5"/><path d="M100 8 l4 6 l-4 6 l-4 -6z" fill="#7b5a9e"/><path d="M100 180 l4 6 l-4 6 l-4 -6z" fill="#7b5a9e"/></svg>
+        <div class="abs script plum" style="left:0;width:252px;top:63px;text-align:center;font-size:95.4px;line-height:1">A<span style="font-size:55.8px;color:#b89b6a">&amp;</span>F</div>
       </div>
-      <div class="b serif fx ink" data-in="39.9" data-out="43.0" style="font-size:29px;line-height:1.4;margin-top:18px">Kehadiran dan doa restu anda<br>amat bermakna buat kami</div>
-      <div class="b stag" style="height:236px;margin-top:6px">
-        <div class="abs script fx plum" data-in="40.4" data-out="43.0" data-fx="wipe" style="left:-34px;width:340px;top:0;font-size:101px;line-height:1.1">Aina</div>
-        <div class="abs script fx" data-in="40.8" data-out="43.0" style="left:0;width:520px;top:72px;font-size:72px;color:var(--gold);line-height:1">&amp;</div>
-        <div class="abs script fx plum" data-in="41.0" data-out="43.0" data-fx="wipe" style="left:150px;width:340px;top:112px;font-size:101px;line-height:1.1">Firdaus</div>
+      <div class="b serif fx ink" data-in="39.9" data-out="43.0" style="font-size:26.1px;line-height:1.4;margin-top:18px">Kehadiran dan doa restu anda<br>amat bermakna buat kami</div>
+      <div class="b" style="display:flex;align-items:baseline;gap:16px;margin:4px 0 0 -150px">
+        <div class="script fx plum" data-in="40.4" data-out="43.0" data-fx="wipe" style="font-size:90.9px;line-height:1.1">Aina</div>
+        <div class="serif fx" data-in="40.8" data-out="43.0" style="font-size:50px;font-style:italic;color:var(--gold)">&amp;</div>
       </div>
-      <div class="b sc fx teal" data-in="41.5" data-out="43.0" style="font-size:25px;letter-spacing:.3em;margin-top:6px">10 · 01 · 2027</div>
+      <div class="b script fx plum" data-in="41.0" data-out="43.0" data-fx="wipe" style="font-size:90.9px;line-height:1.1;margin:-4px 0 0 150px">Firdaus</div>
+      <div class="b sc fx teal" data-in="41.5" data-out="43.0" style="font-size:22.5px;letter-spacing:.3em;margin-top:6px">10 · 01 · 2027</div>
     </div>
   </div>
 
@@ -153,20 +152,20 @@
   <div id="pr" class="panel"></div>
   <div id="s1" class="layer">
     <div class="box" style="left:0;width:720px;top:200px;bottom:240px">
-      <div class="b sans fx" data-in="0.9" data-out="4.2" style="font-size:18px;letter-spacing:.46em;color:#e6d6b2">Majlis Pertunangan</div>
-      <div class="b seal fx" data-in="1.4" data-out="4.2" data-fx="zoom" style="margin-top:26px"><div class="m">A<i>&amp;</i>F</div></div>
-      <div class="b stag" style="width:720px;height:222px;margin-top:22px">
-        <div class="abs script gold-text fx" data-in="2.0" data-out="4.2" data-fx="wipe" style="left:130px;width:360px;top:0;font-size:92px;line-height:1.1">Aina</div>
-        <div class="abs script gold-text fx" data-in="2.4" data-out="4.2" style="left:0;width:720px;top:66px;font-size:72px;line-height:1">&amp;</div>
-        <div class="abs script gold-text fx" data-in="2.6" data-out="4.2" data-fx="wipe" style="left:262px;width:360px;top:108px;font-size:92px;line-height:1.1">Firdaus</div>
+      <div class="b sans fx" data-in="0.9" data-out="4.2" style="font-size:16.2px;letter-spacing:.46em;color:#e6d6b2">Majlis Pertunangan</div>
+      <div class="b seal fx" data-in="1.4" data-out="4.2" data-fx="zoom" style="margin-top:22px"><div class="m">A<i>&amp;</i>F</div></div>
+      <div class="b" style="display:flex;align-items:baseline;gap:14px;margin:16px 0 0 -140px">
+        <div class="script gold-text fx" data-in="2.0" data-out="4.2" data-fx="wipe" style="font-size:82.8px;line-height:1.1">Aina</div>
+        <div class="serif gold-text fx" data-in="2.4" data-out="4.2" style="font-size:46px;font-style:italic">&amp;</div>
       </div>
-      <div class="b sans fx" data-in="3.0" data-out="4.2" style="font-size:18px;letter-spacing:.42em;color:#e6d6b2;margin-top:18px">10 · 01 · 2027</div>
+      <div class="b script gold-text fx" data-in="2.6" data-out="4.2" data-fx="wipe" style="font-size:82.8px;line-height:1.1;margin:-2px 0 0 140px">Firdaus</div>
+      <div class="b sans fx" data-in="3.0" data-out="4.2" style="font-size:16.2px;letter-spacing:.42em;color:#e6d6b2;margin-top:18px">10 · 01 · 2027</div>
     </div>
   </div>
   <div id="s8" class="layer">
     <div class="box" style="left:0;width:720px;top:300px;bottom:300px">
       <div class="b seal fx" data-in="45.5" data-out="99" data-fx="zoom"><div class="m">A<i>&amp;</i>F</div></div>
-      <div class="b script gold-text fx" data-in="46.2" data-out="99" data-fx="wipe" style="font-size:88px;margin-top:20px">Terima Kasih</div>
+      <div class="b script gold-text fx" data-in="46.2" data-out="99" data-fx="wipe" style="font-size:79.2px;margin-top:20px">Terima Kasih</div>
     </div>
   </div>
 
@@ -213,7 +212,7 @@ function render(t) {
     const s = f.el.style;
     s.opacity = vis;
     if (f.fx === 'rise') { s.transform = `translateY(${(1 - pi) * 16 - po * 6}px)`; s.filter = pi < 1 ? `blur(${(1 - pi) * 3}px)` : 'none'; }
-    else if (f.fx === 'wipe') { s.clipPath = `inset(-20px ${(1 - pi) * 100}% -20px 0)`; s.opacity = Math.min(1, pi * 3) * (1 - po); }
+    else if (f.fx === 'wipe') { s.clipPath = pi >= 1 ? 'none' : `inset(-40px ${(1 - pi) * 100}% -40px -60px)`; s.opacity = Math.min(1, pi * 3) * (1 - po); }
     else if (f.fx === 'zoom') { s.transform = `scale(${0.82 + 0.18 * pi + po * 0.04})`; }
   }
   // calendar date ring
