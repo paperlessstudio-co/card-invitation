@@ -1,5 +1,6 @@
 output/*
 !output/Design_Information.md
+!output/info/
 *.wav
 *.mp4
 node_modules/

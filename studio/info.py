@@ -155,5 +155,7 @@ For the admin dashboard only. None of this appears on the invitation artwork.
 |---|---|---|---|---|
 """ + '\n'.join(f"| Design{n}_* | {d['code']} | {d['name']} | {d['ev']} | {d['cust']} |" for n, d in D.items()) + '\n\n---\n\n'
 (OUT/'Design_Information.md').write_text(head + '\n---\n\n'.join(one(n) for n in D))
+(OUT/'info').mkdir(exist_ok=True)
+for n in D: (OUT/f'info/Design{n}_Information.md').write_text(one(n))
 for n in D: assert len([t for t in D[n]['tags'].split(', ')]) == len(set(D[n]['tags'].split(', '))), n
 print('ok', len(D), {n: len(D[n]['short']) for n in D})

@@ -86,7 +86,7 @@
       h += L(G(b ? 925 : 880, b ? 75 : H * .11, 200, s * .72, X.bouquet({ R: 110, seed: 6, dir: 0, spread: 190, nLeaf: 11, leaves: lv, fill: [() => P.blossom(26, ['#ffffff', '#e4b84c'], 3)], nFill: 6, mid: [() => P.peony(42, bl2, 7)], nMid: 3, focal: [[0, 0, P.peony(60, bu, 15)]] })), { m: 'grow', p: [880, H * .1], t: 1.7, loop: 'sway', amp: 1.4, f: 'softshadow' });
       const bc = ['#23508f', '#3f86c6', '#f6dcc0', '#76c0e6'];
       if (!b) h += L(G(180, H * .15, -12, 1, X.bird(150, bc)), { m: 'left', t: 2.2, d: 2.4, loop: 'fly', amp: 12, f: 'softshadow' }); else h += L(G(105, 95, -12, .62, X.bird(150, bc)), {});
-      if (!b) h += L(G(832, H * .715, 18, 1, X.butterfly(30, '#4b86c9', '#b9dcf5', '#ffffff')), { m: 'fade', t: 3.4, loop: 'fly', amp: 14, sp: 1 });
+      if (!b) h += L(G(M === 'video' ? 832 : 790, H * (M === 'video' ? .715 : .52), 18, 1, X.butterfly(30, '#4b86c9', '#b9dcf5', '#ffffff')), { m: 'fade', t: 3.4, loop: 'fly', amp: 14, sp: 1 });
       return h;
     }, parts: [{ n: 20, speed: 26, sway: 60, spin: 18, html: petal(['#a9cdf0', '#ffffff', '#7eb0e4']), scale: [.6, 1.1], start: 2 }] };
 
@@ -195,7 +195,7 @@
   /* ============ 9. LILY LETTER ============ */
   D[9] = { event: 'Majlis Perkahwinan', bg: '#e6dcc3', date: '2027-10-09', names: { a: 'Irdina', b: 'Fakhrul', fa: 'Irdina Sofia', fb: 'Fakhrul Razi' },
     font: { name: "'Cinzel'", nameCss: 'letter-spacing:.12em;text-transform:uppercase;font-weight:500', amp: "'Playfair Display';font-style:italic", caps: "'Cormorant SC'", body: serif, num: "'Cinzel'" }, and: 'dan', k: { front: 80, video: 86, back: 38, vfull: 50, amp: .5, lh: 1.2 }, txt: { ink: '#47331f', accent: '#6e1522', soft: '#80713c', wm: '#80713c', wmo: .55 }, dateStyle: 'line', txtIn: 'rise', write: false, open: 4.3, music: { file: 'm5', T: 33.2 },
-    panel: (m, H) => m === 'back' ? { x: 190, w: 620, top: 95, bot: H - 195, mid: H * .485 } : { x: 215, w: 570, top: H * .15, bot: H * .7, mid: H * .435 },
+    panel: (m, H) => m === 'back' ? { x: 190, w: 620, top: 95, bot: H - 195, mid: H * .485 } : { x: 215, w: 570, top: H * (m === 'video' ? .15 : .175), bot: H * .7, mid: H * (m === 'video' ? .435 : .445) },
     art(M, H, p, L) {
       const b = M === 'back', V = M === 'video', cx0 = b ? 120 : 150, cw = 1000 - cx0 * 2, ct = b ? 45 : H * .06, py = b ? H - 150 : H * .75, pb = H + 40, ex = b ? 60 : 84, ew = 1000 - ex * 2;
       let h = L(X.paper(1000, H, '#e9dfc6', .16, .02) + X.vign(1000, H, '#8f7a4a', .3), { m: 'fade' });
@@ -346,7 +346,7 @@
       if (!b) h += L([[330, .5], [500, .42], [670, .5]].map((q, i) => G(q[0], H + 4, 0, 1, cl(q[1], i % 2 ? 1 : -1))).join(''), { m: 'growY', p: [500, H], t: 1.7, d: 1.8, e: 'back', loop: 'sway', amp: .6, f: 'softshadow' });
       const by = cy - hh / 2 + (b ? 6 : 10), bw = ['#d97a92', '#f4aebc', '#fde2e6']; h += L(G(500, by, 0, 1, X.bow(b ? 84 : 128, bw, { tail: 1.05 })), { m: 'grow', p: [500, by], t: 1.2, d: 1.5, loop: 'sway', amp: 1.4, f: 'softshadow' });
       const cr = (x, y) => G(x, y, 0, b ? .55 : 1, X.bouquet({ R: 60, seed: 4, nLeaf: 7, leaves: [lf(62, 17, g1, g2)], focal: [[0, 0, P.blossom(44, ['#f7a9ba', '#f3c75c'], 5)], [.8, .5, P.blossom(24, ['#ffffff', '#f3c75c'], 3)]] })); h += L(cr(500 - w / 2 + 14, cy - hh / 2 + 14) + cr(500 + w / 2 - 14, cy - hh / 2 + 14), { m: 'bloom', t: 1.6, d: 1.4, loop: 'breathe', amp: 2, f: 'softshadow' });
-      if (!b) h += L(G(232, H * .23, 20, 1, X.butterfly(26, '#9db6dd', '#dfeafa', '#fff')), { m: 'fade', t: 2.8, loop: 'fly', amp: 16 }) + L(G(812, H * .72, -18, 1, X.butterfly(22, '#ef9db0', '#fde1e6', '#fff')), { m: 'fade', t: 3.2, loop: 'fly', amp: 14, sp: 1 });
+      if (!b) h += L(G(232, H * .23, 20, 1, X.butterfly(26, '#9db6dd', '#dfeafa', '#fff')), { m: 'fade', t: 2.8, loop: 'fly', amp: 16 }) + L(G(M === 'video' ? 812 : 775, H * (M === 'video' ? .72 : .575), -18, 1, X.butterfly(22, '#ef9db0', '#fde1e6', '#fff')), { m: 'fade', t: 3.2, loop: 'fly', amp: 14, sp: 1 });
       return h;
     }, parts: [{ n: 16, speed: 26, sway: 46, spin: 26, html: petal(['#f4aebc', '#ffffff', '#c9dba8']), scale: [.6, 1], start: 2 }] };
 
