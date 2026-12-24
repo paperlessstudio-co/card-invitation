@@ -5,7 +5,7 @@ Animated Video Invitation only (no card). Tunang / Engagement. Needed by 26 Dec 
 | Stage | File |
 |---|---|
 | Draft (watermarked "PREVIEW • paperlessstudio.co") | `draft/DRAFT_PS-YZPYEH_Video.mp4` |
-| Final (after approval, no watermark) | `final/PS-YZPYEH_Video_FINAL.mp4`: **out of date** (rev 1); re-render from the current source once the draft is approved |
+| Final (after approval, no watermark) | `final/PS-YZPYEH_Video_FINAL.mp4` (rev 3, approved 2026-12-24) |
 
 1080×1920, 30 fps, 50 s, with the E02 design's own music (from its catalogue preview), faded out at the end.
 
@@ -48,8 +48,8 @@ bottom-right roses → champagne (rev 1), ivory arch and white blooms kept cream
   flourishes are never clipped by the reveal animation. *Muhammad Nor / Firdaus* stays on two lines (too long for the arch).
 
 ## Status
-- **2026-12-24: still at draft stage.** Rev 3 draft (`draft/DRAFT_PS-YZPYEH_Video.mp4`) is waiting for approval.
-  `final/PS-YZPYEH_Video_FINAL.mp4` is the old rev 1 render: do not send it; re-render the final once the draft is approved.
+- **2026-12-24: rev 3 approved by the owner.** `final/PS-YZPYEH_Video_FINAL.mp4` re-rendered from the approved rev 3
+  source, no watermark. Ready to deliver.
 
 ## Source
 `source/`: `video.html` (the animation), `render.mjs` (Playwright + ffmpeg), `clean_arch.py` (removes the sample text from the
