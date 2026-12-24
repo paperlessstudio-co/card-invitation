@@ -805,8 +805,8 @@ Website filters: **Design style** Illustrated, Floral, Pastel, Playful · **Colo
 4. **Design name:** Aqiqah Belon Pastel
 5. **Event type:** Majlis Aqiqah dan Kesyukuran
 6. **Theme:** Rabbit in a hot-air balloon with pastel balloons
-7. **Short description (on cards):** A little rabbit waves from a striped hot-air balloon above pastel clouds, bunting and party balloons.
-8. **Full description:** Belon Pastel is a bright and happy card that works for a boy or a girl. A small rabbit waves from the basket of a striped hot-air balloon, with bunting across the sky, soft watercolour clouds and bunches of pastel balloons in the corners. Two rabbits stand on the clouds below. The baby’s name is set in a round, friendly font that is easy to read. In the animated version a crowd of balloons floats up to open the scene, then the hot-air balloon rises and small balloons keep drifting by.
+7. **Short description (on cards):** A little rabbit rides in a striped hot-air balloon above pastel clouds, bunting and party balloons.
+8. **Full description:** Belon Pastel is a bright and happy card that works for a boy or a girl. A small rabbit peeks out of the basket of a striped hot-air balloon, with bunting across the sky, soft watercolour clouds and bunches of pastel balloons in the corners. Two rabbits stand on the clouds below. The baby’s name is set in a round, friendly font that is easy to read. In the animated version a crowd of balloons floats up to open the scene, then the hot-air balloon rises and small balloons keep drifting by.
 9. **Tags:** aqiqah, majlis aqiqah, kesyukuran, cukur jambul, marhaban, kad aqiqah digital, digital aqiqah invitation, digital e-card, animated video invitation, baby, newborn, baby boy, baby girl, unisex, illustrated, playful, pastel, rabbit, bunny, arnab, balloons, belon, hot air balloon, clouds, bunting, sky blue, rainbow, cute, bismillah
 10. **Language:** Bahasa Melayu (with Arabic Bismillah)
 

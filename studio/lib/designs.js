@@ -468,7 +468,7 @@
       const bun = (y0, dr, n) => { const d = `M-20 ${y0} Q500 ${y0 + dr * 2} 1020 ${y0}`; let s = line(d, '#c9a67c', 4); X.ptsOn(d, 1040 / n).slice(0, -1).forEach((q, i) => { const w = 400 / n; s += G(q.x + w, q.y + 2, q.a - 90, 1, path(`M${-w * .86} 0 L${w * .86} 0 L0 ${w * 2}Z`, pc[i % 6], 'stroke="#fff" stroke-width="2.4"') + (i % 2 ? `<circle cx="0" cy="${w * .62}" r="${w * .2}" fill="#fff" opacity=".85"/>` : G(0, w * .62, 0, 1, path(X.heart(w * .26), '#fff', 'opacity=".9"')))); }); return s; };
       h += L(bun(b ? -8 : V ? 26 : -6, b ? 24 : 48, 13), { m: 'drop', p: [500, 0], t: .8, d: 1.6, loop: 'sway', amp: .5, f: 'softshadow' });
       // rabbit in a hot-air balloon
-      const R = b ? 78 : V ? 168 : 158, by = b ? 108 : H * (V ? .172 : .19), rd = X.bunny(R * 1.42, { hold: 'string', dress: ['#7fa3b8', '#b9d6e4', '#eaf5fa'], top: '#fffaf3', tilt: 4, bow: b ? null : ['#d9808f', '#f1acb8', '#fcdde0'] });
+      const R = b ? 78 : V ? 168 : 158, by = b ? 108 : H * (V ? .172 : .19), rd = X.bunny(R * .92, { hold: 'string', dress: ['#7fa3b8', '#b9d6e4', '#eaf5fa'], top: '#fffaf3', tilt: 4, bow: b ? null : ['#d9808f', '#f1acb8', '#fcdde0'] });
       h += L(G(500, by, 0, 1, X.airBalloon(R, ['#f4b6c2', '#fff7ea', '#a9dcd4', '#f8dc9a'], { rider: rd })), { from: { y: 760, o: 0 }, t: .9, d: 3.4, e: 'out', loop: 'bob', amp: 14, sp: .8, f: 'softshadow' });
       if (!b) { h += L(G(150, H * .2, 0, 1, X.bird(62, ['#8fc0d8', '#a8d2e6', '#fff7ea', '#6fa8c4'])), { m: 'left', t: 2.4, d: 2.6, loop: 'fly', amp: 18, f: 'softshadow' }); }
       // balloon bunches in the corners
