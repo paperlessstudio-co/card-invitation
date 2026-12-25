@@ -3287,5 +3287,94 @@
         }
       ]
     }
+  },
+  {
+    "code": "W32",
+    "catalogueCode": "W32",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "kampung-storybook",
+    "name": "Wedding Kampung Storybook",
+    "collection": "wedding",
+    "sub": "fairy-tale",
+    "occasion": "Walimatulurus",
+    "theme": "Storybook watercolour kampung with a couple on a flower swing",
+    "summary": "A storybook watercolour kampung where the bride and groom share a flower-covered swing.",
+    "description": "Kampung Storybook opens like a page from a picture book. The bride and groom share a flower-covered swing under a frangipani tree, with a wooden kampung house, paddy fields, white egrets, a basket of mangosteens and rambutans, and a sleepy little cat around them. The camera glides through the painting from the couple’s names to the date, the venue and a short verse, while the swing sways and petals and butterflies drift by.",
+    "styles": [
+      "Illustrated",
+      "Romantic",
+      "Floral",
+      "Traditional"
+    ],
+    "palette": "Blush & Rose",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-25",
+    "order": 245,
+    "price": {
+      "video": 23.9
+    },
+    "disabledPackages": [
+      "image",
+      "video-image"
+    ],
+    "notes": "Characters and scenery as shown. We personalise the names, date, venue, programme, contacts and song. Want different characters or outfits? Request a Custom Design.",
+    "colourways": [
+      {
+        "name": "Blush, Sage & Gold",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#fffaf0",
+          "#f4b3b9",
+          "#a9bd84",
+          "#c2913d"
+        ],
+        "image": "portfolio/W32/invitation.webp",
+        "thumb": "portfolio/W32/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W32/page-2.webp",
+        "thumb": "portfolio/W32/page-2-sm.webp",
+        "alt": "Opening card with the parents’ names"
+      },
+      {
+        "image": "portfolio/W32/page-3.webp",
+        "thumb": "portfolio/W32/page-3-sm.webp",
+        "alt": "The couple’s names above the swing"
+      },
+      {
+        "image": "portfolio/W32/page-4.webp",
+        "thumb": "portfolio/W32/page-4-sm.webp",
+        "alt": "Programme, venue and contacts"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W32/preview.mp4",
+      "poster": "portfolio/W32/invitation.webp",
+      "aspect": "9/16",
+      "duration": 45.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "samples/storybook-swing (drawn in code)",
+      "files": [
+        {
+          "name": "storybook-swing-invitation.mp4",
+          "driveId": "",
+          "sha256": "ea152dee3e37eb56eb6141cead9bd844cc30f0e06f5a1fb2d7bb77203280b8d9",
+          "bytes": 21186036
+        }
+      ]
+    }
   }
 ]

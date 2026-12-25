@@ -390,7 +390,7 @@ try {
   await site.waitForURL(/\/collections\/wedding\/fairy-tale$/);
   await site.getByRole('heading', { level: 1, name: 'Fairy Tale' }).waitFor();
   const onSub = await site.getByRole('link', { name: /: view details/ }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
-  ok(onSub.length === 4 && ['W02', 'W03', 'W23', 'W27'].every((c) => onSub.some((x) => x.includes(c))), 'Fairy Tale page shows only W02, W03, W23 and W27');
+  ok(onSub.length === 5 && ['W02', 'W03', 'W23', 'W27', 'W32'].every((c) => onSub.some((x) => x.includes(c))), 'Fairy Tale page shows only W02, W03, W23, W27 and W32');
   await shot(site, 'site-fairy-tale');
   await site.close();
 

@@ -135,9 +135,12 @@ console.log('\npricing');
 const STD = { image: 8, video: 12, 'video-image': 15 };
 const NEWP = { image: 10, video: 15, 'video-image': 20 };
 // W04, W05: standard prices (owner, 2026-12-12)
-const OWN = { W02: NEWP, W03: NEWP, E05: NEWP, W06: NEWP, E06: NEWP };
+const OWN = { W02: NEWP, W03: NEWP, E05: NEWP, W06: NEWP, E06: NEWP, W32: { video: 23.9 } };
 const LABELS = { image: 'Digital E-Card', video: 'Animated Video Invitation', 'video-image': 'Digital Invitation Bundle' };
+// W32 Kampung Storybook: Animated Video Invitation only, RM23.90 (owner, 2026-12-25)
+const VIDEO_ONLY = new Set(['W32']);
 const expected = (code) => OWN[code] ?? STD;
+const rm = (n) => `RM${Number.isInteger(n) ? n : n.toFixed(2)}`;
 for (const d of designs) {
   const want = expected(d.code);
   const own = d.price ?? {};
@@ -150,16 +153,17 @@ for (const d of designs) {
   const card = page.locator(`main a[href$="/designs/${d.code.toLowerCase()}-${d.slug}"]`).first();
   const cardText = await card.innerText();
   const from = Math.min(...Object.values(expected(d.code)));
-  if (!cardText.includes(`from RM${from}`)) fail(`${d.code}: card should say "from RM${from}"`);
+  if (!cardText.includes(VIDEO_ONLY.has(d.code) ? rm(from) : `from ${rm(from)}`)) fail(`${d.code}: card should say "from ${rm(from)}" (${cardText})`);
   await card.click();
   const dlg = page.locator('[role=dialog][aria-labelledby="dm-title"]');
   await dlg.waitFor();
   for (const [id, label] of Object.entries(LABELS)) {
+    if (expected(d.code)[id] == null) { if (await dlg.locator(`input[name="pkg-${d.code}"][value="${id}"]`).count()) fail(`${d.code}: ${label} should not be offered`); continue; }
     const row = dlg.locator('label', { hasText: label }).first();
     const t = (await row.innerText()).replace(/\s+/g, ' ');
-    if (!t.includes(`RM${expected(d.code)[id]}`)) fail(`${d.code}: modal ${label} shows "${t}", expected RM${expected(d.code)[id]}`);
+    if (!t.includes(rm(expected(d.code)[id]))) fail(`${d.code}: modal ${label} shows "${t}", expected RM${expected(d.code)[id]}`);
   }
-  if (PROMO_COMBO) {
+  if (PROMO_COMBO && !VIDEO_ONLY.has(d.code)) {
     const t = (await dlg.locator('label', { hasText: LABELS['video-image'] }).first().innerText()).replace(/\s+/g, ' ');
     const normal = expected(d.code)['video-image'];
     if (!/promo/i.test(t) || !t.includes(`RM${normal}`) || !t.includes(`RM${PROMO_COMBO}`)) fail(`${d.code}: Combo should show Promo RM${PROMO_COMBO} with RM${normal} crossed out (${t})`);
@@ -178,7 +182,7 @@ console.log(`  ✓ card + modal prices for ${designs.length} designs (W02/W03/E0
 // ---------- Colour themes: as shown + 1–2 options per design, nothing else ----------
 // The 2026-12-24 batch (E12, W17–W31, A04–A07) also comes in its original colours only.
 const BATCH = designs.filter((d) => d.added === '2026-12-24').map((d) => d.code);
-const ORIGINAL_ONLY = new Set(['W06', 'E06', ...BATCH]);
+const ORIGINAL_ONLY = new Set(['W06', 'E06', 'W32', ...BATCH]);
 console.log('\ncolour themes');
 await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
 for (const d of designs) {
@@ -222,7 +226,7 @@ for (const d of designs) {
   const sel = await dlg.getByText('Selected:').locator('..').innerText();
   if (!sel.includes(alt)) fail(`${d.code}: selected summary missing colour theme`);
   // price is the same for every colour theme
-  if (!sel.includes(`RM${expected(d.code).image}`)) fail(`${d.code}: colour theme changed the price (${sel})`);
+  if (!sel.includes(rm(expected(d.code).image ?? expected(d.code).video))) fail(`${d.code}: colour theme changed the price (${sel})`);
   await page.keyboard.press('Escape');
   await dlg.waitFor({ state: 'detached' });
 }
@@ -360,7 +364,7 @@ await page.keyboard.press('Escape');
 // labels: NEW only on E05, E06, W04, W05 and W06, no BESTSELLER
 await page.goto(BASE + '/collections', { waitUntil: 'networkidle' });
 const newCards = await page.locator('main a[href*="/designs/"]:has(.tag-label)').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-const wantNew = ['/designs/e05', '/designs/e06', '/designs/w04', '/designs/w05', '/designs/w06', ...BATCH.map((c) => `/designs/${c.toLowerCase()}-`)];
+const wantNew = ['/designs/e05', '/designs/e06', '/designs/w04', '/designs/w05', '/designs/w06', '/designs/w32', ...BATCH.map((c) => `/designs/${c.toLowerCase()}-`)];
 if (newCards.length !== wantNew.length || !wantNew.every((w) => newCards.some((h) => h.includes(w)))) fail(`NEW label on ${newCards}`);
 if (await page.getByText('Bestseller', { exact: false }).count()) fail('unexpected BESTSELLER label'); else console.log('  ✓ NEW label only on E05, E06, W04, W05, W06 and the 2026-12-24 batch, no BESTSELLER');
 // price filter stays hidden (all designs under the smallest threshold)
@@ -382,6 +386,16 @@ if (cp.url() !== 'https://www.threads.com/@paperlessstudio.co') fail('custom CTA
 const cmsg = await page.evaluate(() => navigator.clipboard.readText());
 if (cmsg !== "Hi Paperless Studio! I'd like to enquire about a custom invitation design.\n\nOccasion: \nPreferred theme/colour: \nReference: \nAdditional details: \n\nPlease share more information about the custom design process. Thank you!") fail(`custom template: ${cmsg}`);
 else console.log('  ✓ Custom Design: from RM25/35/45, RSVP notice, request form + Threads custom template');
+// a design offered in one package only (W32): that package is chosen from the start, so its add-ons can be ticked
+for (const code of VIDEO_ONLY) {
+  const d = designs.find((x) => x.code === code);
+  await page.goto(`${BASE}/designs/${code.toLowerCase()}-${d.slug}`, { waitUntil: 'networkidle' });
+  const radios = page.locator('main [role=radiogroup][aria-label=Package] [role=radio]');
+  if (await radios.count() !== 1 || await radios.first().getAttribute('aria-checked') !== 'true') fail(`${code}: its only package should be selected`);
+  if (await page.locator('main label', { hasText: 'Add PDF of Animated Video Invitation' }).locator('input').isDisabled()) fail(`${code}: PDF add-on should be available`);
+  if ((await page.locator('main').innerText()).includes('front & back images')) fail(`${code}: should not promise front & back images`);
+  console.log(`  ✓ ${code}: video package selected, PDF add-on available, RM23.90`);
+}
 // design page uses the same per-design prices
 await page.goto(BASE + '/designs/w03-enchanted-hydrangea', { waitUntil: 'networkidle' });
 const plist = (await page.locator('main ul.border-t').last().innerText()).replace(/\s+/g, ' ');

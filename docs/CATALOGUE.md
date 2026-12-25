@@ -29,6 +29,7 @@ Original files are kept unaltered in Google Drive (folder *My Design*); the webs
 | **W29 — Wedding Olive Drape Rose** | Walimatulurus | Olive velvet curtains with maroon roses | Classic, Elegant, Luxury, Floral | Sage & Green (#6d7a45 #474a2b #9caa6d #7a1626) | `Design14_Front_Watermark.png`, `Design14_Back_Watermark.png`, `Design14_Video_Watermark.mp4` |
 | **W30 — Wedding Tulip Stripe** | Majlis Perkahwinan | Pink stripes, scalloped sage frame and tulips | Pastel, Playful, Floral, Illustrated | Blush & Rose (#f9d3d8 #f4aebc #e46d8c #a9bd84) | `Design15_Front_Watermark.png`, `Design15_Back_Watermark.png`, `Design15_Video_Watermark.mp4` |
 | **W31 — Wedding Maroon Olive Orchid** | Walimatulurus | Olive scallop frame with maroon orchids and a monogram | Elegant, Classic, Floral, Modern | Burgundy & Plum (#360515 #6d0f28 #a23a56 #83943f) | `Design16_Front_Watermark.png`, `Design16_Back_Watermark.png`, `Design16_Video_Watermark.mp4` |
+| **W32 — Wedding Kampung Storybook** | Walimatulurus | Storybook watercolour kampung with a couple on a flower swing | Illustrated, Romantic, Floral, Traditional | Blush & Rose (#fffaf0 #f4b3b9 #a9bd84 #c2913d) | `storybook-swing-invitation.mp4` |
 
 ### E — Engagement
 
@@ -71,4 +72,4 @@ _No designs yet. Next code: M01._
 _No designs yet. Next code: S01._
 
 
-_Total: 37 designs._
+_Total: 38 designs._

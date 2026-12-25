@@ -261,7 +261,7 @@ export default function OrderPage() {
             {cur === 'review' && s.draft && <StepReview s={s} d={d} goto={(id) => { set((st) => ({ ...st, reviewed: true })); goto(at(id)); }} setTerms={(v) => { set((st) => ({ ...st, terms: v })); if (v) setErrors(({ terms: _, ...r }) => r); }} error={errors.terms} />}
             {cur === 'receipt' && s.draft && (
               <>
-                <p className="mt-6 text-ink-soft">Upload the receipt or screenshot of your <strong className="font-medium text-ink">RM{s.draft.total}</strong> payment for order <strong className="font-medium text-ink">{s.draft.ref}</strong>.</p>
+                <p className="mt-6 text-ink-soft">Upload the receipt or screenshot of your <strong className="font-medium text-ink">{money(s.draft.total)}</strong> payment for order <strong className="font-medium text-ink">{s.draft.ref}</strong>.</p>
                 <p className="mt-2 text-[0.92rem] text-ink-soft">Can’t upload your receipt now? You can still submit your order, then upload the receipt on <strong className="font-medium text-ink">Track Order</strong> with your order number.</p>
                 <div className="mt-5" data-error={errors.receipt ? 'true' : undefined} tabIndex={-1}>
                   <Uploader kind="receipt" label="Tap to choose your receipt" items={s.receipt ? [s.receipt] : []} onAdd={(f) => addFiles('receipt', f)} onRemove={(k) => removeFile('receipt', k)} error={errors.receipt || upErr.receipt} />

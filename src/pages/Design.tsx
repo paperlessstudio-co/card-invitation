@@ -25,7 +25,7 @@ export default function DesignPage() {
   const [colourName, setColourName] = useState(() => (d ? colourOptions(d)[0].name : ''));
   const [zoom, setZoom] = useState(false);
 
-  useEffect(() => { setCw(0); setSlide(0); setPkg(packages[0].id); setExtras([]); setColourName(d ? colourOptions(d)[0].name : ''); }, [param]);
+  useEffect(() => { setCw(0); setSlide(0); setPkg(((d && designPackages(d)[0]) ?? packages[0]).id); setExtras([]); setColourName(d ? colourOptions(d)[0].name : ''); }, [param]);
   useSeo({
     title: d ? `${d.name} (${d.code}) — ${d.occasion}` : 'Design not found',
     description: d ? `${d.description ? d.description + ' ' : ''}Digital ${d.occasion.toLowerCase()} invitation, available as a Digital E-Card or Animated Video Invitation. Design code ${d.code}.` : 'Design not found',
@@ -171,7 +171,7 @@ export default function DesignPage() {
                   </label>
                 );
               })}
-              <p className="mt-3 text-[0.85rem] text-ink-soft">{selected.text} <span className="whitespace-nowrap">{site.pricing.note}.</span></p>
+              <p className="mt-3 text-[0.85rem] text-ink-soft">{selected.text} <span className="whitespace-nowrap">{d.formats.includes('static') ? site.pricing.note : 'One event · one video'}.</span></p>
             </div>
 
             <div className="mt-6 border border-rose/40 bg-blush/25 p-5">
@@ -195,7 +195,7 @@ export default function DesignPage() {
               <div><dt className="eyebrow !text-[0.62rem]">Ready in</dt><dd className="mt-1">{site.processingTime}</dd></div>
               <div><dt className="eyebrow !text-[0.62rem]">Wording</dt><dd className="mt-1">{d.language} (any language on request)</dd></div>
               <div><dt className="eyebrow !text-[0.62rem]">Style</dt><dd className="mt-1">{d.styles.join(', ')}</dd></div>
-              <div><dt className="eyebrow !text-[0.62rem]">Deliverables</dt><dd className="mt-1">Image (JPG/PNG) · MP4 video, via Google Drive</dd></div>
+              <div><dt className="eyebrow !text-[0.62rem]">Deliverables</dt><dd className="mt-1">{[d.formats.includes('static') && 'Image (JPG/PNG)', d.formats.includes('video') && 'MP4 video'].filter(Boolean).join(' · ')}, via Google Drive</dd></div>
               <div><dt className="eyebrow !text-[0.62rem]">Revisions</dt><dd className="mt-1">{site.revisions}</dd></div>
             </dl>
             <details className="mt-6 border-t border-line pt-5 group">

@@ -294,6 +294,9 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   Static Image Invitation RM8 · Video Invitation RM12 · Combo Package (Video + Static Image) RM15.
 * **W02, W03, E05, W06, E06 only** have their own prices in `designs.json` (`"price"`):
   Static Image RM10 · Video RM15 · Combo RM20. Do not apply these to any other design.
+* **W32 Kampung Storybook: Animated Video Invitation only, RM23.90** (owner, 2026-12-25; `price.video` 23.9 +
+  `disabledPackages`). Characters as shown, only the information and song change; different characters or outfits = Custom
+  Design (video from RM35). Source, video renderer and character picker: `samples/storybook-swing/`.
 * **W04 and W05 use the standard prices** RM8 / RM12 / RM15 (owner, 2026-12-12; before that RM8/15/20 from 2026-12-10). No `"price"` in their entries.
 * **RSVP is an add-on: +RM15 on ANY package, for every design** (`pricing.addons`, constant `rsvpPrice`). The old
   "Video + Image + RSVP" package was replaced by the add-on (owner, 2026-12-07); totals stay the same as before for

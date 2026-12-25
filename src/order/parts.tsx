@@ -1,5 +1,6 @@
 // Building blocks for the order, tracking and admin pages, in the site's own style.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { money } from '../data/catalogue';
 import { copyText, cx, lockScroll } from '../lib/util';
 import { Icon } from '../components/ui';
 import { fileSize } from './api';
@@ -154,7 +155,7 @@ export function PaymentBox({ amount, orderRef }: { amount: number; orderRef: str
       <p className="mt-2 text-ink-soft">Please scan the QR code below to complete your payment. Once payment is made, upload your payment receipt to proceed with your order submission.</p>
       <div className="mt-5 border border-line bg-white p-5 text-center">
         <p className="text-[0.9rem] text-ink-soft">Amount to pay</p>
-        <p className="mt-1 font-serif text-[3.2rem] leading-none" data-testid="pay-amount">RM{amount}</p>
+        <p className="mt-1 font-serif text-[3.2rem] leading-none" data-testid="pay-amount">{money(amount)}</p>
         <p className="mt-3 text-[0.92rem]">Order number <strong className="font-medium">{orderRef}</strong> · please put it in the payment reference</p>
         <div className="mt-3 flex flex-wrap justify-center gap-2"><CopyButton text={String(amount)} label="Copy amount" /><CopyButton text={orderRef} label="Copy order number" /></div>
       </div>
@@ -165,7 +166,7 @@ export function PaymentBox({ amount, orderRef }: { amount: number; orderRef: str
         <button type="button" onClick={() => setZoom(true)} className="btn btn-outline !min-h-10 !px-4 !py-2 !text-[0.7rem]">Enlarge QR</button>
         <a href={QR_SRC} download="paperlessstudio-payment-qr.jpg" className="btn btn-outline !min-h-10 !px-4 !py-2 !text-[0.7rem]">Save QR</a>
       </div>
-      <Note>Please check the amount is <strong className="font-medium text-ink">RM{amount}</strong> before you pay. This QR doesn’t fill in the amount for you. Works with any banking or e-wallet app that scans DuitNow QR.</Note>
+      <Note>Please check the amount is <strong className="font-medium text-ink">{money(amount)}</strong> before you pay. This QR doesn’t fill in the amount for you. Works with any banking or e-wallet app that scans DuitNow QR.</Note>
       {zoom && <Lightbox onClose={() => setZoom(false)} />}
     </section>
   );

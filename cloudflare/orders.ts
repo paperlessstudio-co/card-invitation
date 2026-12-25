@@ -4,7 +4,7 @@ import {
   CUSTOMER_STAGE, LIMITS, isExpress, PAYMENT, REF_PATTERN, addonLabels, cartRecord, cleanOrder, customerSteps, emptyOrder, hasInvite, normalisePhone, orderDesign, packageLabel,
   priceOrder, todayInMalaysia, validateOrder, type CartRecord, type Progress,
 } from '../src/order/shared';
-import { addons, colourOptions } from '../src/data/catalogue';
+import { addons, colourOptions, money } from '../src/data/catalogue';
 import { useLiveCatalogue } from './catalogue';
 import { HttpError, addEvent, cleanFileName, emailAdmin, extFor, json, newRef, nowIso, randomId, rateLimit, readJson, sha256, sniffType, visitorKey, type Env } from './lib';
 import { notifyStudio } from './push';
@@ -159,14 +159,14 @@ export async function submit(req: Request, env: Env, url: URL, ctx: ExecutionCon
   if (hasReceipt) await addEvent(env, o.ref, 'customer', 'payment', 'Payment receipt uploaded · Pending Verification', payment);
   await syncStage(env, o.ref, 'customer');
 
-  const what = o.type === 'custom' ? `Custom request · ${packageLabel(o.package)} · from RM${o.estimate}` : `${o.design_code} ${o.design_name} · ${packageLabel(o.package)} · RM${o.total}`;
+  const what = o.type === 'custom' ? `Custom request · ${packageLabel(o.package)} · from ${money(o.estimate ?? 0)}` : `${o.design_code} ${o.design_name} · ${packageLabel(o.package)} · ${money(o.total ?? 0)}`;
   ctx.waitUntil(alert(env, o.ref, `${o.type === 'custom' ? 'New custom request' : 'New order'} ${o.ref} · ${o.type === 'custom' ? 'quotation needed' : 'RM' + o.total + (hasReceipt ? '' : ' · not paid yet')}`,
     [`${o.type === 'custom' ? 'New custom design request' : hasReceipt ? 'New order — payment receipt to verify' : 'New order — no receipt yet (Awaiting Payment)'}`, '', `Order: ${o.ref}`, what, `Customer: ${o.name} · ${o.phone}${o.threads ? ' · Threads ' + o.threads : ''}`,
       `Event date: ${JSON.parse(o.event).date} · needed by ${o.need_by}`, '', `Open it: ${url.origin}/admin?order=${o.ref}`].join('\n')));
   ctx.waitUntil(notifyStudio(env, {
     title: `${isExpress(o.addons) ? '⚡ Express · ' : ''}${o.type === 'custom' ? `New custom request · ${o.ref}` : `New order · ${o.ref}`}`,
     body: o.type === 'custom' ? `${o.name} · ${packageLabel(o.package)} · quotation needed`
-      : `${o.name} · ${o.design_code} · RM${o.total} · ${hasReceipt ? 'receipt to verify' : 'not paid yet'}`,
+      : `${o.name} · ${o.design_code} · ${money(o.total ?? 0)} · ${hasReceipt ? 'receipt to verify' : 'not paid yet'}`,
     url: `/admin?order=${o.ref}`, tag: o.ref,
   }));
   await countStat(env, 'funnel', 'submit');
@@ -261,8 +261,8 @@ export async function approveQuote(req: Request, env: Env, ctx: ExecutionContext
   if (quoteExpired(o)) throw new HttpError(409, 'This quotation has expired. Please message us on Threads for a new one.');
   await env.DB.prepare(`UPDATE orders SET quote_status = 'approved', total = quote_amount, payment_status = ?, progress = 'Quotation Approved', updated_at = ?, is_new = 1 WHERE ref = ?`)
     .bind(PAYMENT.awaiting, nowIso(), o.ref).run();
-  await addEvent(env, o.ref, 'customer', 'progress', `Quotation RM${o.quote_amount} approved by the customer`, 'Quotation Approved');
-  ctx.waitUntil(notifyStudio(env, { title: `Quotation approved · ${o.ref}`, body: `${o.name} approved RM${o.quote_amount}. Waiting for payment.`, url: `/admin?order=${o.ref}`, tag: o.ref }));
+  await addEvent(env, o.ref, 'customer', 'progress', `Quotation ${money(o.quote_amount ?? 0)} approved by the customer`, 'Quotation Approved');
+  ctx.waitUntil(notifyStudio(env, { title: `Quotation approved · ${o.ref}`, body: `${o.name} approved ${money(o.quote_amount ?? 0)}. Waiting for payment.`, url: `/admin?order=${o.ref}`, tag: o.ref }));
   return json(await publicView(env, { ...o, quote_status: 'approved', total: o.quote_amount, payment_status: PAYMENT.awaiting, progress: 'Quotation Approved' }));
 }
 
@@ -281,8 +281,8 @@ export async function trackReceipt(req: Request, env: Env, url: URL, ctx: Execut
   await addEvent(env, o.ref, 'customer', 'payment', 'Payment receipt uploaded · Pending Verification', PAYMENT.pending);
   await addEvent(env, o.ref, 'customer', 'progress', 'Waiting for payment verification', 'Awaiting Payment Verification');
   await syncStage(env, o.ref, 'customer');
-  ctx.waitUntil(alert(env, o.ref, `Receipt to verify ${o.ref} · RM${view.amountDue}`,
-    [`A payment receipt was uploaded on Track Order.`, '', `Order: ${o.ref} · RM${view.amountDue}`, `Customer: ${o.name} · ${o.phone}`, '', `Open it: ${url.origin}/admin?order=${o.ref}`].join('\n')));
-  ctx.waitUntil(notifyStudio(env, { title: `Receipt to verify · ${o.ref}`, body: `${o.name} uploaded a payment receipt · RM${view.amountDue}`, url: `/admin?order=${o.ref}`, tag: o.ref }));
+  ctx.waitUntil(alert(env, o.ref, `Receipt to verify ${o.ref} · ${money(view.amountDue ?? 0)}`,
+    [`A payment receipt was uploaded on Track Order.`, '', `Order: ${o.ref} · ${money(view.amountDue ?? 0)}`, `Customer: ${o.name} · ${o.phone}`, '', `Open it: ${url.origin}/admin?order=${o.ref}`].join('\n')));
+  ctx.waitUntil(notifyStudio(env, { title: `Receipt to verify · ${o.ref}`, body: `${o.name} uploaded a payment receipt · ${money(view.amountDue ?? 0)}`, url: `/admin?order=${o.ref}`, tag: o.ref }));
   return json(await publicView(env, { ...o, payment_status: PAYMENT.pending, progress: 'Awaiting Payment Verification' }));
 }
