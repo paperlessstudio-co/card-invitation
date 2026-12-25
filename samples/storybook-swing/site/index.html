@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><title>Walimatulurus Aiman &amp; Sofea</title>
-<meta name="claude:search" content="Contoh kad jemputan kahwin digital bergaya buku cerita cat air. Tekan Buka Jemputan, kamera bergerak melalui lukisan pengantin Melayu di atas buaian, kemudian tunjuk tarikh, lokasi, doa dan kiraan hari. Animated Malay wedding invitation, storybook watercolour e-card.">
+<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><title>Walimatulurus Aiman dan Sofea</title>
+<meta name="claude:search" content="Contoh kad jemputan kahwin digital gaya buku cerita cat air. Tekan Buka Jemputan, kamera bergerak melalui lukisan pengantin Melayu di atas buaian, kemudian tunjuk tarikh, lokasi, doa dan kiraan hari. Animated Malay wedding invitation, storybook watercolour e-card.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Great+Vibes&family=Mali:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -57,7 +57,7 @@ const SHOW={rib:[1.4,5.4,30],nm:[6,11.4,99],cards:[2,22.6,30],qt:[23.8,29.4,99]}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let t0=null,done=false,still=calm,touched=false,crowd=0;
 const at=t=>{let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1];let u=Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0])));u=u*u*(3-2*u);return[1,2,3].map(j=>a[j]+(b[j]-a[j])*u)};
 const place=([z,fx,fy],k)=>{const s=1+(z-1)*k,g=B*s,c=(f,m,v)=>{const p=v/2-(m/2+(f-m/2)*k)*g;return Math.min(0,Math.max(v-m*g,p))};return[g,c(fx,1080,W),c(fy,1920,H)]};
-const P=Array.from({length:16},(_,i)=>({x:(i*397)%1080,v:46+i*37%50,p:i*1.7,s:9+i%4*3})),F=[[250,1150,0],[830,1260,2],[900,700,4]];
+const P=Array.from({length:16},(_,i)=>({x:(i*397)%1080,v:46+i*37%50,p:i*1.7,s:9+i%4*3})),F=[[250,1150,0],[640,1440,2],[900,700,4]];
 function draw(now=0){const t=t0==null?0:(now-t0)/1e3,c=at(t),w=now/1e3;
  for(const[n,k]of LY){const i=im[n];if(!i.width)continue;let al=1;if(n=='couple')al=crowd;if(n=='swing')al=crowd>=1?0:1;if(!al)continue;const[g,X,Y]=place(c,k);x.setTransform(g*dp,0,0,g*dp,X*dp,Y*dp);x.globalAlpha=al;
   if((n=='couple'||n=='swing')&&!still){x.translate(540,320);x.rotate(Math.sin(w*1.15)*.011);x.translate(-540,-320)}
