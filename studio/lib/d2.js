@@ -155,7 +155,7 @@
 
   /* ============ 17. LITTLE FAIRY SCALLOP — birthday girl ============ */
   D[17] = { badge: (z, c) => `<svg width="${z * 3}" height="${z * .7}" viewBox="-90 -21 180 42" style="display:block;margin:0 auto">${[[-52, 9, -14], [0, 15, 0], [52, 9, 14]].map(q => G(q[0], 0, q[2], 1, path(X.heart(q[1]), c))).join('')}</svg>`, event: 'Majlis Hari Jadi', kicker: 'Jom raikan si manja kami', bg: '#f3f0ea', date: '2027-10-09', names: { a: 'Marissa', fa: 'Marissa Sofea' }, content: K.bday(true, { lead: 'Jemput ke parti kecil si pari-pari!', closing: 'JUMPA NANTI!' }),
-    font: { name: "'Chewy'", caps: "'Special Elite'", body: "'Courier Prime'", num: "'Special Elite'", it: "'Special Elite'", itStyle: 'normal', kick: ["'Special Elite'", 34, 'padding-left:24px'] }, k: { bk: 1, front: 122, video: 132, back: 62, vfull: 76, lh: 1.15, date: 66 }, txt: { ink: '#a2525c', accent: '#d5705c', soft: '#b0606a', wm: '#a2525c', wmo: .46 }, dateStyle: 'dots', txtIn: 'drop', music: { file: 'b1', T: 33 },
+    font: { name: "'Chewy'", caps: "'Special Elite'", body: "'Courier Prime'", num: "'Special Elite'", it: "'Special Elite'", itStyle: 'normal', kick: ["'Special Elite'", 34, 'padding-left:24px'] }, k: { cz: 23, bk: 1, front: 122, video: 132, back: 62, vfull: 76, lh: 1.15, date: 66 }, txt: { ink: '#a2525c', accent: '#d5705c', soft: '#b0606a', wm: '#a2525c', wmo: .46 }, dateStyle: 'dots', txtIn: 'drop', music: { file: 'b1', T: 33 },
     panel: pan([500, [.26, .275], [.72, .705], [.5, .515]], [600, .115, .865, .48]),
     art(M, H, p, L) {
       const b = M === 'back', V = M === 'video', rx = b ? 366 : 344, ry = H * (b ? .425 : V ? .315 : .35), cy = H * (b ? .495 : V ? .5 : .505), d = K.se(500, cy, rx, ry, b ? 4.4 : 2.1), w = b ? 30 : 62;

@@ -74,7 +74,7 @@
 
   /* ============ 33. OLIVE FILIGREE — engagement ============ */
   D[33] = { event: 'Majlis Pertunangan', kicker: 'Majlis Pertunangan', bg: '#ece7da', date: '2028-03-11', names: { a: 'Camelia', b: 'Emir', fa: 'Camelia Qistina', fb: 'Emir Hazwan' }, content: K.eng(),
-    font: { name: "'Playball'", caps: "'Forum'", body: serif, num: "'Forum'", kick: ["'Forum'", 38], amp: "'Playball'" }, k: { front: 90, video: 98, back: 44, vfull: 54, lh: 1.16, amp: .6, date: 56, split: 24 }, txt: { ink: '#f7f2e2', accent: '#fffdf4', soft: '#efe3b8', wm: '#fbf6e6', wmo: .5, qr: 'rgba(255,255,255,.08)' }, dateStyle: 'line', txtIn: 'soft', music: { file: 'W18', T: 38 },
+    font: { name: "'Playball'", caps: "'Forum'", body: serif, num: "'Forum'", kick: ["'Forum'", 38], amp: "'Playball'" }, k: { cz: 26, front: 90, video: 98, back: 44, vfull: 54, lh: 1.16, amp: .6, date: 56, split: 24 }, txt: { ink: '#f7f2e2', accent: '#fffdf4', soft: '#efe3b8', wm: '#fbf6e6', wmo: .5, qr: 'rgba(255,255,255,.08)' }, dateStyle: 'line', txtIn: 'soft', music: { file: 'W18', T: 38 },
     panel: pan([370, [.275, .3], [.72, .695], [.555, .545]], [570, .125, .875, .5]),
     art(M, H, p, L) {
       const b = M === 'back', V = M === 'video', ol = '#7c8a4c', o2 = '#5f6d36', cy = H * .5, RX = b ? 424 : 402, RY = H * (b ? .458 : V ? .365 : .415), rx = b ? 344 : 262, ry = H * (b ? .415 : V ? .268 : .295);
@@ -99,7 +99,7 @@
 
   /* ============ 34. CHARTREUSE FLEUR — engagement ============ */
   D[34] = { event: 'Majlis Pertunangan', kicker: 'Majlis Mengikat Janji', bg: '#6d0c26', date: '2028-03-25', names: { a: 'Arissa', b: 'Johan', fa: 'Arissa Nadhirah', fb: 'Johan Ariffin' }, content: K.eng(), cover: 'mono', mono: K.mono('A', 'J', "'Playfair Display'", "'Pinyon Script'", { ax: -.06, ay: .84, as: 1, bx: .16, by: .72, bs: .84, stroke: '#cbc24c' }),
-    font: { name: "'Lobster Two'", caps: "'Tenor Sans'", body: "'Lora'", num: "'Tenor Sans'", kick: ["'Lobster Two'", 42], amp: "'Lobster Two'" }, k: { front: 88, video: 96, back: 40, vfull: 52, lh: 1.14, date: 66, split: 24 }, txt: { ink: '#5a1220', accent: '#8f1230', soft: '#4c6420', wm: '#5a1220', wmo: .5 }, dateStyle: 'dots', txtIn: 'side', write: false, music: { file: 'E03', T: 38 },
+    font: { name: "'Lobster Two'", caps: "'Tenor Sans'", body: "'Lora'", num: "'Tenor Sans'", kick: ["'Lobster Two'", 42], amp: "'Lobster Two'" }, k: { cz: 24, front: 88, video: 96, back: 40, vfull: 52, lh: 1.14, date: 66, split: 24 }, txt: { ink: '#5a1220', accent: '#8f1230', soft: '#4c6420', wm: '#5a1220', wmo: .5 }, dateStyle: 'dots', txtIn: 'side', write: false, music: { file: 'E03', T: 38 },
     panel: pan([404, [.235, .26], [.77, .74], [.6, .575]], [580, .115, .885, .5]),
     art(M, H, p, L) {
       const b = M === 'back', V = M === 'video', ch = '#cbc24c', rx = b ? 364 : 318, ry = H * (b ? .435 : V ? .31 : .35), cy = H * .5, d = K.se(500, cy, rx, ry, b ? 5 : 2.4), sp = b ? 58 : 92;

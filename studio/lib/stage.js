@@ -69,7 +69,7 @@
       + (k.split ? pair('s3', full((k.vfull || 62) * 1.12), dateRow(74) + body(C.time, 33, 'margin-top:12px')) : '')
       + (k.split ? pair('s4', caps('TEMPAT', 24) + g(8) + nofold(body(`<b style="font-weight:600">${C.venue}</b><br>${vAdr}`, 32)), caps(C.progTitle || 'ATUR CARA MAJLIS', 24) + g(10) + prog(29))
         : pair('s3', dateRow(70) + body(C.time, 33, 'margin-top:12px') + g(20) + caps('TEMPAT', 24) + nofold(body(`<b style="font-weight:600">${C.venue}</b><br>${vAdr}`, 30.5)), caps(C.progTitle || 'ATUR CARA MAJLIS', 24) + g(10) + prog(29)))
-      + pair(k.split ? 's5' : 's4', caps('HUBUNGI', 24) + nofold(body(contacts(), 31, 'margin-top:8px')) + it('RSVP sebelum [Tarikh Akhir RSVP]', 27) + g(16) + `<div class="ln" style="display:flex;flex-direction:column;align-items:center">${qr(168)}<span style="font-family:${fo.body};font-size:23px;color:${col};margin-top:8px">${C.qrLabel}</span></div>`, it(C.doa, 29, 'text-wrap:balance'))
+      + pair(k.split ? 's5' : 's4', caps('HUBUNGI', 24) + nofold(body(contacts(), k.cz || 31, 'margin-top:8px')) + it('RSVP sebelum [Tarikh Akhir RSVP]', 27) + g(16) + `<div class="ln" style="display:flex;flex-direction:column;align-items:center">${qr(168)}<span style="font-family:${fo.body};font-size:23px;color:${col};margin-top:8px">${C.qrLabel}</span></div>`, it(C.doa, 29, 'text-wrap:balance'))
       + pair(k.split ? 's6' : 's5', caps(C.closing || 'JEMPUTAN IKHLAS', 25) + g(22) + couple((k.video || k.front || 108) * .86), dateRow(66) + g(18) + it('Terima kasih', 34), 1);
     const fx = D.over ? D.over(M, H, P, L) : '';
     html += `<div class="abs" style="left:0;top:0;width:${W}px;height:${H}px">${txt}</div>` + fx + `<div id="pt" class="abs" style="left:0;top:0;width:${W}px;height:${H}px"></div>`;
