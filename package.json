@@ -1,0 +1,45 @@
+{
+  "name": "paperless-studio-catalogue",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Paperless Studio — digital invitation catalogue",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && tsc -p tsconfig.worker.json && vite build && node scripts/prerender.mjs",
+    "build:spa": "tsc && vite build",
+    "preview": "vite preview",
+    "check": "node scripts/check-assets.mjs",
+    "test:e2e": "node scripts/e2e.mjs",
+    "dev:worker": "npm run build && wrangler dev --port 8787",
+    "test:orders": "node scripts/e2e-orders.mjs",
+    "test:studio": "node scripts/e2e-studio.mjs",
+    "test:push": "node scripts/test-push.mjs",
+    "test:cardfill": "node scripts/test-cardfill.mjs",
+    "test:products": "node scripts/e2e-products.mjs",
+    "test:cart": "node scripts/e2e-cart.mjs",
+    "test:names": "node scripts/test-names.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jost": "^5.3.0",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@fontsource/pinyon-script": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261210.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.8",
+    "vite": "^6.4.6",
+    "wrangler": "4.173.0"
+  }
+}
