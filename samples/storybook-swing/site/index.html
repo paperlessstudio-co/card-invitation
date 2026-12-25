@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><title>Walimatulurus Aiman &amp; Sofea</title>
+<meta name="claude:search" content="Contoh kad jemputan kahwin digital bergaya buku cerita cat air. Tekan Buka Jemputan, kamera bergerak melalui lukisan pengantin Melayu di atas buaian, kemudian tunjuk tarikh, lokasi, doa dan kiraan hari. Animated Malay wedding invitation, storybook watercolour e-card.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Great+Vibes&family=Mali:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#5a3c2b;--rose:#b34c63;--cream:#fffaf0;--body:Mali,"Trebuchet MS",sans-serif;--ser:"Cormorant Garamond",Georgia,serif;--scr:"Great Vibes",cursive}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:#a9bd84;color:var(--ink);font:500 16px/1.55 var(--body)}
+main{max-width:min(480px,56.25vh);min-width:min(100%,340px);margin:auto;background:var(--cream);overflow:hidden;box-shadow:0 0 60px #4b5b3466}
+@media(max-width:600px){main{max-width:none}}
+#stage{position:relative;height:100vh;height:100svh;overflow:hidden;background:#cfe0d0}
+canvas,#txt{position:absolute;inset:0;width:100%;height:100%}#txt{pointer-events:none}
+#txt text{text-anchor:middle;fill:var(--ink)}.f{transition:opacity 1s}.off{opacity:0}
+#cover{position:absolute;inset:4.5% 5% auto;padding:26px 18px 20px;text-align:center;background:#fffaf0ee;border-radius:22px;outline:1.5px solid #d9b98c;outline-offset:-9px;box-shadow:0 10px 30px #5a3c2b40;transition:opacity .9s,transform .9s,visibility 0s .9s}
+#cover.gone{opacity:0;transform:translateY(-30px) scale(1.04);visibility:hidden}
+#cover p{margin:0}.scr{font:400 clamp(44px,14vw,62px)/1.1 var(--scr);margin:6px 0 8px}main .scr i{color:#c08a3e;font-style:normal}
+.ser{font:italic 600 21px/1.3 var(--ser)}#cover hr{border:0;border-top:1px solid #dcc6a4;margin:14px 24px}
+button,.btn{display:block;width:100%;min-height:50px;padding:12px;border:0;border-radius:26px;background:var(--rose);color:#fff;font:600 17px/1.5 var(--body);text-align:center;text-decoration:none;cursor:pointer;margin-top:14px}
+button:focus-visible,.btn:focus-visible{outline:3px solid #5a3c2b;outline-offset:3px}.alt{background:none;color:var(--rose);box-shadow:inset 0 0 0 2px var(--rose)}
+#more{padding:34px 22px 40px;text-align:center}#more h2{font:600 27px/1.2 var(--ser);margin:32px 0 6px}#more p{margin:0}
+#cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}#cd div{background:#f8dcdb;border-radius:14px;padding:10px 2px;font-size:14px}#cd b{display:block;font:600 32px/1.1 var(--ser);color:var(--rose)}
+dl{display:grid;grid-template-columns:auto auto;justify-content:center;gap:4px 18px;margin:0;text-align:left}dt{font-weight:600;text-align:right}dd{margin:0}
+small{display:block;margin-top:24px;font-size:14px;color:#7b6250}
+</style></head><body><main>
+<section id="stage"><canvas id="c" role="img" aria-label="Lukisan cat air pengantin Melayu duduk di buaian berbunga, dengan rumah kampung, sawah, burung bangau dan kucing"></canvas>
+<svg id="txt"><g id="cam"></g></svg>
+<div id="cover"><p>Walimatulurus</p><p class="scr"><span data-a></span> <i>&amp;</i> <span data-b></span></p><p data-date></p><hr><p class="ser">Khas buat</p><p>Tuan / Puan / Encik / Cik</p><button id="open">Buka Jemputan</button></div></section>
+<section id="more"><p class="ser">Dengan penuh kesyukuran, kami menjemput anda ke majlis perkahwinan</p><p class="scr"><span data-a></span> <i>&amp;</i> <span data-b></span></p><p data-date></p>
+<div id="cd"></div><h2>Atur cara</h2><dl id="prog"></dl><h2>Lokasi</h2><p data-place></p><a class="btn" id="map" target="_blank" rel="noopener">Buka peta</a><button class="alt" id="again">Main semula</button>
+<small>Contoh reka bentuk paperless.co. Nama, tarikh dan tempat adalah contoh.</small></section></main>
+<script>{
+// Tukar maklumat majlis di sini sahaja
+const D={a:'Aiman',b:'Sofea',date:'Sabtu, 20 Mac 2027',short:'20 · 03 · 2027',iso:'2027-03-20T11:00:00+08:00',time:'11 pagi – 4 petang',place:['Dewan Seri Melati','Shah Alam, Selangor'],
+ quote:['“Dua hati, satu buaian,','berayun bersama','hingga ke Jannah.”'],prog:[['11.00 pagi','Ketibaan tetamu'],['12.30 tengah hari','Ketibaan pengantin'],['1.00 petang','Makan beradab'],['4.00 petang','Majlis bersurai']]};
+const $=s=>document.querySelector(s),all=(s,t)=>document.querySelectorAll(s).forEach(e=>e.textContent=t);
+all('[data-a]',D.a);all('[data-b]',D.b);all('[data-date]',D.date);all('[data-place]',D.place.join(', '));
+$('#prog').innerHTML=D.prog.map(p=>`<dt>${p[0]}</dt><dd>${p[1]}</dd>`).join('');$('#map').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(D.place.join(' '));
+const tick=()=>{const s=Math.max(0,(new Date(D.iso)-Date.now())/1e3|0);$('#cd').innerHTML=[[s/86400|0,'Hari'],[(s/3600|0)%24,'Jam'],[(s/60|0)%60,'Minit'],[s%60,'Saat']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('')};tick();setInterval(tick,1000);
+// teks di dalam lukisan (koordinat 1080 x 1920)
+const T=(x,y,s,t,f='var(--body)',x2='')=>`<text x="${x}" y="${y}" style="font:500 ${s}px ${f};${x2}">${t}</text>`,SER='var(--ser)',SCR='var(--scr)';
+let teeth='M95 1480';for(let i=0;i<17;i++)teeth+='a12.5 9 0 0 0 25 0';teeth+='V1480';for(let i=0;i<11;i++)teeth+='a9 12.5 0 0 0 0 25';for(let i=0;i<17;i++)teeth+='a12.5 9 0 0 0 -25 0';for(let i=0;i<11;i++)teeth+='a9 12.5 0 0 0 0 -25';
+const bow=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})" fill="#f0a9b1" stroke="#a5505f" stroke-width="2.4" stroke-linejoin="round"><path d="M-4 4L-22 42L-10 38L-4 46L4 6L14 44L22 36L32 38L6 2Z"/><path d="M0 0C-20 -24 -46 -20 -44 0C-46 18 -20 20 0 0C20 -24 46 -20 44 0C46 18 20 20 0 0Z"/><circle r="8" fill="#e58f9b"/></g>`;
+$('#cam').innerHTML=`<g id="rib" class="f off" transform="translate(540 150) scale(.89) translate(-540 -150)"><g stroke="#a5505f" stroke-width="3" stroke-linejoin="round"><path d="M150 150L40 176L82 226L48 290L206 250V170Z" fill="#dc8391"/><path d="M930 150L1040 176L998 226L1032 290L874 250V170Z" fill="#dc8391"/><path d="M150 236L206 250V210Z M930 236L874 250V210Z" fill="#a5505f"/><path d="M130 96Q540 -14 950 96V236Q540 126 130 236Z" fill="#f4b3b9"/></g><path d="M146 110Q540 4 934 110M146 218Q540 112 934 218" fill="none" stroke="#fff3ea" stroke-width="3" stroke-dasharray="10 8"/><path id="r1" d="M130 146Q540 36 950 146" fill="none"/><path id="r2" d="M130 208Q540 98 950 208" fill="none"/>
+<text style="font:600 30px var(--body)"><textPath href="#r1" startOffset="50%">Walimatulurus</textPath></text><text style="font:400 66px ${SCR}"><textPath href="#r2" startOffset="50%">${D.a} &amp; ${D.b}</textPath></text></g>
+<g id="nm" class="f off" style="paint-order:stroke" stroke="#fffaf0" stroke-opacity=".75" stroke-width="7" stroke-linejoin="round">${T(540,432,24,'Majlis perkahwinan')+T(540,520,104,D.a,SCR)+T(540,566,44,'&amp;',SCR,'fill:#b07a30')+T(540,642,104,D.b,SCR)}</g>
+<g id="qt" class="f off" stroke="#fffaf0" stroke-opacity=".75" stroke-width="6" stroke-linejoin="round" style="paint-order:stroke">${D.quote.map((q,i)=>T(540,480+i*50,42,q,SER,'font-style:italic;font-weight:600')).join('')+T(540,634,24,D.a+' &amp; '+D.b)}</g>
+<g id="cards" class="f off" transform="translate(540 1617) scale(.94) translate(-540 -1617)"><g transform="rotate(-3 307 1617)"><path d="${teeth}" transform="translate(4 8)" fill="#3e5230" opacity=".35"/><path d="${teeth}" fill="#fff6e2" stroke="#8a664a" stroke-width="2"/><rect x="118" y="1504" width="379" height="227" rx="6" fill="none" stroke="#d9b98c" stroke-width="2"/>${T(307,1564,50,'Majlis',SER,'font-weight:600')+T(307,1616,30,D.date)+T(307,1660,30,D.time)+T(307,1706,27,'Bersanding 12.30','var(--body)','fill:#9c6534')}</g>
+<g transform="rotate(2 772 1617)"><path d="M600 1500Q772 1462 944 1500Q990 1510 984 1560Q1000 1617 984 1676Q990 1726 944 1734Q772 1770 600 1734Q554 1726 560 1676Q544 1617 560 1560Q554 1510 600 1500Z" fill="#fdeeea" stroke="#c99a55" stroke-width="7"/><path d="M612 1516Q772 1482 932 1516Q972 1524 968 1564Q982 1617 968 1670Q972 1712 932 1718Q772 1752 612 1718Q572 1712 576 1670Q562 1617 576 1564Q572 1524 612 1516Z" fill="none" stroke="#d9b98c" stroke-width="2.4"/>${T(772,1574,50,'Lokasi',SER,'font-weight:600')+T(772,1630,32,D.place[0],'var(--body)','fill:#9c6534')+T(772,1678,30,D.place[1])}${bow(598,1500,-24)+bow(946,1500,24)}</g></g>`;
+// lapisan lukisan: [fail, kedalaman]
+const LY=[['back',.72],['mid',1],['swing',1],['couple',1],['props',1.04],['top',1.1],['front',1.12]],im={};
+const ready=Promise.all(LY.map(([n])=>new Promise(r=>{const i=im[n]=new Image;i.onload=i.onerror=r;i.src=n+'.webp'})));
+const cv=$('#c'),x=cv.getContext('2d');let W,H,B,dp;
+const size=()=>{W=cv.clientWidth;H=cv.clientHeight;dp=Math.min(devicePixelRatio||1,2.5);cv.width=W*dp;cv.height=H*dp;B=Math.max(W/1080,H/1920)};size();const ro=new ResizeObserver(()=>{size();if(still)draw()});ro.observe(cv);
+// kamera: [saat, zum, x, y]
+const K=[[0,1.22,540,1130],[2.2,1,540,960],[4.2,1.03,540,950],[7,1.72,540,800],[10.2,1.84,540,790],[12.6,1.88,308,1560],[15.4,1.94,308,1575],[17.2,1.88,772,1560],[20,1.94,772,1575],[22.4,1.8,800,960],[25,1.74,540,650],[28.6,1.8,540,640],[31.2,1,540,960],[34,1,540,960]];
+const SHOW={rib:[1.4,5.4,30],nm:[6,11.4,99],cards:[2,22.6,30],qt:[23.8,29.4,99]};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let t0=null,done=false,still=calm,touched=false,crowd=0;
+const at=t=>{let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1];let u=Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0])));u=u*u*(3-2*u);return[1,2,3].map(j=>a[j]+(b[j]-a[j])*u)};
+const place=([z,fx,fy],k)=>{const s=1+(z-1)*k,g=B*s,c=(f,m,v)=>{const p=v/2-(m/2+(f-m/2)*k)*g;return Math.min(0,Math.max(v-m*g,p))};return[g,c(fx,1080,W),c(fy,1920,H)]};
+const P=Array.from({length:16},(_,i)=>({x:(i*397)%1080,v:46+i*37%50,p:i*1.7,s:9+i%4*3})),F=[[250,1150,0],[830,1260,2],[900,700,4]];
+function draw(now=0){const t=t0==null?0:(now-t0)/1e3,c=at(t),w=now/1e3;
+ for(const[n,k]of LY){const i=im[n];if(!i.width)continue;let al=1;if(n=='couple')al=crowd;if(n=='swing')al=crowd>=1?0:1;if(!al)continue;const[g,X,Y]=place(c,k);x.setTransform(g*dp,0,0,g*dp,X*dp,Y*dp);x.globalAlpha=al;
+  if((n=='couple'||n=='swing')&&!still){x.translate(540,320);x.rotate(Math.sin(w*1.15)*.011);x.translate(-540,-320)}
+  if(n=='top'&&!still)x.translate(Math.sin(w*.8)*3,Math.sin(w*1.1)*2);x.drawImage(i,0,0,1080,1920)}
+ x.globalAlpha=1;const[g,X,Y]=place(c,1);x.setTransform(g*dp,0,0,g*dp,X*dp,Y*dp);
+ if(!still){for(const p of P){const y=(p.p*300+w*p.v)%2000-40;x.save();x.translate((p.x+Math.sin(w*.7+p.p)*60+w*14)%1120-20,y);x.rotate(w*.8+p.p);x.scale(1,.55+.4*Math.sin(w*1.6+p.p));x.fillStyle='#f6b9c2dd';x.beginPath();x.ellipse(0,0,p.s,p.s*.62,0,0,7);x.fill();x.restore()}
+ for(const[a,b,o]of F){x.save();x.translate(a+Math.sin(w*.5+o)*110,b+Math.sin(w*.9+o)*60);x.rotate(Math.sin(w*.5+o)*.4);const q=.35+.65*Math.abs(Math.sin(w*7+o));x.strokeStyle='#a5505f';x.lineWidth=1.6;for(const d of[-1,1]){x.save();x.scale(d*q,1);x.fillStyle='#f2a3b3';x.beginPath();x.moveTo(0,0);x.bezierCurveTo(8,-30,40,-32,34,-8);x.bezierCurveTo(32,2,14,4,0,2);x.fill();x.stroke();x.fillStyle='#fbd3c9';x.beginPath();x.moveTo(0,2);x.bezierCurveTo(16,4,30,14,20,24);x.bezierCurveTo(10,30,2,14,0,4);x.fill();x.stroke();x.restore()}x.fillStyle='#5a3c2b';x.fillRect(-1.6,-10,3.2,24);x.restore()}}
+ $('#cam').setAttribute('transform',`translate(${X} ${Y}) scale(${g})`);
+ for(const n in SHOW){const s=SHOW[n],on=t0!=null&&((t>s[0]&&t<s[1])||t>s[2]);$('#'+n).classList.toggle('off',!on)}
+ if(t0!=null){crowd=Math.min(1,Math.max(0,(t-.3)/1.3));if(t>35.5&&!done){done=true;if(!touched&&!calm&&scrollY<20)$('#more').scrollIntoView()}}}
+let vis=true;const io=new IntersectionObserver(e=>vis=e[0].isIntersecting);io.observe(cv);
+const loop=n=>{if(vis)draw(n);requestAnimationFrame(loop)};
+const start=()=>{$('#cover').classList.add('gone');done=false;touched=false;if(calm){t0=-1e6;crowd=1;draw(0);draw(0)}else{t0=performance.now();crowd=0}};
+$('#open').onclick=start;$('#again').onclick=()=>{scrollTo({top:0});start()};for(const e of['wheel','touchmove','keydown'])addEventListener(e,()=>{if(scrollY>20)touched=true},{passive:true});
+ready.then(()=>calm?draw():requestAnimationFrame(loop));
+}</script></body></html>
