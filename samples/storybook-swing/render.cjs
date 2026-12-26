@@ -1,0 +1,2 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const {layers}=await import('./scene.mjs');const b=await chromium.launch();fs.mkdirSync('out',{recursive:true});
+const S=+process.argv[2]||1;await Promise.all(Object.entries(layers()).map(async([k,s])=>{const p=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:S});await p.setContent('<style>body{margin:0;background:transparent}svg{display:block}</style>'+s);await p.screenshot({path:`out/${k}.png`,omitBackground:true})}));await b.close()})()

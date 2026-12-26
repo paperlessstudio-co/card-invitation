@@ -1,0 +1,88 @@
+{
+ "couple": {
+  "file": "couple.png",
+  "x": 0,
+  "y": 159,
+  "w": 720,
+  "h": 791
+ },
+ "arch": {
+  "file": "arch.png",
+  "x": 83,
+  "y": 199,
+  "w": 554,
+  "h": 903
+ },
+ "arch_flowers": {
+  "file": "arch_flowers.png",
+  "x": 20,
+  "y": 1048,
+  "w": 700,
+  "h": 82
+ },
+ "wreath_disc": {
+  "cx": 359.7545463301025,
+  "cy": 533.3290431036747,
+  "r": 190.67020488453167
+ },
+ "wreath": {
+  "file": "wreath.png",
+  "x": 89,
+  "y": 282,
+  "w": 542,
+  "h": 522
+ },
+ "doa_band_probe": {
+  "cream_top": 1007
+ },
+ "doa": {
+  "file": "doa.png",
+  "x": 0,
+  "y": 957,
+  "w": 720,
+  "h": 323
+ },
+ "cover": {
+  "file": "cover.jpg"
+ },
+ "cover_flowers": {
+  "tr": {
+   "file": "cover_flower_tr.png",
+   "x": 475,
+   "y": 307,
+   "w": 245,
+   "h": 205
+  },
+  "ml": {
+   "file": "cover_flower_ml.png",
+   "x": 12,
+   "y": 448,
+   "w": 134,
+   "h": 164
+  },
+  "bl": {
+   "file": "cover_flower_bl.png",
+   "x": 0,
+   "y": 978,
+   "w": 332,
+   "h": 264
+  },
+  "br": {
+   "file": "cover_flower_br.png",
+   "x": 604,
+   "y": 904,
+   "w": 116,
+   "h": 178
+  }
+ },
+ "wording": {
+  "file": "wording.jpg"
+ },
+ "wording_sprig": {
+  "file": "wording_sprig.png",
+  "x": 224,
+  "y": 1108,
+  "w": 264,
+  "h": 120
+ }
+}

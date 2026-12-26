@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><title>Pilih watak pengantin</title>
+<meta name="claude:search" content="Pemilih watak untuk kad kahwin Kampung Storybook. Pelanggan pilih warna kulit, tudung atau rambut, baju, songket, songkok atau tengkolok, cermin mata, janggut dan kucing, lihat lukisan berubah terus, kemudian salin pilihan untuk order. Wedding character customiser, avatar maker, storybook watercolour.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@600&family=Mali:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+html{scroll-padding:calc(46vh + 60px) 0 20px}@media(min-width:900px){html{scroll-padding:20px 0}}
+body{margin:0;background:#fffaf0;color:#5a3c2b;font:500 16px/1.5 Mali,"Trebuchet MS",sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+#view{position:sticky;top:0;height:46vh;height:46svh;z-index:2;background:#cfe0d0;overflow:hidden;box-shadow:0 4px 18px #5a3c2b33}
+canvas{width:100%;height:100%;display:block}#zoom{position:absolute;right:12px;top:12px;background:#fffaf0;color:#5a3c2b;width:auto;margin:0;padding:8px 16px}
+#busy{position:absolute;left:12px;top:18px;padding:4px 14px;border-radius:20px;background:#fffaf0;opacity:0;transition:opacity .2s}
+form{padding:20px 18px 40px;max-width:620px;margin:auto;width:100%}h1{font:600 32px/1.05 "Cormorant Garamond",Georgia,serif;margin:0 0 6px}h2{font:600 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:26px 0 4px;padding-top:18px;border-top:1px solid #e3cfae}p{margin:0}
+fieldset{border:0;padding:0;margin:14px 0 0}legend{padding:0;font-weight:600;margin-bottom:6px}.o{display:flex;flex-wrap:wrap;gap:8px}
+.o label{position:relative;cursor:pointer}.o input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.o span{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 10px;border-radius:24px;background:#fff;box-shadow:inset 0 0 0 1.5px #dcc6a4}.o i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px #5a3c2b55}
+.o input:checked+span{background:#f8dcdb;box-shadow:inset 0 0 0 2.5px #b34c63}.o input:focus-visible+span{outline:3px solid #5a3c2b;outline-offset:2px}
+.n{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.n label{font-weight:600}.n input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #dcc6a4;border-radius:12px;background:#fff;color:inherit;margin-top:4px}
+button{width:100%;min-height:48px;border:0;border-radius:26px;background:#b34c63;color:#fff;font:600 17px Mali,sans-serif;margin-top:12px;cursor:pointer}button:focus-visible{outline:3px solid #5a3c2b;outline-offset:2px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,56.25vh) minmax(0,1fr)}#view{height:100vh}}
+</style></head><body><main><div id="view"><canvas id="c" role="img" aria-label="Pratonton pengantin di buaian"></canvas><span id="busy" role="status">Melukis…</span><button id="zoom" type="button">Tengok penuh</button></div>
+<form id="f"><h1>Pilih watak pengantin anda</h1><p>Tekan pilihan, lukisan terus berubah.</p><div class="n"><label>Nama pengantin perempuan<input id="nb" maxlength="14" value="Sofea"></label><label>Nama pengantin lelaki<input id="ng" maxlength="14" value="Aiman"></label></div><div id="opts"></div>
+<h2>Siap? Hantar pilihan</h2><p>Salin teks ini dan hantar kepada paperless.co di Threads.</p><textarea id="msg" rows="13" readonly aria-label="Pilihan anda"></textarea><button id="copy" type="button">Salin pilihan saya</button></form></main>
+<script type="module">
+import {character,pet} from './scene.js';
+const $=s=>document.querySelector(s);
+const SK={'Cerah':['#fbe0c6','#f3c7a4'],'Kuning langsat':['#f8d3b0','#eebb94'],'Sawo matang':['#dda67c','#c98d62'],'Gelap':['#a8724f','#8d5b3c']};
+const CL={'Ivory':['#fffaf0','#efdfc8'],'Blush':['#fbdcd9','#efb6b6'],'Sage':['#dbe4c8','#afc096'],'Dusty blue':['#d3e0ea','#9fb8cc'],'Lilac':['#e8dcf0','#c3aed4'],'Maroon':['#a8465a','#7a2a3d']};
+const SG={'Emas':['#e8c063','#c2913d'],'Maroon':['#a8465a','#74273a'],'Hijau zamrud':['#5d9079','#336150'],'Biru':['#6f93b3','#41658a'],'Rose':['#e0a09f','#bf7377']};
+const CT={'Kelabu':[['#a9aeb8','#868c98'],'#6f7480'],'Oren':[['#f2b56c','#dc8f43'],'#b9682a'],'Putih':[['#fffdf6','#eadfce'],'#dccbb4'],'Hitam':[['#5c5660','#3b363f'],'#2a262d'],'Tiada':null};
+// [id, tajuk, pilihan, asal]
+const Q=[['','Pengantin perempuan'],['bs','Warna kulit',SK,1],['bh','Gaya kepala',['Bertudung','Rambut lepas'],0],['bo','Warna baju',CL,0],['bt','Warna tudung / veil',CL,0],['bg','Cermin mata',['Tidak','Ya'],0],
+['','Pengantin lelaki'],['gs','Warna kulit',SK,1],['gh','Gaya kepala',['Songkok','Tengkolok','Rambut sahaja'],0],['go','Warna baju',CL,0],['gk','Warna samping',SG,0],['gg','Cermin mata',['Tidak','Ya'],0],['gb','Janggut',['Tidak','Ya'],0],['','Peneman comel'],['ct','Kucing',CT,0]];
+const keys=o=>Array.isArray(o)?o:Object.keys(o);
+$('#opts').innerHTML=Q.map(([id,t,o,d])=>!id?`<h2>${t}</h2>`:`<fieldset><legend>${t}</legend><div class="o">${keys(o).map((k,i)=>{const c=Array.isArray(o)?0:id=='ct'?o[k]&&o[k][0]:o[k];return`<label><input type="radio" name="${id}" id="${id}-${i}" value="${k}" ${i==d?'checked':''}><span>${c?`<i style="background:linear-gradient(${c})"></i>`:''}${k}</span></label>`}).join('')}</div></fieldset>`).join('');
+const v=n=>$(`[name=${n}]:checked`).value;
+const im=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=s});
+const bake=async svg=>{const i=await im('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)),c=document.createElement('canvas');c.width=1512;c.height=2688;c.getContext('2d').drawImage(i,0,0,1512,2688);return c};
+const base={};const loaded=Promise.all(['back','mid','basket','top','front'].map(async n=>base[n]=await im(n+'.webp')));
+let who,cat,z=0,zt=0,job=0,lastCat;const cv=$('#c'),x=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function text(){const a=$('#nb').value.trim(),b=$('#ng').value.trim();
+ $('#msg').value=`Hi paperless.co! Saya nak design Wedding Kampung Storybook dengan watak ini:\n\nPengantin: ${a} & ${b}\n`+Q.map(([id,t])=>id?`- ${t}: ${v(id)}`:`\n${t}`).join('\n')}
+async function make(){const me=++job;text();$('#busy').style.opacity=1;await new Promise(r=>setTimeout(r,30));if(me!=job)return;
+ const c=CT[v('ct')],ck=v('ct');const p=await Promise.all([bake(character({bSkin:SK[v('bs')],gSkin:SK[v('gs')],bHair:v('bh')!='Bertudung',bOut:CL[v('bo')],bScarf:CL[v('bt')],bGlass:v('bg')=='Ya',gHat:{Songkok:'songkok',Tengkolok:'tengkolok'}[v('gh')]||'rambut',gOut:CL[v('go')],gSong:SG[v('gk')],gGlass:v('gg')=='Ya',gBeard:v('gb')=='Ya'})),ck==lastCat?cat:c?bake(pet({cat:c[0],stripe:c[1]})):null]);
+ if(me!=job)return;[who,cat]=p;lastCat=ck;$('#busy').style.opacity=0;if(calm)draw(0)}
+function draw(n){const dp=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!=Math.round(W*dp)||cv.height!=Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
+ z+=calm?zt-z:(zt-z)*.09;
+ // dekat = wajah dan baju; penuh = seluruh lukisan
+ const near=Math.max(W/1080,H/760),full=Math.min(W/1080,H/1920),s=(near+(full-near)*z)*dp,fy=1010+(960-1010)*z;let X=cv.width/2-540*s,Y=cv.height/2-fy*s;
+ x.setTransform(1,0,0,1,0,0);x.fillStyle='#a9bd84';x.fillRect(0,0,cv.width,cv.height);x.setTransform(s,0,0,s,X,Y);
+ const d=i=>i&&x.drawImage(i,0,0,1080,1920);d(base.back);d(base.mid);x.save();if(!calm){x.translate(540,320);x.rotate(Math.sin(n/870)*.009);x.translate(-540,-320)}d(who);x.restore();d(base.basket);d(cat);d(base.top);d(base.front);
+ const a=$('#nb').value.trim(),b=$('#ng').value.trim();x.globalAlpha=Math.min(1,Math.max(0,z));x.textAlign='center';x.lineJoin='round';x.strokeStyle='#fffaf0cc';x.lineWidth=8;for(const[t,y,f,c]of[[a,500,96,'#5a3c2b'],[a&&b?'&':'',552,44,'#a06c22'],[b,630,96,'#5a3c2b']]){x.font=`${f}px "Great Vibes",cursive`;x.fillStyle=c;x.strokeText(t,540,y,390);x.fillText(t,540,y,390)}x.globalAlpha=1}
+const loop=n=>{draw(n);requestAnimationFrame(loop)};
+$('#opts').addEventListener('change',make);for(const i of['#nb','#ng'])$(i).addEventListener('input',()=>{text();if(calm)draw(0)});$('#f').addEventListener('submit',e=>e.preventDefault());
+$('#zoom').onclick=()=>{zt=1-zt;$('#zoom').textContent=zt?'Tengok dekat':'Tengok penuh';if(calm)draw(0)};
+$('#copy').onclick=async()=>{let t='Sudah disalin';try{await navigator.clipboard.writeText($('#msg').value)}catch{$('#msg').select();t='Teks sudah dipilih, tekan Salin'}$('#copy').textContent=t;setTimeout(()=>$('#copy').textContent='Salin pilihan saya',2500)};
+const h=self.claude?.hot;h?.snapshot?.(()=>({nb:$('#nb').value,ng:$('#ng').value,s:Q.filter(q=>q[0]).map(q=>[q[0],v(q[0])])}));
+const boot=async d=>{if(d?.s){$('#nb').value=d.nb;$('#ng').value=d.ng;for(const[n,k]of d.s){const e=[...document.querySelectorAll(`[name=${n}]`)].find(e=>e.value==k);if(e)e.checked=true}}await Promise.all([loaded,document.fonts.load('40px "Great Vibes"').catch(()=>0)]);await make();calm?new ResizeObserver(()=>draw(0)).observe(cv):requestAnimationFrame(loop)};
+h?.ready?h.ready(boot):boot(h?.data);
+</script></body></html>
