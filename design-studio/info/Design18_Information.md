@@ -4,7 +4,7 @@
 
 1. **Category:** Birthday (B)
 2. **Sub-category:** Boys
-3. **Design code:** B05 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** B05
 4. **Design name:** Birthday Envelope Parade
 5. **Event type:** Majlis Hari Jadi
 6. **Theme:** Animal friends popping out of a blue envelope

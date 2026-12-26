@@ -4,7 +4,7 @@
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Whimsical Floral
-3. **Design code:** E22 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E22
 4. **Design name:** Engagement Plum Lattice Cosmos
 5. **Event type:** Majlis Sarung Cincin (engagement ring ceremony)
 6. **Theme:** Lattice lace on plum above a cosmos field

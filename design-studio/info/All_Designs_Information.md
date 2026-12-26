@@ -8,7 +8,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Whimsical Floral
-3. **Design code:** E13 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E13
 4. **Design name:** Engagement Gingham Curls
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Pastel gingham with a curly olive ribbon border
@@ -46,7 +46,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Whimsical Floral
-3. **Design code:** E14 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E14
 4. **Design name:** Engagement Olive Stripe Meadow
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Hand-painted olive stripes with an orange poppy meadow
@@ -84,7 +84,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Elegant
-3. **Design code:** E15 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E15
 4. **Design name:** Engagement Sage Mirror Sketch
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Sage carved mirror frame with white blossoms
@@ -121,7 +121,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Whimsical Floral
-3. **Design code:** E16 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E16
 4. **Design name:** Engagement Rosy Doily
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Pink candy stripes with a paper doily, cherries and roses
@@ -159,7 +159,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Whimsical Floral
-3. **Design code:** E17 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E17
 4. **Design name:** Engagement Blueberry Wash
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Blue watercolour stripes with roses and blueberries
@@ -197,7 +197,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Satin and Ribbon
-3. **Design code:** E18 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E18
 4. **Design name:** Engagement Maroon Pearl
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Maroon velvet, pearl frame and red roses
@@ -235,7 +235,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Satin and Ribbon
-3. **Design code:** E19 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E19
 4. **Design name:** Engagement Ruby Hearts
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Heart-cut lace card on ruby red with a love letter
@@ -272,7 +272,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code:** W32 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W33
 4. **Design name:** Wedding Sky Lace Orchid
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Sky-blue lace oval over a bright orchid garden
@@ -310,7 +310,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code:** W33 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W34
 4. **Design name:** Wedding Plum Gilded Drape
 5. **Event type:** Walimatulurus
 6. **Theme:** Gold carved mirror on sage drapery with plum poppies
@@ -348,7 +348,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code:** W34 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W35
 4. **Design name:** Wedding Blue Lace Garden
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Cream lace panel on powder blue with garden roses
@@ -386,7 +386,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code:** W35 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W36
 4. **Design name:** Wedding Mauve Calla Lace
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** White callas and orchids around a lace frame on mauve
@@ -424,7 +424,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code:** W36 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W37
 4. **Design name:** Wedding Rose Swirl Lace
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Rose-red fabric with swirl lace and white lilies
@@ -462,7 +462,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code:** W37 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W38
 4. **Design name:** Wedding Berry Meadow Lace
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** White lace on berry plum with bright meadow flowers
@@ -501,7 +501,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code:** W38 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W39
 4. **Design name:** Wedding Olive Pearl Lily
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Olive green with pink lilies, pearls and butterflies
@@ -539,7 +539,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Fairy Tale
-3. **Design code:** W39 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W40
 4. **Design name:** Wedding Swan Promenade
 5. **Event type:** Walimatulurus
 6. **Theme:** White swan by a pink colonnade and blue lake
@@ -577,7 +577,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Birthday (B)
 2. **Sub-category:** Girls
-3. **Design code:** B03 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** B03
 4. **Design name:** Birthday Bunny Cake Day
 5. **Event type:** Majlis Hari Jadi
 6. **Theme:** Bunny in a pink dress with a birthday cake
@@ -614,7 +614,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Birthday (B)
 2. **Sub-category:** Girls
-3. **Design code:** B04 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** B04
 4. **Design name:** Birthday Little Fairy Scallop
 5. **Event type:** Majlis Hari Jadi
 6. **Theme:** Little fairy with crown, bunting and presents
@@ -652,7 +652,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Birthday (B)
 2. **Sub-category:** Boys
-3. **Design code:** B05 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** B05
 4. **Design name:** Birthday Envelope Parade
 5. **Event type:** Majlis Hari Jadi
 6. **Theme:** Animal friends popping out of a blue envelope
@@ -690,7 +690,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Birthday (B)
 2. **Sub-category:** Boys
-3. **Design code:** B06 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** B06
 4. **Design name:** Birthday Teddy Starry Scallop
 5. **Event type:** Majlis Hari Jadi
 6. **Theme:** Teddy in a cap with balloons under a starry blue sky
@@ -728,7 +728,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Traditional
-3. **Design code:** W40 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W41
 4. **Design name:** Wedding Coral Lantern
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Gold lantern with coral lilies and green orchids
@@ -766,7 +766,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Elegant
-3. **Design code:** E20 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E20
 4. **Design name:** Engagement Golden Dove
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** White dove carrying a letter over gold
@@ -804,7 +804,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Traditional
-3. **Design code:** W41 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W42
 4. **Design name:** Wedding Blush Ogee Anthurium
 5. **Event type:** Walimatulurus
 6. **Theme:** Blush ogee frame with a blossom vine and anthuriums
@@ -842,7 +842,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code:** W42 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W43
 4. **Design name:** Wedding Evergreen Rose Columns
 5. **Event type:** Walimatulurus
 6. **Theme:** Tall columns of red roses on evergreen
@@ -880,7 +880,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Elegant
-3. **Design code:** E21 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E21
 4. **Design name:** Engagement Navy Crochet Pearl
 5. **Event type:** Majlis Sarung Cincin (engagement ring ceremony)
 6. **Theme:** Navy crochet cloth on mocha with pearls and cream blooms
@@ -918,7 +918,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Whimsical Floral
-3. **Design code:** E22 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E22
 4. **Design name:** Engagement Plum Lattice Cosmos
 5. **Event type:** Majlis Sarung Cincin (engagement ring ceremony)
 6. **Theme:** Lattice lace on plum above a cosmos field
@@ -956,7 +956,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code:** W43 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W44
 4. **Design name:** Wedding Lilac Estate
 5. **Event type:** Walimatulurus
 6. **Theme:** Lilac card over estate greenery with ribboned bouquets
@@ -994,7 +994,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Fairy Tale
-3. **Design code:** W44 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W45
 4. **Design name:** Wedding Wisteria Envelope
 5. **Event type:** Majlis Perkahwinan (Raikan Cinta)
 6. **Theme:** Navy envelope under hanging blue wisteria
@@ -1033,7 +1033,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code:** W45 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W46
 4. **Design name:** Wedding Ivory Relief Cartouche
 5. **Event type:** Walimatulurus
 6. **Theme:** Carved ivory frame on garden green
@@ -1071,7 +1071,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Elegant
-3. **Design code:** E23 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E23
 4. **Design name:** Engagement Velvet Damask Mirror
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Taupe mirror with burgundy blooms on cream damask
@@ -1110,7 +1110,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Floral Arch
-3. **Design code:** E24 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E24
 4. **Design name:** Engagement Midnight Cherry Lily
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Oxblood lace oval with blue, red and yellow lilies
@@ -1148,7 +1148,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Whimsical Floral
-3. **Design code:** E25 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E25
 4. **Design name:** Engagement Enchanted Chandelier
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Storybook lake with swans, chandelier and flowers
@@ -1186,7 +1186,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Elegant
-3. **Design code:** E26 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E26
 4. **Design name:** Engagement Olive Filigree
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Olive cut-lace with a white-gold oval and orchids
@@ -1224,7 +1224,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Traditional
-3. **Design code:** E27 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E27
 4. **Design name:** Engagement Chartreuse Fleur
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Chartreuse scalloped oval on maroon fleur-de-lis
@@ -1263,7 +1263,7 @@ Design 29 is reserved: its reference link could not be opened.
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Whimsical Floral
-3. **Design code:** E28 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E28
 4. **Design name:** Engagement Garden Parade
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** White wavy arch above a dense colourful garden

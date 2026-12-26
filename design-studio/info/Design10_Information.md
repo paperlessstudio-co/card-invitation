@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code:** W34 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W35
 4. **Design name:** Wedding Blue Lace Garden
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Cream lace panel on powder blue with garden roses

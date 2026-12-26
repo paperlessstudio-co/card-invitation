@@ -4,7 +4,7 @@
 
 1. **Category:** Birthday (B)
 2. **Sub-category:** Boys
-3. **Design code:** B06 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** B06
 4. **Design name:** Birthday Teddy Starry Scallop
 5. **Event type:** Majlis Hari Jadi
 6. **Theme:** Teddy in a cap with balloons under a starry blue sky

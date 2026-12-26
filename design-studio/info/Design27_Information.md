@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Fairy Tale
-3. **Design code:** W44 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W45
 4. **Design name:** Wedding Wisteria Envelope
 5. **Event type:** Majlis Perkahwinan (Raikan Cinta)
 6. **Theme:** Navy envelope under hanging blue wisteria

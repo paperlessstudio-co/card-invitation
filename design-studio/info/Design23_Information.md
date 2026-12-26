@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code:** W42 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W43
 4. **Design name:** Wedding Evergreen Rose Columns
 5. **Event type:** Walimatulurus
 6. **Theme:** Tall columns of red roses on evergreen

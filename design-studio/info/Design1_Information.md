@@ -4,7 +4,7 @@
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Whimsical Floral
-3. **Design code:** E13 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E13
 4. **Design name:** Engagement Gingham Curls
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Pastel gingham with a curly olive ribbon border

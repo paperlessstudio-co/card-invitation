@@ -3376,5 +3376,2847 @@
         }
       ]
     }
+  },
+  {
+    "code": "E13",
+    "catalogueCode": "E13",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "gingham-curls",
+    "name": "Engagement Gingham Curls",
+    "collection": "engagement",
+    "sub": "whimsical-floral",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Pastel gingham with a curly olive ribbon border",
+    "summary": "A clean white card with a curly olive border sits on soft pastel gingham, finished with a pink bow and garden blooms.",
+    "description": "Gingham Curls feels like a spring picnic. Pink, lilac and baby-blue checks run behind a bright white card, and one olive line loops around the edge like curling ribbon. Pastel blooms sit in three corners with a satin bow at the top. The couple’s initials lead the page above their names. In the video the ribbon border appears around the card, the bow and flowers settle in, and small butterflies drift past while each page changes.",
+    "styles": [
+      "Pastel",
+      "Playful",
+      "Floral",
+      "Romantic"
+    ],
+    "palette": "Soft Pastel",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 251,
+    "colourways": [
+      {
+        "name": "Pastel Gingham & Olive",
+        "palette": "Soft Pastel",
+        "swatches": [
+          "#ffffff",
+          "#a09c33",
+          "#c3cc58",
+          "#fdf7e6"
+        ],
+        "image": "portfolio/E13/invitation.webp",
+        "thumb": "portfolio/E13/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E13/page-2.webp",
+        "thumb": "portfolio/E13/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E13/preview.mp4",
+      "poster": "portfolio/E13/invitation.webp",
+      "aspect": "9/16",
+      "duration": 34.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design1_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "a75ed3c5ca8500e6be139cd53ae55e2ba986b2ef2f15af18679302f9ab461359",
+          "bytes": 2921936
+        },
+        {
+          "name": "Design1_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "f4748c3f14de6c0a4f558ff13fe602bb09bfe9063fbdf7b73cc94872995f7bba",
+          "bytes": 2359648
+        },
+        {
+          "name": "Design1_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "9c9d56aaf8b5faf1d618f0e35bb3d24e64ed7dd0ac1b1943a782379a42c91fba",
+          "bytes": 5168181
+        }
+      ]
+    }
+  },
+  {
+    "code": "E14",
+    "catalogueCode": "E14",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "olive-stripe-meadow",
+    "name": "Engagement Olive Stripe Meadow",
+    "collection": "engagement",
+    "sub": "whimsical-floral",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Hand-painted olive stripes with an orange poppy meadow",
+    "summary": "Wavy olive and pink stripes frame a blue-edged card, with orange poppies, daisies and a big peach butterfly.",
+    "description": "Olive Stripe Meadow mixes a retro striped wall with a small wild garden. Uneven olive stripes run over pale pink, and a wavy card with a cornflower-blue edge sits in the middle. Orange and coral poppies, daisies and buds grow along the foot, a ladybird sits among them and a peach butterfly rests on the frame. In the video the meadow grows from the ground, the butterflies move their wings and the names appear in bright poppy red.",
+    "styles": [
+      "Playful",
+      "Floral",
+      "Vintage",
+      "Illustrated"
+    ],
+    "palette": "Sage & Green",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 252,
+    "colourways": [
+      {
+        "name": "Olive & Poppy Orange",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#fffaf0",
+          "#f3dedd",
+          "#9d9b2f",
+          "#6f9ac6"
+        ],
+        "image": "portfolio/E14/invitation.webp",
+        "thumb": "portfolio/E14/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E14/page-2.webp",
+        "thumb": "portfolio/E14/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E14/preview.mp4",
+      "poster": "portfolio/E14/invitation.webp",
+      "aspect": "9/16",
+      "duration": 34.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design2_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "1ede11e7e9b588d57383f1974929241468010064176ec2428537c5ad84fa06a0",
+          "bytes": 4261339
+        },
+        {
+          "name": "Design2_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "68d26f9d6046e559389107be88ccadb5bb6babe94a74c03e44e6aac4f3310f8c",
+          "bytes": 2987844
+        },
+        {
+          "name": "Design2_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "f8e30ce1dc0caf421e7a098d1ad8e66d05eb6edd6a46ab3af54529a976aabb23",
+          "bytes": 8274058
+        }
+      ]
+    }
+  },
+  {
+    "code": "E15",
+    "catalogueCode": "E15",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "sage-mirror-sketch",
+    "name": "Engagement Sage Mirror Sketch",
+    "collection": "engagement",
+    "sub": "elegant",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Sage carved mirror frame with white blossoms",
+    "summary": "A carved sage-green oval mirror with white blossoms and a small bow hangs on painted sage stripes.",
+    "description": "Sage Mirror Sketch is quiet and graceful. A carved oval frame in soft sage, with a leaf crest on top and a bow at the foot, hangs on a wall of hand-painted stripes. White blossoms and grey-green leaves rest against the lower curve. The names are in a light handwritten script on textured white paper. In the video the frame comes up softly, the blossoms open around it and the names are written across the page.",
+    "styles": [
+      "Elegant",
+      "Minimal",
+      "Vintage",
+      "Floral"
+    ],
+    "palette": "Sage & Green",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 253,
+    "colourways": [
+      {
+        "name": "Sage Green",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#fffefa",
+          "#f8f8f3",
+          "#dfe6cf",
+          "#c8d3bf"
+        ],
+        "image": "portfolio/E15/invitation.webp",
+        "thumb": "portfolio/E15/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E15/page-2.webp",
+        "thumb": "portfolio/E15/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E15/preview.mp4",
+      "poster": "portfolio/E15/invitation.webp",
+      "aspect": "9/16",
+      "duration": 35.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design3_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "6b379c4c963e16d5151363944c81371338e2582ffed51ed43a3a3202f540e735",
+          "bytes": 4716777
+        },
+        {
+          "name": "Design3_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "5034973508623da0688453e23e103cedc635f25dba7d0d0517eb1add5e3ad379",
+          "bytes": 4586274
+        },
+        {
+          "name": "Design3_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "46d29a1ac6c9ac854aeb6003268a5c3a0fb11706f4fe7f20cff8eb67c323c8c6",
+          "bytes": 6987848
+        }
+      ]
+    }
+  },
+  {
+    "code": "E16",
+    "catalogueCode": "E16",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "rosy-doily",
+    "name": "Engagement Rosy Doily",
+    "collection": "engagement",
+    "sub": "whimsical-floral",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Pink candy stripes with a paper doily, cherries and roses",
+    "summary": "A cream paper doily with a pink heart-and-flower border rests on rosy stripes with roses, cherries and a gingham bow.",
+    "description": "Rosy Doily is made to feel like a cute stationery set. Dusty pink stripes sit behind a cream oval doily, its border stamped with little flowers and hearts. A checked bow ties the top, two pairs of cherries hang beside it and full pink roses bloom in the lower corners. Names appear in a rounded, friendly script. In the video the doily opens up, the bow and cherries swing gently and tiny hearts float by.",
+    "styles": [
+      "Pastel",
+      "Playful",
+      "Romantic",
+      "Floral"
+    ],
+    "palette": "Blush & Rose",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 254,
+    "colourways": [
+      {
+        "name": "Rosy Pink",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#fff6e6",
+          "#d796a5",
+          "#efc3cc",
+          "#cd8496"
+        ],
+        "image": "portfolio/E16/invitation.webp",
+        "thumb": "portfolio/E16/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E16/page-2.webp",
+        "thumb": "portfolio/E16/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E16/preview.mp4",
+      "poster": "portfolio/E16/invitation.webp",
+      "aspect": "9/16",
+      "duration": 27.5,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design4_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "3bb0efc07353686db2a4873642d9b1183655184da045b58f632154b00efbb751",
+          "bytes": 4410232
+        },
+        {
+          "name": "Design4_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "b399579325dfba2732ba2b8a7f2a4999b4272bc7817ab0b3bfd0f359bfbd4175",
+          "bytes": 2754399
+        },
+        {
+          "name": "Design4_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "f430ced32cbdc0960010e73cb5fbcbbda94d9a72b12ce11468cc357e323c4e3d",
+          "bytes": 5571435
+        }
+      ]
+    }
+  },
+  {
+    "code": "E17",
+    "catalogueCode": "E17",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "blueberry-wash",
+    "name": "Engagement Blueberry Wash",
+    "collection": "engagement",
+    "sub": "whimsical-floral",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Blue watercolour stripes with roses and blueberries",
+    "summary": "Brushed blue stripes surround a white oval circled with blueberries, blue roses and berry sprigs.",
+    "description": "Blueberry Wash looks freshly painted. Loose blue brush stripes fill the background and a bright white oval sits in the centre with little blueberries dotted around it. Clusters of blue roses, berry sprigs and grey-blue leaves gather at the corners, with a small ribbon bow at the side. Names are in relaxed handwriting. In the video the stripes wash in, the berries appear around the oval, the bouquets open and petals drift down.",
+    "styles": [
+      "Floral",
+      "Illustrated",
+      "Romantic",
+      "Playful"
+    ],
+    "palette": "Powder Blue",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 255,
+    "colourways": [
+      {
+        "name": "Blueberry Blue",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#ffffff",
+          "#e6f1fc",
+          "#93bbe6",
+          "#bcdaf3"
+        ],
+        "image": "portfolio/E17/invitation.webp",
+        "thumb": "portfolio/E17/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E17/page-2.webp",
+        "thumb": "portfolio/E17/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E17/preview.mp4",
+      "poster": "portfolio/E17/invitation.webp",
+      "aspect": "9/16",
+      "duration": 34.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design5_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "6501ec1749f860df44eaa47aa06d8fae1484bcf95338006c0c0045dca1149229",
+          "bytes": 3922219
+        },
+        {
+          "name": "Design5_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "545183968e6c467d05fb64e9fa2c2d1aaaa045597951f898690ebb7183c5abe7",
+          "bytes": 2788740
+        },
+        {
+          "name": "Design5_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "bd9e7360e877734b2d5db87016e7ddbd7f8c405fd322cf59a546e1d5985d5407",
+          "bytes": 7946474
+        }
+      ]
+    }
+  },
+  {
+    "code": "E18",
+    "catalogueCode": "E18",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "maroon-pearl",
+    "name": "Engagement Maroon Pearl",
+    "collection": "engagement",
+    "sub": "satin-and-ribbon",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Maroon velvet, pearl frame and red roses",
+    "summary": "A cream oval ringed with pearls glows on maroon velvet, with red roses, white callas and a cream satin bow.",
+    "description": "Maroon Pearl brings a jewellery-box feeling to an engagement card. Deep maroon velvet with a faint pattern sits behind a cream oval, bordered by graduated pearls. Pearl strands drape across the top, and red roses with white callas rest at two corners with a cream satin bow opposite. The initials are layered above the names. In the video the pearl strands fall into place, the frame appears and the bouquets open one after another.",
+    "styles": [
+      "Elegant",
+      "Luxury",
+      "Romantic",
+      "Classic"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 256,
+    "colourways": [
+      {
+        "name": "Maroon & Pearl",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#efe6c9",
+          "#f6efd9",
+          "#6b1013",
+          "#5e0a0f"
+        ],
+        "image": "portfolio/E18/invitation.webp",
+        "thumb": "portfolio/E18/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E18/page-2.webp",
+        "thumb": "portfolio/E18/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E18/preview.mp4",
+      "poster": "portfolio/E18/invitation.webp",
+      "aspect": "9/16",
+      "duration": 35.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design6_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "48bc25b02e8be0d0cd411ee5d56ac8cdfbd23bbfa96cda30a5aeec88268eabcc",
+          "bytes": 6025296
+        },
+        {
+          "name": "Design6_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "dac96b6a0d7b6ed480e9b4652994c77764b7d4871d9fca6cb51dec8469492660",
+          "bytes": 5407011
+        },
+        {
+          "name": "Design6_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "ea23da5e45c1da96fb871f7f1e08c493666ba8c93e0395604f6659bdcd99a1a0",
+          "bytes": 10813872
+        }
+      ]
+    }
+  },
+  {
+    "code": "E19",
+    "catalogueCode": "E19",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "ruby-hearts",
+    "name": "Engagement Ruby Hearts",
+    "collection": "engagement",
+    "sub": "satin-and-ribbon",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Heart-cut lace card on ruby red with a love letter",
+    "summary": "A blush card edged with cut-out hearts sits on ruby red with a satin bow, red roses and a sealed love letter.",
+    "description": "Ruby Hearts is a love letter in card form. A blush card has a scalloped lace edge cut with tiny hearts, laid on rich ruby red. A glossy red bow ties the top, dark red roses fill both lower corners and a small white envelope with a heart seal rests between them. Names are in a bold romantic serif. In the video the bow drops in, the roses bloom, the letter lands at the bottom and small hearts float upwards.",
+    "styles": [
+      "Romantic",
+      "Playful",
+      "Floral"
+    ],
+    "palette": "Blush & Rose",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 257,
+    "colourways": [
+      {
+        "name": "Ruby & Blush",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#f8e6e6",
+          "#fff3f0",
+          "#6d0408",
+          "#7d060c"
+        ],
+        "image": "portfolio/E19/invitation.webp",
+        "thumb": "portfolio/E19/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E19/page-2.webp",
+        "thumb": "portfolio/E19/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E19/preview.mp4",
+      "poster": "portfolio/E19/invitation.webp",
+      "aspect": "9/16",
+      "duration": 33.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design7_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "9bc3db9e7bc18b4a2d5dbfdc019f0ef11a62aca7f4aa1a808c4805b27f32d9cd",
+          "bytes": 2877726
+        },
+        {
+          "name": "Design7_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "ac023c76d50860ca965c0b7255e1efa83c01b65d2d1f54840c102128b37aaa8e",
+          "bytes": 2137455
+        },
+        {
+          "name": "Design7_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "a645717b8e86417a08b94e22e7374751aed92cbf0999336c2c568495e82cfd90",
+          "bytes": 7785253
+        }
+      ]
+    }
+  },
+  {
+    "code": "W33",
+    "catalogueCode": "W33",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "sky-lace-orchid",
+    "name": "Wedding Sky Lace Orchid",
+    "collection": "wedding",
+    "sub": "floral",
+    "occasion": "Majlis Perkahwinan",
+    "theme": "Sky-blue lace oval over a bright orchid garden",
+    "summary": "A sky-blue lace oval stands above a cheerful garden of fuchsia orchids, pink blooms and tall lupins.",
+    "description": "Sky Lace Orchid is bright and happy. A sky-blue oval with a cut-lace border stands on pale blue stripes, and a dense garden grows around its base: fuchsia orchids, pink ranunculus, gladiolus and yellow and pink lupins. Names appear in a raspberry brush script. In the video the garden grows up from the grass, the lace oval opens and butterflies fly beside it.",
+    "styles": [
+      "Floral",
+      "Playful",
+      "Illustrated"
+    ],
+    "palette": "Powder Blue",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 258,
+    "colourways": [
+      {
+        "name": "Sky Blue & Fuchsia",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#cbe5f9",
+          "#b7d9f3",
+          "#eaf4fd",
+          "#c21f3f"
+        ],
+        "image": "portfolio/W33/invitation.webp",
+        "thumb": "portfolio/W33/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W33/page-2.webp",
+        "thumb": "portfolio/W33/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W33/preview.mp4",
+      "poster": "portfolio/W33/invitation.webp",
+      "aspect": "9/16",
+      "duration": 30.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design8_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "a3a61772d39dd0c01082e457a39f557fc6f948e000c65e7c6deac49d441e9ae2",
+          "bytes": 3011222
+        },
+        {
+          "name": "Design8_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "2cc9c6edecd9c48b429bf1e7c4542bac1938e5abffba0b6429c8435fdc1f6a64",
+          "bytes": 2308739
+        },
+        {
+          "name": "Design8_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "dceb5cc75ed158a47a79d3e5c526c41b6804fb5128bab0ad5e04bf3f5f2bf1e7",
+          "bytes": 9673787
+        }
+      ]
+    }
+  },
+  {
+    "code": "W34",
+    "catalogueCode": "W34",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "plum-gilded-drape",
+    "name": "Wedding Plum Gilded Drape",
+    "collection": "wedding",
+    "sub": "elegant",
+    "occasion": "Walimatulurus",
+    "theme": "Gold carved mirror on sage drapery with plum poppies",
+    "summary": "A carved gold mirror with a plum centre hangs on sage curtains above a row of plum poppies.",
+    "description": "Plum Gilded Drape has the mood of an old theatre. Soft sage curtains fall behind a gold frame carved with shells and scrolls, and its deep plum centre holds the names in fine cream script. A bed of plum poppies grows along the bottom. In the video the curtains settle, light passes over the gold frame, the poppies rise and fine gold dust floats up the page.",
+    "styles": [
+      "Elegant",
+      "Luxury",
+      "Classic",
+      "Vintage"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 259,
+    "colourways": [
+      {
+        "name": "Plum & Antique Gold",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#4b1a30",
+          "#6a2944",
+          "#c8993f",
+          "#fae6ac"
+        ],
+        "image": "portfolio/W34/invitation.webp",
+        "thumb": "portfolio/W34/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W34/page-2.webp",
+        "thumb": "portfolio/W34/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W34/preview.mp4",
+      "poster": "portfolio/W34/invitation.webp",
+      "aspect": "9/16",
+      "duration": 35.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design9_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "93c7029741a7b45938fc0eeb26fb00e71018bcab3d310597e158defe6d89a252",
+          "bytes": 5810325
+        },
+        {
+          "name": "Design9_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "f96a5405071f90b08d3b7bf388bb8a9a21a4c5f73e1d73a7a04c2d41c489974a",
+          "bytes": 3838964
+        },
+        {
+          "name": "Design9_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "a4e67940e8e947b8320a6bf8dd8a6385cc81c7957409a97294b7cc58e04f2b7d",
+          "bytes": 14188930
+        }
+      ]
+    }
+  },
+  {
+    "code": "W35",
+    "catalogueCode": "W35",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "blue-lace-garden",
+    "name": "Wedding Blue Lace Garden",
+    "collection": "wedding",
+    "sub": "floral",
+    "occasion": "Majlis Perkahwinan",
+    "theme": "Cream lace panel on powder blue with garden roses",
+    "summary": "A cream panel with a wide lace edge rests on powder-blue stripes, with garden roses, anthuriums and pink butterflies.",
+    "description": "Blue Lace Garden is soft and romantic. A cream paper panel is bordered with white crochet lace over powder-blue stripes. Ivory garden roses, pink ranunculus and leafy stems spill over two corners, with small anthuriums and lavender beside them, and two pink butterflies rest on the lace. Names are in a flowing navy script. In the video the lace settles, the corner bouquets open and the butterflies flutter in place.",
+    "styles": [
+      "Floral",
+      "Romantic",
+      "Vintage"
+    ],
+    "palette": "Powder Blue",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 260,
+    "colourways": [
+      {
+        "name": "Powder Blue & Cream",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#fdf5ea",
+          "#fffaf0",
+          "#b3c6cd",
+          "#c3d3d8"
+        ],
+        "image": "portfolio/W35/invitation.webp",
+        "thumb": "portfolio/W35/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W35/page-2.webp",
+        "thumb": "portfolio/W35/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W35/preview.mp4",
+      "poster": "portfolio/W35/invitation.webp",
+      "aspect": "9/16",
+      "duration": 36.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design10_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "cd949f179bf69ee24171e5fd0abc84cdf75812096752798746db36779fa9d630",
+          "bytes": 6582430
+        },
+        {
+          "name": "Design10_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "e51ff642f63ca378a92eb4def5c7d2ad824f48d72c828438be33fa9a10951045",
+          "bytes": 5943528
+        },
+        {
+          "name": "Design10_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "7cc41865d376b5caf400ab9527557670301af7ab494884fb55a59cc6cfcbfa24",
+          "bytes": 13077618
+        }
+      ]
+    }
+  },
+  {
+    "code": "W36",
+    "catalogueCode": "W36",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "mauve-calla-lace",
+    "name": "Wedding Mauve Calla Lace",
+    "collection": "wedding",
+    "sub": "floral",
+    "occasion": "Majlis Perkahwinan",
+    "theme": "White callas and orchids around a lace frame on mauve",
+    "summary": "White callas climb both sides of a lace frame on dusty mauve, with green hydrangea, orchids and little pears.",
+    "description": "Mauve Calla Lace feels fresh and grown-up. A cream panel sits in a square lace frame over dusty mauve with faint leaf lines. White callas stand along both sides, joined by green hydrangea, white orchids and anemones, two small pears and a line of ivy across the top. Names are in tall modern capitals. In the video the ivy runs along the top edge, the callas grow upward and white petals fall.",
+    "styles": [
+      "Floral",
+      "Elegant",
+      "Modern"
+    ],
+    "palette": "Lilac & Lavender",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 261,
+    "colourways": [
+      {
+        "name": "Mauve & Green",
+        "palette": "Lilac & Lavender",
+        "swatches": [
+          "#fbeedb",
+          "#cb93aa",
+          "#c5879f",
+          "#fdfcf4"
+        ],
+        "image": "portfolio/W36/invitation.webp",
+        "thumb": "portfolio/W36/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W36/page-2.webp",
+        "thumb": "portfolio/W36/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W36/preview.mp4",
+      "poster": "portfolio/W36/invitation.webp",
+      "aspect": "9/16",
+      "duration": 35.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design11_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "5f50f9d99fc2040ea7fd8d8d929a9bd6105032983c0110e6ee3248a61f583fee",
+          "bytes": 5435740
+        },
+        {
+          "name": "Design11_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "ab379945786e6c28cd72eb655cfa7d9acdd261c90bdcb14a54fd576c19d760bf",
+          "bytes": 5551658
+        },
+        {
+          "name": "Design11_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "8d61f8074de8bebc5a287e5ce06981e851bd3e82a1500568d023e5707ddfcf20",
+          "bytes": 13223156
+        }
+      ]
+    }
+  },
+  {
+    "code": "W37",
+    "catalogueCode": "W37",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "rose-swirl-lace",
+    "name": "Wedding Rose Swirl Lace",
+    "collection": "wedding",
+    "sub": "elegant",
+    "occasion": "Majlis Perkahwinan",
+    "theme": "Rose-red fabric with swirl lace and white lilies",
+    "summary": "A blush oval sits inside white swirl lace on rose-red fabric, with white lilies and eucalyptus on the diagonal.",
+    "description": "Rose Swirl Lace is clean and formal with a warm colour. White net lace with curling corner scrolls lies over rose-red fabric and opens to a pale oval. White lilies, silver-green eucalyptus and tiny berries rest at the upper left and lower right. An entwined script monogram sits above the names in fine capitals. In the video the lace appears, both bouquets open and the monogram fades in.",
+    "styles": [
+      "Elegant",
+      "Romantic",
+      "Floral",
+      "Classic"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 262,
+    "colourways": [
+      {
+        "name": "Rose Red & White",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#fbf4f2",
+          "#a8586a",
+          "#ffffff",
+          "#a3b38a"
+        ],
+        "image": "portfolio/W37/invitation.webp",
+        "thumb": "portfolio/W37/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W37/page-2.webp",
+        "thumb": "portfolio/W37/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W37/preview.mp4",
+      "poster": "portfolio/W37/invitation.webp",
+      "aspect": "9/16",
+      "duration": 33.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design12_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "2b1b1c97c8fcf5606c3a71cde94b5de09992984b49bca278f26c3527b8158bc9",
+          "bytes": 5943455
+        },
+        {
+          "name": "Design12_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "717fd322f223c4cedc3367c153748f07456bb11ebe06890514e3a46fed4f629a",
+          "bytes": 5687540
+        },
+        {
+          "name": "Design12_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "a6047365d122ee0ec20dcd0a716376114a3418b23cdf36a751766c4f410de0ab",
+          "bytes": 12916412
+        }
+      ]
+    }
+  },
+  {
+    "code": "W38",
+    "catalogueCode": "W38",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "berry-meadow-lace",
+    "name": "Wedding Berry Meadow Lace",
+    "collection": "wedding",
+    "sub": "floral",
+    "occasion": "Majlis Perkahwinan",
+    "theme": "White lace on berry plum with bright meadow flowers",
+    "summary": "White vine lace frames linen paper on berry plum, with sunny yellow, orange and pink meadow flowers.",
+    "description": "Berry Meadow Lace is full of colour. Deep berry plum sits behind a wide white lace border with a vine pattern and a linen-paper centre. Large yellow and pink blooms fill two corners, orange tulips, ranunculus and gladiolus climb the sides, and pink and orange butterflies land on the lace. Names are in classic brown script. In the video the flowers bloom one by one around the lace and the butterflies move their wings.",
+    "styles": [
+      "Floral",
+      "Playful",
+      "Illustrated"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 263,
+    "colourways": [
+      {
+        "name": "Berry Plum & Sunny Yellow",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#f8f6f2",
+          "#6b2746",
+          "#7d3454",
+          "#f5c21f"
+        ],
+        "image": "portfolio/W38/invitation.webp",
+        "thumb": "portfolio/W38/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W38/page-2.webp",
+        "thumb": "portfolio/W38/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W38/preview.mp4",
+      "poster": "portfolio/W38/invitation.webp",
+      "aspect": "9/16",
+      "duration": 36.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design13_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "b97a8e295e50537648b0841313fe5adeab3f7386f256845cd19803004c2c8e72",
+          "bytes": 7265190
+        },
+        {
+          "name": "Design13_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "2f091f46fc069c5f6e00cba3708135b2a22f7a0341f4c52e17d26ad083a4f196",
+          "bytes": 7291596
+        },
+        {
+          "name": "Design13_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "6b11a35bb6cc5d90491ed98998aac27fca69364fd6cbca86ff14370e7b967f35",
+          "bytes": 17536143
+        }
+      ]
+    }
+  },
+  {
+    "code": "W39",
+    "catalogueCode": "W39",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "olive-pearl-lily",
+    "name": "Wedding Olive Pearl Lily",
+    "collection": "wedding",
+    "sub": "floral",
+    "occasion": "Majlis Perkahwinan",
+    "theme": "Olive green with pink lilies, pearls and butterflies",
+    "summary": "A cream eyelet-lace oval on olive green, with pink lilies, loose pearl strands and two pink butterflies.",
+    "description": "Olive Pearl Lily is a sweet take on olive. A cream oval with an eyelet-lace edge sits on smooth olive green. Pink lilies and long leaves gather at two corners, green amaranth hangs at the side, a pink tulip grows beside the frame and pearl strands curve through the background. Names are in deep teal script. In the video the pearls slide in, the lilies open and the butterflies flutter by the lace.",
+    "styles": [
+      "Floral",
+      "Romantic",
+      "Playful"
+    ],
+    "palette": "Sage & Green",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 264,
+    "colourways": [
+      {
+        "name": "Olive & Lily Pink",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#fbf0dc",
+          "#7e8a5c",
+          "#fbc6d3",
+          "#ee9ab2"
+        ],
+        "image": "portfolio/W39/invitation.webp",
+        "thumb": "portfolio/W39/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W39/page-2.webp",
+        "thumb": "portfolio/W39/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W39/preview.mp4",
+      "poster": "portfolio/W39/invitation.webp",
+      "aspect": "9/16",
+      "duration": 38.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design14_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "d7db7da3749f272e551f649954ba59db490b0424f1014f781164777427620e8a",
+          "bytes": 3196911
+        },
+        {
+          "name": "Design14_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "0a51aabbe3d75e7b75deddd2210ddcda271ed7d34f239b2433fd822f1460269f",
+          "bytes": 2177652
+        },
+        {
+          "name": "Design14_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "3ed740b1ba02a287d3c34aa4c263bfd58e2c278ef5fbaa85657a72acbe1422e6",
+          "bytes": 9936561
+        }
+      ]
+    }
+  },
+  {
+    "code": "W40",
+    "catalogueCode": "W40",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "swan-promenade",
+    "name": "Wedding Swan Promenade",
+    "collection": "wedding",
+    "sub": "fairy-tale",
+    "occasion": "Walimatulurus",
+    "theme": "White swan by a pink colonnade and blue lake",
+    "summary": "A white swan glides past a pink column arch dressed with leafy garland, bows and pastel orchids.",
+    "description": "Swan Promenade is a scene from a fairy tale. Pink columns hold up an arch covered in trailing leaves and satin bows, and beyond it lies a pale blue lake. A white swan with a small pink ribbon floats at the front among pastel orchids and lily of the valley. Names are in soft blue script. In the video the garland falls along the arch, the swan glides in across the water and light petals drift down.",
+    "styles": [
+      "Romantic",
+      "Illustrated",
+      "Pastel",
+      "Floral"
+    ],
+    "palette": "Soft Pastel",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 265,
+    "colourways": [
+      {
+        "name": "Blush & Lake Blue",
+        "palette": "Soft Pastel",
+        "swatches": [
+          "#fffaf6",
+          "#fbe0e0",
+          "#f6cdd0",
+          "#ffffff"
+        ],
+        "image": "portfolio/W40/invitation.webp",
+        "thumb": "portfolio/W40/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W40/page-2.webp",
+        "thumb": "portfolio/W40/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W40/preview.mp4",
+      "poster": "portfolio/W40/invitation.webp",
+      "aspect": "9/16",
+      "duration": 37.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design15_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "3c2d169ce3dd3b8503f214206b6baf790e492522b1fdcc68fecf02cce5018914",
+          "bytes": 4185971
+        },
+        {
+          "name": "Design15_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "3625caa934f38b5e0778ff20e39218705af64c8fd3603d7d401b17fe4d9da4a5",
+          "bytes": 2393748
+        },
+        {
+          "name": "Design15_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "92cf1c6600fc0d09fed1bdf9bae2a9b35dceef2ed4b53d6b23052d7acc9d429c",
+          "bytes": 12283836
+        }
+      ]
+    }
+  },
+  {
+    "code": "B03",
+    "catalogueCode": "B03",
+    "category": "B",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "bunny-cake-day",
+    "name": "Birthday Bunny Cake Day",
+    "collection": "birthday",
+    "sub": "girls",
+    "occasion": "Majlis Hari Jadi",
+    "theme": "Bunny in a pink dress with a birthday cake",
+    "summary": "A little bunny in a pink dress stands beside a birthday cake in front of a pink gingham frame.",
+    "description": "Bunny Cake Day is soft and storybook-like. A pink card with a white and gingham border hangs on cream wallpaper covered in tiny vines and rosebuds. A brown bunny in a pink dress and flower crown stands at the front next to a pink cake with candles. The name is in a large green script. In the video the bunny and cake pop up, the bow and roses settle around the frame and little butterflies pass by.",
+    "styles": [
+      "Illustrated",
+      "Playful",
+      "Pastel"
+    ],
+    "palette": "Blush & Rose",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 266,
+    "colourways": [
+      {
+        "name": "Baby Pink & Cream",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#f9d3d5",
+          "#f7f3ea",
+          "#f5c3c8",
+          "#f3b4bb"
+        ],
+        "image": "portfolio/B03/invitation.webp",
+        "thumb": "portfolio/B03/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/B03/page-2.webp",
+        "thumb": "portfolio/B03/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/B03/preview.mp4",
+      "poster": "portfolio/B03/invitation.webp",
+      "aspect": "9/16",
+      "duration": 33.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design16_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "faed2bb1397e60247bc3764d9c37fc9ccf615817d62efb9d0630afca5bad9ad5",
+          "bytes": 4287759
+        },
+        {
+          "name": "Design16_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "32d030c60e73fb7468a2c98eaf07c8e36fd24bc73feaeab9b7ce4bf825fc203d",
+          "bytes": 3100504
+        },
+        {
+          "name": "Design16_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "1f521e56a1b69eb0e0a85446d3c9e8c9cc0e934d608c60623a1c99947db8e345",
+          "bytes": 6824882
+        }
+      ]
+    }
+  },
+  {
+    "code": "B04",
+    "catalogueCode": "B04",
+    "category": "B",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "little-fairy-scallop",
+    "name": "Birthday Little Fairy Scallop",
+    "collection": "birthday",
+    "sub": "girls",
+    "occasion": "Majlis Hari Jadi",
+    "theme": "Little fairy with crown, bunting and presents",
+    "summary": "A tiny fairy with a wand visits a scalloped pink frame with bunting, a little crown, cake and presents.",
+    "description": "Little Fairy Scallop is a small magic party. A pink oval sits inside a caramel scalloped frame against a grey-and-cream striped wall. Patterned bunting hangs across the top, a fairy with cream wings and a pink tutu hovers at the side, a gold crown tips over the frame, and a cake with presents lines the bottom. The name is in a chunky, friendly font. In the video the bunting drops in, the fairy floats up and down, and small sparkles twinkle.",
+    "styles": [
+      "Illustrated",
+      "Playful",
+      "Pastel",
+      "Vintage"
+    ],
+    "palette": "Soft Pastel",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 267,
+    "colourways": [
+      {
+        "name": "Pink & Caramel",
+        "palette": "Soft Pastel",
+        "swatches": [
+          "#f5c3c8",
+          "#e3bd93",
+          "#f3f0ea",
+          "#d5705c"
+        ],
+        "image": "portfolio/B04/invitation.webp",
+        "thumb": "portfolio/B04/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/B04/page-2.webp",
+        "thumb": "portfolio/B04/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/B04/preview.mp4",
+      "poster": "portfolio/B04/invitation.webp",
+      "aspect": "9/16",
+      "duration": 33.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design17_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "a312a660dc3e35265b3108e4f5204cf1fa38d7edadb36b04de6cc1bc2221db9e",
+          "bytes": 2363417
+        },
+        {
+          "name": "Design17_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "3e4cefefa8eaec1675fb5665f249cc4b72cfcb8f7c1a76d420d17ffbfa966339",
+          "bytes": 2131330
+        },
+        {
+          "name": "Design17_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "87c0eb404cab80277a4f917465faaf36a6d38a06e9a0b9afcaec17d3ea72fe5b",
+          "bytes": 5148173
+        }
+      ]
+    }
+  },
+  {
+    "code": "B05",
+    "catalogueCode": "B05",
+    "category": "B",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "envelope-parade",
+    "name": "Birthday Envelope Parade",
+    "collection": "birthday",
+    "sub": "boys",
+    "occasion": "Majlis Hari Jadi",
+    "theme": "Animal friends popping out of a blue envelope",
+    "summary": "Giraffe, elephant, bunny and bear wait in a blue envelope while a white letter pops up under party bunting.",
+    "description": "Envelope Parade turns the invitation into a letter. A white card slides out of a big blue envelope against lilac stripes. A giraffe, an elephant, a bunny and a bear with a party hat line up in front with a small cake, balloons float at the sides and the bunting spells Selamat Hari Jadi. The name is in big orange letters. In the video the letter comes out of the envelope, the animals bounce up one at a time and confetti falls.",
+    "styles": [
+      "Illustrated",
+      "Playful",
+      "Pastel"
+    ],
+    "palette": "Soft Pastel",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 268,
+    "colourways": [
+      {
+        "name": "Lilac & Sky Blue",
+        "palette": "Soft Pastel",
+        "swatches": [
+          "#fdfdfb",
+          "#d9d0f0",
+          "#e8e2f6",
+          "#8fbbd3"
+        ],
+        "image": "portfolio/B05/invitation.webp",
+        "thumb": "portfolio/B05/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/B05/page-2.webp",
+        "thumb": "portfolio/B05/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/B05/preview.mp4",
+      "poster": "portfolio/B05/invitation.webp",
+      "aspect": "9/16",
+      "duration": 36.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design18_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "32493beb889a60e1529d23a76059b469fd26155c578c77def5a51cd536909225",
+          "bytes": 5158401
+        },
+        {
+          "name": "Design18_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "388cde5e71db099b52448fa65d8f7d392da229c78456635eef08ab085e333731",
+          "bytes": 4295282
+        },
+        {
+          "name": "Design18_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "bbe19f90cc69980e6ae397435e31a112469b07b69399cb671416e705598cf1af",
+          "bytes": 9906911
+        }
+      ]
+    }
+  },
+  {
+    "code": "B06",
+    "catalogueCode": "B06",
+    "category": "B",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "teddy-starry-scallop",
+    "name": "Birthday Teddy Starry Scallop",
+    "collection": "birthday",
+    "sub": "boys",
+    "occasion": "Majlis Hari Jadi",
+    "theme": "Teddy in a cap with balloons under a starry blue sky",
+    "summary": "A teddy in a knitted outfit and cap waits beside presents and cream balloons under a dusty-blue starry sky.",
+    "description": "Teddy Starry Scallop is calm and boyish. A white oval inside a stitched caramel scalloped frame floats on a dusty-blue sky with small stars. A teddy in a cream knit and flat cap stands next to a number block and a stack of kraft presents, with a bunch of cream and beige balloons at the upper side and neutral bunting above. In the video the bunting drops, the teddy pops up, the balloons rise and the stars twinkle.",
+    "styles": [
+      "Illustrated",
+      "Playful",
+      "Pastel"
+    ],
+    "palette": "Powder Blue",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 269,
+    "colourways": [
+      {
+        "name": "Dusty Blue & Caramel",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#fdfbf6",
+          "#8596b6",
+          "#9aaac6",
+          "#e0b88a"
+        ],
+        "image": "portfolio/B06/invitation.webp",
+        "thumb": "portfolio/B06/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/B06/page-2.webp",
+        "thumb": "portfolio/B06/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/B06/preview.mp4",
+      "poster": "portfolio/B06/invitation.webp",
+      "aspect": "9/16",
+      "duration": 36.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design19_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "015efc9501a63031c113b757f8e969c5640d57e001011f12b95d581f74ea5207",
+          "bytes": 2987456
+        },
+        {
+          "name": "Design19_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "79f06c3fe4fdafbde055681ef881a12cbedf30369a3882cc989bf557e37d7869",
+          "bytes": 3169775
+        },
+        {
+          "name": "Design19_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "f64b01c2afdac9fba23d980638c70e844660e8f3bbc86b047973a8aa326137c6",
+          "bytes": 7528133
+        }
+      ]
+    }
+  },
+  {
+    "code": "W41",
+    "catalogueCode": "W41",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "coral-lantern",
+    "name": "Wedding Coral Lantern",
+    "collection": "wedding",
+    "sub": "traditional",
+    "occasion": "Majlis Perkahwinan",
+    "theme": "Gold lantern with coral lilies and green orchids",
+    "summary": "A glowing gold lantern hangs above the names between columns of coral lilies, green orchids and white blooms.",
+    "description": "Coral Lantern has a warm evening mood. A soft khaki panel edged with lace stands between tall sides of coral lilies, peach and lime orchids, white flowers and long leaves. Coral amaranth hangs from a garland across the top, and a round gold lantern glows in the middle. In the video the garland is laid, the lantern drops down and sways, the flowers fill both sides and small petals fall.",
+    "styles": [
+      "Floral",
+      "Traditional",
+      "Romantic"
+    ],
+    "palette": "Blush & Rose",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 270,
+    "colourways": [
+      {
+        "name": "Coral & Khaki",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#e6dcc3",
+          "#cfc4ba",
+          "#d8cfc7",
+          "#f6a78c"
+        ],
+        "image": "portfolio/W41/invitation.webp",
+        "thumb": "portfolio/W41/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W41/page-2.webp",
+        "thumb": "portfolio/W41/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W41/preview.mp4",
+      "poster": "portfolio/W41/invitation.webp",
+      "aspect": "9/16",
+      "duration": 38.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design20_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "bcbe2e329017cc2177b97d8f4c195c1669c3b01cd74645a4ac5a1915134e01b6",
+          "bytes": 6721204
+        },
+        {
+          "name": "Design20_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "58d9fd36667e96d2a110cfa53d4abdd329172b3c58e8818622a58518d2616111",
+          "bytes": 6796821
+        },
+        {
+          "name": "Design20_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "f05f1796952783335d6feb7a52c0aef365612d348a4d6358dc84222664f7c487",
+          "bytes": 17007593
+        }
+      ]
+    }
+  },
+  {
+    "code": "E20",
+    "catalogueCode": "E20",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "golden-dove",
+    "name": "Engagement Golden Dove",
+    "collection": "engagement",
+    "sub": "elegant",
+    "occasion": "Majlis Pertunangan",
+    "theme": "White dove carrying a letter over gold",
+    "summary": "A white dove carries a small letter over a soft gold oval, with ivory blooms, ribbons and yellow craspedia.",
+    "description": "Golden Dove is about good news on its way. A white dove flies over a pale gold oval with a tiny sealed letter in its beak. Ivory flowers and silver-green eucalyptus frame the sides, round yellow craspedia add bright dots and satin ribbons fall down the left with a bow. The initials sit above the names in a neat script. In the video the ribbons drop, the dove flies in, the flowers open and gold dust floats upward.",
+    "styles": [
+      "Elegant",
+      "Romantic",
+      "Classic",
+      "Floral"
+    ],
+    "palette": "Champagne & Gold",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 271,
+    "colourways": [
+      {
+        "name": "Soft Gold & Ivory",
+        "palette": "Champagne & Gold",
+        "swatches": [
+          "#e4d8ae",
+          "#c3a970",
+          "#b7995c",
+          "#f7efd9"
+        ],
+        "image": "portfolio/E20/invitation.webp",
+        "thumb": "portfolio/E20/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E20/page-2.webp",
+        "thumb": "portfolio/E20/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E20/preview.mp4",
+      "poster": "portfolio/E20/invitation.webp",
+      "aspect": "9/16",
+      "duration": 36.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design21_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "9b85c6ae4ec35cb1b14bffca5808b1c68565faa7309d7cc0075b47ad56101d3b",
+          "bytes": 6118507
+        },
+        {
+          "name": "Design21_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "39032ec02a79870a0cb9d59987d09f0f0e48d7c44ac2cc5decf169af79e1fda6",
+          "bytes": 5619498
+        },
+        {
+          "name": "Design21_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "be3e64ba7d2580310bb1ae85351c14dc63ba138d47b7ac3d479bdaa64c31f1bb",
+          "bytes": 12955947
+        }
+      ]
+    }
+  },
+  {
+    "code": "W42",
+    "catalogueCode": "W42",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "blush-ogee-anthurium",
+    "name": "Wedding Blush Ogee Anthurium",
+    "collection": "wedding",
+    "sub": "traditional",
+    "occasion": "Walimatulurus",
+    "theme": "Blush ogee frame with a blossom vine and anthuriums",
+    "summary": "A blush ogee panel is wrapped in a pink blossom vine, with glossy mauve and wine anthuriums at two corners.",
+    "description": "Blush Ogee Anthurium pairs a classic curved shape with bold flowers. The blush panel has a soft ogee outline followed all the way round by a vine of pink blossoms. Mauve and deep wine anthuriums, small orchids and trailing green strands gather at the upper right and lower left over pale stone with faint leaves. Names are in a wine calligraphy script. In the video the vine appears around the frame, the anthuriums spring up and the names are written.",
+    "styles": [
+      "Floral",
+      "Traditional",
+      "Romantic",
+      "Islamic"
+    ],
+    "palette": "Blush & Rose",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 272,
+    "colourways": [
+      {
+        "name": "Blush & Wine",
+        "palette": "Blush & Rose",
+        "swatches": [
+          "#fae3da",
+          "#f3f0ea",
+          "#f3b3bf",
+          "#f0a9c0"
+        ],
+        "image": "portfolio/W42/invitation.webp",
+        "thumb": "portfolio/W42/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W42/page-2.webp",
+        "thumb": "portfolio/W42/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W42/preview.mp4",
+      "poster": "portfolio/W42/invitation.webp",
+      "aspect": "9/16",
+      "duration": 36.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design22_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "1cf59f2d72b0a66d6a207af1af475a03c638bf625c2a44ef265a9fb61ab29088",
+          "bytes": 5197768
+        },
+        {
+          "name": "Design22_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "bcfc9f1a95a2d5a85d755aa94d016aab8d2ad432a8ad0c4a88fcbab2a46becec",
+          "bytes": 5108576
+        },
+        {
+          "name": "Design22_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "800bfdd597b72e90795628cf5538c0e161f9f535994da6e14e84cb0a82f4cd9a",
+          "bytes": 15587164
+        }
+      ]
+    }
+  },
+  {
+    "code": "W43",
+    "catalogueCode": "W43",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "evergreen-rose-columns",
+    "name": "Wedding Evergreen Rose Columns",
+    "collection": "wedding",
+    "sub": "floral",
+    "occasion": "Walimatulurus",
+    "theme": "Tall columns of red roses on evergreen",
+    "summary": "Two full columns of red roses, wine blooms and leaves stand beside an ivory lace panel on dark evergreen.",
+    "description": "Evergreen Rose Columns is lush and formal. A long ivory panel with lace bands at the top and bottom stands on dark evergreen. Both sides are packed with red roses, plum dahlias, wine anthuriums, small white anemones and cream star flowers, with green strands trailing below. Names are in elegant olive capitals. In the video the panel unrolls, the two flower columns fill up from the bottom and red petals fall slowly.",
+    "styles": [
+      "Floral",
+      "Luxury",
+      "Classic"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 273,
+    "colourways": [
+      {
+        "name": "Evergreen & Rose Red",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#fafcf0",
+          "#1b3010",
+          "#122408",
+          "#29451b"
+        ],
+        "image": "portfolio/W43/invitation.webp",
+        "thumb": "portfolio/W43/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W43/page-2.webp",
+        "thumb": "portfolio/W43/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W43/preview.mp4",
+      "poster": "portfolio/W43/invitation.webp",
+      "aspect": "9/16",
+      "duration": 37.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design23_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "09b07fbd7976632a5b9f3f7f9f1ecd099661b416384d0c2e897f43efd2c551e5",
+          "bytes": 6009609
+        },
+        {
+          "name": "Design23_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "a48d4bdd7ac2e5a4e10685f41c2a9f341d9b8229767ba869fce7fcc2605fbc18",
+          "bytes": 5494542
+        },
+        {
+          "name": "Design23_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "24a2fb966bc143c98bec751098c84da50a7b9812b3a31160513d3e06c3f36944",
+          "bytes": 18605220
+        }
+      ]
+    }
+  },
+  {
+    "code": "E21",
+    "catalogueCode": "E21",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "navy-crochet-pearl",
+    "name": "Engagement Navy Crochet Pearl",
+    "collection": "engagement",
+    "sub": "elegant",
+    "occasion": "Majlis Sarung Cincin",
+    "theme": "Navy crochet cloth on mocha with pearls and cream blooms",
+    "summary": "A navy crochet cloth lies on warm mocha, with draped pearls and cream blooms backed by bronze leaves.",
+    "description": "Navy Crochet Pearl is refined and modern. A navy cloth with a crochet edge and square motifs in two corners sits on a smooth mocha background. Strings of pearls curve along the sides, and large cream blooms with bronze leaves rest on opposite corners. The initials stand on either side of two linked rings. In the video the cloth appears, the pearls trace the edge, the blooms open and small lights float past.",
+    "styles": [
+      "Elegant",
+      "Luxury",
+      "Modern",
+      "Vintage"
+    ],
+    "palette": "Mocha & Earth",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 274,
+    "colourways": [
+      {
+        "name": "Navy & Mocha",
+        "palette": "Mocha & Earth",
+        "swatches": [
+          "#15293d",
+          "#0d1d2d",
+          "#2a4560",
+          "#9a7a63"
+        ],
+        "image": "portfolio/E21/invitation.webp",
+        "thumb": "portfolio/E21/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E21/page-2.webp",
+        "thumb": "portfolio/E21/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E21/preview.mp4",
+      "poster": "portfolio/E21/invitation.webp",
+      "aspect": "9/16",
+      "duration": 38.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design24_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "4762e974538ef567a23fc703efcf244ef1795449be48c7bfc0edf631c7998303",
+          "bytes": 5249067
+        },
+        {
+          "name": "Design24_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "79765475edd38373378bfb7af0607968bab9ac0421ec5ef9760f90205a6602f6",
+          "bytes": 5852052
+        },
+        {
+          "name": "Design24_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "d6474e2313867c7c4d1d9f04a3de5b4a624fb9c7a3ab6daabbe2625067ccedba",
+          "bytes": 9382049
+        }
+      ]
+    }
+  },
+  {
+    "code": "E22",
+    "catalogueCode": "E22",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "plum-lattice-cosmos",
+    "name": "Engagement Plum Lattice Cosmos",
+    "collection": "engagement",
+    "sub": "whimsical-floral",
+    "occasion": "Majlis Sarung Cincin",
+    "theme": "Lattice lace on plum above a cosmos field",
+    "summary": "A cream card with lattice lace glows on deep plum over a field of colourful cosmos, with one large white bloom.",
+    "description": "Plum Lattice Cosmos joins an elegant frame with a wild field. A cream card with scooped corners and lattice lace sits on deep plum, and one big pearl-white flower rests on its shoulder. Below, pink, orange, white, blue and wine cosmos stand on long green stems. The initials sit beside two small rings. In the video the cosmos field grows up, the white flower opens and petals drift through the page.",
+    "styles": [
+      "Floral",
+      "Elegant",
+      "Playful"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 275,
+    "colourways": [
+      {
+        "name": "Plum & Wild Cosmos",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#fdf5e8",
+          "#3d0c2b",
+          "#551b3e",
+          "#efe9ea"
+        ],
+        "image": "portfolio/E22/invitation.webp",
+        "thumb": "portfolio/E22/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E22/page-2.webp",
+        "thumb": "portfolio/E22/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E22/preview.mp4",
+      "poster": "portfolio/E22/invitation.webp",
+      "aspect": "9/16",
+      "duration": 38.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design25_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "488bf7bee0e366ec42c38072c08eee1033133888e4bba1c9b43897e795548c94",
+          "bytes": 6560198
+        },
+        {
+          "name": "Design25_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "b4f639400896dfefb364ca6f2d82b2b8929bd91c7834ff4b74cad6919a04fad7",
+          "bytes": 6565673
+        },
+        {
+          "name": "Design25_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "b2183a8a067af37c6d187470670498e7550adbd09e1c30a1717280e7354429b0",
+          "bytes": 15819854
+        }
+      ]
+    }
+  },
+  {
+    "code": "W44",
+    "catalogueCode": "W44",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "lilac-estate",
+    "name": "Wedding Lilac Estate",
+    "collection": "wedding",
+    "sub": "elegant",
+    "occasion": "Walimatulurus",
+    "theme": "Lilac card over estate greenery with ribboned bouquets",
+    "summary": "A plain lilac card lies over deep green foliage, with white and blush bouquets, ferns and lace ribbon.",
+    "description": "Lilac Estate is simple and expensive-looking. A smooth lilac card is placed over blurred garden greenery. Bouquets of soft pink hydrangea, white lilies and small roses, tied with lace ribbon, sit at the upper left and lower right with ferns and trailing buds. Names are in wide dark-green capitals. In the video the garden light moves slowly, the card settles in, the bouquets open and pale petals fall.",
+    "styles": [
+      "Elegant",
+      "Minimal",
+      "Modern",
+      "Luxury"
+    ],
+    "palette": "Lilac & Lavender",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 276,
+    "colourways": [
+      {
+        "name": "Lilac & Estate Green",
+        "palette": "Lilac & Lavender",
+        "swatches": [
+          "#c9b7cf",
+          "#274019",
+          "#1e3712",
+          "#3f5c30"
+        ],
+        "image": "portfolio/W44/invitation.webp",
+        "thumb": "portfolio/W44/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W44/page-2.webp",
+        "thumb": "portfolio/W44/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W44/preview.mp4",
+      "poster": "portfolio/W44/invitation.webp",
+      "aspect": "9/16",
+      "duration": 38.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design26_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "2e0f2020529ed960dfaa6c934cbcfbfa3a5983e54b0e672f64b7803c74d930bc",
+          "bytes": 4316310
+        },
+        {
+          "name": "Design26_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "3fbceb563c33f7518747576e0c31ef3b17a4ab7d43952eb8a86f98af6ca04f24",
+          "bytes": 3421613
+        },
+        {
+          "name": "Design26_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "af354c632db973d7ee658eddc7585d2d17663093cf1ff1ec16524bf45cba7890",
+          "bytes": 13388549
+        }
+      ]
+    }
+  },
+  {
+    "code": "W45",
+    "catalogueCode": "W45",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "wisteria-envelope",
+    "name": "Wedding Wisteria Envelope",
+    "collection": "wedding",
+    "sub": "fairy-tale",
+    "occasion": "Majlis Perkahwinan",
+    "theme": "Navy envelope under hanging blue wisteria",
+    "summary": "A lace-arched letter rises from a navy envelope with a blue wax seal beneath hanging wisteria.",
+    "description": "Wisteria Envelope opens like a real letter. Blue and cream wisteria hang from the top against a light sky. An arched letter bordered with lace and pale blossoms stands out of a navy envelope that is closed with a powder-blue wax seal carrying the couple’s initials. In the video the letter slides up from the envelope, the wisteria sways and blue petals drift across the sky.",
+    "styles": [
+      "Romantic",
+      "Illustrated",
+      "Elegant",
+      "Floral"
+    ],
+    "palette": "Powder Blue",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 277,
+    "colourways": [
+      {
+        "name": "Navy & Wisteria Blue",
+        "palette": "Powder Blue",
+        "swatches": [
+          "#e9e3da",
+          "#dfe6dc",
+          "#26314a",
+          "#d3e4f1"
+        ],
+        "image": "portfolio/W45/invitation.webp",
+        "thumb": "portfolio/W45/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W45/page-2.webp",
+        "thumb": "portfolio/W45/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W45/preview.mp4",
+      "poster": "portfolio/W45/invitation.webp",
+      "aspect": "9/16",
+      "duration": 33.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design27_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "78ea016dfd8a2816a7c29b5cd07b17ed5f53ff9d803b7a1412a0f93b627c76f8",
+          "bytes": 3512064
+        },
+        {
+          "name": "Design27_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "b9bdfb7f54b916738c4dae684d850bedfc52ee223691d12d3cbd1eea26b8c038",
+          "bytes": 4742234
+        },
+        {
+          "name": "Design27_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "a2413f3537d757011afde0fc1234af97972d11466354c2825fc33ad256bc65bc",
+          "bytes": 9013191
+        }
+      ]
+    }
+  },
+  {
+    "code": "W46",
+    "catalogueCode": "W46",
+    "category": "W",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "ivory-relief-cartouche",
+    "name": "Wedding Ivory Relief Cartouche",
+    "collection": "wedding",
+    "sub": "elegant",
+    "occasion": "Walimatulurus",
+    "theme": "Carved ivory frame on garden green",
+    "summary": "A carved ivory frame with leaf crests and embossed roses stands on soft garden green with white bouquets.",
+    "description": "Ivory Relief Cartouche looks like carved plaster. A shaped ivory frame with leaf ornaments on every side holds textured paper, with small embossed rose sprays above and below the wording. White roses and light leaves sit in the four corners over blurred garden green. The initials stand on either side of two rings. In the video light moves through the garden, the frame comes forward, the corner flowers open and pale petals pass by.",
+    "styles": [
+      "Elegant",
+      "Classic",
+      "Luxury",
+      "Minimal"
+    ],
+    "palette": "Sage & Green",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 278,
+    "colourways": [
+      {
+        "name": "Ivory & Garden Green",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#f1efe8",
+          "#f8f6ef",
+          "#fffef8",
+          "#c9c6ba"
+        ],
+        "image": "portfolio/W46/invitation.webp",
+        "thumb": "portfolio/W46/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/W46/page-2.webp",
+        "thumb": "portfolio/W46/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/W46/preview.mp4",
+      "poster": "portfolio/W46/invitation.webp",
+      "aspect": "9/16",
+      "duration": 36.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design28_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "2d2061331312f4fe576c74d0e945044e14f8f2d3c14e9311ae803d6cd103ff30",
+          "bytes": 6654333
+        },
+        {
+          "name": "Design28_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "9ec4e1a6da80d1588a75bb948146a94e9f3a696a533e7ef47b9a0af00a33aebd",
+          "bytes": 5477804
+        },
+        {
+          "name": "Design28_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "996cc21ba892e6d2bdec61df2a18d850f210eee2c79518077bae99e07579aed1",
+          "bytes": 8399684
+        }
+      ]
+    }
+  },
+  {
+    "code": "E23",
+    "catalogueCode": "E23",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "velvet-damask-mirror",
+    "name": "Engagement Velvet Damask Mirror",
+    "collection": "engagement",
+    "sub": "elegant",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Taupe mirror with burgundy blooms on cream damask",
+    "summary": "A carved taupe mirror stands on cream damask, with burgundy orchids and anemones climbing both sides to a pearl bow.",
+    "description": "Velvet Damask Mirror is warm and stately. Cream wallpaper with a damask pattern sits behind an arched mirror in soft taupe with a shell crest. Burgundy anemones, orchids, tulips and pale-green lilies climb up both sides, meeting at a pearl-dotted satin bow at the foot. Names are in tall burgundy calligraphy. In the video the mirror appears first, both flower sides grow upward, the bow ties the end and petals fall.",
+    "styles": [
+      "Elegant",
+      "Vintage",
+      "Romantic",
+      "Floral"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 280,
+    "colourways": [
+      {
+        "name": "Burgundy & Cream Taupe",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#f6f1e6",
+          "#e4dac4",
+          "#eadccb",
+          "#c9b8a6"
+        ],
+        "image": "portfolio/E23/invitation.webp",
+        "thumb": "portfolio/E23/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E23/page-2.webp",
+        "thumb": "portfolio/E23/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E23/preview.mp4",
+      "poster": "portfolio/E23/invitation.webp",
+      "aspect": "9/16",
+      "duration": 38.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design30_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "e4e292f67e29cb2f2e79037f943cff0934984be445b987f6a70fb691a95f8baa",
+          "bytes": 6717307
+        },
+        {
+          "name": "Design30_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "3d6b1d5bd39f69691d6632cc8e12b18d45b73d1ebcb4a0f0e2963bd358b650b6",
+          "bytes": 6009232
+        },
+        {
+          "name": "Design30_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "4ac94cf0049f93b9e920c0cb59713564223ccf87aad7e40f190026d4d359ae0e",
+          "bytes": 13766869
+        }
+      ]
+    }
+  },
+  {
+    "code": "E24",
+    "catalogueCode": "E24",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "midnight-cherry-lily",
+    "name": "Engagement Midnight Cherry Lily",
+    "collection": "engagement",
+    "sub": "floral-arch",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Oxblood lace oval with blue, red and yellow lilies",
+    "summary": "An oxblood oval in lattice lace sits on powder blue, circled by blue, wine and yellow lilies with cherries and a bow.",
+    "description": "Midnight Cherry Lily is bold and artistic. Powder blue with fine leaf drawings sits behind a dark oxblood oval edged in lattice lace and pearls. Lilies in denim blue, wine red and lemon fill all four corners with blue leaves and gold sprigs. A yellow butterfly perches at the top, and a blue bow holds a pair of cherries at the bottom. Text and monogram are in pale blue. In the video the lace opens, the lilies bloom corner by corner, and the bow and cherries swing.",
+    "styles": [
+      "Floral",
+      "Elegant",
+      "Modern",
+      "Illustrated"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 281,
+    "colourways": [
+      {
+        "name": "Oxblood & Powder Blue",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#4a0a18",
+          "#3f0a18",
+          "#bcd7ea",
+          "#c4dff3"
+        ],
+        "image": "portfolio/E24/invitation.webp",
+        "thumb": "portfolio/E24/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E24/page-2.webp",
+        "thumb": "portfolio/E24/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E24/preview.mp4",
+      "poster": "portfolio/E24/invitation.webp",
+      "aspect": "9/16",
+      "duration": 38.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design31_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "d13fe4a2e52cd70c66285140a165f58f7b34df4b0289775141f8d22165d89284",
+          "bytes": 5934195
+        },
+        {
+          "name": "Design31_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "4eb99957ebf2a5fdc13b8160ffbedd4b59132c942b7eb2d9145ac591f270e18a",
+          "bytes": 5836707
+        },
+        {
+          "name": "Design31_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "56c8bdd1ae52f0747856685e412ee8ea827d5514f4b95e1b1a259c0b8a82c17d",
+          "bytes": 17818925
+        }
+      ]
+    }
+  },
+  {
+    "code": "E25",
+    "catalogueCode": "E25",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "enchanted-chandelier",
+    "name": "Engagement Enchanted Chandelier",
+    "collection": "engagement",
+    "sub": "whimsical-floral",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Storybook lake with swans, chandelier and flowers",
+    "summary": "Two swans meet under a crystal chandelier in a storybook garden with waterfalls and tall painted flowers.",
+    "description": "Enchanted Chandelier looks like a page from a children’s classic. A cream wavy panel hangs in a green glade with soft waterfalls behind it. A gold chandelier with lit candles hangs from above, tall storybook flowers climb both sides and two white swans touch beaks on the lake, with a small red heart between them. Names are in blue brush script. In the video the chandelier lowers, the flowers grow, the swans swim in from each side and a heart appears.",
+    "styles": [
+      "Illustrated",
+      "Playful",
+      "Romantic",
+      "Floral"
+    ],
+    "palette": "Soft Pastel",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 282,
+    "colourways": [
+      {
+        "name": "Storybook Garden",
+        "palette": "Soft Pastel",
+        "swatches": [
+          "#fdeccd",
+          "#9dc0c9",
+          "#a9c08f",
+          "#ffffff"
+        ],
+        "image": "portfolio/E25/invitation.webp",
+        "thumb": "portfolio/E25/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E25/page-2.webp",
+        "thumb": "portfolio/E25/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E25/preview.mp4",
+      "poster": "portfolio/E25/invitation.webp",
+      "aspect": "9/16",
+      "duration": 38.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design32_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "8d4f00c31e80858d249b89524b5eab2657e811a934a288d5f48ed51bee9b9391",
+          "bytes": 7022096
+        },
+        {
+          "name": "Design32_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "8a1a34f381a801650be1e0fd78eea0850bd671fcd9d8fa1b004589b86e671152",
+          "bytes": 6053529
+        },
+        {
+          "name": "Design32_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "0d59660c8294a3ff247ae744ded27d026b3da7498da553dff0a3e11bcabd0668",
+          "bytes": 16120611
+        }
+      ]
+    }
+  },
+  {
+    "code": "E26",
+    "catalogueCode": "E26",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "olive-filigree",
+    "name": "Engagement Olive Filigree",
+    "collection": "engagement",
+    "sub": "elegant",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Olive cut-lace with a white-gold oval and orchids",
+    "summary": "Olive cut-lace on cream linen surrounds a white and gold oval, with white lilies, purple orchids and jewelled blossoms.",
+    "description": "Olive Filigree is detailed but composed. A square of olive cut-lace with scrolling corners lies on cream linen. In the centre, a white and gold oval frame holds an olive panel with cream lettering. White lilies and purple orchids sit at opposite corners of the oval, joined by white blossoms with pearl centres and gold leaves at the top and foot. In the video the lace opens out, the frame settles, the flowers bloom across the diagonal and gold dust rises.",
+    "styles": [
+      "Elegant",
+      "Luxury",
+      "Floral"
+    ],
+    "palette": "Sage & Green",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 283,
+    "colourways": [
+      {
+        "name": "Olive & White Gold",
+        "palette": "Sage & Green",
+        "swatches": [
+          "#6f7c44",
+          "#7c8a4c",
+          "#5f6d36",
+          "#ece7da"
+        ],
+        "image": "portfolio/E26/invitation.webp",
+        "thumb": "portfolio/E26/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E26/page-2.webp",
+        "thumb": "portfolio/E26/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E26/preview.mp4",
+      "poster": "portfolio/E26/invitation.webp",
+      "aspect": "9/16",
+      "duration": 38.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design33_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "8c86a8c6048e35f1d3dd00679f71dfcd7321ef94ed54fef41f789c8dfb229831",
+          "bytes": 5717027
+        },
+        {
+          "name": "Design33_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "b07e3df3d3d8a7d1d11aa273a9c1606f20a77691acc682551e0d54107642d529",
+          "bytes": 6343663
+        },
+        {
+          "name": "Design33_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "a3a07126695f652a6adb10995b38fed05f950b6cf8ca18bc05da645da3c0c80e",
+          "bytes": 13908705
+        }
+      ]
+    }
+  },
+  {
+    "code": "E27",
+    "catalogueCode": "E27",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "chartreuse-fleur",
+    "name": "Engagement Chartreuse Fleur",
+    "collection": "engagement",
+    "sub": "traditional",
+    "occasion": "Majlis Pertunangan",
+    "theme": "Chartreuse scalloped oval on maroon fleur-de-lis",
+    "summary": "A bright chartreuse scalloped oval stands on maroon fleur-de-lis with purple orchids and birds of paradise.",
+    "description": "Chartreuse Fleur is for couples who like colour. Rich maroon with small gold-green fleur-de-lis sits behind a chartreuse oval with layered scallops in pink and maroon. Purple orchids, birds of paradise, blue and lime lilies and red gladiolus climb the left side and rise again at the lower right. The maroon monogram sits above the names. In the video the scallops open in layers, both flower sprays grow up and small petals pass.",
+    "styles": [
+      "Floral",
+      "Traditional",
+      "Playful"
+    ],
+    "palette": "Burgundy & Plum",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 284,
+    "colourways": [
+      {
+        "name": "Chartreuse & Maroon",
+        "palette": "Burgundy & Plum",
+        "swatches": [
+          "#cbc24c",
+          "#700d28",
+          "#821a38",
+          "#d9788f"
+        ],
+        "image": "portfolio/E27/invitation.webp",
+        "thumb": "portfolio/E27/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E27/page-2.webp",
+        "thumb": "portfolio/E27/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E27/preview.mp4",
+      "poster": "portfolio/E27/invitation.webp",
+      "aspect": "9/16",
+      "duration": 38.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design34_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "afae15ccaf8da33721c686bc0b2bf0b4db67fed3672e325795a0c069f6e74c62",
+          "bytes": 3072782
+        },
+        {
+          "name": "Design34_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "51329b87149a010db4fa774e92559d4f653dafdb44954e49441ab880355053e0",
+          "bytes": 2259929
+        },
+        {
+          "name": "Design34_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "275cf1a98f97eb6328354f90edd3ba9830631423378e82e6a360d8d4b0a2eb20",
+          "bytes": 11708563
+        }
+      ]
+    }
+  },
+  {
+    "code": "E28",
+    "catalogueCode": "E28",
+    "category": "E",
+    "kind": "portfolio",
+    "labels": [
+      "new"
+    ],
+    "slug": "garden-parade",
+    "name": "Engagement Garden Parade",
+    "collection": "engagement",
+    "sub": "whimsical-floral",
+    "occasion": "Majlis Pertunangan",
+    "theme": "White wavy arch above a dense colourful garden",
+    "summary": "A white wavy arch edged in pink and gold rises above a packed bed of roses, poppies, tulips and lavender.",
+    "description": "Garden Parade is light above and full of life below. A tall white arch with a rippled pink and gold edge stands on cream damask. Along the bottom, roses, ranunculus, poppies, tulips, carnations and lavender crowd together in pink, orange, peach and violet. The purple monogram and script names sit in the open white space with small butterflies nearby. In the video the arch appears, the garden grows up in layers and petals float across.",
+    "styles": [
+      "Floral",
+      "Playful",
+      "Illustrated",
+      "Romantic"
+    ],
+    "palette": "Soft Pastel",
+    "language": "Bahasa Melayu",
+    "formats": [
+      "static",
+      "video"
+    ],
+    "featured": false,
+    "added": "2026-12-26",
+    "order": 285,
+    "colourways": [
+      {
+        "name": "White & Garden Mix",
+        "palette": "Soft Pastel",
+        "swatches": [
+          "#ffffff",
+          "#f6f1e5",
+          "#e6dcc6",
+          "#ea94ae"
+        ],
+        "image": "portfolio/E28/invitation.webp",
+        "thumb": "portfolio/E28/invitation-sm.webp"
+      }
+    ],
+    "mockups": [],
+    "pages": [
+      {
+        "image": "portfolio/E28/page-2.webp",
+        "thumb": "portfolio/E28/page-2-sm.webp",
+        "alt": "Back of the card"
+      }
+    ],
+    "video": {
+      "src": "portfolio/E28/preview.mp4",
+      "poster": "portfolio/E28/invitation.webp",
+      "aspect": "9/16",
+      "duration": 38.0,
+      "audio": true
+    },
+    "source": {
+      "folder": "Paperless Studio originals",
+      "files": [
+        {
+          "name": "Design35_Front_Watermark.png",
+          "driveId": "",
+          "sha256": "3af127d42052ab4c5068672c4f0862b4a3e9eefa56e3e429fb78576629e997ab",
+          "bytes": 3991782
+        },
+        {
+          "name": "Design35_Back_Watermark.png",
+          "driveId": "",
+          "sha256": "54f26e9606366cabf335f0f67bff0e89a2a66bcdd1ef91a493e985c3911bd9c8",
+          "bytes": 2982142
+        },
+        {
+          "name": "Design35_Video_Watermark.mp4",
+          "driveId": "",
+          "sha256": "772abfa0de24de14066c39dbf1b5db3c5bf462a7bd610e9956986811d414a959",
+          "bytes": 12074963
+        }
+      ]
+    }
   }
 ]

@@ -4,7 +4,7 @@
 
 1. **Category:** Birthday (B)
 2. **Sub-category:** Girls
-3. **Design code:** B03 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** B03
 4. **Design name:** Birthday Bunny Cake Day
 5. **Event type:** Majlis Hari Jadi
 6. **Theme:** Bunny in a pink dress with a birthday cake

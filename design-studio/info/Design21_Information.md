@@ -4,7 +4,7 @@
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Elegant
-3. **Design code:** E20 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E20
 4. **Design name:** Engagement Golden Dove
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** White dove carrying a letter over gold

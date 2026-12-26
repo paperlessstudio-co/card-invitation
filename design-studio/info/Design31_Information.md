@@ -4,7 +4,7 @@
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Floral Arch
-3. **Design code:** E24 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E24
 4. **Design name:** Engagement Midnight Cherry Lily
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Oxblood lace oval with blue, red and yellow lilies

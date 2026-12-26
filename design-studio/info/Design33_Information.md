@@ -4,7 +4,7 @@
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Elegant
-3. **Design code:** E26 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E26
 4. **Design name:** Engagement Olive Filigree
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Olive cut-lace with a white-gold oval and orchids

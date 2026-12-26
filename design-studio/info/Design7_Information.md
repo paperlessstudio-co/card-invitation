@@ -4,7 +4,7 @@
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Satin and Ribbon
-3. **Design code:** E19 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E19
 4. **Design name:** Engagement Ruby Hearts
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Heart-cut lace card on ruby red with a love letter

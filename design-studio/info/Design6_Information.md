@@ -4,7 +4,7 @@
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Satin and Ribbon
-3. **Design code:** E18 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E18
 4. **Design name:** Engagement Maroon Pearl
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Maroon velvet, pearl frame and red roses

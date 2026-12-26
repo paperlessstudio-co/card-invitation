@@ -4,7 +4,7 @@
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Elegant
-3. **Design code:** E21 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E21
 4. **Design name:** Engagement Navy Crochet Pearl
 5. **Event type:** Majlis Sarung Cincin (engagement ring ceremony)
 6. **Theme:** Navy crochet cloth on mocha with pearls and cream blooms

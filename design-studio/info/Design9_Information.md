@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code:** W33 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W34
 4. **Design name:** Wedding Plum Gilded Drape
 5. **Event type:** Walimatulurus
 6. **Theme:** Gold carved mirror on sage drapery with plum poppies

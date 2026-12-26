@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code:** W32 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W33
 4. **Design name:** Wedding Sky Lace Orchid
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Sky-blue lace oval over a bright orchid garden

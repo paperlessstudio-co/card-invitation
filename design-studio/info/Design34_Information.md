@@ -4,7 +4,7 @@
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Traditional
-3. **Design code:** E27 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E27
 4. **Design name:** Engagement Chartreuse Fleur
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Chartreuse scalloped oval on maroon fleur-de-lis

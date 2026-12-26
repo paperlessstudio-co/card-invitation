@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code:** W35 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W36
 4. **Design name:** Wedding Mauve Calla Lace
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** White callas and orchids around a lace frame on mauve

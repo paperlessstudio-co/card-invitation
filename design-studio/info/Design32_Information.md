@@ -4,7 +4,7 @@
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Whimsical Floral
-3. **Design code:** E25 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E25
 4. **Design name:** Engagement Enchanted Chandelier
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Storybook lake with swans, chandelier and flowers

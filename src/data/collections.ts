@@ -54,7 +54,7 @@ export const seedCollections: Collection[] = [
     short: 'Pertunangan, merisik & announcements',
     intro: 'Sweet, soft and full of doa — for merisik, bertunang and modern “we’re engaged” announcements.',
     covers: ['Majlis Pertunangan', 'Save the date', 'Floral', 'Satin & roses'],
-    subs: [{ slug: 'floral-arch', name: 'Floral Arch', intro: 'Arched windows and garden doors framed with roses and daisies.' }, { slug: 'satin-and-ribbon', name: 'Satin & Ribbon', intro: 'Satin drapes, bows and pearls with romantic roses.' }],
+    subs: [{ slug: 'floral-arch', name: 'Floral Arch', intro: 'Arched windows and garden doors framed with roses and daisies.' }, { slug: 'satin-and-ribbon', name: 'Satin & Ribbon', intro: 'Satin drapes, bows and pearls with romantic roses.' }, { slug: 'elegant', name: 'Elegant', intro: 'Soft Romantic, Elegant, Feminine, Luxurious' }, { slug: 'traditional', name: 'Traditional', intro: 'Traditional, Malay, Songket, Batik,' }, { slug: 'whimsical-floral', name: 'Whimsical Floral', intro: 'Floral, Illustrated, Botanical, Islamic' }],
   },
   {
     slug: 'birthday', code: 'B', name: 'Birthday', cover: 'B01',

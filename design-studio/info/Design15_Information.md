@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Fairy Tale
-3. **Design code:** W39 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W40
 4. **Design name:** Wedding Swan Promenade
 5. **Event type:** Walimatulurus
 6. **Theme:** White swan by a pink colonnade and blue lake

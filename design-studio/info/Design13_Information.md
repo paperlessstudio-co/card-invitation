@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code:** W37 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W38
 4. **Design name:** Wedding Berry Meadow Lace
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** White lace on berry plum with bright meadow flowers

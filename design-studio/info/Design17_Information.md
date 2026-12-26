@@ -4,7 +4,7 @@
 
 1. **Category:** Birthday (B)
 2. **Sub-category:** Girls
-3. **Design code:** B04 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** B04
 4. **Design name:** Birthday Little Fairy Scallop
 5. **Event type:** Majlis Hari Jadi
 6. **Theme:** Little fairy with crown, bunting and presents

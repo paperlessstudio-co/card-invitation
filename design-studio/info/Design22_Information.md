@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Traditional
-3. **Design code:** W41 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W42
 4. **Design name:** Wedding Blush Ogee Anthurium
 5. **Event type:** Walimatulurus
 6. **Theme:** Blush ogee frame with a blossom vine and anthuriums

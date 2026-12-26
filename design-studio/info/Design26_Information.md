@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code:** W43 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W44
 4. **Design name:** Wedding Lilac Estate
 5. **Event type:** Walimatulurus
 6. **Theme:** Lilac card over estate greenery with ribboned bouquets

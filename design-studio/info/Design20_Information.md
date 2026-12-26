@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Traditional
-3. **Design code:** W40 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W41
 4. **Design name:** Wedding Coral Lantern
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Gold lantern with coral lilies and green orchids

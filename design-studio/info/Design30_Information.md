@@ -4,7 +4,7 @@
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Elegant
-3. **Design code:** E23 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E23
 4. **Design name:** Engagement Velvet Damask Mirror
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Taupe mirror with burgundy blooms on cream damask

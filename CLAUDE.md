@@ -87,6 +87,8 @@ and work from a phone; reply in the same tone and keep instructions phone-friend
   owner created in the admin (`GET /api/admin/catalogue` → `codes`). A code that is already taken is skipped
   without an error, so check the live site after the deploy. 2026-12-24: E12, W17–W31 and A04–A07 were added this way
   (code-drawn designs from `claude/magical-tesla-u4u56j`, original colours only, standard prices).
+  2026-12-26: E13–E28, W33–W46 and B03–B06 were added the same way (source in `design-studio/`, `catalogue.py` writes the
+  website files; reference 29 of that batch could not be opened).
 * Every page is served through the Worker (`run_worker_first` is `/*` minus static images/assets), which injects
   the live catalogue as `<script id="ps-catalogue">`; `applyCatalogue()` in `src/data/catalogue.ts` makes it the
   source of every price. New designs/categories without a pre-rendered page get the app shell (200); unpublished

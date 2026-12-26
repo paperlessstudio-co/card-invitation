@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Floral
-3. **Design code:** W38 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W39
 4. **Design name:** Wedding Olive Pearl Lily
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Olive green with pink lilies, pearls and butterflies

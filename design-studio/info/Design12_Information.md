@@ -4,7 +4,7 @@
 
 1. **Category:** Wedding (W)
 2. **Sub-category:** Elegant
-3. **Design code:** W36 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** W37
 4. **Design name:** Wedding Rose Swirl Lace
 5. **Event type:** Majlis Perkahwinan
 6. **Theme:** Rose-red fabric with swirl lace and white lilies

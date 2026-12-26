@@ -4,7 +4,7 @@
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Whimsical Floral
-3. **Design code:** E14 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E14
 4. **Design name:** Engagement Olive Stripe Meadow
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** Hand-painted olive stripes with an orange poppy meadow

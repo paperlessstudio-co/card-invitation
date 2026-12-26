@@ -4,7 +4,7 @@
 
 1. **Category:** Engagement (E)
 2. **Sub-category:** Whimsical Floral
-3. **Design code:** E28 (suggestion only, please confirm it is still free before using it)
+3. **Design code:** E28
 4. **Design name:** Engagement Garden Parade
 5. **Event type:** Majlis Pertunangan
 6. **Theme:** White wavy arch above a dense colourful garden
