@@ -1,6 +1,7 @@
 """Replace the old couple photo in the Amirul & Najihah invitation with a 3-photo collage.
 
-usage: swap_photos.py old.mp4 old.pdf outdir [--stills]
+usage: swap_photos.py old.mp4 old.pdf outdir [--stills] [--slide]
+--slide: prints slide in from the left/right screen edges instead of dropping in.
 Only the photo scene (13.6-19.3 s) and PDF page 3 change; audio is copied.
 """
 import sys, subprocess, io, math, os
@@ -11,6 +12,7 @@ HERE=os.path.dirname(os.path.abspath(__file__)); W,H,FPS=1080,1920,30
 F0,F1=408,579                      # replaced frames [F0,F1)
 X0,Y0,X1,Y1=166,357,926,1474       # area holding the old photo, names and date
 WIN=15
+SLIDE='--slide' in sys.argv; SIDE=(-1,1,-1)      # -1 = from the left edge, 1 = from the right
 # file, crop(left,top,right,bottom), photo size, tilt, home centre, landing time
 P=[('1-berdiri.jpg',(90,275,602,915),(326,408),4.0,(374,1052),.15),
    ('2-newspaper.jpg',(0,160,646,968),(326,408),-3.5,(718,1060),1.10),
@@ -73,6 +75,12 @@ def scene(plate,t,k,cards,txt,end=5.7):
         z=(1+(.03 if i==2 else .16)*(1-land))*(ZOOM[i]+(.0 if i==2 else .02)*min(1,(t-t0)/HOLD)); 
         cx,cy=[BIG[i][j]*(1-g)+home[j]*g for j in(0,1)]
         cy-=(1-land)*46; scale=z*(1-g)+g; ti=tilt*(.45+.55*g)+(1-land)*3
+        if SLIDE:
+            r=(1-min(1,(t-t0)/.6))**4                   # fast in, soft stop
+            a=1; land=1-r
+            scale=(ZOOM[i]+(.0 if i==2 else .02)*min(1,(t-t0)/HOLD))*(1-g)+g
+            cx=BIG[i][0]*(1-g)+home[0]*g+SIDE[i]*930*r; cy=BIG[i][1]*(1-g)+home[1]*g
+            ti=tilt*(.45+.55*g)-SIDE[i]*9*r
         order.append((cards[i],cx,cy,scale,ti,a,1-land*.6-.4*g))
     for o in order:
         place(im,o[0],o[1],o[2],o[3],o[4],o[5],k,max(0,o[6]))
@@ -92,7 +100,12 @@ def feather(k,w,h):
 def init(fr,pl,cd,tx): global G; G=(fr,pl,cd,tx,feather(1,W,H))
 def job(i):
     fr,pl,cd,tx,fe=G; f=fr[i]
-    new=np.asarray(scene(Image.fromarray(pl),(i+BASE-F0)/FPS,1,cd,tx)).astype(np.float32)
+    t=(i+BASE-F0)/FPS
+    if SLIDE:   # prints cross the flowers and frame, so draw on the full moving picture
+        base=Image.fromarray((f*(1-fe)+pl*fe).round().clip(0,255).astype('uint8'))
+        sub=4 if any(0<=t-q[-1]+1/FPS<.4 for q in P) else 1      # motion blur while sliding
+        new=np.mean([np.asarray(scene(base,t+j/sub*.6/FPS,1,cd,tx)).astype(np.float32) for j in range(sub)],axis=0)
+    else: new=np.asarray(scene(Image.fromarray(pl),t,1,cd,tx)).astype(np.float32)
     # keep the original falling petals: they are what differs from the local temporal median
     box=np.s_[Y0:Y1:2,X0:X1:2]; med=np.median(fr[i-WIN:i+WIN+1][(slice(None),)+box],axis=0)
     c=f[box].astype(np.float32); d=abs(c-med).max(-1); red=(c[...,0]>c[...,1]*1.5)&(c[...,0]>95)&(c[...,2]>c[...,1]*1.04)
@@ -100,6 +113,7 @@ def job(i):
     m=m.resize((X1-X0,Y1-Y0),Image.BILINEAR).filter(ImageFilter.GaussianBlur(1))
     pm=np.zeros((H,W,1),np.float32); pm[Y0:Y1,X0:X1,0]=np.asarray(m)/255.
     new=new*(1-pm)+f*pm
+    if SLIDE: return new.round().clip(0,255).astype('uint8').tobytes()
     return (f*(1-fe)+new*fe).round().clip(0,255).astype('uint8').tobytes()
 BASE=F0-WIN
 
