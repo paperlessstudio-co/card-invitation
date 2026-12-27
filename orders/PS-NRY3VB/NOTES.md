@@ -26,6 +26,7 @@ Terima Kasih → back into the envelope.
   (Mohamad Noresrizali bin Haji Kamaruddin, Tengku Sharifah Hajar Zamzilawati binti Haji Tuan Ibrahim); new music.
   The wording page keeps the full name "Putera Nuries". Still a draft, not final.
 - **Rev 3 (owner, 2026-12-27):** event name now **Majlis Merisik dan Pertunangan** (video and card). Still a draft.
+- **Final (2026-12-27):** the owner says the customer approved rev 3. Files without watermark are in `final/`.
 
 ## Source
 `source/invite.html` (video), `source/a4.html` (card), `source/render.mjs`:
