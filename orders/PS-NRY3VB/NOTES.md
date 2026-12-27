@@ -11,8 +11,8 @@ Video: opening names → envelope opens → front page → invitation wording �
 Terima Kasih → back into the envelope.
 
 ## To confirm
-1. **Music:** the draft has the E04 sample music, looped to 56 s (join at 0:30). The customer asked for *Young and Beautiful*
-   (Lana Del Rey); the audio file is still needed. Put it at `source/work/music.m4a` (56 s) and render again.
+1. **Music (done, 2026-12-27):** *Young and Beautiful* (Lana Del Rey), from the TikTok video the owner sent: its first 56 s,
+   straight through with no loop, faded out over the last 3 s.
 2. **Parents:** the two names in brackets after the groom's name are taken as the groom's parents, so they are the hosts
    ("majlis pertunangan putera kami Putera Nuries dengan pasangannya Nurin Syukriah"). No bride's parents were given.
 3. **Short names** "Nurin & Nuries" on the front, bride first; full names on the wording page and the back.
@@ -27,4 +27,4 @@ Terima Kasih → back into the envelope.
     node source/render.mjs final "final/PS-NRY3VB_Video_FINAL.mp4"
 
 `source/prep/`: how the plates were made from the website's E04 pictures (sample text removed, mocha satin and leaves
-turned sage) and how the music was looped.
+turned sage).
